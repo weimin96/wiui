@@ -12,15 +12,18 @@ test.describe('P5.3 Read-only Catalog Explorer', () => {
     await search.fill('Button')
     await expect(section.getByText("import { Button } from '@wii/ui'")).toBeVisible()
 
-    // Planned item must NOT generate an import/install command
+    // Newly implemented DatePicker now exposes its real import snippet
     await search.fill('DatePicker')
-    await expect(section.getByText('规划中（暂无公开导出）')).toBeVisible()
-    await expect(section.getByText("import { DatePicker }")).toHaveCount(0)
+    await expect(section.getByText("import { DatePicker } from '@wii/ui'")).toBeVisible()
 
-    // Filter by preview
+    // Filter by preview -> all 96 catalog items are implemented
     await search.fill('')
     await section.getByRole('button', { name: '已可用' }).click()
-    await expect(section.getByTestId('p5-catalog-count')).toContainText(/共匹配 \d+ 项/)
+    await expect(section.getByTestId('p5-catalog-count')).toContainText('共匹配 96 项')
     await expect(section.getByText('规划中（暂无公开导出）')).toHaveCount(0)
+
+    // Filter by planned -> 0 items remaining
+    await section.getByRole('button', { name: '规划中' }).click()
+    await expect(section.getByTestId('p5-catalog-count')).toContainText('共匹配 0 项')
   })
 })

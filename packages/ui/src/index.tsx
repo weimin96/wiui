@@ -417,3 +417,15 @@ export {
   type ConversationItem,
   type ConversationListProps,
 } from './components/ai-workbench.js'
+
+export {
+  MorphCard,
+  AnimatedNumber,
+  Spotlight,
+  TextEffect,
+  type MorphCardProps,
+  type AnimatedNumberProps,
+  type SpotlightProps,
+  type TextEffectVariant,
+  type TextEffectProps,
+} from './components/motion-lab.js'

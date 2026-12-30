@@ -719,3 +719,83 @@
   font-size: 0.75rem;
   color: var(--wii-muted, #52525b);
 }
+
+/* ---------- R11 Motion & Showcase Lab ---------- */
+.wii-morph-card {
+  border: 1px solid var(--wii-border, #e4e4e7);
+  border-radius: 10px;
+  background: var(--wii-surface, #fff);
+  overflow: hidden;
+  transition:
+    box-shadow var(--wii-duration-smooth, 240ms) var(--wii-ease-standard, ease),
+    border-color var(--wii-duration-normal, 180ms) var(--wii-ease-standard, ease);
+}
+
+.wii-morph-card[data-expanded="true"] {
+  border-color: var(--wii-primary, #1d4ed8);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.1);
+}
+
+.wii-morph-card-trigger {
+  width: 100%;
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.wii-morph-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.wii-morph-card-summary {
+  font-size: 0.8125rem;
+  color: var(--wii-muted, #52525b);
+}
+
+.wii-morph-card-detail {
+  padding: 0 14px 14px;
+  border-top: 1px solid var(--wii-border, #e4e4e7);
+  padding-top: 10px;
+}
+
+.wii-animated-number {
+  font-variant-numeric: tabular-nums;
+}
+
+.wii-spotlight {
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  background-image: radial-gradient(
+    240px circle at var(--wii-spot-x, -999px) var(--wii-spot-y, -999px),
+    color-mix(in srgb, var(--wii-primary, #1d4ed8) 12%, transparent),
+    transparent 70%
+  );
+}
+
+.wii-text-effect[data-variant="highlight"] {
+  background: color-mix(in srgb, var(--wii-primary, #1d4ed8) 14%, transparent);
+  padding: 0 4px;
+  border-radius: 4px;
+}
+
+.wii-text-effect[data-variant="shimmer"] {
+  color: var(--wii-primary, #1d4ed8);
+}
+
+[data-wii-motion="reduced"] .wii-morph-card {
+  transition-duration: 0ms;
+}
+
+[data-wii-motion="reduced"] .wii-spotlight {
+  background-image: none;
+}

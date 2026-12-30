@@ -569,25 +569,25 @@
       "name": "MorphCard",
       "phase": "P5",
       "family": "motion",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "AnimatedNumber",
       "phase": "P5",
       "family": "motion",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "Spotlight",
       "phase": "P5",
       "family": "motion",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "TextEffect",
       "phase": "P5",
       "family": "motion",
-      "status": "planned"
+      "status": "preview"
     }
   ]
 }
