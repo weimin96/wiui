@@ -135,7 +135,10 @@ export function BulkActions({
               size="xs"
               variant="primary"
               loading={busy}
-              onClick={() => void executeRun(activeRun.action, activeRun.targetIds)}
+              onClick={() => {
+                const fresh = actions.find(a => a.id === activeRun.action.id) ?? activeRun.action
+                void executeRun(fresh, activeRun.targetIds)
+              }}
             >
               重试「{activeRun.action.label}」({activeRun.targetIds.length})
             </Button>
@@ -154,13 +157,14 @@ export function BulkActions({
                 size="xs"
                 variant="primary"
                 loading={busy}
-                onClick={() =>
+                onClick={() => {
+                  const fresh = actions.find(a => a.id === activeRun.action.id) ?? activeRun.action
                   void executeRun(
-                    activeRun.action,
+                    fresh,
                     failedOutcomes.map(f => f.id),
                     activeRun.outcomes,
                   )
-                }
+                }}
               >
                 仅重试失败项 ({failedOutcomes.length})
               </Button>
