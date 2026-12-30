@@ -1,7 +1,7 @@
 import { StrictMode, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Layers, Moon, Sun, Monitor, FileText, SlidersHorizontal, X, RotateCcw, MoreVertical } from 'lucide-react'
-import { Button, Card, IconButton, Input, OverflowTooltip, Toast, Tooltip, UIProvider, UIPortal, useToast } from '@wii/ui'
+import { AlertDialog, Button, Card, Dialog, IconButton, Input, OverflowTooltip, Toast, Tooltip, UIProvider, UIPortal, useToast } from '@wii/ui'
 import '@wii/ui/styles.css'
 import './style.css'
 
@@ -234,6 +234,113 @@ function ToastLab() {
   )
 }
 
+function DialogLab() {
+  const [open, setOpen] = useState(false)
+  const [confirmOpen, setConfirmOpen] = useState(false)
+  const [savedName, setSavedName] = useState('工作流配置 v1')
+  const [draft, setDraft] = useState(savedName)
+  const [error, setError] = useState('')
+  const toast = useToast()
+
+  const dirty = draft !== savedName
+
+  return (
+    <section aria-label="P1.4 Dialog 与 AlertDialog" className="sample" style={{ marginTop: '24px' }}>
+      <div className="flex items-center justify-between flex-wrap gap-3">
+        <h2>Dialog 与 AlertDialog：脏草稿嵌套确认与失败保留</h2>
+        <Dialog.Root
+          open={open}
+          onOpenChange={(next, { reason }) => {
+            if (!next && dirty && reason !== 'submit') {
+              setConfirmOpen(true)
+              return
+            }
+            setOpen(next)
+            if (next) {
+              setDraft(savedName)
+              setError('')
+            }
+          }}
+        >
+          <Dialog.Trigger>
+            <Button variant="primary">编辑配置名称</Button>
+          </Dialog.Trigger>
+          <Dialog.Content>
+            <Dialog.Header>
+              <Dialog.Title>重命名配置</Dialog.Title>
+              <Dialog.Close>
+                <IconButton aria-label="关闭弹窗">
+                  <X aria-hidden="true" />
+                </IconButton>
+              </Dialog.Close>
+            </Dialog.Header>
+            <Dialog.Body>
+              <label style={{ display: 'grid', gap: '6px' }}>
+                <span>配置名称（含“冲突”将模拟保存失败）</span>
+                <Input
+                  aria-label="配置名称"
+                  value={draft}
+                  invalid={Boolean(error)}
+                  onChange={e => setDraft(e.target.value)}
+                />
+              </label>
+              {error && (
+                <p role="alert" style={{ color: 'var(--wii-danger)', marginTop: '8px' }}>
+                  {error}
+                </p>
+              )}
+            </Dialog.Body>
+            <Dialog.Footer>
+              <Dialog.Close>
+                <Button>取消</Button>
+              </Dialog.Close>
+              <Button
+                variant="primary"
+                onClick={() => {
+                  if (draft.includes('冲突')) {
+                    setError('保存失败，修改已保留。请重试。')
+                    return
+                  }
+                  setSavedName(draft)
+                  setError('')
+                  setOpen(false)
+                  toast.show({ title: `已更新为「${draft}」`, variant: 'success' })
+                }}
+              >
+                保存修改
+              </Button>
+            </Dialog.Footer>
+          </Dialog.Content>
+        </Dialog.Root>
+      </div>
+      <p data-testid="p1-4-saved">当前名称：{savedName}</p>
+
+      <AlertDialog.Root open={confirmOpen} onOpenChange={next => setConfirmOpen(next)}>
+        <AlertDialog.Content>
+          <AlertDialog.Header>
+            <AlertDialog.Title>放弃未保存的修改？</AlertDialog.Title>
+          </AlertDialog.Header>
+          <AlertDialog.Description>当前草稿尚未保存，关闭后将丢失修改。</AlertDialog.Description>
+          <AlertDialog.Footer>
+            <AlertDialog.Cancel>
+              <Button>继续编辑</Button>
+            </AlertDialog.Cancel>
+            <Button
+              variant="danger"
+              onClick={() => {
+                setConfirmOpen(false)
+                setOpen(false)
+              }}
+            >
+              放弃修改
+            </Button>
+          </AlertDialog.Footer>
+        </AlertDialog.Content>
+      </AlertDialog.Root>
+    </section>
+  )
+}
+
 function App() {
   const [reduced, setReduced] = useState(false)
   return <UIProvider theme="light" motion={reduced ? 'reduced' : 'system'}>
@@ -252,6 +359,7 @@ function App() {
         <ControlsLab />
         <TooltipCardLab />
         <ToastLab />
+        <DialogLab />
       </main>
     </Toast.Provider>
   </UIProvider>

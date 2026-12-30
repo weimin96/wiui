@@ -50,3 +50,22 @@ export {
   type ToastVariant,
   type ToastController,
 } from './components/toast.js'
+
+export {
+  type OpenChangeReason,
+  type OpenChangeDetail,
+  type OpenChangeHandler,
+} from './components/overlay-stack.js'
+
+export {
+  Dialog,
+  type DialogRootProps,
+  type DialogTriggerProps,
+  type DialogContentProps,
+  type DialogCloseProps,
+} from './components/dialog.js'
+
+export {
+  AlertDialog,
+  type AlertDialogRootProps,
+} from './components/alert-dialog.js'

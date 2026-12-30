@@ -49,7 +49,7 @@
       "name": "Dialog",
       "phase": "P1",
       "family": "ui",
-      "status": "planned",
+      "status": "preview",
       "use": "短时模态编辑，持续参照用 FloatingWindow",
       "spec": "docs/pilots.md"
     },
@@ -57,7 +57,7 @@
       "name": "AlertDialog",
       "phase": "P1",
       "family": "ui",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "Drawer",

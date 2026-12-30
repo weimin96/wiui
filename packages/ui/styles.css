@@ -458,3 +458,82 @@
   gap: 4px;
   flex-shrink: 0;
 }
+
+/* ---------- Dialog & AlertDialog ---------- */
+.wii-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(16, 24, 40, 0.45);
+}
+
+.wii-dialog {
+  display: flex;
+  flex-direction: column;
+  width: min(480px, calc(100vw - 32px));
+  max-height: min(85dvh, 720px);
+  border-radius: 12px;
+  border: 1px solid var(--wii-border, #e4e4e7);
+  background: var(--wii-surface, #fff);
+  color: var(--wii-text, #18181b);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+  overflow: hidden;
+  outline: none;
+}
+
+.wii-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px 12px;
+  border-bottom: 1px solid var(--wii-border, #e4e4e7);
+  flex-shrink: 0;
+}
+
+.wii-dialog-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.wii-dialog-description {
+  margin: 0;
+  padding: 12px 20px 0;
+  color: var(--wii-muted, #52525b);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.wii-dialog-body {
+  padding: 16px 20px;
+  overflow-y: auto;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.wii-dialog-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 20px 16px;
+  border-top: 1px solid var(--wii-border, #e4e4e7);
+  flex-shrink: 0;
+}
+
+@media (max-width: 600px) {
+  .wii-dialog-backdrop {
+    padding: 0;
+    align-items: end;
+  }
+
+  .wii-dialog {
+    width: 100vw;
+    max-height: 92dvh;
+    border-radius: 14px 14px 0 0;
+  }
+}
