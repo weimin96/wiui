@@ -55,8 +55,8 @@ test.describe('Component browser', () => {
     await expect(nav).not.toContainText('React Bits')
     await expect(nav).not.toContainText('特色组件')
 
-    await expect(nav.locator('.browser-nav-item')).toHaveCount(127)
-    await expect(nav.locator('.browser-nav-zh')).toHaveCount(127)
+    await expect(nav.locator('.browser-nav-item')).toHaveCount(135)
+    await expect(nav.locator('.browser-nav-zh')).toHaveCount(135)
     await expect(nav.getByRole('region', { name: '基础组件' }).getByRole('button', { name: '按钮 Button', exact: true })).toBeVisible()
     await expect(nav.getByRole('region', { name: '表单组件' }).getByRole('button', { name: '输入框 Input', exact: true })).toBeVisible()
     await expect(nav.getByRole('region', { name: '表单组件' }).getByRole('button', { name: '验证码输入 OTPInput', exact: true })).toBeVisible()
@@ -481,5 +481,94 @@ test.describe('Component browser', () => {
     await expect(page.locator('.wii-audio-time')).toContainText('0:03')
     await page.getByRole('button', { name: '暂停', exact: true }).click()
     await expect(page.getByRole('button', { name: '播放', exact: true })).toBeVisible()
+  })
+
+  test('showcase layouts and motion primitives render, animate and degrade with reduced motion', async ({
+    page,
+  }) => {
+    await page.goto('/?c=BentoGrid')
+    await expect(page.getByLabel('工作区概览便当盒网格')).toBeVisible()
+    await expect(page.locator('.wii-bento-item')).toHaveCount(6)
+    await page.getByRole('button', { name: '产品展示', exact: true }).click()
+    await expect(page.getByLabel('产品能力便当盒网格')).toBeVisible()
+    await expect(page.locator('.wii-bento-item[data-featured]')).toContainText('一个入口，处理文字、图片与声音')
+
+    await page.goto('/?c=BorderBeam')
+    await page.getByRole('button', { name: '运行检查' }).click()
+    await expect(page.getByText('已完成 1 次检查')).toBeVisible()
+    await page.getByRole('button', { name: '暂停流光' }).click()
+    await expect(page.locator('.wii-border-beam')).toHaveAttribute('data-paused', '')
+    await page.getByRole('button', { name: '继续流光' }).click()
+    await expect(page.locator('.wii-border-beam')).not.toHaveAttribute('data-paused', '')
+    await expect
+      .poll(() => page.locator('.wii-border-beam-ring').evaluate(el => getComputedStyle(el).animationName))
+      .toBe('wii-border-beam-spin')
+
+    await page.goto('/?c=OrbitingCircles')
+    await expect(page.getByRole('group', { name: 'Wii 路由与工具生态环绕图' })).toBeVisible()
+    await expect(page.locator('.wii-orbit-item')).toHaveCount(4)
+    await expect
+      .poll(() => page.locator('.wii-orbit-item').first().evaluate(el => getComputedStyle(el).animationName))
+      .toBe('wii-orbit-turn')
+    await page.getByRole('button', { name: '双向轨道', exact: true }).click()
+    await expect(page.locator('.wii-orbit-item[data-reverse]')).toHaveCount(2)
+    await page.getByRole('button', { name: '减少动效', exact: true }).click()
+    await expect
+      .poll(() => page.locator('.wii-orbit-item').first().evaluate(el => getComputedStyle(el).animationName))
+      .toBe('none')
+    await page.getByRole('button', { name: '减少动效', exact: true }).click()
+
+    await page.goto('/?c=AnimatedBeam')
+    await expect(page.locator('.wii-animated-beam')).toHaveCount(3)
+    await expect
+      .poll(() => page.locator('.wii-animated-beam-base').first().getAttribute('d'))
+      .toContain('Q')
+    await expect
+      .poll(() => page.locator('.wii-animated-beam-path').first().evaluate(el => (el as SVGPathElement).style.strokeDasharray))
+      .not.toBe('')
+    await page.getByRole('button', { name: '弧形双通道', exact: true }).click()
+    await expect(page.locator('.wii-animated-beam[data-reverse]')).toHaveCount(1)
+
+    await page.goto('/?c=AuroraBackground')
+    await expect(page.locator('.wii-aurora-layer')).toHaveCount(2)
+    await expect(page.getByRole('heading', { name: '为本地模型打造的轻盈工作台' })).toBeVisible()
+    await page.getByRole('button', { name: '强极光', exact: true }).click()
+    await expect(page.locator('.wii-aurora')).toHaveAttribute('data-intensity', 'vivid')
+
+    await page.goto('/?c=LampEffect')
+    const lamp = page.locator('.wii-lamp')
+    await expect(lamp).toHaveAttribute('data-active', '')
+    await expect(page.getByRole('heading', { name: '把想法变成可发布的产品' })).toBeVisible()
+    await page.getByRole('button', { name: '重播聚光', exact: true }).click()
+    await expect
+      .poll(() => page.locator('.wii-lamp-content').evaluate(el => getComputedStyle(el).animationName))
+      .toBe('wii-lamp-content-in')
+    await page.getByRole('button', { name: '暖色聚光' }).click()
+    await expect(lamp).toHaveAttribute('data-tone', 'warm')
+
+    await page.goto('/?c=TextureCard')
+    const texture = page.locator('.wii-texture-card')
+    await expect(page.getByRole('heading', { name: '发布体验摘要' })).toBeVisible()
+    await expect
+      .poll(() => texture.evaluate(el => getComputedStyle(el, '::after').backgroundImage))
+      .toContain('svg')
+    await page.getByRole('button', { name: '悬停反馈', exact: true }).click()
+    await expect(page.locator('.wii-texture-card[data-interactive]')).toBeVisible()
+
+    await page.goto('/?c=FlipCard')
+    const flip = page.getByRole('button', { name: '产品知识卡，点击翻转' })
+    await expect(flip).toHaveAttribute('aria-pressed', 'false')
+    await flip.click()
+    await expect(flip).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.getByText(/已翻到背面/)).toBeVisible()
+    await flip.click()
+    await expect(flip).toHaveAttribute('aria-pressed', 'false')
+    await page.getByRole('button', { name: '悬停翻转', exact: true }).click()
+    const hoverFlip = page.getByRole('button', { name: '产品知识卡，点击翻转' })
+    const box = await hoverFlip.boundingBox()
+    await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2)
+    await expect(hoverFlip).toHaveAttribute('aria-pressed', 'true')
+    await page.mouse.move(0, 0)
+    await expect(hoverFlip).toHaveAttribute('aria-pressed', 'false')
   })
 })

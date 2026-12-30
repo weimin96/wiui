@@ -28,9 +28,10 @@
 |P5|feedback|TaskNotifications、DynamicIsland、SetupChecklist、ProgressRing|
 |P5|overlay|FloatingInspector|
 |P5|data|RevealValue、ImageGallery、AudioPlayer|
+|P5|layout|BentoGrid、TextureCard|
 |P5|workspace|MagneticWorkspace、AdaptiveActionBar、AdaptivePanel|
 |P5|ai|PromptComposer、ChatTurn|
-|P5|motion|MorphCard、AnimatedNumber、Spotlight、TextEffect、GlassSurface、Magnetic、ShortcutHints、ClickSpark、GlareHover、TiltCard、ScrollReveal、LogoLoop|
+|P5|motion|MorphCard、AnimatedNumber、Spotlight、TextEffect、GlassSurface、Magnetic、ShortcutHints、ClickSpark、GlareHover、TiltCard、ScrollReveal、LogoLoop、BorderBeam、OrbitingCircles、AnimatedBeam、AuroraBackground、LampEffect、FlipCard|
 |P5|blocks|FileManager、ChatWorkspace、SettingsPage、Dashboard|
 
 ## 分类说明
@@ -41,10 +42,10 @@
 - **反馈组件（`feedback`）**：11 项。
 - **浮层组件（`overlay`）**：10 项。
 - **数据展示（`data`）**：16 项。
-- **布局与容器（`layout`）**：10 项。
+- **布局与容器（`layout`）**：12 项。
 - **工作台组件（`workspace`）**：7 项。
 - **AI 交互（`ai`）**：18 项。
-- **动效与交互（`motion`）**：12 项。
+- **动效与交互（`motion`）**：18 项。
 - **页面模板（`blocks`）**：4 项。
 
 ## 选择规则

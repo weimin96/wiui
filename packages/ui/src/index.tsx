@@ -306,6 +306,49 @@ export {
 } from './components/audio-player.js'
 
 export {
+  BentoGrid,
+  type BentoGridProps,
+  type BentoGridItemProps,
+} from './components/bento-grid.js'
+
+export {
+  BorderBeam,
+  type BorderBeamProps,
+} from './components/border-beam.js'
+
+export {
+  OrbitingCircles,
+  type OrbitingCirclesProps,
+  type OrbitingCirclesItemProps,
+} from './components/orbiting-circles.js'
+
+export {
+  AnimatedBeam,
+  type AnimatedBeamProps,
+} from './components/animated-beam.js'
+
+export {
+  AuroraBackground,
+  type AuroraBackgroundProps,
+} from './components/aurora-background.js'
+
+export {
+  LampEffect,
+  type LampEffectProps,
+  type LampEffectTone,
+} from './components/lamp-effect.js'
+
+export {
+  TextureCard,
+  type TextureCardProps,
+} from './components/texture-card.js'
+
+export {
+  FlipCard,
+  type FlipCardProps,
+} from './components/flip-card.js'
+
+export {
   Sidebar,
   type SidebarRootProps,
   type SidebarItemProps,

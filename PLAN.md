@@ -75,3 +75,4 @@
 每个任务用可还原的独立变更交付。在任务或 PR 中记录基线、复现步骤、实际测量、剩余限制及撤回办法。阶段勾选代表交付物通过对应验证，不能替代单组件成熟度。
 
 - [x] P5.13 补齐 AI 工作台与媒体组件：PromptComposer、ChatTurn、SidebarNav、ImageGallery、AudioPlayer。
+- [x] P5.14 新增展示布局与动效原语：BentoGrid、BorderBeam、OrbitingCircles、AnimatedBeam、AuroraBackground、LampEffect、TextureCard、FlipCard。

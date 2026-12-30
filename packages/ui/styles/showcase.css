@@ -1,0 +1,609 @@
+/* Showcase layouts and motion primitives: bento grid, beams, aurora, lamp, texture, flip card. */
+
+/* ---------- BentoGrid ---------- */
+[data-wii] .wii-bento-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--wii-bento-columns, 4), minmax(0, 1fr));
+  grid-auto-rows: minmax(var(--wii-bento-row-height, 140px), auto);
+  gap: var(--wii-bento-gap, 14px);
+  width: 100%;
+  min-width: 0;
+}
+
+[data-wii] .wii-bento-grid[data-dense] {
+  grid-auto-flow: dense;
+}
+
+[data-wii] .wii-bento-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--wii-text) 9%, transparent);
+  border-radius: var(--wii-radius-container, 16px);
+  background: var(--wii-surface-raised);
+  color: var(--wii-text);
+  box-shadow: none;
+}
+
+[data-wii] .wii-bento-item[data-span="2"] { grid-column: span 2; }
+[data-wii] .wii-bento-item[data-span="3"] { grid-column: span 3; }
+[data-wii] .wii-bento-item[data-span="4"] { grid-column: span 4; }
+[data-wii] .wii-bento-item[data-span="full"] { grid-column: 1 / -1; }
+[data-wii] .wii-bento-item[data-row-span="2"] { grid-row: span 2; }
+[data-wii] .wii-bento-item[data-row-span="3"] { grid-row: span 3; }
+
+[data-wii] .wii-bento-item[data-featured] {
+  background:
+    radial-gradient(120% 120% at 0% 0%, color-mix(in srgb, var(--wii-primary) 12%, transparent), transparent 58%),
+    var(--wii-surface-raised);
+}
+
+@media (max-width: 900px) {
+  [data-wii] .wii-bento-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  [data-wii] .wii-bento-item[data-span="3"],
+  [data-wii] .wii-bento-item[data-span="4"],
+  [data-wii] .wii-bento-item[data-span="full"] {
+    grid-column: span 2;
+  }
+
+  [data-wii] .wii-bento-item[data-row-span="3"] {
+    grid-row: span 2;
+  }
+}
+
+@media (max-width: 560px) {
+  [data-wii] .wii-bento-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  [data-wii] .wii-bento-item[data-span],
+  [data-wii] .wii-bento-item[data-row-span] {
+    grid-column: auto / span 1;
+    grid-row: auto / span 1;
+  }
+}
+
+/* ---------- BorderBeam ---------- */
+@property --wii-beam-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+[data-wii] .wii-border-beam {
+  position: relative;
+  isolation: isolate;
+}
+
+[data-wii] .wii-border-beam-ring {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  padding: 1.5px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--wii-beam-angle, 0deg),
+    transparent 0deg,
+    transparent calc(360deg - var(--wii-beam-arc, 100deg)),
+    var(--wii-beam-from, var(--wii-primary)) calc(360deg - var(--wii-beam-arc, 100deg) * 0.55),
+    var(--wii-beam-to, var(--wii-info)) calc(360deg - 8deg),
+    transparent 360deg
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: wii-border-beam-spin var(--wii-beam-duration, 6000ms) linear infinite;
+  animation-delay: var(--wii-beam-delay, 0ms);
+}
+
+[data-wii] .wii-border-beam[data-reverse] .wii-border-beam-ring {
+  animation-direction: reverse;
+}
+
+[data-wii] .wii-border-beam[data-paused] .wii-border-beam-ring {
+  animation-play-state: paused;
+}
+
+@keyframes wii-border-beam-spin {
+  to { --wii-beam-angle: 360deg; }
+}
+
+/* ---------- OrbitingCircles ---------- */
+[data-wii] .wii-orbiting-circles {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: calc(var(--wii-orbit-radius, 100px) * 2 + 96px);
+  max-width: 100%;
+  aspect-ratio: 1;
+  margin-inline: auto;
+}
+
+.wii-orbiting-path {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--wii-orbit-radius, 100px) * 2);
+  height: calc(var(--wii-orbit-radius, 100px) * 2);
+  border: 1px dashed color-mix(in srgb, var(--wii-text) 18%, transparent);
+  border-radius: 9999px;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+[data-wii] .wii-orbit-item {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  animation: wii-orbit-turn var(--wii-orbit-duration, 18000ms) linear infinite;
+  animation-delay: var(--wii-orbit-delay, 0ms);
+  transform: rotate(var(--wii-orbit-start, 0deg));
+}
+
+[data-wii] .wii-orbit-item[data-reverse] {
+  animation-direction: reverse;
+}
+
+@keyframes wii-orbit-turn {
+  from { transform: rotate(var(--wii-orbit-start, 0deg)); }
+  to { transform: rotate(calc(var(--wii-orbit-start, 0deg) + 360deg)); }
+}
+
+.wii-orbit-anchor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  transform: translateX(var(--wii-orbit-radius, 100px));
+}
+
+[data-wii] .wii-orbit-content {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid color-mix(in srgb, var(--wii-text) 9%, transparent);
+  border-radius: 9999px;
+  background: var(--wii-surface-raised);
+  color: var(--wii-text);
+  box-shadow: var(--wii-shadow-xs);
+  animation: wii-orbit-counter var(--wii-orbit-duration, 18000ms) linear infinite;
+  animation-delay: var(--wii-orbit-delay, 0ms);
+}
+
+[data-wii] .wii-orbit-item[data-reverse] .wii-orbit-content {
+  animation-direction: reverse;
+}
+
+.wii-orbit-content svg {
+  width: 20px;
+  height: 20px;
+}
+
+@keyframes wii-orbit-counter {
+  from { transform: translate(-50%, -50%) rotate(calc(var(--wii-orbit-start, 0deg) * -1)); }
+  to { transform: translate(-50%, -50%) rotate(calc((var(--wii-orbit-start, 0deg) + 360deg) * -1)); }
+}
+
+/* ---------- AnimatedBeam ---------- */
+[data-wii] .wii-animated-beam {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+[data-wii] .wii-animated-beam-base {
+  opacity: 0.62;
+}
+
+[data-wii] .wii-animated-beam-path {
+  animation: wii-animated-beam-travel var(--wii-beam-duration, 4200ms) linear infinite;
+  animation-delay: var(--wii-beam-delay, 0ms);
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--wii-primary) 34%, transparent));
+}
+
+[data-wii] .wii-animated-beam[data-reverse] .wii-animated-beam-path {
+  animation-direction: reverse;
+}
+
+@keyframes wii-animated-beam-travel {
+  from { stroke-dashoffset: var(--wii-beam-segment, 60px); }
+  to { stroke-dashoffset: calc(var(--wii-beam-length, 300px) * -1); }
+}
+
+/* ---------- AuroraBackground ---------- */
+.wii-aurora {
+  border-radius: var(--wii-radius-overlay, 24px);
+}
+
+[data-wii] .wii-aurora {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--wii-surface-sunken);
+}
+
+.wii-aurora-layer {
+  position: absolute;
+  inset: -35%;
+  z-index: 0;
+  pointer-events: none;
+  filter: blur(48px);
+  opacity: 0.86;
+  background:
+    radial-gradient(ellipse 50% 55% at 28% 32%, light-dark(rgb(122 226 189 / 0.88), rgb(34 163 128 / 0.55)), transparent 68%),
+    radial-gradient(ellipse 46% 52% at 76% 24%, light-dark(rgb(154 190 255 / 0.78), rgb(74 95 195 / 0.5)), transparent 68%),
+    radial-gradient(ellipse 52% 58% at 56% 86%, light-dark(rgb(255 196 164 / 0.68), rgb(174 88 153 / 0.38)), transparent 68%);
+  animation: wii-aurora-drift-a 18s ease-in-out infinite alternate;
+  transform: translateZ(0);
+}
+
+.wii-aurora-layer-b {
+  opacity: 0.62;
+  filter: blur(62px);
+  background:
+    radial-gradient(ellipse 44% 50% at 64% 60%, light-dark(rgb(255 226 170 / 0.7), rgb(188 150 66 / 0.32)), transparent 65%),
+    radial-gradient(ellipse 46% 52% at 22% 72%, light-dark(rgb(158 236 214 / 0.72), rgb(62 155 147 / 0.4)), transparent 68%);
+  animation: wii-aurora-drift-b 22s ease-in-out infinite alternate;
+}
+
+.wii-aurora[data-intensity="vivid"] .wii-aurora-layer {
+  opacity: 1;
+  filter: blur(42px) saturate(1.25);
+}
+
+@keyframes wii-aurora-drift-a {
+  from { transform: translate3d(-4%, -2%, 0) rotate(-4deg) scale(1); }
+  to { transform: translate3d(5%, 3%, 0) rotate(5deg) scale(1.08); }
+}
+
+@keyframes wii-aurora-drift-b {
+  from { transform: translate3d(4%, 2%, 0) rotate(5deg) scale(1.05); }
+  to { transform: translate3d(-5%, -3%, 0) rotate(-6deg) scale(1); }
+}
+
+.wii-aurora-content {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  padding: 36px 24px;
+  text-align: center;
+}
+
+/* ---------- LampEffect ---------- */
+.wii-lamp {
+  border-radius: var(--wii-radius-overlay, 24px);
+}
+
+[data-wii] .wii-lamp {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  overflow: hidden;
+  padding: 72px 24px 34px;
+  text-align: center;
+}
+
+[data-wii] .wii-lamp[data-tone="warm"] {
+  --wii-lamp-color: #f3b965;
+}
+
+[data-wii] .wii-lamp[data-align="left"] {
+  justify-items: start;
+  text-align: start;
+}
+
+.wii-lamp-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.wii-lamp-beam {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 15%;
+  height: 2px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--wii-lamp-color, var(--wii-primary)) 22%,
+    #ffffff 50%,
+    var(--wii-lamp-color, var(--wii-primary)) 78%,
+    transparent
+  );
+  box-shadow: 0 0 18px 2px color-mix(in srgb, var(--wii-lamp-color, var(--wii-primary)) 55%, transparent);
+  opacity: 0.35;
+  transform: translateX(-50%);
+}
+
+.wii-lamp-cone {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: min(620px, 86%);
+  height: 300px;
+  background: conic-gradient(
+    from 90deg at 50% 0,
+    transparent 0deg,
+    transparent 52deg,
+    color-mix(in srgb, var(--wii-lamp-color, var(--wii-primary)) 34%, transparent) 78deg,
+    color-mix(in srgb, var(--wii-lamp-color, var(--wii-primary)) 15%, transparent) 102deg,
+    transparent 128deg
+  );
+  filter: blur(12px);
+  opacity: 0;
+  transform: translateX(-50%);
+  -webkit-mask-image: linear-gradient(to bottom, #000, transparent 90%);
+  mask-image: linear-gradient(to bottom, #000, transparent 90%);
+}
+
+[data-wii] .wii-lamp[data-active] .wii-lamp-beam {
+  animation: wii-lamp-beam-in var(--wii-lamp-duration, 1000ms) cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+[data-wii] .wii-lamp[data-active] .wii-lamp-cone {
+  animation: wii-lamp-cone-in calc(var(--wii-lamp-duration, 1000ms) * 1.2) cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+[data-wii] .wii-lamp[data-active] .wii-lamp-content {
+  animation: wii-lamp-content-in calc(var(--wii-lamp-duration, 1000ms) * 0.9) cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes wii-lamp-beam-in {
+  from { width: 12%; opacity: 0.2; }
+  to { width: 74%; opacity: 1; }
+}
+
+@keyframes wii-lamp-cone-in {
+  from { opacity: 0; transform: translateX(-50%) scale(0.82); }
+  to { opacity: 0.9; transform: translateX(-50%) scale(1); }
+}
+
+@keyframes wii-lamp-content-in {
+  from { opacity: 0.25; filter: blur(8px); transform: translateY(10px); }
+  to { opacity: 1; filter: blur(0); transform: none; }
+}
+
+.wii-lamp-content {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  width: 100%;
+  max-width: 640px;
+}
+
+[data-wii] .wii-lamp[data-align="left"] .wii-lamp-content {
+  justify-items: start;
+}
+
+/* ---------- TextureCard ---------- */
+[data-wii] .wii-texture-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: var(--wii-card-pad, 1.25rem);
+  border: 1px solid color-mix(in srgb, var(--wii-text) 10%, transparent);
+  border-radius: var(--wii-radius-container, 16px);
+  background: var(--wii-surface-raised);
+  color: var(--wii-text);
+  box-shadow: none;
+  transition:
+    border-color var(--wii-duration-fast, 140ms) var(--wii-ease-standard, ease),
+    box-shadow var(--wii-duration-fast, 140ms) var(--wii-ease-standard, ease),
+    transform var(--wii-motion-press, 100ms) var(--wii-ease-standard, ease);
+}
+
+[data-wii] .wii-texture-card::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  z-index: 0;
+  border: 1px solid color-mix(in srgb, var(--wii-text) 6%, transparent);
+  border-radius: calc(var(--wii-radius-container, 16px) - 4px);
+  pointer-events: none;
+}
+
+[data-wii] .wii-texture-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+  opacity: var(--wii-texture-opacity, 0.5);
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+}
+
+.wii-texture-card-content {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 8px;
+}
+
+[data-wii] .wii-texture-card[data-interactive] {
+  cursor: default;
+}
+
+[data-wii] .wii-texture-card[data-interactive]:hover {
+  border-color: color-mix(in srgb, var(--wii-text) 17%, transparent);
+  box-shadow: var(--wii-shadow-menu);
+  transform: translateY(-1px);
+}
+
+/* ---------- FlipCard ---------- */
+[data-wii] .wii-flip-card {
+  display: block;
+  width: 100%;
+  height: var(--wii-flip-height, 220px);
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: default;
+  perspective: 1200px;
+}
+
+[data-wii] .wii-flip-card:focus-visible {
+  outline: 2px solid var(--wii-focus-outline);
+  outline-offset: 3px;
+}
+
+[data-wii] .wii-flip-card:disabled {
+  opacity: 0.5;
+}
+
+.wii-flip-card-inner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 560ms var(--wii-ease-spring, cubic-bezier(0.22, 1.2, 0.36, 1));
+}
+
+[data-wii] .wii-flip-card[aria-pressed="true"] .wii-flip-card-inner {
+  transform: rotateY(180deg);
+}
+
+.wii-flip-card-face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--wii-text) 9%, transparent);
+  border-radius: 18px;
+  background: var(--wii-surface-raised);
+  color: var(--wii-text);
+  text-align: center;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.wii-flip-card-back {
+  background:
+    radial-gradient(120% 120% at 12% 0%, color-mix(in srgb, var(--wii-primary) 16%, transparent), transparent 62%),
+    var(--wii-surface-raised);
+  transform: rotateY(180deg);
+}
+
+/* ---------- Reduced motion ---------- */
+[data-wii-motion="reduced"] .wii-border-beam-ring,
+[data-wii-motion="reduced"] .wii-orbit-item,
+[data-wii-motion="reduced"] .wii-orbit-content,
+[data-wii-motion="reduced"] .wii-animated-beam-path,
+[data-wii-motion="reduced"] .wii-aurora-layer,
+[data-wii-motion="reduced"] .wii-lamp-beam,
+[data-wii-motion="reduced"] .wii-lamp-cone,
+[data-wii-motion="reduced"] .wii-lamp-content {
+  animation: none;
+}
+
+[data-wii-motion="reduced"] .wii-orbit-item {
+  transform: rotate(var(--wii-orbit-start, 0deg));
+}
+
+[data-wii-motion="reduced"] .wii-orbit-content {
+  transform: translate(-50%, -50%) rotate(calc(var(--wii-orbit-start, 0deg) * -1));
+}
+
+[data-wii-motion="reduced"] .wii-lamp-beam {
+  width: 66%;
+  opacity: 0.9;
+}
+
+[data-wii-motion="reduced"] .wii-lamp-cone {
+  opacity: 0.55;
+  transform: translateX(-50%);
+}
+
+[data-wii-motion="reduced"] .wii-animated-beam-path {
+  stroke-dasharray: none;
+  opacity: 0.9;
+}
+
+[data-wii-motion="reduced"] .wii-flip-card-inner {
+  transition: none;
+}
+
+[data-wii-motion="reduced"] .wii-texture-card {
+  transition-duration: 0ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-wii] .wii-border-beam-ring,
+  [data-wii] .wii-orbit-item,
+  [data-wii] .wii-orbit-content,
+  [data-wii] .wii-animated-beam-path,
+  [data-wii] .wii-aurora-layer,
+  [data-wii] .wii-lamp-beam,
+  [data-wii] .wii-lamp-cone,
+  [data-wii] .wii-lamp-content {
+    animation: none;
+  }
+
+  [data-wii] .wii-orbit-item {
+    transform: rotate(var(--wii-orbit-start, 0deg));
+  }
+
+  [data-wii] .wii-orbit-content {
+    transform: translate(-50%, -50%) rotate(calc(var(--wii-orbit-start, 0deg) * -1));
+  }
+
+  [data-wii] .wii-lamp-beam {
+    width: 66%;
+    opacity: 0.9;
+  }
+
+  [data-wii] .wii-lamp-cone {
+    opacity: 0.55;
+    transform: translateX(-50%);
+  }
+
+  [data-wii] .wii-animated-beam-path {
+    stroke-dasharray: none;
+    opacity: 0.9;
+  }
+
+  [data-wii] .wii-flip-card-inner {
+    transition: none;
+  }
+
+  [data-wii] .wii-texture-card {
+    transition-duration: 0ms;
+  }
+}

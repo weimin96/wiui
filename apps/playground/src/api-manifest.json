@@ -1,6 +1,6 @@
 {
   "generatedFrom": "packages/ui/dist/index.d.ts",
-  "count": 127,
+  "count": 135,
   "components": [
     {
       "name": "Button",
@@ -5099,6 +5099,330 @@
         {
           "name": "onError",
           "type": "(message: string) => void",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "BentoGrid",
+      "family": "layout",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { BentoGrid } from '@wii/ui'",
+      "compoundMembers": [
+        "Root",
+        "Item"
+      ],
+      "propsType": "BentoGridProps",
+      "props": [
+        {
+          "name": "columns",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "gap",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "rowHeight",
+          "type": "string | number",
+          "required": false
+        },
+        {
+          "name": "dense",
+          "type": "boolean",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "BorderBeam",
+      "family": "motion",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { BorderBeam } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "BorderBeamProps",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true
+        },
+        {
+          "name": "size",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "durationMs",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "delayMs",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "reverse",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "colorFrom",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "colorTo",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "paused",
+          "type": "boolean",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "OrbitingCircles",
+      "family": "motion",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { OrbitingCircles } from '@wii/ui'",
+      "compoundMembers": [
+        "Root",
+        "Item"
+      ],
+      "propsType": "OrbitingCirclesProps",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true
+        },
+        {
+          "name": "radius",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "showPath",
+          "type": "boolean",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "AnimatedBeam",
+      "family": "motion",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { AnimatedBeam } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "AnimatedBeamProps",
+      "props": [
+        {
+          "name": "containerRef",
+          "type": "RefObject<HTMLElement>",
+          "required": true
+        },
+        {
+          "name": "fromRef",
+          "type": "RefObject<HTMLElement>",
+          "required": true
+        },
+        {
+          "name": "toRef",
+          "type": "RefObject<HTMLElement>",
+          "required": true
+        },
+        {
+          "name": "curvature",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "durationMs",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "delayMs",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "reverse",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "strokeWidth",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "pathColor",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "gradientFrom",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "gradientTo",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "AuroraBackground",
+      "family": "motion",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { AuroraBackground } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "AuroraBackgroundProps",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "intensity",
+          "type": "\"soft\" | \"vivid\"",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "LampEffect",
+      "family": "motion",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { LampEffect } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "LampEffectProps",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "tone",
+          "type": "LampEffectTone",
+          "required": false
+        },
+        {
+          "name": "durationMs",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "align",
+          "type": "\"center\" | \"left\"",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "TextureCard",
+      "family": "layout",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { TextureCard } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "TextureCardProps",
+      "props": [
+        {
+          "name": "interactive",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "grain",
+          "type": "number",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "FlipCard",
+      "family": "motion",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { FlipCard } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "FlipCardProps",
+      "props": [
+        {
+          "name": "front",
+          "type": "ReactNode",
+          "required": true
+        },
+        {
+          "name": "back",
+          "type": "ReactNode",
+          "required": true
+        },
+        {
+          "name": "flipped",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "defaultFlipped",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "onFlippedChange",
+          "type": "(flipped: boolean) => void",
+          "required": false
+        },
+        {
+          "name": "trigger",
+          "type": "\"hover\" | \"click\"",
+          "required": false
+        },
+        {
+          "name": "height",
+          "type": "string | number",
+          "required": false
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
           "required": false
         },
         {

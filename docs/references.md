@@ -5,6 +5,7 @@
 |主题|源码或说明|研究任务|
 |---|---|---|
 |视觉语言|[Unsloth](https://github.com/unslothai/unsloth)、[Studio 前端](https://github.com/unslothai/unsloth/tree/main/studio/frontend)、[Unsloth Docs](https://docs.unsloth.ai/)|温暖纸白表面、薄荷主色、胶囊控件、发丝线卡片与 24px 弹窗圆角；Soft Mint 在此基础上校正了主色对比度并适配既有 Token|
+|展示与动效原语|[Aceternity UI](https://ui.aceternity.com/)、[Magic UI](https://magicui.design/)、[Cult UI](https://www.cult-ui.com/)、[Animata](https://animata.design/)、[Motion Primitives](https://motion-primitives.com/)、[shadcn/ui](https://ui.shadcn.com/)、[HeroUI](https://www.heroui.com/)、[Park UI](https://park-ui.com/)|便当盒网格、流光边框、轨道环绕、动态连线、极光背景、灯光标题、纸感纹理卡片与翻转卡片；已有 TiltCard、DynamicIsland、MagnifyDock、TextEffect scramble、Magnetic、AdaptivePanel 与 GlassSurface 覆盖其余代表模式|
 |组件系统|[coss ui](https://github.com/cosscom/ui)、[Radix Themes](https://github.com/radix-ui/themes)、[shadcn](https://ui.shadcn.com/docs/registry)|样式组合、密度、源码与包的边界|
 |灵感索引|[Collect UI](https://collectui.com/)、[分类索引](https://collectui.com/categories)、[Detail](https://detail.design/)、[interface-details](https://github.com/detaildotdesign/skill)、[React Bits](https://reactbits.dev/)、[DavidHDev/react-bits](https://github.com/DavidHDev/react-bits)|工作区标签、灵动状态胶囊、表格顶部滚动条、按住显示底层值/快捷键、长内容小地图，以及点击火花、指针高光/倾斜、揭示、循环、步进器、放大底座与按住确认等模式提炼|
 |交互基座|[Base UI Dialog](https://base-ui.com/react/components/dialog)、[Drawer](https://base-ui.com/react/components/drawer)、[React Aria](https://github.com/adobe/react-spectrum)|嵌套焦点、吸附点、键盘拖放|

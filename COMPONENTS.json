@@ -903,6 +903,62 @@
       "phase": "P5",
       "family": "data",
       "status": "preview"
+    },
+    {
+      "name": "BentoGrid",
+      "zhName": "便当盒网格",
+      "phase": "P5",
+      "family": "layout",
+      "status": "preview"
+    },
+    {
+      "name": "BorderBeam",
+      "zhName": "流光边框",
+      "phase": "P5",
+      "family": "motion",
+      "status": "preview"
+    },
+    {
+      "name": "OrbitingCircles",
+      "zhName": "轨道环绕",
+      "phase": "P5",
+      "family": "motion",
+      "status": "preview"
+    },
+    {
+      "name": "AnimatedBeam",
+      "zhName": "动态连线",
+      "phase": "P5",
+      "family": "motion",
+      "status": "preview"
+    },
+    {
+      "name": "AuroraBackground",
+      "zhName": "极光背景",
+      "phase": "P5",
+      "family": "motion",
+      "status": "preview"
+    },
+    {
+      "name": "LampEffect",
+      "zhName": "灯光标题",
+      "phase": "P5",
+      "family": "motion",
+      "status": "preview"
+    },
+    {
+      "name": "TextureCard",
+      "zhName": "质感纹理卡片",
+      "phase": "P5",
+      "family": "layout",
+      "status": "preview"
+    },
+    {
+      "name": "FlipCard",
+      "zhName": "翻转卡片",
+      "phase": "P5",
+      "family": "motion",
+      "status": "preview"
     }
   ]
 }
