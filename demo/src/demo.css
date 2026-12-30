@@ -113,3 +113,16 @@ body,
     gap: 12px;
   }
 }
+
+/* Prevent docked side panel from crushing main canvas on medium laptop viewports (e.g. 1080px) */
+@media (max-width: 1180px) {
+  .demo-dock-layout {
+    flex-direction: column !important;
+  }
+
+  .demo-dock-aside {
+    flex: 0 0 auto !important;
+    width: 100%;
+    box-sizing: border-box;
+  }
+}

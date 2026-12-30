@@ -14,6 +14,7 @@ import {
   type ReactNode,
 } from 'react'
 import { cn } from './cn.js'
+import { isPrimaryPointerDown } from './interaction-helpers.js'
 
 export type SplitLayout = Record<string, number>
 
@@ -227,6 +228,7 @@ function SplitPanelHandle({
   const valueNow = Math.round(layout[before] ?? 50)
 
   const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    if (!isPrimaryPointerDown(event)) return
     event.preventDefault()
     try {
       event.currentTarget.setPointerCapture?.(event.pointerId)

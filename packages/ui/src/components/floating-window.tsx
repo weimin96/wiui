@@ -362,9 +362,11 @@ export function FloatingWindow({
 
       if (onDock && !event.altKey) {
         const bounds = getBounds()
+        // Only allow left/right side docking when stage has enough width for both canvas & docked panel
+        const allowSideDock = bounds.width >= minWidth + 240
         let side: FloatingDockSide | null = null
-        if (snapped.rect.x <= dockThreshold) side = 'left'
-        else if (bounds.width - (snapped.rect.x + snapped.rect.width) <= dockThreshold) side = 'right'
+        if (allowSideDock && snapped.rect.x <= dockThreshold) side = 'left'
+        else if (allowSideDock && bounds.width - (snapped.rect.x + snapped.rect.width) <= dockThreshold) side = 'right'
         else if (bounds.height - (snapped.rect.y + snapped.rect.height) <= dockThreshold) side = 'bottom'
         dockPreviewRef.current = side
         setDockPreview(side)

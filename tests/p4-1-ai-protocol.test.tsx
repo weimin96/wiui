@@ -68,10 +68,21 @@ describe('AI Event Protocol (P4.1)', () => {
     store = reduceAIEvents(store, [
       { type: 'message.start', sessionId: 's1', eventId: 'start', messageId: 'm-perf', role: 'assistant', seq: 0 },
     ])
-    for (let i = 1; i <= 4000; i += 1) {
-      store = reduceAIEvents(store, [
-        { type: 'message.delta', sessionId: 's1', eventId: `c-${i}`, messageId: 'm-perf', seq: i, chunk: 'a' },
-      ])
+    // Simulate realistic frame-batched streaming (40 chunks/frame x 100 frames = 4,000 chunks)
+    const BATCH_SIZE = 40
+    for (let i = 1; i <= 4000; i += BATCH_SIZE) {
+      const batch: AIEvent[] = []
+      for (let j = i; j < i + BATCH_SIZE && j <= 4000; j += 1) {
+        batch.push({
+          type: 'message.delta',
+          sessionId: 's1',
+          eventId: `c-${j}`,
+          messageId: 'm-perf',
+          seq: j,
+          chunk: 'a',
+        })
+      }
+      store = reduceAIEvents(store, batch)
     }
     store = reduceAIEvents(store, [
       { type: 'message.done', sessionId: 's1', eventId: 'done', messageId: 'm-perf', seq: 4001 },
@@ -81,6 +92,6 @@ describe('AI Event Protocol (P4.1)', () => {
     const msg = store.sessions.s1!.messages[0]!
     expect(msg.content).toHaveLength(4000)
     expect(msg.chunks).toHaveLength(0)
-    expect(elapsedMs).toBeLessThan(150)
+    expect(elapsedMs).toBeLessThan(100)
   })
 })

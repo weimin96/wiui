@@ -2658,6 +2658,11 @@
       "propsType": "BulkActionsProps",
       "props": [
         {
+          "name": "scopeKey",
+          "type": "string | number",
+          "required": false
+        },
+        {
           "name": "selectedIds",
           "type": "string[]",
           "required": true

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Button } from './button.js'
 import { cn } from './cn.js'
 
@@ -18,6 +18,7 @@ export type BulkActionDef = {
 
 export type BatchRun = {
   id: string
+  scopeKey?: string | number
   action: BulkActionDef
   targetIds: readonly string[]
   status: 'running' | 'completed' | 'failed'
@@ -26,6 +27,7 @@ export type BatchRun = {
 }
 
 export type BulkActionsProps = {
+  scopeKey?: string | number
   selectedIds: string[]
   actions: BulkActionDef[]
   onClearSelection?: () => void
@@ -33,6 +35,7 @@ export type BulkActionsProps = {
 }
 
 export function BulkActions({
+  scopeKey,
   selectedIds,
   actions,
   onClearSelection,
@@ -40,8 +43,14 @@ export function BulkActions({
 }: BulkActionsProps) {
   const [activeRun, setActiveRun] = useState<BatchRun | null>(null)
   const seqRef = useRef(0)
+  const scopeRef = useRef(scopeKey)
+  useEffect(() => {
+    scopeRef.current = scopeKey
+  }, [scopeKey])
 
-  const busy = activeRun?.status === 'running'
+  // Invalidate any historical run when business scope changes so retries never cross datasets
+  const currentRun = activeRun && activeRun.scopeKey === scopeKey ? activeRun : null
+  const busy = currentRun?.status === 'running'
 
   const executeRun = async (
     action: BulkActionDef,
@@ -50,9 +59,11 @@ export function BulkActions({
   ) => {
     if (ids.length === 0 || busy) return
     const runId = `batch-${++seqRef.current}`
+    const runScope = scopeKey
     const targetIds = [...ids]
     setActiveRun({
       id: runId,
+      scopeKey: runScope,
       action,
       targetIds,
       status: 'running',
@@ -62,7 +73,7 @@ export function BulkActions({
     try {
       const result = await action.onExecute(targetIds)
       setActiveRun(prev => {
-        if (!prev || prev.id !== runId) return prev
+        if (!prev || prev.id !== runId || scopeRef.current !== runScope) return prev
         const merged = previousOutcomes
           ? (() => {
               const map = new Map(previousOutcomes.map(o => [o.id, o]))
@@ -80,7 +91,7 @@ export function BulkActions({
     } catch (err) {
       const message = err instanceof Error ? err.message : '批量执行异常'
       setActiveRun(prev => {
-        if (!prev || prev.id !== runId) return prev
+        if (!prev || prev.id !== runId || scopeRef.current !== runScope) return prev
         return {
           ...prev,
           status: 'failed',
@@ -91,13 +102,15 @@ export function BulkActions({
     }
   }
 
-  const failedOutcomes = activeRun?.status === 'completed'
-    ? activeRun.outcomes.filter(o => o.status === 'failed')
+  const failedOutcomes = currentRun?.status === 'completed'
+    ? currentRun.outcomes.filter(o => o.status === 'failed')
     : []
-  const succeeded = activeRun?.outcomes.filter(o => o.status === 'success').length ?? 0
-  const skipped = activeRun?.outcomes.filter(o => o.status === 'skipped').length ?? 0
+  const succeeded = currentRun?.outcomes.filter(o => o.status === 'success').length ?? 0
+  const skipped = currentRun?.outcomes.filter(o => o.status === 'skipped').length ?? 0
+  // Only allow retrying if the action STILL exists in the current actions list (never call removed actions!)
+  const retryableAction = currentRun ? actions.find(a => a.id === currentRun.action.id) : undefined
 
-  if (selectedIds.length === 0 && !activeRun) return null
+  if (selectedIds.length === 0 && !currentRun) return null
 
   return (
     <div className={cn('wii-bulk-actions', className)} data-wii-bulk-actions="">
@@ -110,7 +123,7 @@ export function BulkActions({
                 key={action.id}
                 size="sm"
                 variant={action.variant ?? 'outline'}
-                loading={busy && activeRun?.action.id === action.id}
+                loading={busy && currentRun?.action.id === action.id}
                 onClick={() => void executeRun(action, selectedIds)}
               >
                 {action.label}
@@ -125,53 +138,51 @@ export function BulkActions({
         </div>
       )}
 
-      {activeRun && activeRun.status === 'failed' && (
+      {currentRun && currentRun.status === 'failed' && (
         <div className="wii-bulk-report" role="alert" data-testid="bulk-error">
           <div className="wii-bulk-report-head">
             <span>
-              「{activeRun.action.label}」执行失败：{activeRun.error ?? '请求异常'}
+              「{currentRun.action.label}」执行失败：{currentRun.error ?? '请求异常'}
             </span>
-            <Button
-              size="xs"
-              variant="primary"
-              loading={busy}
-              onClick={() => {
-                const fresh = actions.find(a => a.id === activeRun.action.id) ?? activeRun.action
-                void executeRun(fresh, activeRun.targetIds)
-              }}
-            >
-              重试「{activeRun.action.label}」({activeRun.targetIds.length})
-            </Button>
-          </div>
-        </div>
-      )}
-
-      {activeRun && activeRun.outcomes.length > 0 && activeRun.status !== 'failed' && (
-        <div className="wii-bulk-report" role="status" aria-live="polite">
-          <div className="wii-bulk-report-head">
-            <span data-testid="bulk-summary">
-              批量结果（共 {activeRun.outcomes.length} 项）：成功 {succeeded}，跳过 {skipped}，失败 {failedOutcomes.length}
-            </span>
-            {failedOutcomes.length > 0 && (
+            {retryableAction && (
               <Button
                 size="xs"
                 variant="primary"
                 loading={busy}
-                onClick={() => {
-                  const fresh = actions.find(a => a.id === activeRun.action.id) ?? activeRun.action
+                onClick={() => void executeRun(retryableAction, currentRun.targetIds)}
+              >
+                重试「{retryableAction.label}」({currentRun.targetIds.length})
+              </Button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {currentRun && currentRun.outcomes.length > 0 && currentRun.status !== 'failed' && (
+        <div className="wii-bulk-report" role="status" aria-live="polite">
+          <div className="wii-bulk-report-head">
+            <span data-testid="bulk-summary">
+              批量结果（共 {currentRun.outcomes.length} 项）：成功 {succeeded}，跳过 {skipped}，失败 {failedOutcomes.length}
+            </span>
+            {failedOutcomes.length > 0 && retryableAction && (
+              <Button
+                size="xs"
+                variant="primary"
+                loading={busy}
+                onClick={() =>
                   void executeRun(
-                    fresh,
+                    retryableAction,
                     failedOutcomes.map(f => f.id),
-                    activeRun.outcomes,
+                    currentRun.outcomes,
                   )
-                }}
+                }
               >
                 仅重试失败项 ({failedOutcomes.length})
               </Button>
             )}
           </div>
           <ul className="wii-upload-list">
-            {activeRun.outcomes.map(o => (
+            {currentRun.outcomes.map(o => (
               <li key={o.id} className="wii-upload-item" data-status={o.status}>
                 <span>{o.label ?? o.id}</span>
                 <span className="wii-upload-item-meta">

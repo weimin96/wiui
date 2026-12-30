@@ -15,6 +15,7 @@ import {
   type ReactNode,
 } from 'react'
 import { assignRef, cn } from './cn.js'
+import { isPrimaryPointerDown } from './interaction-helpers.js'
 import { usePresence } from './presence.js'
 import {
   getFocusableElements,
@@ -195,6 +196,7 @@ function DrawerContent({ className, style, children, ...props }: ComponentPropsW
 
   const handleContentPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (side !== 'bottom') return
+    if (!isPrimaryPointerDown(event)) return
     const target = event.target as HTMLElement | null
     if (target?.closest('button, a, input, textarea, select')) return
     const body = contentRef.current?.querySelector<HTMLElement>('[data-wii-drawer-body]')

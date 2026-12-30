@@ -50,7 +50,7 @@ describe('R17 third-review regression locks', () => {
 
     const trigger = screen.getByRole('combobox', { name: '目录' })
     fireEvent.click(trigger)
-    const search = screen.getByRole('searchbox', { name: '筛选 目录' })
+    const search = screen.getByRole('combobox', { name: '筛选 目录' })
 
     fireEvent.compositionStart(search)
     fireEvent.keyDown(search, { key: 'Enter', keyCode: 229 })

@@ -85,12 +85,22 @@ test.describe('R6 quality gates: overlay leak, global theme/density, and accessi
     expect(revealAnim).not.toBe('none')
     expect(shimmerAnim).not.toBe('none')
 
-    // R17.6: 0.25x slow-motion scales shimmer duration via --wii-motion-scale: 4 (2.2s -> 8.8s)
+    // R17.6 / R22.4: 0.25x slow-motion scales ALL animations uniformly (MorphCard + reveal + shimmer)
     await page.getByRole('button', { name: '切换慢放 (0.25x)' }).click()
-    const slowShimmerDur = await page
-      .getByTestId('r16-text-shimmer')
-      .evaluate(el => getComputedStyle(el).animationDuration)
-    expect(slowShimmerDur).toBe('8.8s')
+    const slowTimings = await page.evaluate(() => {
+      const shimmer = document.querySelector('[data-testid="r16-text-shimmer"]') as HTMLElement
+      const reveal = document.querySelector('[data-testid="r16-text-reveal"]') as HTMLElement
+      const collapse = document.querySelector('.wii-morph-card-collapse') as HTMLElement
+      return {
+        shimmer: getComputedStyle(shimmer).animationDuration,
+        reveal: getComputedStyle(reveal).animationDuration,
+        morphTransition: getComputedStyle(collapse).transitionDuration,
+      }
+    })
+    expect(slowTimings.shimmer).toBe('8.8s')
+    expect(slowTimings.reveal).toBe('0.96s')
+    expect(slowTimings.morphTransition).toContain('1.28s')
+    expect(slowTimings.morphTransition).toContain('0.72s')
 
     // R17.6: System prefers-reduced-motion: reduce disables TextEffect animations and MorphCard transitions
     await page.emulateMedia({ reducedMotion: 'reduce' })

@@ -304,10 +304,117 @@ export function reduceAIEvent(state: AIStoreState, event: AIEvent): AIStoreState
   }
 }
 
+/**
+ * Batch reducer: clones the native Set<string> and touched message buffers ONCE per batch
+ * so 16,000+ streaming chunks run in true O(N) linear time while keeping prior snapshots
+ * 100% immutable and native-Set/structuredClone compatible.
+ */
 export function reduceAIEvents(state: AIStoreState, events: AIEvent[]): AIStoreState {
-  let acc = state
-  for (let i = 0; i < events.length; i += 1) {
-    acc = reduceAIEvent(acc, events[i]!)
+  if (events.length === 0) return state
+  if (events.length === 1) return reduceAIEvent(state, events[0]!)
+
+  const seenEvents = new Set<string>(state.seenEvents)
+  const sessions: Record<string, AISessionState> = { ...state.sessions }
+  const clonedSessions = new Set<string>()
+  const clonedMsgs = new Map<string, AIMessage>()
+  let changed = false
+
+  const getMutableSession = (sessionId: string): AISessionState => {
+    if (!clonedSessions.has(sessionId)) {
+      const base = ensureSession(state, sessionId)
+      sessions[sessionId] = { ...base, messages: base.messages.slice() }
+      clonedSessions.add(sessionId)
+    }
+    return sessions[sessionId]!
   }
-  return acc
+
+  for (const event of events) {
+    const dedupeKey = `${event.sessionId}:${event.eventId}`
+    if (seenEvents.has(dedupeKey)) continue
+    seenEvents.add(dedupeKey)
+    changed = true
+
+    const session = getMutableSession(event.sessionId)
+    if (event.type === 'connection.state') {
+      session.connection = event.status
+      continue
+    }
+
+    const msgKey = `${event.sessionId}:${event.messageId}`
+    let msg = clonedMsgs.get(msgKey)
+    if (!msg) {
+      const idx = session.messages.findIndex(m => m.id === event.messageId)
+      if (idx === -1) {
+        msg = createEmptyMessage(
+          session.id,
+          event.messageId,
+          event.type === 'message.start' ? event.role : 'assistant',
+        )
+        session.messages.push(msg)
+      } else {
+        const existing = session.messages[idx]!
+        msg = {
+          ...existing,
+          chunks: existing.chunks.slice(),
+          citations: existing.citations.slice(),
+          toolCalls: existing.toolCalls.slice(),
+          approvals: existing.approvals.slice(),
+        }
+        session.messages[idx] = msg
+      }
+      clonedMsgs.set(msgKey, msg)
+    }
+
+    if (event.type === 'message.start') {
+      msg.role = event.role
+    } else if (event.type === 'message.delta') {
+      if (
+        msg.status === 'stopped' ||
+        msg.status === 'completed' ||
+        event.visibility === 'private_reasoning'
+      ) {
+        continue
+      }
+      if (event.seq > msg.lastSeq) {
+        msg.chunks.push({ seq: event.seq, text: event.chunk })
+        msg.lastSeq = event.seq
+        msg.content += event.chunk
+      } else {
+        msg.chunks.push({ seq: event.seq, text: event.chunk })
+        msg.chunks.sort((a, b) => a.seq - b.seq)
+        msg.lastSeq = msg.chunks[msg.chunks.length - 1]!.seq
+        msg.content = msg.chunks.map(c => c.text).join('')
+      }
+    } else if (event.type === 'message.stop') {
+      msg.status = 'stopped'
+      msg.chunks = []
+    } else if (event.type === 'message.done') {
+      if (msg.status === 'stopped') continue
+      msg.status = 'completed'
+      msg.chunks = []
+      if (event.finalText !== undefined) msg.content = event.finalText
+    } else if (event.type === 'tool.update') {
+      const record: AIToolCallRecord = {
+        id: event.toolCallId,
+        name: event.name,
+        status: event.status,
+        summary: event.summary,
+        safeArgs: event.safeArgs,
+        error: event.error,
+      }
+      const idx = msg.toolCalls.findIndex(t => t.id === record.id)
+      if (idx === -1) msg.toolCalls.push(record)
+      else msg.toolCalls[idx] = record
+    } else if (event.type === 'citation.add') {
+      if (!msg.citations.some(c => c.id === event.citation.id)) {
+        msg.citations.push(event.citation)
+      }
+    } else if (event.type === 'approval.update') {
+      const idx = msg.approvals.findIndex(a => a.id === event.approval.id)
+      if (idx === -1) msg.approvals.push(event.approval)
+      else msg.approvals[idx] = event.approval
+    }
+  }
+
+  return changed ? { ...state, seenEvents, sessions } : state
 }

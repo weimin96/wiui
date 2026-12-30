@@ -548,6 +548,7 @@ function DemoContent({
                 <SplitPanel.Handle before="layers" after="stage" aria-label="调整工作台分栏" />
                 <SplitPanel.Pane id="stage" label="主画布" defaultSize={66} minSize={40}>
                   <div
+                    className="demo-dock-layout"
                     style={{
                       display: 'flex',
                       flexDirection:
@@ -601,6 +602,7 @@ function DemoContent({
                       <aside
                         aria-label="已停靠属性面板"
                         data-docked-side={dockedSide}
+                        className="demo-dock-aside"
                         style={{
                           flex: dockedSide === 'bottom' ? '0 0 auto' : '0 0 220px',
                           border: '1px solid var(--wii-border)',
@@ -666,7 +668,7 @@ function DemoContent({
                 value={prompt}
                 onChange={setPrompt}
                 onSend={handleSendPrompt}
-                placeholder="输入指令并按回车发送（支持中文输入法组合态保护）..."
+                placeholder="输入消息..."
               />
             </>
           )}

@@ -285,21 +285,41 @@ function ToastProvider({
     [isVisibleItem],
   )
 
+  const recordDismissed = useCallback((key: string) => {
+    dismissedRef.current.add(key)
+    // Bound dismissed set to prevent unbounded growth in long-running workbenches
+    if (dismissedRef.current.size > 200) {
+      const first = dismissedRef.current.values().next().value
+      if (first !== undefined) dismissedRef.current.delete(first)
+    }
+  }, [])
+
   const dismiss = useCallback(
     (idOrTaskId: string) => {
-      dismissedRef.current.add(idOrTaskId)
+      recordDismissed(idOrTaskId)
+      let removedId: string | null = null
       commitItems(prev => {
         const target = prev.find(t => t.id === idOrTaskId || t.taskId === idOrTaskId)
         if (target) {
-          dismissedRef.current.add(target.id)
-          if (target.taskId) dismissedRef.current.add(target.taskId)
+          removedId = target.id
+          recordDismissed(target.id)
+          if (target.taskId) recordDismissed(target.taskId)
           clearTimer(target.id)
           pauseReasonsRef.current.delete(target.id)
         }
         return prev.filter(t => t.id !== idOrTaskId && t.taskId !== idOrTaskId)
       })
+      if (removedId) {
+        const idToClean = removedId
+        setHeights(prev => {
+          if (!(idToClean in prev)) return prev
+          const next = { ...prev }
+          delete next[idToClean]
+          return next
+        })
+      }
     },
-    [clearTimer, commitItems],
+    [clearTimer, commitItems, recordDismissed],
   )
 
   const scheduleTimer = useCallback(
@@ -501,13 +521,14 @@ function ToastProvider({
 
   const dismissAll = useCallback(() => {
     for (const item of itemsRef.current) {
-      dismissedRef.current.add(item.id)
-      if (item.taskId) dismissedRef.current.add(item.taskId)
+      recordDismissed(item.id)
+      if (item.taskId) recordDismissed(item.taskId)
       clearTimer(item.id)
       pauseReasonsRef.current.delete(item.id)
     }
     commitItems(() => [])
-  }, [clearTimer, commitItems])
+    setHeights({})
+  }, [clearTimer, commitItems, recordDismissed])
 
   const controller = useMemo<ToastController>(
     () => ({ show, update, dismiss, dismissAll }),

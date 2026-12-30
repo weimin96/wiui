@@ -224,6 +224,7 @@ export function TreeSelect({
   const rootRef = useRef<HTMLDivElement | null>(null)
   const triggerRef = useRef<HTMLButtonElement | null>(null)
   const panelRef = useRef<HTMLDivElement | null>(null)
+  const searchInputRef = useRef<HTMLInputElement | null>(null)
   const listRef = useRef<HTMLUListElement | null>(null)
   const composingRef = useRef(false)
   const [layerIndex, setLayerIndex] = useState(0)
@@ -276,7 +277,10 @@ export function TreeSelect({
       )
     }
 
-    const raf = requestAnimationFrame(update)
+    const raf = requestAnimationFrame(() => {
+      update()
+      searchInputRef.current?.focus()
+    })
     window.addEventListener('scroll', update, true)
     window.addEventListener('resize', update)
 
@@ -383,7 +387,12 @@ export function TreeSelect({
             }}
           >
             <input
+              ref={searchInputRef}
               type="search"
+              role="combobox"
+              aria-expanded={open}
+              aria-controls={listboxId}
+              aria-activedescendant={open && activeItem ? `${listboxId}-${activeItem.id}` : undefined}
               aria-label={`筛选 ${ariaLabel}`}
               placeholder="筛选节点..."
               value={query}
