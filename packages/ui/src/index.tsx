@@ -184,3 +184,19 @@ export {
   type BulkActionDef,
   type BulkActionOutcome,
 } from './components/bulk-actions.js'
+
+export {
+  createAIStore,
+  reduceAIEvent,
+  reduceAIEvents,
+  type AIEvent,
+  type AIRole,
+  type AIToolStatus,
+  type AICitation,
+  type AIToolCallRecord,
+  type AIApprovalRecord,
+  type AIMessage,
+  type AIConnectionStatus,
+  type AISessionState,
+  type AIStoreState,
+} from './components/ai-protocol.js'
