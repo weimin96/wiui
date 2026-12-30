@@ -63,25 +63,25 @@
       "name": "Drawer",
       "phase": "P1",
       "family": "ui",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "Popover",
       "phase": "P1",
       "family": "ui",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "DropdownMenu",
       "phase": "P1",
       "family": "ui",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "Tabs",
       "phase": "P1",
       "family": "ui",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "SplitPanel",

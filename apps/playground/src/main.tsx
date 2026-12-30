@@ -1,7 +1,7 @@
 import { StrictMode, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Layers, Moon, Sun, Monitor, FileText, SlidersHorizontal, X, RotateCcw, MoreVertical } from 'lucide-react'
-import { AlertDialog, Button, Card, Dialog, IconButton, Input, OverflowTooltip, Toast, Tooltip, UIProvider, UIPortal, useToast } from '@wii/ui'
+import { AlertDialog, Button, Card, Dialog, Drawer, DropdownMenu, IconButton, Input, OverflowTooltip, Popover, Tabs, Toast, Tooltip, UIProvider, UIPortal, useToast } from '@wii/ui'
 import '@wii/ui/styles.css'
 import './style.css'
 
@@ -341,6 +341,75 @@ function DialogLab() {
   )
 }
 
+function OverlaysTabsLab() {
+  const [menuResult, setMenuResult] = useState('无')
+
+  return (
+    <section aria-label="P1.5 浮层与标签页" className="sample" style={{ marginTop: '24px' }}>
+      <h2>Drawer、Popover、DropdownMenu 与 Tabs</h2>
+      <div className="flex gap-2 flex-wrap">
+        <Drawer.Root side="right">
+          <Drawer.Trigger>
+            <Button variant="outline">打开抽屉</Button>
+          </Drawer.Trigger>
+          <Drawer.Content>
+            <Drawer.Header>
+              <Drawer.Title>侧边抽屉</Drawer.Title>
+              <Drawer.Close>
+                <IconButton aria-label="关闭抽屉">
+                  <X aria-hidden="true" />
+                </IconButton>
+              </Drawer.Close>
+            </Drawer.Header>
+            <Drawer.Body>抽屉内容可独立滚动。</Drawer.Body>
+            <Drawer.Footer>
+              <Drawer.Close>
+                <Button>完成</Button>
+              </Drawer.Close>
+            </Drawer.Footer>
+          </Drawer.Content>
+        </Drawer.Root>
+
+        <Popover.Root>
+          <Popover.Trigger>
+            <Button variant="outline">打开气泡</Button>
+          </Popover.Trigger>
+          <Popover.Content>
+            <p style={{ margin: '0 0 8px' }}>气泡内可放置交互控件。</p>
+            <Popover.Close>
+              <Button size="sm" variant="primary">
+                知道了
+              </Button>
+            </Popover.Close>
+          </Popover.Content>
+        </Popover.Root>
+
+        <DropdownMenu.Root>
+          <DropdownMenu.Trigger>
+            <Button variant="outline">更多菜单</Button>
+          </DropdownMenu.Trigger>
+          <DropdownMenu.Content>
+            <DropdownMenu.Item onSelect={() => setMenuResult('已复制')}>复制路径</DropdownMenu.Item>
+            <DropdownMenu.Item onSelect={() => setMenuResult('已归档')}>归档条目</DropdownMenu.Item>
+          </DropdownMenu.Content>
+        </DropdownMenu.Root>
+      </div>
+      <p data-testid="p1-5-menu">菜单操作：{menuResult}</p>
+
+      <Tabs.Root defaultValue="spec">
+        <Tabs.List aria-label="工作区标签">
+          <Tabs.Trigger value="spec">规格</Tabs.Trigger>
+          <Tabs.Trigger value="history">历史</Tabs.Trigger>
+          <Tabs.Trigger value="access">权限</Tabs.Trigger>
+        </Tabs.List>
+        <Tabs.Content value="spec">规格详情视图</Tabs.Content>
+        <Tabs.Content value="history">变更历史视图</Tabs.Content>
+        <Tabs.Content value="access">访问权限视图</Tabs.Content>
+      </Tabs.Root>
+    </section>
+  )
+}
+
 function App() {
   const [reduced, setReduced] = useState(false)
   return <UIProvider theme="light" motion={reduced ? 'reduced' : 'system'}>
@@ -360,6 +429,7 @@ function App() {
         <TooltipCardLab />
         <ToastLab />
         <DialogLab />
+        <OverlaysTabsLab />
       </main>
     </Toast.Provider>
   </UIProvider>

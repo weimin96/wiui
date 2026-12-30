@@ -69,3 +69,28 @@ export {
   AlertDialog,
   type AlertDialogRootProps,
 } from './components/alert-dialog.js'
+
+export {
+  Drawer,
+  type DrawerRootProps,
+  type DrawerSide,
+} from './components/drawer.js'
+
+export {
+  Popover,
+  type PopoverRootProps,
+  type PopoverContentProps,
+} from './components/popover.js'
+
+export {
+  DropdownMenu,
+  type DropdownMenuRootProps,
+  type DropdownMenuItemProps,
+} from './components/dropdown-menu.js'
+
+export {
+  Tabs,
+  type TabsRootProps,
+  type TabsTriggerProps,
+  type TabsContentProps,
+} from './components/tabs.js'
