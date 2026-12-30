@@ -9,8 +9,8 @@
 ## P0 工程与设计基线（约 1–2 周）
 
 - [x] P0.0 建立私有工作区、协作入口、机器目录和文档校验。
-- [ ] P0.1 在 packages/tokens 定义语义 CSS 变量，packages/ui 暴露样式入口。创建 apps/playground，选择 React 19、TS strict、Vite、Tailwind v4 兼容组合，记录实测版本与锁文件。先用原生控件展示主题，不发布临时 Button。
-- [ ] P0.2 做亮暗、系统跟随、三档密度、局部覆盖、Portal 继承和减少动效样例。验证两个并排区域切换互不污染，刷新无错误主题闪现。
+- [x] P0.1 在 packages/tokens 定义语义 CSS 变量，packages/ui 暴露样式入口。创建 apps/playground，选择 React 19、TS strict、Vite、Tailwind v4 兼容组合，记录实测版本与锁文件。先用原生控件展示主题，不发布临时 Button。
+- [x] P0.2 做亮暗、系统跟随、三档密度、局部覆盖、Portal 继承和减少动效样例。验证两个并排区域切换互不污染，刷新无错误主题闪现。
 - [ ] P0.3 建立类型、lint、Vitest、Storybook、浏览器与构建检查。以一个故意溢出的样例确认测试能失败，修复后再纳入 CI。文档检查继续独立运行。
 - [ ] P0.4 在空白 Vite 消费端安装本地打包产物。验证无需源码别名、无需扫描库源码、无重复 React、无全局 reset。记录首包基线。
 

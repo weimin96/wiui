@@ -1,0 +1,5 @@
+@import "@wii/tokens/theme.css";
+[data-wii] {
+  color: var(--wii-text);
+  font-size: var(--wii-font);
+}

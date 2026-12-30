@@ -1,0 +1,24 @@
+{
+  "name": "@wii/playground",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@wii/ui": "workspace:*",
+    "react": "^19",
+    "react-dom": "^19",
+    "lucide-react": "^0.560.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^5",
+    "vite": "^7",
+    "@tailwindcss/vite": "^4",
+    "tailwindcss": "^4"
+  }
+}

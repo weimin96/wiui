@@ -2,11 +2,27 @@
 
 供多个 React 产品共享的界面组件与交互规范。优先解决高密度工作台、异步反馈、浮层与可调整布局。项目名和 @wii 包作用域暂定。
 
-当前处于设计阶段。已有 pnpm 工作区、规范和目录检查，尚无可安装组件或演示服务。使用 Node 24 执行 `node scripts/check-docs.mjs`，也可运行 `pnpm check:docs`，无需安装第三方依赖。
+## 本地运行
+
+使用 Node 24 和 pnpm 11.22.0，在仓库根目录执行以下命令。
+
+```sh
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+打开终端显示的本地地址。左右两个预览区独立切换浅色、深色、系统和密度。输入筛选词可测试空结果与恢复。点击“查看参数”验证跨 DOM 挂载的原生弹窗。刷新回到初始对照状态。
+
+- `pnpm check` 依次检查目录、生成 UI 声明与 ESM、检查预览类型并生产构建。
+- `pnpm check:docs` 只验证文档和索引，也可直接运行 `node scripts/check-docs.mjs`。
+- packages/tokens 提供主题变量，packages/ui 提供 UIProvider、UIPortal 及 @wii/ui/styles.css。开发服务经 wii-source 条件加载工作区源码，生产构建使用 dist。Portal 传递主题、密度和动效选项，自定义宿主 CSS 变量需另行设置。
+- apps/playground 使用原生控件和合成文件名。当前包均为私有，目录里的业务组件尚未实现。
+
+本轮基线为 React 与 React DOM 19.3.1、TypeScript 5.9.3、Vite 7.3.8、Tailwind CSS 4.3.5。主题依赖浏览器支持 light-dark()。实际版本以锁文件为准。
 
 ## 从哪里开始
 
-1. 开发者从 [计划](PLAN.md) 的 P0.1 开始。AI 先读 [协作约定](AGENTS.md) 和 [检索入口](llms.txt)。
+1. 开发者从 [计划](PLAN.md) 的 P0.3 开始。AI 先读 [协作约定](AGENTS.md) 和 [检索入口](llms.txt)。
 2. 选择组件时查 [组件地图](COMPONENTS.md) 和 [机器目录](COMPONENTS.json)。查看 [首批交互规格](docs/pilots.md) 后再拟定 API。
 3. 设计评审使用 [视觉](DESIGN.md)、[密度](docs/density.md)、[交互](INTERACTION.md)、[动效](MOTION.md)、[无障碍](docs/accessibility.md) 和 [拖拽与吸附](docs/spatial.md)。
 4. 工程实现遵循 [架构](docs/architecture.md)、[编码及 API](docs/component-api.md) 与 [贡献流程](CONTRIBUTING.md)。

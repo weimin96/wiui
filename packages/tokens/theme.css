@@ -1,0 +1,44 @@
+[data-wii] {
+  --wii-canvas: light-dark(#f7f8fa, #101114);
+  --wii-surface: light-dark(#fff, #191b20);
+  --wii-text: light-dark(#18181b, #f4f4f5);
+  --wii-muted: light-dark(#52525b, #b4b4be);
+  --wii-border: light-dark(#e4e4e7, #373941);
+  --wii-control-border: light-dark(#71717a, #92929d);
+  --wii-primary: light-dark(#1d4ed8, #93c5fd);
+  --wii-on-primary: light-dark(#fff, #101114);
+  --wii-danger: light-dark(#b91c1c, #fca5a5);
+  --wii-success: light-dark(#166534, #86efac);
+  --wii-warning: light-dark(#854d0e, #fde68a);
+  --wii-radius: 6px;
+  --wii-duration: 180ms;
+}
+[data-wii-theme="light"] { color-scheme: light }
+[data-wii-theme="dark"] { color-scheme: dark }
+[data-wii-theme="system"] { color-scheme: light dark }
+
+[data-wii-density="default"] {
+  --wii-control: 2rem;
+  --wii-row: 2.5rem;
+  --wii-font: .875rem;
+  --wii-icon: 1rem;
+  --wii-gap: 1rem;
+}
+[data-wii-density="compact"] {
+  --wii-control: 1.75rem;
+  --wii-row: 2rem;
+  --wii-font: .8125rem;
+  --wii-icon: .875rem;
+  --wii-gap: .75rem;
+}
+[data-wii-density="comfortable"] {
+  --wii-control: 2.5rem;
+  --wii-row: 3rem;
+  --wii-font: .9375rem;
+  --wii-icon: 1.125rem;
+  --wii-gap: 1.5rem;
+}
+[data-wii-motion="reduced"] { --wii-duration: 0ms }
+@media (prefers-reduced-motion: reduce) {
+  [data-wii] { --wii-duration: 0ms }
+}
