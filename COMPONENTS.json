@@ -245,7 +245,7 @@
       "name": "Slider",
       "phase": "P3",
       "family": "ui",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "DatePicker",
@@ -269,7 +269,7 @@
       "name": "Combobox",
       "phase": "P3",
       "family": "ui",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "TreeSelect",

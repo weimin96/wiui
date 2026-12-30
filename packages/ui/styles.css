@@ -2,6 +2,7 @@
 @import "./styles/form-controls.css";
 @import "./styles/feedback-display.css";
 @import "./styles/layout-actions.css";
+@import "./styles/workbench.css";
 
 [data-wii] {
   color: var(--wii-text);

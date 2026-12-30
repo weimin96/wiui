@@ -304,3 +304,14 @@ export {
   type SeparatorProps,
   type ScrollAreaProps,
 } from './components/layout.js'
+
+export {
+  Combobox,
+  type ComboboxProps,
+  type ComboboxOption,
+} from './components/combobox.js'
+
+export {
+  Slider,
+  type SliderProps,
+} from './components/slider.js'

@@ -1,0 +1,39 @@
+/* ---------- Combobox, Slider, Inspector, StatusBar, Workspace & AdaptiveToolbar ---------- */
+.wii-combobox {
+  position: relative;
+  min-width: 0;
+  width: 100%;
+}
+
+.wii-slider {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.wii-slider-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.8125rem;
+}
+
+.wii-slider-value {
+  font-variant-numeric: tabular-nums;
+  color: var(--wii-muted, #52525b);
+}
+
+.wii-slider-input {
+  width: 100%;
+  min-height: max(24px, var(--wii-touch-target, 0px));
+  margin: 0;
+  accent-color: var(--wii-primary, #1d4ed8);
+  cursor: pointer;
+}
+
+@media (pointer: coarse) {
+  .wii-slider-input {
+    --wii-touch-target: 44px;
+  }
+}
