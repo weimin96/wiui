@@ -279,3 +279,240 @@
 .wii-tree-select-option[aria-selected="true"] {
   background: color-mix(in srgb, var(--wii-primary, #1d4ed8) 12%, transparent);
 }
+
+/* ---------- R9 Data & Developer Tools ---------- */
+.wii-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--wii-border, #e4e4e7);
+  border-radius: 8px;
+}
+
+.wii-simple-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.wii-simple-table th,
+.wii-simple-table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--wii-border, #e4e4e7);
+  text-align: left;
+}
+
+.wii-simple-table th {
+  background: var(--wii-canvas, #f7f8fa);
+  font-weight: 600;
+}
+
+.wii-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.wii-timeline-item {
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+
+.wii-timeline-dot {
+  width: 10px;
+  height: 10px;
+  margin-top: 5px;
+  border-radius: 9999px;
+  background: var(--wii-border, #a1a1aa);
+}
+
+.wii-timeline-item[data-tone="primary"] .wii-timeline-dot { background: var(--wii-primary, #1d4ed8); }
+.wii-timeline-item[data-tone="success"] .wii-timeline-dot { background: var(--wii-success, #15803d); }
+.wii-timeline-item[data-tone="warning"] .wii-timeline-dot { background: var(--wii-warning, #b45309); }
+.wii-timeline-item[data-tone="danger"] .wii-timeline-dot { background: var(--wii-danger, #b91c1c); }
+
+.wii-timeline-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.wii-timeline-time {
+  font-size: 0.75rem;
+  color: var(--wii-muted, #52525b);
+}
+
+.wii-timeline-desc {
+  margin: 4px 0 0;
+  font-size: 0.8125rem;
+  color: var(--wii-muted, #52525b);
+}
+
+.wii-log-viewer {
+  display: grid;
+  gap: 8px;
+  border: 1px solid var(--wii-border, #e4e4e7);
+  border-radius: 8px;
+  padding: 8px;
+  background: var(--wii-surface, #fff);
+}
+
+.wii-log-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.wii-log-levels {
+  display: flex;
+  gap: 4px;
+}
+
+.wii-log-list {
+  overflow-y: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.75rem;
+  background: var(--wii-canvas, #f7f8fa);
+  border-radius: 6px;
+  padding: 8px;
+  display: grid;
+  gap: 4px;
+}
+
+.wii-log-line {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  word-break: break-word;
+}
+
+.wii-log-line[data-level="warn"] .wii-log-badge { color: var(--wii-warning, #b45309); }
+.wii-log-line[data-level="error"] .wii-log-badge { color: var(--wii-danger, #b91c1c); }
+
+.wii-log-ts,
+.wii-log-source,
+.wii-log-empty {
+  color: var(--wii-muted, #52525b);
+}
+
+.wii-file-picker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.wii-file-picker-summary {
+  font-size: 0.8125rem;
+  color: var(--wii-muted, #52525b);
+}
+
+.wii-file-preview {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--wii-border, #e4e4e7);
+  border-radius: 8px;
+  background: var(--wii-surface, #fff);
+}
+
+.wii-file-preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.wii-file-preview-meta {
+  font-size: 0.75rem;
+  color: var(--wii-muted, #52525b);
+}
+
+.wii-file-preview-img {
+  max-width: 100%;
+  border-radius: 6px;
+}
+
+.wii-file-preview-code {
+  margin: 0;
+  padding: 10px;
+  border-radius: 6px;
+  background: var(--wii-canvas, #f7f8fa);
+  font-size: 0.75rem;
+  overflow-x: auto;
+}
+
+.wii-transfer-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+}
+
+.wii-transfer-pane {
+  border: 1px solid var(--wii-border, #e4e4e7);
+  border-radius: 8px;
+  background: var(--wii-surface, #fff);
+  overflow: hidden;
+}
+
+.wii-transfer-title {
+  padding: 8px 10px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  background: var(--wii-canvas, #f7f8fa);
+  border-bottom: 1px solid var(--wii-border, #e4e4e7);
+}
+
+.wii-transfer-items {
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  max-height: 180px;
+  overflow-y: auto;
+  display: grid;
+  gap: 4px;
+}
+
+.wii-transfer-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+.wii-transfer-controls {
+  display: grid;
+  gap: 6px;
+}
+
+.wii-filter-bar {
+  display: grid;
+  gap: 8px;
+}
+
+.wii-filter-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.wii-filter-search {
+  flex: 1;
+  min-width: 180px;
+}
+
+.wii-filter-chips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}

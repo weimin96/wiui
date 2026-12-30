@@ -365,7 +365,7 @@
       "name": "Table",
       "phase": "P3",
       "family": "data",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "DataTable",
@@ -389,13 +389,13 @@
       "name": "Timeline",
       "phase": "P3",
       "family": "data",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "LogViewer",
       "phase": "P3",
       "family": "data",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "FileTree",
@@ -407,7 +407,7 @@
       "name": "FilePicker",
       "phase": "P3",
       "family": "data",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "FileUpload",
@@ -419,13 +419,13 @@
       "name": "FilePreview",
       "phase": "P3",
       "family": "data",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "TransferList",
       "phase": "P3",
       "family": "data",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "Form",
@@ -437,7 +437,7 @@
       "name": "FilterBar",
       "phase": "P3",
       "family": "data",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "BulkActions",
