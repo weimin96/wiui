@@ -189,6 +189,14 @@ function DialogContent({
       const container = contentRef.current
       if (!container) return
       registerModalIsolation(overlayId, container)
+      // Do not steal focus if the user or autoFocus already focused an element inside the dialog
+      if (
+        document.activeElement &&
+        container.contains(document.activeElement) &&
+        document.activeElement !== container
+      ) {
+        return
+      }
       const target =
         initialFocusRef?.current ??
         (role === 'alertdialog' ? cancelRef.current : null) ??

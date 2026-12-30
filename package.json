@@ -9,7 +9,9 @@
     "lint": "eslint .",
     "build:ui": "pnpm --filter @wii/interaction build && pnpm --filter @wii/ui build",
     "dev": "pnpm build:ui && pnpm --filter @wii/playground dev",
-    "typecheck": "pnpm build:ui && tsc -p apps/playground --noEmit && tsc -p tsconfig.tools.json --noEmit",
+    "dev:demo": "pnpm build:ui && pnpm --filter @wii/demo dev",
+    "build:demo": "pnpm build:ui && tsc -p demo --noEmit && pnpm --filter @wii/demo build",
+    "typecheck": "pnpm build:ui && tsc -p apps/playground --noEmit && tsc -p demo --noEmit && tsc -p tsconfig.tools.json --noEmit",
     "test": "vitest run",
     "storybook": "pnpm build:ui && storybook dev -p 6006",
     "build:storybook": "pnpm build:ui && storybook build",
@@ -20,7 +22,7 @@
     "check:catalog": "node scripts/check-catalog-exports.mjs",
     "changeset": "changeset",
     "version-packages": "changeset version",
-    "build": "pnpm typecheck && pnpm --filter @wii/playground build",
+    "build": "pnpm typecheck && pnpm --filter @wii/playground build && pnpm --filter @wii/demo build",
     "check": "pnpm check:docs && pnpm lint && pnpm build && pnpm check:catalog && pnpm check:registry && pnpm test && pnpm build:storybook && pnpm test:e2e && pnpm check:consumer && pnpm check:release"
   },
   "devDependencies": {

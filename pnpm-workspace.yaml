@@ -1,5 +1,6 @@
 packages:
   - 'apps/*'
   - 'packages/*'
+  - 'demo'
 allowBuilds:
   esbuild: true
