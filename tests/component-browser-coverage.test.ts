@@ -11,6 +11,7 @@ import { effectsDemos } from '../apps/playground/src/browser/demos-effects.js'
 import { collectDemos } from '../apps/playground/src/browser/demos-collect.js'
 import { detailDemos } from '../apps/playground/src/browser/demos-detail.js'
 import { reactbitsDemos } from '../apps/playground/src/browser/demos-reactbits.js'
+import { mediaAiDemos } from '../apps/playground/src/browser/demos-media-ai.js'
 import type { DemoRegistry } from '../apps/playground/src/browser/types.js'
 import { demoGroupByComponent } from '../apps/playground/src/browser/demo-loader.js'
 
@@ -25,6 +26,7 @@ const allDemos: DemoRegistry = {
   ...collectDemos,
   ...detailDemos,
   ...reactbitsDemos,
+  ...mediaAiDemos,
   ...featuredDemos,
 }
 

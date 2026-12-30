@@ -868,6 +868,41 @@
       "phase": "P5",
       "family": "form",
       "status": "preview"
+    },
+    {
+      "name": "PromptComposer",
+      "zhName": "AI 输入框",
+      "phase": "P5",
+      "family": "ai",
+      "status": "preview"
+    },
+    {
+      "name": "ChatTurn",
+      "zhName": "AI 对话轮次",
+      "phase": "P5",
+      "family": "ai",
+      "status": "preview"
+    },
+    {
+      "name": "SidebarNav",
+      "zhName": "应用侧边栏",
+      "phase": "P5",
+      "family": "navigation",
+      "status": "preview"
+    },
+    {
+      "name": "ImageGallery",
+      "zhName": "图片画廊",
+      "phase": "P5",
+      "family": "data",
+      "status": "preview"
+    },
+    {
+      "name": "AudioPlayer",
+      "zhName": "音频播放器",
+      "phase": "P5",
+      "family": "data",
+      "status": "preview"
     }
   ]
 }

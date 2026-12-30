@@ -18,6 +18,7 @@ React 组件系统的本地设计仓库。先查状态再引用。planned 仅代
 - [微交互借鉴：Detail](docs/detail-design.md)
 - [动效与交互借鉴：React Bits](docs/reactbits.md)
 - [视觉语言对比与 Soft Mint 刷新](docs/visual-language.md)
+- [AI 工作台与媒体组件](docs/ai-media-components.md)
 - [组件浏览站与工程验证区](docs/playground.md)
 - [验证](docs/quality.md)
 

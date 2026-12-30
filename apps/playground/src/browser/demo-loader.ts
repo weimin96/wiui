@@ -4,6 +4,7 @@ type DemoGroup =
   | 'collect'
   | 'detail'
   | 'reactbits'
+  | 'mediaai'
   | 'effects'
   | 'uiControls'
   | 'uiDisplay'
@@ -21,6 +22,7 @@ const GROUP_MEMBERS: Array<[DemoGroup, string[]]> = [
     ['WorkspaceTabs', 'DynamicIsland', 'OTPInput', 'InlineEdit', 'SetupChecklist', 'ProgressRing'],
   ],
   ['detail', ['RevealValue', 'ShortcutHints', 'ScrollMinimap']],
+  ['mediaai', ['PromptComposer', 'ChatTurn', 'SidebarNav', 'ImageGallery', 'AudioPlayer']],
   [
     'reactbits',
     ['ClickSpark', 'GlareHover', 'TiltCard', 'ScrollReveal', 'LogoLoop', 'Stepper', 'MagnifyDock', 'HoldButton'],
@@ -146,6 +148,7 @@ const loaders: Record<DemoGroup, () => Promise<DemoRegistry>> = {
   collect: () => import('./demos-collect.js').then(module => module.collectDemos),
   detail: () => import('./demos-detail.js').then(module => module.detailDemos),
   reactbits: () => import('./demos-reactbits.js').then(module => module.reactbitsDemos),
+  mediaai: () => import('./demos-media-ai.js').then(module => module.mediaAiDemos),
   effects: () => import('./demos-effects.js').then(module => module.effectsDemos),
   uiControls: () => import('./demos-ui-controls.js').then(module => module.uiControlsDemos),
   uiDisplay: () => import('./demos-ui-display.js').then(module => module.uiDisplayDemos),

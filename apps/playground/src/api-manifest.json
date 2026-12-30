@@ -1,6 +1,6 @@
 {
   "generatedFrom": "packages/ui/dist/index.d.ts",
-  "count": 122,
+  "count": 127,
   "components": [
     {
       "name": "Button",
@@ -4719,6 +4719,391 @@
         {
           "name": "holdDurationMs",
           "type": "number",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "PromptComposer",
+      "family": "ai",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { PromptComposer } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "PromptComposerProps",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "onChange",
+          "type": "(value: string) => void",
+          "required": false
+        },
+        {
+          "name": "onSubmit",
+          "type": "(value: string) => void",
+          "required": false
+        },
+        {
+          "name": "onStop",
+          "type": "() => void",
+          "required": false
+        },
+        {
+          "name": "streaming",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "maxLength",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "maxHeight",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "tools",
+          "type": "PromptTool[]",
+          "required": false
+        },
+        {
+          "name": "onToolToggle",
+          "type": "(id: string) => void",
+          "required": false
+        },
+        {
+          "name": "models",
+          "type": "PromptModel[]",
+          "required": false
+        },
+        {
+          "name": "modelId",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "onModelChange",
+          "type": "(id: string) => void",
+          "required": false
+        },
+        {
+          "name": "attachments",
+          "type": "PromptAttachment[]",
+          "required": false
+        },
+        {
+          "name": "onAttach",
+          "type": "() => void",
+          "required": false
+        },
+        {
+          "name": "voiceActive",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "onVoiceToggle",
+          "type": "() => void",
+          "required": false
+        },
+        {
+          "name": "footer",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "ChatTurn",
+      "family": "ai",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { ChatTurn } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "ChatTurnProps",
+      "props": [
+        {
+          "name": "role",
+          "type": "ChatTurnRole",
+          "required": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "meta",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "avatar",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "status",
+          "type": "ChatTurnStatus",
+          "required": false
+        },
+        {
+          "name": "errorMessage",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true
+        },
+        {
+          "name": "attachments",
+          "type": "ChatTurnAttachment[]",
+          "required": false
+        },
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "onCopy",
+          "type": "() => void",
+          "required": false
+        },
+        {
+          "name": "onRetry",
+          "type": "() => void",
+          "required": false
+        },
+        {
+          "name": "onFeedback",
+          "type": "(value: ChatTurnFeedback) => void",
+          "required": false
+        },
+        {
+          "name": "onSpeak",
+          "type": "() => void",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "SidebarNav",
+      "family": "navigation",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { SidebarNav } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "SidebarNavProps",
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "brandIcon",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "action",
+          "type": "SidebarNavAction",
+          "required": false
+        },
+        {
+          "name": "groups",
+          "type": "SidebarNavGroup[]",
+          "required": true
+        },
+        {
+          "name": "footer",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "collapsed",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "defaultCollapsed",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "onCollapsedChange",
+          "type": "(collapsed: boolean) => void",
+          "required": false
+        },
+        {
+          "name": "collapsible",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "ImageGallery",
+      "family": "data",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { ImageGallery } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "ImageGalleryProps",
+      "props": [
+        {
+          "name": "items",
+          "type": "ImageGalleryItem[]",
+          "required": true
+        },
+        {
+          "name": "columns",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "gap",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "AudioPlayer",
+      "family": "data",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { AudioPlayer } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "AudioPlayerProps",
+      "props": [
+        {
+          "name": "src",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "subtitle",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "peaks",
+          "type": "number[]",
+          "required": false
+        },
+        {
+          "name": "duration",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "artwork",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "initialRate",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "rates",
+          "type": "number[]",
+          "required": false
+        },
+        {
+          "name": "onPlay",
+          "type": "() => void",
+          "required": false
+        },
+        {
+          "name": "onPause",
+          "type": "() => void",
+          "required": false
+        },
+        {
+          "name": "onEnded",
+          "type": "() => void",
+          "required": false
+        },
+        {
+          "name": "onTimeUpdate",
+          "type": "(currentTime: number) => void",
+          "required": false
+        },
+        {
+          "name": "onError",
+          "type": "(message: string) => void",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
           "required": false
         }
       ]

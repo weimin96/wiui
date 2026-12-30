@@ -24,11 +24,12 @@
 |P3|workspace|BulkActions|
 |P4|ai|ChatComposer、ChatMessage、StreamingText、ReasoningPanel、ToolCall、ToolResult、AgentTimeline、TaskProgress、Citation、SourcePreview、FileAttachment、TokenUsage、ApprovalCard、CodeBlock、ArtifactPanel、ConversationList|
 |P5|form|OTPInput、InlineEdit、HoldButton|
-|P5|navigation|WorkspaceTabs、ScrollMinimap、Stepper、MagnifyDock|
+|P5|navigation|WorkspaceTabs、ScrollMinimap、Stepper、MagnifyDock、SidebarNav|
 |P5|feedback|TaskNotifications、DynamicIsland、SetupChecklist、ProgressRing|
 |P5|overlay|FloatingInspector|
-|P5|data|RevealValue|
+|P5|data|RevealValue、ImageGallery、AudioPlayer|
 |P5|workspace|MagneticWorkspace、AdaptiveActionBar、AdaptivePanel|
+|P5|ai|PromptComposer、ChatTurn|
 |P5|motion|MorphCard、AnimatedNumber、Spotlight、TextEffect、GlassSurface、Magnetic、ShortcutHints、ClickSpark、GlareHover、TiltCard、ScrollReveal、LogoLoop|
 |P5|blocks|FileManager、ChatWorkspace、SettingsPage、Dashboard|
 
@@ -36,13 +37,13 @@
 
 - **基础组件（`general`）**：7 项。
 - **表单组件（`form`）**：20 项。
-- **导航组件（`navigation`）**：11 项。
+- **导航组件（`navigation`）**：12 项。
 - **反馈组件（`feedback`）**：11 项。
 - **浮层组件（`overlay`）**：10 项。
-- **数据展示（`data`）**：14 项。
+- **数据展示（`data`）**：16 项。
 - **布局与容器（`layout`）**：10 项。
 - **工作台组件（`workspace`）**：7 项。
-- **AI 交互（`ai`）**：16 项。
+- **AI 交互（`ai`）**：18 项。
 - **动效与交互（`motion`）**：12 项。
 - **页面模板（`blocks`）**：4 项。
 

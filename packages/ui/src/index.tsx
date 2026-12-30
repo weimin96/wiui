@@ -270,6 +270,42 @@ export {
 } from './components/hold-button.js'
 
 export {
+  PromptComposer,
+  type PromptComposerProps,
+  type PromptAttachment,
+  type PromptModel,
+  type PromptTool,
+} from './components/prompt-composer.js'
+
+export {
+  ChatTurn,
+  type ChatTurnProps,
+  type ChatTurnRole,
+  type ChatTurnStatus,
+  type ChatTurnFeedback,
+  type ChatTurnAttachment,
+} from './components/chat-turn.js'
+
+export {
+  SidebarNav,
+  type SidebarNavProps,
+  type SidebarNavItem,
+  type SidebarNavGroup,
+  type SidebarNavAction,
+} from './components/sidebar-nav.js'
+
+export {
+  ImageGallery,
+  type ImageGalleryProps,
+  type ImageGalleryItem,
+} from './components/image-gallery.js'
+
+export {
+  AudioPlayer,
+  type AudioPlayerProps,
+} from './components/audio-player.js'
+
+export {
   Sidebar,
   type SidebarRootProps,
   type SidebarItemProps,

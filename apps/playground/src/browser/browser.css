@@ -1775,3 +1775,113 @@
 .browser-code {
   background: color-mix(in srgb, var(--wii-surface-sunken) 48%, var(--wii-surface-raised));
 }
+
+/* ---------- AI/media component demos ---------- */
+.browser-media-stage {
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+  width: 100%;
+  max-width: 760px;
+  margin-inline: auto;
+}
+
+.browser-media-stage > .browser-demo-feedback {
+  max-width: 62ch;
+  text-align: center;
+}
+
+.browser-prompt-demo {
+  width: 100%;
+  max-width: 680px;
+  padding-top: 4px;
+}
+
+.browser-chat-turn-demo {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  max-width: 620px;
+  margin-inline: auto;
+}
+
+.browser-chat-turn-demo > .browser-demo-feedback {
+  justify-self: start;
+}
+
+.browser-sidebar-demo-stage {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.browser-sidebar-demo-stage .wii-sidebar-shell {
+  height: 460px;
+}
+
+.browser-sidebar-demo-stage > .browser-demo-feedback {
+  flex: 0 1 auto;
+  max-width: 62ch;
+}
+
+.browser-sidebar-user {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 4px;
+}
+
+.browser-sidebar-user-avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  background: var(--wii-primary-soft);
+  color: var(--wii-primary);
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+
+.browser-sidebar-user-meta {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 1px;
+  min-width: 0;
+}
+
+.browser-sidebar-user-meta strong {
+  overflow: hidden;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.browser-sidebar-user-meta span {
+  overflow: hidden;
+  color: var(--wii-muted);
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wii-sidebar-shell[data-collapsed] .browser-sidebar-user {
+  justify-content: center;
+  padding-inline: 0;
+}
+
+.wii-sidebar-shell[data-collapsed] .browser-sidebar-user-meta,
+.wii-sidebar-shell[data-collapsed] .browser-sidebar-user-settings {
+  display: none;
+}
+
+.browser-gallery-demo {
+  width: 100%;
+  max-width: 720px;
+  margin-inline: auto;
+}
