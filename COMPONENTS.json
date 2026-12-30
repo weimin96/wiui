@@ -377,13 +377,13 @@
       "name": "Tree",
       "phase": "P3",
       "family": "data",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "VirtualList",
       "phase": "P3",
       "family": "data",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "Timeline",
@@ -401,7 +401,7 @@
       "name": "FileTree",
       "phase": "P3",
       "family": "data",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "FilePicker",

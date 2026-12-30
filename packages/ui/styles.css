@@ -1196,3 +1196,72 @@
   display: inline-flex;
   gap: 6px;
 }
+
+/* ---------- VirtualList, Tree & FileTree ---------- */
+.wii-virtual-list,
+.wii-tree {
+  overflow-y: auto;
+  border: 1px solid var(--wii-border, #e4e4e7);
+  border-radius: 8px;
+  background: var(--wii-surface, #fff);
+  outline: none;
+}
+
+.wii-virtual-list:focus-visible,
+.wii-tree:focus-visible {
+  outline: 2px solid var(--wii-primary, #1d4ed8);
+  outline-offset: 2px;
+}
+
+.wii-virtual-item,
+.wii-tree-item {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-inline: 10px;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wii-virtual-item[data-active],
+.wii-tree-item[data-focused] {
+  background: var(--wii-canvas, #f7f8fa);
+}
+
+.wii-tree-item[data-selected] {
+  background: color-mix(in srgb, var(--wii-primary, #1d4ed8) 12%, transparent);
+  color: var(--wii-primary, #1d4ed8);
+  font-weight: 600;
+}
+
+.wii-tree-wrap {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.wii-tree-toggle {
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.wii-tree-leaf-spacer {
+  width: 20px;
+  flex-shrink: 0;
+}
+
+.wii-tree-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

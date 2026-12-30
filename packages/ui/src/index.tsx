@@ -151,3 +151,16 @@ export {
   type SelectionScope,
   type SelectionState,
 } from './components/data-table.js'
+
+export {
+  VirtualList,
+  type VirtualListProps,
+} from './components/virtual-list.js'
+
+export {
+  Tree,
+  FileTree,
+  type TreeNode,
+  type TreeProps,
+  type FileTreeProps,
+} from './components/tree.js'
