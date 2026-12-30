@@ -30,6 +30,7 @@ export type FloatingDockSide = 'left' | 'right' | 'bottom'
 
 export type FloatingWindowProps = {
   id: string
+  scope?: string
   title: string
   open?: boolean
   onOpenChange?: (open: boolean) => void
@@ -45,50 +46,82 @@ export type FloatingWindowProps = {
   children: ReactNode
 }
 
-// Multi-window z-order & peer-snap registry
-const windowOrder: string[] = []
-const windowListeners = new Set<() => void>()
-const windowRects = new Map<string, { boundsEl: HTMLElement | null; rect: Rect }>()
-
-function registerWindow(id: string) {
-  if (!windowOrder.includes(id)) {
-    windowOrder.push(id)
-    windowListeners.forEach(fn => fn())
-  }
+// Scoped multi-window z-order & peer-snap registry (isolates separate Workspaces cleanly)
+type WindowScopeState = {
+  order: string[]
+  rects: Map<string, Rect>
+  listeners: Set<() => void>
 }
 
-function unregisterWindow(id: string) {
-  windowRects.delete(id)
-  const idx = windowOrder.indexOf(id)
-  if (idx !== -1) {
-    windowOrder.splice(idx, 1)
-    windowListeners.forEach(fn => fn())
-  }
+const namedScopes = new Map<string, WindowScopeState>()
+const elementScopes = new WeakMap<HTMLElement, WindowScopeState>()
+
+function createScopeState(): WindowScopeState {
+  return { order: [], rects: new Map(), listeners: new Set() }
 }
 
-function getPeerRects(selfId: string, boundsEl: HTMLElement | null): Array<{ id: string; rect: Rect }> {
-  const peers: Array<{ id: string; rect: Rect }> = []
-  for (const [peerId, entry] of windowRects.entries()) {
-    if (peerId === selfId) continue
-    if (entry.boundsEl === boundsEl) {
-      peers.push({ id: peerId, rect: entry.rect })
+function getScopeState(scope: string | undefined, boundsEl: HTMLElement | null): WindowScopeState {
+  if (scope) {
+    let s = namedScopes.get(scope)
+    if (!s) {
+      s = createScopeState()
+      namedScopes.set(scope, s)
     }
+    return s
+  }
+  if (boundsEl) {
+    let s = elementScopes.get(boundsEl)
+    if (!s) {
+      s = createScopeState()
+      elementScopes.set(boundsEl, s)
+    }
+    return s
+  }
+  let fallback = namedScopes.get('__default__')
+  if (!fallback) {
+    fallback = createScopeState()
+    namedScopes.set('__default__', fallback)
+  }
+  return fallback
+}
+
+function registerWindow(scopeState: WindowScopeState, id: string) {
+  if (!scopeState.order.includes(id)) {
+    scopeState.order.push(id)
+    scopeState.listeners.forEach(fn => fn())
+  }
+}
+
+function unregisterWindow(scopeState: WindowScopeState, id: string) {
+  scopeState.rects.delete(id)
+  const idx = scopeState.order.indexOf(id)
+  if (idx !== -1) {
+    scopeState.order.splice(idx, 1)
+    scopeState.listeners.forEach(fn => fn())
+  }
+}
+
+function bringWindowToFront(scopeState: WindowScopeState, id: string) {
+  const idx = scopeState.order.indexOf(id)
+  if (idx !== -1 && idx === scopeState.order.length - 1) return
+  if (idx !== -1) scopeState.order.splice(idx, 1)
+  scopeState.order.push(id)
+  scopeState.listeners.forEach(fn => fn())
+}
+
+function getWindowStackRank(scopeState: WindowScopeState, id: string): { rank: number; isTop: boolean } {
+  const idx = scopeState.order.indexOf(id)
+  if (idx === -1) return { rank: 0, isTop: true }
+  return { rank: idx, isTop: idx === scopeState.order.length - 1 }
+}
+
+function getPeerRects(scopeState: WindowScopeState, selfId: string): Array<{ id: string; rect: Rect }> {
+  const peers: Array<{ id: string; rect: Rect }> = []
+  for (const [peerId, rect] of scopeState.rects.entries()) {
+    if (peerId === selfId) continue
+    peers.push({ id: peerId, rect })
   }
   return peers
-}
-
-function bringWindowToFront(id: string) {
-  const idx = windowOrder.indexOf(id)
-  if (idx !== -1 && idx === windowOrder.length - 1) return
-  if (idx !== -1) windowOrder.splice(idx, 1)
-  windowOrder.push(id)
-  windowListeners.forEach(fn => fn())
-}
-
-function getWindowStackRank(id: string): { rank: number; isTop: boolean } {
-  const idx = windowOrder.indexOf(id)
-  if (idx === -1) return { rank: 0, isTop: true }
-  return { rank: idx, isTop: idx === windowOrder.length - 1 }
 }
 
 function validateRect(raw: unknown): Rect | null {
@@ -134,6 +167,7 @@ type ActiveGesture = {
 
 export function FloatingWindow({
   id,
+  scope,
   title,
   open = true,
   onOpenChange,
@@ -169,26 +203,31 @@ export function FloatingWindow({
   const [guides, setGuides] = useState<SnapGuide[]>([])
   const [dockPreview, setDockPreview] = useState<FloatingDockSide | null>(null)
   const dockPreviewRef = useRef<FloatingDockSide | null>(null)
-  const [stackRank, setStackRank] = useState(() => getWindowStackRank(id))
+  const scopeStateRef = useRef<WindowScopeState | null>(null)
+  const [stackRank, setStackRank] = useState<{ rank: number; isTop: boolean }>({ rank: 0, isTop: true })
   const rectRef = useRef<Rect>(rect)
   useEffect(() => {
     rectRef.current = rect
     if (open) {
-      windowRects.set(id, { boundsEl: boundsRef?.current ?? null, rect })
+      const s = getScopeState(scope, boundsRef?.current ?? null)
+      scopeStateRef.current = s
+      s.rects.set(id, rect)
     }
-  }, [id, open, boundsRef, rect])
+  }, [id, scope, open, boundsRef, rect])
 
   useEffect(() => {
     if (!open) return
-    registerWindow(id)
-    const sync = () => setStackRank(getWindowStackRank(id))
+    const s = getScopeState(scope, boundsRef?.current ?? null)
+    scopeStateRef.current = s
+    registerWindow(s, id)
+    const sync = () => setStackRank(getWindowStackRank(s, id))
     sync()
-    windowListeners.add(sync)
+    s.listeners.add(sync)
     return () => {
-      windowListeners.delete(sync)
-      unregisterWindow(id)
+      s.listeners.delete(sync)
+      unregisterWindow(s, id)
     }
-  }, [id, open])
+  }, [id, scope, open, boundsRef])
 
   // Unified gesture lifecycle shared by move and all 8 resize handles
   const gestureRef = useRef<ActiveGesture | null>(null)
@@ -299,7 +338,8 @@ export function FloatingWindow({
         y: g.session.origin.y + dy,
       }
       const bounds = getBounds()
-      const peers = getPeerRects(id, boundsRef?.current ?? null)
+      const currentScope = scopeStateRef.current ?? getScopeState(scope, boundsRef?.current ?? null)
+      const peers = getPeerRects(currentScope, id)
       const candidates = [
         ...buildContainerSnapCandidates(bounds),
         ...buildElementSnapCandidates(peers),
@@ -424,8 +464,14 @@ export function FloatingWindow({
           height: `${rect.height}px`,
           zIndex: 20 + stackRank.rank,
         }}
-        onPointerDownCapture={() => bringWindowToFront(id)}
-        onFocusCapture={() => bringWindowToFront(id)}
+        onPointerDownCapture={() => {
+          const s = scopeStateRef.current ?? getScopeState(scope, boundsRef?.current ?? null)
+          bringWindowToFront(s, id)
+        }}
+        onFocusCapture={() => {
+          const s = scopeStateRef.current ?? getScopeState(scope, boundsRef?.current ?? null)
+          bringWindowToFront(s, id)
+        }}
       >
         <div
           className="wii-floating-header"

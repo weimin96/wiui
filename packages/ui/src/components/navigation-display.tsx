@@ -1,4 +1,5 @@
 import {
+  useEffect,
   useId,
   useRef,
   useState,
@@ -7,6 +8,7 @@ import {
   type ReactNode,
 } from 'react'
 import { cn } from './cn.js'
+import { isTopOverlay, popOverlay, pushOverlay } from './overlay-stack.js'
 
 /* ---------- Statistic ---------- */
 export type StatisticProps = ComponentPropsWithRef<'div'> & {
@@ -256,15 +258,43 @@ export function HoverCard({
 }: HoverCardProps) {
   const [open, setOpen] = useState(false)
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const wrapRef = useRef<HTMLSpanElement | null>(null)
   const cardId = useId()
+  const overlayId = useId()
 
   const schedule = (next: boolean, delay: number) => {
     if (timerRef.current) clearTimeout(timerRef.current)
     timerRef.current = setTimeout(() => setOpen(next), delay)
   }
 
+  useEffect(() => {
+    if (!open) return
+    pushOverlay(overlayId)
+    const onKeyDown = (e: globalThis.KeyboardEvent) => {
+      if (e.key === 'Escape' && isTopOverlay(overlayId)) {
+        e.preventDefault()
+        e.stopPropagation()
+        setOpen(false)
+      }
+    }
+    const onPointerDown = (e: globalThis.PointerEvent) => {
+      if (!isTopOverlay(overlayId)) return
+      const target = e.target as Node | null
+      if (target && wrapRef.current?.contains(target)) return
+      setOpen(false)
+    }
+    document.addEventListener('keydown', onKeyDown, true)
+    document.addEventListener('pointerdown', onPointerDown, true)
+    return () => {
+      document.removeEventListener('keydown', onKeyDown, true)
+      document.removeEventListener('pointerdown', onPointerDown, true)
+      popOverlay(overlayId)
+    }
+  }, [open, overlayId])
+
   return (
     <span
+      ref={wrapRef}
       data-wii-hover-card=""
       className={cn('wii-hover-card-wrap', className)}
       onPointerEnter={() => schedule(true, openDelay)}
@@ -273,12 +303,6 @@ export function HoverCard({
       onBlurCapture={e => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
           schedule(false, 0)
-        }
-      }}
-      onKeyDown={e => {
-        if (e.key === 'Escape' && open) {
-          e.stopPropagation()
-          setOpen(false)
         }
       }}
     >

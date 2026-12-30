@@ -109,6 +109,8 @@ export type ColorPickerProps = {
   className?: string
 }
 
+const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/
+
 export function ColorPicker({
   value: controlledValue,
   defaultValue = '#1d4ed8',
@@ -120,8 +122,13 @@ export function ColorPicker({
   const [uncontrolled, setUncontrolled] = useState(defaultValue)
   const isControlled = controlledValue !== undefined
   const value = isControlled ? controlledValue : uncontrolled
+  const [draft, setDraft] = useState<string | null>(null)
+  const displayHex = draft !== null ? draft : value
+  const isInvalid = draft !== null && !HEX_COLOR_RE.test(draft)
 
-  const update = (next: string) => {
+  const commit = (next: string) => {
+    if (!HEX_COLOR_RE.test(next)) return
+    setDraft(null)
     if (!isControlled) setUncontrolled(next)
     onValueChange?.(next)
   }
@@ -132,16 +139,25 @@ export function ColorPicker({
         <input
           type="color"
           aria-label={ariaLabel}
-          value={value}
+          value={HEX_COLOR_RE.test(value) ? value : '#1d4ed8'}
           className="wii-color-input"
-          onChange={e => update(e.target.value)}
+          onChange={e => commit(e.target.value)}
         />
         <input
           type="text"
           aria-label={`${ariaLabel}色值`}
-          value={value}
+          aria-invalid={isInvalid || undefined}
+          data-invalid={isInvalid ? '' : undefined}
+          value={displayHex}
           className="wii-input wii-color-hex"
-          onChange={e => update(e.target.value)}
+          onChange={e => {
+            const next = e.target.value
+            setDraft(next)
+            if (HEX_COLOR_RE.test(next)) {
+              commit(next)
+            }
+          }}
+          onBlur={() => setDraft(null)}
         />
       </div>
       {swatches.length > 0 && (
@@ -154,7 +170,7 @@ export function ColorPicker({
               aria-pressed={value.toLowerCase() === hex.toLowerCase()}
               className="wii-color-swatch"
               style={{ backgroundColor: hex }}
-              onClick={() => update(hex)}
+              onClick={() => commit(hex)}
             />
           ))}
         </div>
