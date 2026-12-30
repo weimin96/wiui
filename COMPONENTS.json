@@ -41,7 +41,7 @@
       "name": "Toast",
       "phase": "P1",
       "family": "ui",
-      "status": "planned",
+      "status": "preview",
       "use": "短暂结果与可撤销操作，长期任务另有记录",
       "spec": "docs/pilots.md"
     },

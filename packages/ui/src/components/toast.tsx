@@ -1,0 +1,458 @@
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type PointerEvent,
+  type ReactNode,
+} from 'react'
+import { cn } from './cn.js'
+import { UIPortal } from './provider.js'
+
+export type ToastVariant = 'info' | 'success' | 'warning' | 'danger' | 'loading'
+
+export type ToastAction = {
+  label: string
+  onClick: () => void
+}
+
+export type ToastOptions = {
+  id?: string
+  taskId?: string
+  dedupeKey?: string
+  title: string
+  description?: string
+  variant?: ToastVariant
+  duration?: number
+  persistent?: boolean
+  action?: ToastAction
+}
+
+export type ToastItem = {
+  id: string
+  taskId?: string
+  dedupeKey?: string
+  title: string
+  description?: string
+  variant: ToastVariant
+  duration: number
+  remainingMs: number
+  persistent: boolean
+  count: number
+  createdAt: number
+  updatedAt: number
+  action?: ToastAction
+}
+
+export type ToastController = {
+  show: (options: ToastOptions) => string
+  update: (idOrTaskId: string, patch: Partial<Omit<ToastOptions, 'id'>>) => boolean
+  dismiss: (idOrTaskId: string) => void
+  dismissAll: () => void
+}
+
+const ToastContext = createContext<ToastController | null>(null)
+
+export function useToast(): ToastController {
+  const ctx = useContext(ToastContext)
+  if (!ctx) {
+    throw new Error('useToast must be used inside Toast.Provider')
+  }
+  return ctx
+}
+
+export type ToastProviderProps = {
+  children: ReactNode
+  maxVisible?: number
+  defaultDuration?: number
+  dedupeWindowMs?: number
+}
+
+function ToastCard({
+  item,
+  onDismiss,
+  onPauseChange,
+}: {
+  item: ToastItem
+  onDismiss: (id: string) => void
+  onPauseChange: (id: string, reason: 'hover' | 'focus', active: boolean) => void
+}) {
+  const [dragX, setDragX] = useState(0)
+  const dragStartRef = useRef<{ pointerId: number; startX: number } | null>(null)
+
+  const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    const target = event.target as HTMLElement | null
+    if (target?.closest('button, a, input')) return
+    dragStartRef.current = { pointerId: event.pointerId, startX: event.clientX }
+    event.currentTarget.setPointerCapture?.(event.pointerId)
+  }
+
+  const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    const start = dragStartRef.current
+    if (!start || start.pointerId !== event.pointerId) return
+    const delta = Math.max(0, event.clientX - start.startX)
+    setDragX(delta)
+  }
+
+  const handlePointerUp = (event: PointerEvent<HTMLDivElement>) => {
+    const start = dragStartRef.current
+    if (!start || start.pointerId !== event.pointerId) return
+    const delta = Math.max(0, event.clientX - start.startX)
+    dragStartRef.current = null
+    if (delta >= 80) {
+      onDismiss(item.id)
+    } else {
+      setDragX(0)
+    }
+  }
+
+  const handlePointerCancel = () => {
+    dragStartRef.current = null
+    setDragX(0)
+  }
+
+  const isAlert = item.variant === 'danger'
+
+  return (
+    <div
+      role={isAlert ? 'alert' : 'status'}
+      aria-live={isAlert ? 'assertive' : 'polite'}
+      aria-atomic="true"
+      data-wii-toast=""
+      data-variant={item.variant}
+      data-toast-id={item.id}
+      className={cn('wii-toast')}
+      style={{
+        transform: dragX > 0 ? `translateX(${dragX}px)` : undefined,
+        opacity: dragX > 0 ? Math.max(0.35, 1 - dragX / 160) : undefined,
+      }}
+      onPointerEnter={() => onPauseChange(item.id, 'hover', true)}
+      onPointerLeave={() => onPauseChange(item.id, 'hover', false)}
+      onFocusCapture={() => onPauseChange(item.id, 'focus', true)}
+      onBlurCapture={event => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+          onPauseChange(item.id, 'focus', false)
+        }
+      }}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerUp}
+      onPointerCancel={handlePointerCancel}
+    >
+      <div className="wii-toast-body">
+        <div className="wii-toast-title-row">
+          <span className="wii-toast-title">{item.title}</span>
+          {item.count > 1 && (
+            <span className="wii-toast-count" data-testid="toast-count">
+              ×{item.count}
+            </span>
+          )}
+        </div>
+        {item.description && <p className="wii-toast-description">{item.description}</p>}
+      </div>
+      <div className="wii-toast-actions">
+        {item.action && (
+          <button
+            type="button"
+            className="wii-button wii-toast-action-btn"
+            data-variant="outline"
+            data-size="sm"
+            onClick={() => item.action?.onClick()}
+          >
+            {item.action.label}
+          </button>
+        )}
+        <button
+          type="button"
+          className="wii-button wii-icon-button"
+          data-variant="ghost"
+          data-size="xs"
+          aria-label="关闭通知"
+          onClick={() => onDismiss(item.id)}
+        >
+          ×
+        </button>
+      </div>
+    </div>
+  )
+}
+
+function ToastProvider({
+  children,
+  maxVisible = 3,
+  defaultDuration = 5000,
+  dedupeWindowMs = 2000,
+}: ToastProviderProps) {
+  const [items, setItems] = useState<ToastItem[]>([])
+  const seqRef = useRef(0)
+  const dismissedRef = useRef<Set<string>>(new Set())
+  const pauseReasonsRef = useRef<Map<string, Set<'hover' | 'focus'>>>(new Map())
+  const timersRef = useRef<Map<string, { timer: ReturnType<typeof setTimeout>; startedAt: number; remaining: number }>>(
+    new Map(),
+  )
+  const hiddenRef = useRef(typeof document !== 'undefined' && document.visibilityState === 'hidden')
+  const itemsRef = useRef<ToastItem[]>(items)
+  const commitItems = useCallback((updater: (prev: ToastItem[]) => ToastItem[]) => {
+    const next = updater(itemsRef.current)
+    itemsRef.current = next
+    setItems(next)
+  }, [])
+
+  const clearTimer = useCallback((id: string) => {
+    const entry = timersRef.current.get(id)
+    if (entry) {
+      clearTimeout(entry.timer)
+      timersRef.current.delete(id)
+    }
+  }, [])
+
+  const isPaused = useCallback((id: string) => {
+    if (hiddenRef.current) return true
+    const reasons = pauseReasonsRef.current.get(id)
+    return Boolean(reasons && reasons.size > 0)
+  }, [])
+
+  const dismiss = useCallback(
+    (idOrTaskId: string) => {
+      dismissedRef.current.add(idOrTaskId)
+      commitItems(prev => {
+        const target = prev.find(t => t.id === idOrTaskId || t.taskId === idOrTaskId)
+        if (target) {
+          dismissedRef.current.add(target.id)
+          if (target.taskId) dismissedRef.current.add(target.taskId)
+          clearTimer(target.id)
+          pauseReasonsRef.current.delete(target.id)
+        }
+        return prev.filter(t => t.id !== idOrTaskId && t.taskId !== idOrTaskId)
+      })
+    },
+    [clearTimer, commitItems],
+  )
+
+  const scheduleTimer = useCallback(
+    (id: string, remainingMs: number, persistent: boolean) => {
+      clearTimer(id)
+      if (persistent || !Number.isFinite(remainingMs) || remainingMs <= 0) return
+      if (isPaused(id)) return
+      const startedAt = Date.now()
+      const timer = setTimeout(() => {
+        timersRef.current.delete(id)
+        dismiss(id)
+      }, remainingMs)
+      timersRef.current.set(id, { timer, startedAt, remaining: remainingMs })
+    },
+    [clearTimer, isPaused, dismiss],
+  )
+
+  const pauseItem = useCallback(
+    (id: string) => {
+      const entry = timersRef.current.get(id)
+      if (!entry) return
+      const elapsed = Date.now() - entry.startedAt
+      const remaining = Math.max(0, entry.remaining - elapsed)
+      clearTimeout(entry.timer)
+      timersRef.current.delete(id)
+      commitItems(prev =>
+        prev.map(item => (item.id === id ? { ...item, remainingMs: remaining } : item)),
+      )
+    },
+    [commitItems],
+  )
+
+  const resumeItem = useCallback(
+    (id: string) => {
+      if (isPaused(id)) return
+      const item = itemsRef.current.find(t => t.id === id)
+      if (!item || item.persistent) return
+      scheduleTimer(item.id, item.remainingMs, item.persistent)
+    },
+    [isPaused, scheduleTimer],
+  )
+
+  const handlePauseChange = useCallback(
+    (id: string, reason: 'hover' | 'focus', active: boolean) => {
+      let set = pauseReasonsRef.current.get(id)
+      if (!set) {
+        set = new Set()
+        pauseReasonsRef.current.set(id, set)
+      }
+      if (active) {
+        set.add(reason)
+        pauseItem(id)
+      } else {
+        set.delete(reason)
+        if (set.size === 0) {
+          resumeItem(id)
+        }
+      }
+    },
+    [pauseItem, resumeItem],
+  )
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return
+    const onVisibilityChange = () => {
+      const hidden = document.visibilityState === 'hidden'
+      hiddenRef.current = hidden
+      if (hidden) {
+        for (const item of itemsRef.current) {
+          pauseItem(item.id)
+        }
+      } else {
+        for (const item of itemsRef.current) {
+          resumeItem(item.id)
+        }
+      }
+    }
+    document.addEventListener('visibilitychange', onVisibilityChange)
+    return () => document.removeEventListener('visibilitychange', onVisibilityChange)
+  }, [pauseItem, resumeItem])
+
+  useEffect(() => {
+    const timers = timersRef.current
+    return () => {
+      for (const entry of timers.values()) {
+        clearTimeout(entry.timer)
+      }
+      timers.clear()
+    }
+  }, [])
+
+  const show = useCallback(
+    (options: ToastOptions): string => {
+      const now = Date.now()
+      const variant = options.variant ?? 'info'
+      const persistent = options.persistent ?? (variant === 'loading' || options.duration === Infinity)
+      const duration = persistent ? Infinity : (options.duration ?? defaultDuration)
+
+      // Deduplicate matching dedupeKey within dedupeWindowMs
+      if (options.dedupeKey) {
+        const existing = itemsRef.current.find(
+          item => item.dedupeKey === options.dedupeKey && now - item.updatedAt <= dedupeWindowMs,
+        )
+        if (existing) {
+          const updated: ToastItem = {
+            ...existing,
+            title: options.title,
+            description: options.description ?? existing.description,
+            variant,
+            duration,
+            remainingMs: duration,
+            persistent,
+            count: existing.count + 1,
+            updatedAt: now,
+            action: options.action ?? existing.action,
+          }
+          commitItems(prev => prev.map(t => (t.id === existing.id ? updated : t)))
+          scheduleTimer(existing.id, duration, persistent)
+          return existing.id
+        }
+      }
+
+      const id = options.id ?? options.taskId ?? `wii-toast-${++seqRef.current}`
+      dismissedRef.current.delete(id)
+      if (options.taskId) dismissedRef.current.delete(options.taskId)
+
+      const next: ToastItem = {
+        id,
+        taskId: options.taskId,
+        dedupeKey: options.dedupeKey,
+        title: options.title,
+        description: options.description,
+        variant,
+        duration,
+        remainingMs: duration,
+        persistent,
+        count: 1,
+        createdAt: now,
+        updatedAt: now,
+        action: options.action,
+      }
+
+      commitItems(prev => {
+        const filtered = prev.filter(t => t.id !== id)
+        return [...filtered, next]
+      })
+      scheduleTimer(id, duration, persistent)
+      return id
+    },
+    [defaultDuration, dedupeWindowMs, scheduleTimer, commitItems],
+  )
+
+  const update = useCallback(
+    (idOrTaskId: string, patch: Partial<Omit<ToastOptions, 'id'>>): boolean => {
+      if (dismissedRef.current.has(idOrTaskId)) {
+        return false
+      }
+      const existing = itemsRef.current.find(t => t.id === idOrTaskId || t.taskId === idOrTaskId)
+      if (!existing) {
+        return false
+      }
+      const nextVariant = patch.variant ?? existing.variant
+      const nextPersistent =
+        patch.persistent ??
+        (patch.duration === Infinity ? true : nextVariant === 'loading' ? true : false)
+      const nextDuration = nextPersistent ? Infinity : (patch.duration ?? defaultDuration)
+
+      const updated: ToastItem = {
+        ...existing,
+        title: patch.title ?? existing.title,
+        description: patch.description !== undefined ? patch.description : existing.description,
+        variant: nextVariant,
+        duration: nextDuration,
+        remainingMs: nextDuration,
+        persistent: nextPersistent,
+        updatedAt: Date.now(),
+        action: patch.action !== undefined ? patch.action : existing.action,
+      }
+      commitItems(prev => prev.map(t => (t.id === existing.id ? updated : t)))
+      scheduleTimer(existing.id, nextDuration, nextPersistent)
+      return true
+    },
+    [defaultDuration, scheduleTimer, commitItems],
+  )
+
+  const dismissAll = useCallback(() => {
+    for (const item of itemsRef.current) {
+      dismissedRef.current.add(item.id)
+      if (item.taskId) dismissedRef.current.add(item.taskId)
+      clearTimer(item.id)
+      pauseReasonsRef.current.delete(item.id)
+    }
+    commitItems(() => [])
+  }, [clearTimer, commitItems])
+
+  const controller = useMemo<ToastController>(
+    () => ({ show, update, dismiss, dismissAll }),
+    [show, update, dismiss, dismissAll],
+  )
+
+  const visibleItems = items.slice(-maxVisible)
+
+  return (
+    <ToastContext.Provider value={controller}>
+      {children}
+      {visibleItems.length > 0 && (
+        <UIPortal>
+          <div className="wii-toast-viewport" data-wii-toast-viewport="" aria-label="通知列表">
+            {visibleItems.map(item => (
+              <ToastCard
+                key={item.id}
+                item={item}
+                onDismiss={dismiss}
+                onPauseChange={handlePauseChange}
+              />
+            ))}
+          </div>
+        </UIPortal>
+      )}
+    </ToastContext.Provider>
+  )
+}
+
+export const Toast = {
+  Provider: ToastProvider,
+}

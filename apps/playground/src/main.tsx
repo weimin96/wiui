@@ -1,7 +1,7 @@
 import { StrictMode, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Layers, Moon, Sun, Monitor, FileText, SlidersHorizontal, X, RotateCcw, MoreVertical } from 'lucide-react'
-import { Button, Card, IconButton, Input, OverflowTooltip, Tooltip, UIProvider, UIPortal } from '@wii/ui'
+import { Button, Card, IconButton, Input, OverflowTooltip, Toast, Tooltip, UIProvider, UIPortal, useToast } from '@wii/ui'
 import '@wii/ui/styles.css'
 import './style.css'
 
@@ -187,23 +187,73 @@ function TooltipCardLab() {
   )
 }
 
+function ToastLab() {
+  const toast = useToast()
+  const [retried, setRetried] = useState(0)
+
+  return (
+    <section aria-label="P1.3 Toast 通知" className="sample" style={{ marginTop: '24px' }}>
+      <h2>Toast：异步任务更新、合并计数与失败重试</h2>
+      <div className="flex gap-2 flex-wrap">
+        <Button
+          variant="primary"
+          onClick={() => {
+            const id = toast.show({ taskId: 'sync-job', title: '正在同步配置…', variant: 'loading' })
+            setTimeout(() => {
+              toast.update(id, {
+                title: '同步失败',
+                description: '远端超时，可立即重试。',
+                variant: 'danger',
+                persistent: true,
+                action: {
+                  label: '立即重试',
+                  onClick: () => {
+                    setRetried(c => c + 1)
+                    toast.update(id, { title: '重试同步成功', variant: 'success', persistent: false, duration: 4000 })
+                  },
+                },
+              })
+            }, 150)
+          }}
+        >
+          启动异步任务
+        </Button>
+        <Button
+          variant="outline"
+          onClick={() => {
+            for (let i = 0; i < 10; i += 1) {
+              toast.show({ dedupeKey: 'err-409', title: '版本冲突 409', variant: 'danger' })
+            }
+          }}
+        >
+          触发 10 次同错
+        </Button>
+      </div>
+      <p data-testid="p1-3-retried">已重试：{retried}</p>
+    </section>
+  )
+}
+
 function App() {
   const [reduced, setReduced] = useState(false)
   return <UIProvider theme="light" motion={reduced ? 'reduced' : 'system'}>
-    <header><div className="wrap flex items-center justify-between gap-4">
-      <strong className="flex items-center gap-2"><Layers color="#1d4ed8" /> Wii UI</strong>
-      <label className="flex items-center gap-2"><input type="checkbox" checked={reduced}
-        onChange={event => setReduced(event.target.checked)} />减少动效</label>
-    </div></header>
-    <main className="wrap">
-      <h1>主题与密度</h1>
-      <div className="grid gap-5 md:grid-cols-2">
-        <Sample name="预览 A" initial="light" />
-        <Sample name="预览 B" initial="dark" />
-      </div>
-      <ControlsLab />
-      <TooltipCardLab />
-    </main>
+    <Toast.Provider>
+      <header><div className="wrap flex items-center justify-between gap-4">
+        <strong className="flex items-center gap-2"><Layers color="#1d4ed8" /> Wii UI</strong>
+        <label className="flex items-center gap-2"><input type="checkbox" checked={reduced}
+          onChange={event => setReduced(event.target.checked)} />减少动效</label>
+      </div></header>
+      <main className="wrap">
+        <h1>主题与密度</h1>
+        <div className="grid gap-5 md:grid-cols-2">
+          <Sample name="预览 A" initial="light" />
+          <Sample name="预览 B" initial="dark" />
+        </div>
+        <ControlsLab />
+        <TooltipCardLab />
+        <ToastLab />
+      </main>
+    </Toast.Provider>
   </UIProvider>
 }
 
