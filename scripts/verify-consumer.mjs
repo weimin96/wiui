@@ -56,14 +56,17 @@ mkdirSync(tarballsDir, { recursive: true })
 mkdirSync(join(appDir, 'src'), { recursive: true })
 
 try {
+  run('pnpm', ['--filter', '@wii/interaction', 'build'], root)
   run('pnpm', ['--filter', '@wii/ui', 'build'], root)
   run('pnpm', ['--filter', '@wii/tokens', 'pack', '--pack-destination', tarballsDir], root)
+  run('pnpm', ['--filter', '@wii/interaction', 'pack', '--pack-destination', tarballsDir], root)
   run('pnpm', ['--filter', '@wii/ui', 'pack', '--pack-destination', tarballsDir], root)
 
   const tarballs = readdirSync(tarballsDir)
   const tokensTgz = tarballs.find(f => f.startsWith('wii-tokens-') && f.endsWith('.tgz'))
+  const interactionTgz = tarballs.find(f => f.startsWith('wii-interaction-') && f.endsWith('.tgz'))
   const uiTgz = tarballs.find(f => f.startsWith('wii-ui-') && f.endsWith('.tgz'))
-  assert(tokensTgz && uiTgz, `Missing packed tarballs: ${tarballs.join(', ')}`)
+  assert(tokensTgz && interactionTgz && uiTgz, `Missing packed tarballs: ${tarballs.join(', ')}`)
 
   const uiTarList = run('tar', ['-tzf', join(tarballsDir, uiTgz)], tempRoot).trim().split('\n')
   assert(!uiTarList.some(entry => entry.includes('/src/')), `Tarball leaked src/: ${uiTarList.join(', ')}`)
@@ -72,6 +75,7 @@ try {
   assert(uiTarList.some(entry => entry.endsWith('/styles.css')), 'Tarball missing styles.css')
 
   const tokensTgzPath = join(tarballsDir, tokensTgz)
+  const interactionTgzPath = join(tarballsDir, interactionTgz)
   const uiTgzPath = join(tarballsDir, uiTgz)
 
   writeFileSync(
@@ -108,7 +112,7 @@ try {
 
   writeFileSync(
     join(appDir, 'pnpm-workspace.yaml'),
-    `overrides:\n  "@wii/tokens": ${JSON.stringify(`file:${tokensTgzPath}`)}\nallowBuilds:\n  esbuild: true\n`,
+    `overrides:\n  "@wii/tokens": ${JSON.stringify(`file:${tokensTgzPath}`)}\n  "@wii/interaction": ${JSON.stringify(`file:${interactionTgzPath}`)}\nallowBuilds:\n  esbuild: true\n`,
   )
 
   writeFileSync(

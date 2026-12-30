@@ -22,6 +22,7 @@
     "build": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@wii/interaction": "workspace:*",
     "@wii/tokens": "workspace:*"
   },
   "peerDependencies": {

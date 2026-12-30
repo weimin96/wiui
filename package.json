@@ -7,7 +7,7 @@
   "scripts": {
     "check:docs": "node scripts/check-docs.mjs",
     "lint": "eslint .",
-    "build:ui": "pnpm --filter @wii/ui build",
+    "build:ui": "pnpm --filter @wii/interaction build && pnpm --filter @wii/ui build",
     "dev": "pnpm build:ui && pnpm --filter @wii/playground dev",
     "typecheck": "pnpm build:ui && tsc -p apps/playground --noEmit && tsc -p tsconfig.tools.json --noEmit",
     "test": "vitest run",
@@ -29,6 +29,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^5.2.0",
+    "@wii/interaction": "workspace:*",
     "@wii/ui": "workspace:*",
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
