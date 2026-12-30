@@ -1,7 +1,7 @@
 import { StrictMode, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Layers, Moon, Sun, Monitor, FileText, SlidersHorizontal, X, RotateCcw, MoreVertical } from 'lucide-react'
-import { AlertDialog, BulkActions, Button, Card, CommandCenter, ContextMenu, DataTable, Dialog, Dock, Drawer, DropdownMenu, FileTree, FloatingWindow, IconButton, Input, OverflowTooltip, Popover, Sidebar, Sortable, SplitPanel, Tabs, Toast, Toolbar, Tooltip, UIProvider, UIPortal, useToast, type DataTableColumn, type SelectionState } from '@wii/ui'
+import { AgentTimeline, AlertDialog, ApprovalCard, BulkActions, Button, Card, ChatComposer, ChatMessage, ChatTranscript, Citation, CommandCenter, ContextMenu, DataTable, Dialog, Dock, Drawer, DropdownMenu, FileTree, FloatingWindow, IconButton, Input, OverflowTooltip, Popover, Sidebar, Sortable, SplitPanel, Tabs, Toast, ToolCall, Toolbar, Tooltip, UIProvider, UIPortal, createAIStore, reduceAIEvents, useToast, type AIEvent, type DataTableColumn, type SelectionState } from '@wii/ui'
 import '@wii/ui/styles.css'
 import './style.css'
 
@@ -760,6 +760,155 @@ function DataDenseP3Lab() {
   )
 }
 
+function AIInteractionP4Lab() {
+  const [store, setStore] = useState(() => createAIStore('s1'))
+  const session = store.sessions.s1!
+
+  const replaySynthetic = () => {
+    const events: AIEvent[] = [
+      { type: 'connection.state', sessionId: 's1', eventId: 'conn-1', status: 'reconnecting', seq: 0 },
+      { type: 'connection.state', sessionId: 's1', eventId: 'conn-2', status: 'connected', seq: 1 },
+      { type: 'message.start', sessionId: 's1', eventId: 'm1-start', messageId: 'm1', role: 'assistant', seq: 2 },
+      // Out of order chunks + duplicate + private reasoning + cross-session late message
+      { type: 'message.delta', sessionId: 's1', eventId: 'm1-c2', messageId: 'm1', seq: 4, chunk: '并生成回滚方案。' },
+      { type: 'message.delta', sessionId: 's1', eventId: 'm1-c1', messageId: 'm1', seq: 3, chunk: '已完成安全检查，' },
+      { type: 'message.delta', sessionId: 's1', eventId: 'm1-c1', messageId: 'm1', seq: 3, chunk: '已完成安全检查，' },
+      { type: 'message.delta', sessionId: 's1', eventId: 'm1-priv', messageId: 'm1', seq: 5, chunk: 'SECRET_REASONING', visibility: 'private_reasoning' },
+      { type: 'message.delta', sessionId: 's2', eventId: 's2-late', messageId: 'm99', seq: 6, chunk: 'CROSS_SESSION_LEAK' },
+      {
+        type: 'tool.update',
+        sessionId: 's1',
+        eventId: 't1-done',
+        messageId: 'm1',
+        seq: 7,
+        toolCallId: 't1',
+        name: 'audit_config',
+        status: 'completed',
+        safeArgs: { env: 'staging' },
+        rawSensitiveArgs: { token: 'sk-live-secret' },
+        summary: '校验通过',
+      },
+      {
+        type: 'citation.add',
+        sessionId: 's1',
+        eventId: 'cit-1',
+        messageId: 'm1',
+        seq: 8,
+        citation: { id: 'c1', title: '分发与回退规范', source: 'docs/release.md' },
+      },
+      {
+        type: 'approval.update',
+        sessionId: 's1',
+        eventId: 'ap-1',
+        messageId: 'm1',
+        seq: 9,
+        approval: {
+          id: 'ap-deploy',
+          target: 'staging-mcp-router',
+          impact: '热更新路由配置（零停机）',
+          status: 'pending',
+        },
+      },
+    ]
+    setStore(prev => reduceAIEvents(prev, events))
+  }
+
+  const stopAndInjectLateChunk = () => {
+    setStore(prev =>
+      reduceAIEvents(prev, [
+        { type: 'message.stop', sessionId: 's1', eventId: 'm1-stop', messageId: 'm1', seq: 10 },
+        { type: 'message.delta', sessionId: 's1', eventId: 'm1-late', messageId: 'm1', seq: 11, chunk: 'LATE_AFTER_STOP' },
+      ]),
+    )
+  }
+
+  return (
+    <section aria-label="P4 AI 交互回放" className="sample" style={{ marginTop: '24px' }}>
+      <div className="flex items-center justify-between flex-wrap gap-2">
+        <h2>AI 合成事件回放、审批与流式对话</h2>
+        <div className="flex gap-2 flex-wrap">
+          <Button size="sm" variant="primary" onClick={replaySynthetic}>
+            回放合成事件
+          </Button>
+          <Button size="sm" variant="outline" onClick={stopAndInjectLateChunk}>
+            停止并注入迟到片段
+          </Button>
+        </div>
+      </div>
+
+      <AgentTimeline
+        steps={[
+          { id: 'st-1', title: '事件去重与乱序重组', status: session.messages.length > 0 ? 'completed' : 'pending' },
+          { id: 'st-2', title: `连接状态：${session.connection}`, status: session.connection === 'connected' ? 'completed' : 'running' },
+        ]}
+      />
+
+      <ChatTranscript dependency={session.messages.map(m => m.content + m.status).join('|')} height={260}>
+        {session.messages.map(msg => (
+          <ChatMessage
+            key={msg.id}
+            role={msg.role}
+            content={msg.content}
+            streaming={msg.status === 'streaming'}
+            stopped={msg.status === 'stopped'}
+          >
+            {msg.toolCalls.map(t => (
+              <ToolCall key={t.id} tool={t} />
+            ))}
+            <Citation citations={msg.citations} />
+            {msg.approvals.map(a => (
+              <ApprovalCard
+                key={a.id}
+                approval={a}
+                onApprove={id =>
+                  setStore(prev =>
+                    reduceAIEvents(prev, [
+                      {
+                        type: 'approval.update',
+                        sessionId: 's1',
+                        eventId: `ap-ok-${id}`,
+                        messageId: msg.id,
+                        seq: 99,
+                        approval: { ...a, status: 'approved' },
+                      },
+                    ]),
+                  )
+                }
+                onDeny={id =>
+                  setStore(prev =>
+                    reduceAIEvents(prev, [
+                      {
+                        type: 'approval.update',
+                        sessionId: 's1',
+                        eventId: `ap-no-${id}`,
+                        messageId: msg.id,
+                        seq: 99,
+                        approval: { ...a, status: 'denied' },
+                      },
+                    ]),
+                  )
+                }
+              />
+            ))}
+          </ChatMessage>
+        ))}
+      </ChatTranscript>
+
+      <ChatComposer
+        onSend={({ text }) => {
+          const id = `user-${Date.now()}`
+          setStore(prev =>
+            reduceAIEvents(prev, [
+              { type: 'message.start', sessionId: 's1', eventId: `${id}-s`, messageId: id, role: 'user', seq: 0 },
+              { type: 'message.done', sessionId: 's1', eventId: `${id}-d`, messageId: id, seq: 1, finalText: text },
+            ]),
+          )
+        }}
+      />
+    </section>
+  )
+}
+
 function App() {
   const [reduced, setReduced] = useState(false)
   return <UIProvider theme="light" motion={reduced ? 'reduced' : 'system'}>
@@ -784,6 +933,7 @@ function App() {
         <WorkspaceP2Lab />
         <CommandsSortableLab />
         <DataDenseP3Lab />
+        <AIInteractionP4Lab />
       </main>
     </Toast.Provider>
   </UIProvider>
