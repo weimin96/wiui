@@ -3,6 +3,7 @@
 @import "./styles/feedback-display.css";
 @import "./styles/layout-actions.css";
 @import "./styles/workbench.css";
+@import "./styles/extended.css";
 
 [data-wii] {
   color: var(--wii-text);

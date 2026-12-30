@@ -334,3 +334,42 @@ export {
   type InspectorRowProps,
   type WorkspaceProps,
 } from './components/workbench.js'
+
+export {
+  Draggable,
+  Resizable,
+  type DraggablePosition,
+  type DraggableProps,
+  type ResizableSize,
+  type ResizableProps,
+} from './components/spatial-primitives.js'
+
+export {
+  Statistic,
+  Description,
+  Result,
+  Breadcrumb,
+  Menu,
+  HoverCard,
+  type StatisticProps,
+  type DescriptionItem,
+  type DescriptionProps,
+  type ResultStatus,
+  type ResultProps,
+  type BreadcrumbItem,
+  type BreadcrumbProps,
+  type MenuItem,
+  type MenuProps,
+  type HoverCardProps,
+} from './components/navigation-display.js'
+
+export {
+  DatePicker,
+  TimePicker,
+  ColorPicker,
+  TreeSelect,
+  type DatePickerProps,
+  type TimePickerProps,
+  type ColorPickerProps,
+  type TreeSelectProps,
+} from './components/pickers.js'

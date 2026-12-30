@@ -137,13 +137,13 @@
       "name": "Draggable",
       "phase": "P2",
       "family": "workspace",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "Resizable",
       "phase": "P2",
       "family": "workspace",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "Inspector",
@@ -203,13 +203,13 @@
       "name": "Statistic",
       "phase": "P3",
       "family": "ui",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "Description",
       "phase": "P3",
       "family": "ui",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "Textarea",
@@ -251,19 +251,19 @@
       "name": "DatePicker",
       "phase": "P3",
       "family": "ui",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "TimePicker",
       "phase": "P3",
       "family": "ui",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "ColorPicker",
       "phase": "P3",
       "family": "ui",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "Combobox",
@@ -275,13 +275,13 @@
       "name": "TreeSelect",
       "phase": "P3",
       "family": "ui",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "HoverCard",
       "phase": "P3",
       "family": "ui",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "Alert",
@@ -317,13 +317,13 @@
       "name": "Result",
       "phase": "P3",
       "family": "ui",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "Breadcrumb",
       "phase": "P3",
       "family": "ui",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "Pagination",
@@ -335,7 +335,7 @@
       "name": "Menu",
       "phase": "P3",
       "family": "ui",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "Stack",
