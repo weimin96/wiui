@@ -1,0 +1,593 @@
+{
+  "schemaVersion": 1,
+  "components": [
+    {
+      "name": "Button",
+      "phase": "P1",
+      "family": "ui",
+      "status": "planned",
+      "use": "立即执行动作，导航使用 Link",
+      "spec": "docs/pilots.md"
+    },
+    {
+      "name": "IconButton",
+      "phase": "P1",
+      "family": "ui",
+      "status": "planned"
+    },
+    {
+      "name": "Input",
+      "phase": "P1",
+      "family": "ui",
+      "status": "planned"
+    },
+    {
+      "name": "Tooltip",
+      "phase": "P1",
+      "family": "ui",
+      "status": "planned",
+      "use": "截断文本或图标名，关键限制直接展示",
+      "spec": "docs/pilots.md"
+    },
+    {
+      "name": "Card",
+      "phase": "P1",
+      "family": "ui",
+      "status": "planned",
+      "use": "摘要对象与次级操作，等构数据优先列表",
+      "spec": "docs/pilots.md"
+    },
+    {
+      "name": "Toast",
+      "phase": "P1",
+      "family": "ui",
+      "status": "planned",
+      "use": "短暂结果与可撤销操作，长期任务另有记录",
+      "spec": "docs/pilots.md"
+    },
+    {
+      "name": "Dialog",
+      "phase": "P1",
+      "family": "ui",
+      "status": "planned",
+      "use": "短时模态编辑，持续参照用 FloatingWindow",
+      "spec": "docs/pilots.md"
+    },
+    {
+      "name": "AlertDialog",
+      "phase": "P1",
+      "family": "ui",
+      "status": "planned"
+    },
+    {
+      "name": "Drawer",
+      "phase": "P1",
+      "family": "ui",
+      "status": "planned"
+    },
+    {
+      "name": "Popover",
+      "phase": "P1",
+      "family": "ui",
+      "status": "planned"
+    },
+    {
+      "name": "DropdownMenu",
+      "phase": "P1",
+      "family": "ui",
+      "status": "planned"
+    },
+    {
+      "name": "Tabs",
+      "phase": "P1",
+      "family": "ui",
+      "status": "planned"
+    },
+    {
+      "name": "SplitPanel",
+      "phase": "P2",
+      "family": "workspace",
+      "status": "planned",
+      "use": "可调整工作区，窄屏切换辅助区域",
+      "spec": "docs/pilots.md"
+    },
+    {
+      "name": "FloatingWindow",
+      "phase": "P2",
+      "family": "workspace",
+      "status": "planned"
+    },
+    {
+      "name": "Dock",
+      "phase": "P2",
+      "family": "workspace",
+      "status": "planned"
+    },
+    {
+      "name": "Toolbar",
+      "phase": "P2",
+      "family": "workspace",
+      "status": "planned"
+    },
+    {
+      "name": "Sidebar",
+      "phase": "P2",
+      "family": "workspace",
+      "status": "planned"
+    },
+    {
+      "name": "CommandCenter",
+      "phase": "P2",
+      "family": "workspace",
+      "status": "planned"
+    },
+    {
+      "name": "ContextMenu",
+      "phase": "P2",
+      "family": "workspace",
+      "status": "planned"
+    },
+    {
+      "name": "Sortable",
+      "phase": "P2",
+      "family": "workspace",
+      "status": "planned"
+    },
+    {
+      "name": "Draggable",
+      "phase": "P2",
+      "family": "workspace",
+      "status": "planned"
+    },
+    {
+      "name": "Resizable",
+      "phase": "P2",
+      "family": "workspace",
+      "status": "planned"
+    },
+    {
+      "name": "Inspector",
+      "phase": "P2",
+      "family": "workspace",
+      "status": "planned"
+    },
+    {
+      "name": "Workspace",
+      "phase": "P2",
+      "family": "workspace",
+      "status": "planned"
+    },
+    {
+      "name": "StatusBar",
+      "phase": "P2",
+      "family": "workspace",
+      "status": "planned"
+    },
+    {
+      "name": "ButtonGroup",
+      "phase": "P3",
+      "family": "ui",
+      "status": "planned"
+    },
+    {
+      "name": "SplitButton",
+      "phase": "P3",
+      "family": "ui",
+      "status": "planned"
+    },
+    {
+      "name": "Link",
+      "phase": "P3",
+      "family": "ui",
+      "status": "planned"
+    },
+    {
+      "name": "Badge",
+      "phase": "P3",
+      "family": "ui",
+      "status": "planned"
+    },
+    {
+      "name": "Tag",
+      "phase": "P3",
+      "family": "ui",
+      "status": "planned"
+    },
+    {
+      "name": "Avatar",
+      "phase": "P3",
+      "family": "ui",
+      "status": "planned"
+    },
+    {
+      "name": "Statistic",
+      "phase": "P3",
+      "family": "ui",
+      "status": "planned"
+    },
+    {
+      "name": "Description",
+      "phase": "P3",
+      "family": "ui",
+      "status": "planned"
+    },
+    {
+      "name": "Textarea",
+      "phase": "P3",
+      "family": "ui",
+      "status": "planned"
+    },
+    {
+      "name": "Select",
+      "phase": "P3",
+      "family": "ui",
+      "status": "planned"
+    },
+    {
+      "name": "Checkbox",
+      "phase": "P3",
+      "family": "ui",
+      "status": "planned"
+    },
+    {
+      "name": "Radio",
+      "phase": "P3",
+      "family": "ui",
+      "status": "planned"
+    },
+    {
+      "name": "Switch",
+      "phase": "P3",
+      "family": "ui",
+      "status": "planned"
+    },
+    {
+      "name": "Slider",
+      "phase": "P3",
+      "family": "ui",
+      "status": "planned"
+    },
+    {
+      "name": "DatePicker",
+      "phase": "P3",
+      "family": "ui",
+      "status": "planned"
+    },
+    {
+      "name": "TimePicker",
+      "phase": "P3",
+      "family": "ui",
+      "status": "planned"
+    },
+    {
+      "name": "ColorPicker",
+      "phase": "P3",
+      "family": "ui",
+      "status": "planned"
+    },
+    {
+      "name": "Combobox",
+      "phase": "P3",
+      "family": "ui",
+      "status": "planned"
+    },
+    {
+      "name": "TreeSelect",
+      "phase": "P3",
+      "family": "ui",
+      "status": "planned"
+    },
+    {
+      "name": "HoverCard",
+      "phase": "P3",
+      "family": "ui",
+      "status": "planned"
+    },
+    {
+      "name": "Alert",
+      "phase": "P3",
+      "family": "ui",
+      "status": "planned"
+    },
+    {
+      "name": "Progress",
+      "phase": "P3",
+      "family": "ui",
+      "status": "planned"
+    },
+    {
+      "name": "Skeleton",
+      "phase": "P3",
+      "family": "ui",
+      "status": "planned"
+    },
+    {
+      "name": "Spinner",
+      "phase": "P3",
+      "family": "ui",
+      "status": "planned"
+    },
+    {
+      "name": "Empty",
+      "phase": "P3",
+      "family": "ui",
+      "status": "planned"
+    },
+    {
+      "name": "Result",
+      "phase": "P3",
+      "family": "ui",
+      "status": "planned"
+    },
+    {
+      "name": "Breadcrumb",
+      "phase": "P3",
+      "family": "ui",
+      "status": "planned"
+    },
+    {
+      "name": "Pagination",
+      "phase": "P3",
+      "family": "ui",
+      "status": "planned"
+    },
+    {
+      "name": "Menu",
+      "phase": "P3",
+      "family": "ui",
+      "status": "planned"
+    },
+    {
+      "name": "Stack",
+      "phase": "P3",
+      "family": "ui",
+      "status": "planned"
+    },
+    {
+      "name": "Grid",
+      "phase": "P3",
+      "family": "ui",
+      "status": "planned"
+    },
+    {
+      "name": "ScrollArea",
+      "phase": "P3",
+      "family": "ui",
+      "status": "planned"
+    },
+    {
+      "name": "Separator",
+      "phase": "P3",
+      "family": "ui",
+      "status": "planned"
+    },
+    {
+      "name": "Table",
+      "phase": "P3",
+      "family": "data",
+      "status": "planned"
+    },
+    {
+      "name": "DataTable",
+      "phase": "P3",
+      "family": "data",
+      "status": "planned"
+    },
+    {
+      "name": "Tree",
+      "phase": "P3",
+      "family": "data",
+      "status": "planned"
+    },
+    {
+      "name": "VirtualList",
+      "phase": "P3",
+      "family": "data",
+      "status": "planned"
+    },
+    {
+      "name": "Timeline",
+      "phase": "P3",
+      "family": "data",
+      "status": "planned"
+    },
+    {
+      "name": "LogViewer",
+      "phase": "P3",
+      "family": "data",
+      "status": "planned"
+    },
+    {
+      "name": "FileTree",
+      "phase": "P3",
+      "family": "data",
+      "status": "planned"
+    },
+    {
+      "name": "FilePicker",
+      "phase": "P3",
+      "family": "data",
+      "status": "planned"
+    },
+    {
+      "name": "FileUpload",
+      "phase": "P3",
+      "family": "data",
+      "status": "planned"
+    },
+    {
+      "name": "FilePreview",
+      "phase": "P3",
+      "family": "data",
+      "status": "planned"
+    },
+    {
+      "name": "TransferList",
+      "phase": "P3",
+      "family": "data",
+      "status": "planned"
+    },
+    {
+      "name": "Form",
+      "phase": "P3",
+      "family": "data",
+      "status": "planned"
+    },
+    {
+      "name": "FilterBar",
+      "phase": "P3",
+      "family": "data",
+      "status": "planned"
+    },
+    {
+      "name": "BulkActions",
+      "phase": "P3",
+      "family": "data",
+      "status": "planned"
+    },
+    {
+      "name": "ChatComposer",
+      "phase": "P4",
+      "family": "ai",
+      "status": "planned"
+    },
+    {
+      "name": "ChatMessage",
+      "phase": "P4",
+      "family": "ai",
+      "status": "planned"
+    },
+    {
+      "name": "StreamingText",
+      "phase": "P4",
+      "family": "ai",
+      "status": "planned"
+    },
+    {
+      "name": "ReasoningPanel",
+      "phase": "P4",
+      "family": "ai",
+      "status": "planned"
+    },
+    {
+      "name": "ToolCall",
+      "phase": "P4",
+      "family": "ai",
+      "status": "planned"
+    },
+    {
+      "name": "ToolResult",
+      "phase": "P4",
+      "family": "ai",
+      "status": "planned"
+    },
+    {
+      "name": "AgentTimeline",
+      "phase": "P4",
+      "family": "ai",
+      "status": "planned"
+    },
+    {
+      "name": "TaskProgress",
+      "phase": "P4",
+      "family": "ai",
+      "status": "planned"
+    },
+    {
+      "name": "Citation",
+      "phase": "P4",
+      "family": "ai",
+      "status": "planned"
+    },
+    {
+      "name": "SourcePreview",
+      "phase": "P4",
+      "family": "ai",
+      "status": "planned"
+    },
+    {
+      "name": "FileAttachment",
+      "phase": "P4",
+      "family": "ai",
+      "status": "planned"
+    },
+    {
+      "name": "TokenUsage",
+      "phase": "P4",
+      "family": "ai",
+      "status": "planned"
+    },
+    {
+      "name": "ApprovalCard",
+      "phase": "P4",
+      "family": "ai",
+      "status": "planned"
+    },
+    {
+      "name": "CodeBlock",
+      "phase": "P4",
+      "family": "ai",
+      "status": "planned"
+    },
+    {
+      "name": "ArtifactPanel",
+      "phase": "P4",
+      "family": "ai",
+      "status": "planned"
+    },
+    {
+      "name": "ConversationList",
+      "phase": "P4",
+      "family": "ai",
+      "status": "planned"
+    },
+    {
+      "name": "FileManager",
+      "phase": "P5",
+      "family": "blocks",
+      "status": "planned"
+    },
+    {
+      "name": "ChatWorkspace",
+      "phase": "P5",
+      "family": "blocks",
+      "status": "planned"
+    },
+    {
+      "name": "SettingsPage",
+      "phase": "P5",
+      "family": "blocks",
+      "status": "planned"
+    },
+    {
+      "name": "Dashboard",
+      "phase": "P5",
+      "family": "blocks",
+      "status": "planned"
+    },
+    {
+      "name": "MorphCard",
+      "phase": "P5",
+      "family": "motion",
+      "status": "planned"
+    },
+    {
+      "name": "AnimatedNumber",
+      "phase": "P5",
+      "family": "motion",
+      "status": "planned"
+    },
+    {
+      "name": "Spotlight",
+      "phase": "P5",
+      "family": "motion",
+      "status": "planned"
+    },
+    {
+      "name": "TextEffect",
+      "phase": "P5",
+      "family": "motion",
+      "status": "planned"
+    }
+  ]
+}

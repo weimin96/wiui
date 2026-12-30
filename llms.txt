@@ -1,0 +1,18 @@
+# Wii UI
+
+React 组件系统的本地设计仓库。先查状态再引用。planned 仅代表需求，不能作为可执行导入。
+
+## 入口
+
+- [任务边界](AGENTS.md)
+- [实施顺序](PLAN.md)
+- [组件索引](COMPONENTS.json)
+- [选型与替代](COMPONENTS.md)
+- [标杆规格](docs/pilots.md)
+- [设计](DESIGN.md)
+- [交互](INTERACTION.md)
+- [动画](MOTION.md)
+- [公共接口](docs/component-api.md)
+- [验证](docs/quality.md)
+
+读取已实现项时继续核对 exports、类型和示例。找不到导出就说明差距，不自行假定版本、包名或 registry 地址。
