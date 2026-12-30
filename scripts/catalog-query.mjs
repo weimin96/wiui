@@ -15,7 +15,7 @@ export function searchComponents({ query = '', phase, family, status } = {}) {
     if (family && c.family !== family) return false
     if (status && c.status !== status) return false
     if (!q) return true
-    return `${c.name} ${c.family} ${c.use ?? ''}`.toLowerCase().includes(q)
+    return `${c.name} ${c.zhName ?? ''} ${c.family} ${c.use ?? ''}`.toLowerCase().includes(q)
   })
 }
 

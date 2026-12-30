@@ -1,6 +1,9 @@
 import type { DemoDefinition, DemoRegistry } from './types.js'
 
 type DemoGroup =
+  | 'collect'
+  | 'detail'
+  | 'reactbits'
   | 'effects'
   | 'uiControls'
   | 'uiDisplay'
@@ -13,6 +16,15 @@ type DemoGroup =
 
 // First matching group wins; effects overrides AnimatedNumber/TextEffect from blocksMotion.
 const GROUP_MEMBERS: Array<[DemoGroup, string[]]> = [
+  [
+    'collect',
+    ['WorkspaceTabs', 'DynamicIsland', 'OTPInput', 'InlineEdit', 'SetupChecklist', 'ProgressRing'],
+  ],
+  ['detail', ['RevealValue', 'ShortcutHints', 'ScrollMinimap']],
+  [
+    'reactbits',
+    ['ClickSpark', 'GlareHover', 'TiltCard', 'ScrollReveal', 'LogoLoop', 'Stepper', 'MagnifyDock', 'HoldButton'],
+  ],
   ['effects', ['GlassSurface', 'Magnetic', 'CopyButton', 'AnimatedNumber', 'TextEffect']],
   [
     'uiControls',
@@ -131,6 +143,9 @@ export const demoGroupByComponent: Record<string, DemoGroup> = Object.fromEntrie
 )
 
 const loaders: Record<DemoGroup, () => Promise<DemoRegistry>> = {
+  collect: () => import('./demos-collect.js').then(module => module.collectDemos),
+  detail: () => import('./demos-detail.js').then(module => module.detailDemos),
+  reactbits: () => import('./demos-reactbits.js').then(module => module.reactbitsDemos),
   effects: () => import('./demos-effects.js').then(module => module.effectsDemos),
   uiControls: () => import('./demos-ui-controls.js').then(module => module.uiControlsDemos),
   uiDisplay: () => import('./demos-ui-display.js').then(module => module.uiDisplayDemos),

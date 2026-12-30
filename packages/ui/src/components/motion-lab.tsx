@@ -329,6 +329,8 @@ export type TextEffectVariant =
   | 'split'
   | 'rotating'
   | 'gradient'
+  | 'blur'
+  | 'scramble'
 
 export type TextEffectProps = ComponentPropsWithRef<'span'> & {
   variant?: TextEffectVariant
@@ -337,12 +339,15 @@ export type TextEffectProps = ComponentPropsWithRef<'span'> & {
   words?: string[]
   /** Cycle interval for rotating text in milliseconds. */
   intervalMs?: number
+  /** Animation duration for blur/scramble variants in milliseconds. */
+  durationMs?: number
 }
 
 export function TextEffect({
   variant = 'reveal',
   words,
   intervalMs = 2200,
+  durationMs = 520,
   className,
   children,
   ...props
@@ -355,6 +360,9 @@ export function TextEffect({
       window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [index, setIndex] = useState(0)
   const wordKey = words?.join('\u0001') ?? ''
+  const scrambleRef = useRef<HTMLSpanElement | null>(null)
+  const scrambleSource =
+    typeof children === 'string' || typeof children === 'number' ? String(children) : ''
 
   useEffect(() => {
     if (variant !== 'rotating' || !wordKey || reduced) return
@@ -365,6 +373,33 @@ export function TextEffect({
     }, Math.max(400, intervalMs))
     return () => clearInterval(timer)
   }, [variant, wordKey, reduced, intervalMs])
+
+  useEffect(() => {
+    if (variant !== 'scramble' || reduced || !scrambleSource) return
+    const el = scrambleRef.current
+    if (!el) return
+    const glyphs = '!<>-_\\/[]{}—=+*^?#01'
+    const start = performance.now()
+    let raf = 0
+    const tick = (now: number) => {
+      const progress = Math.min(1, (now - start) / Math.max(120, durationMs))
+      const revealed = Math.floor(progress * scrambleSource.length)
+      let output = ''
+      for (let i = 0; i < scrambleSource.length; i += 1) {
+        const char = scrambleSource[i] ?? ''
+        if (i < revealed || char === ' ') output += char
+        else output += glyphs[Math.floor(Math.random() * glyphs.length)] ?? char
+      }
+      el.textContent = output
+      if (progress < 1) raf = requestAnimationFrame(tick)
+      else el.textContent = scrambleSource
+    }
+    raf = requestAnimationFrame(tick)
+    return () => {
+      cancelAnimationFrame(raf)
+      el.textContent = scrambleSource
+    }
+  }, [variant, scrambleSource, durationMs, reduced])
 
   if (variant === 'rotating' && words && words.length > 0) {
     if (reduced) {
@@ -425,6 +460,22 @@ export function TextEffect({
             </span>
           ))}
         </span>
+      </span>
+    )
+  }
+
+  if (variant === 'scramble' && scrambleSource) {
+    return (
+      <span
+        {...props}
+        ref={scrambleRef}
+        data-wii-text-effect=""
+        data-variant="scramble"
+        className={cn('wii-text-effect', 'wii-text-scramble', className)}
+        aria-label={scrambleSource}
+        aria-live="off"
+      >
+        {scrambleSource}
       </span>
     )
   }

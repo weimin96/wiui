@@ -6,6 +6,9 @@
 @import "./styles/extended.css";
 @import "./styles/flagship.css";
 @import "./styles/effects.css";
+@import "./styles/collect.css";
+@import "./styles/detail.css";
+@import "./styles/reactbits.css";
 
 [data-wii] {
   color: var(--wii-text);

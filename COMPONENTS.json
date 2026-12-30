@@ -3,646 +3,870 @@
   "components": [
     {
       "name": "Button",
+      "zhName": "按钮",
       "phase": "P1",
-      "family": "ui",
+      "family": "general",
       "status": "preview",
       "use": "立即执行动作，导航使用 Link",
       "spec": "docs/pilots.md"
     },
     {
       "name": "AsyncButton",
+      "zhName": "异步按钮",
       "phase": "P1",
-      "family": "ui",
+      "family": "general",
       "status": "preview",
       "use": "异步动作按钮，等待、成功、失败重试形态稳定"
     },
     {
       "name": "IconButton",
+      "zhName": "图标按钮",
       "phase": "P1",
-      "family": "ui",
+      "family": "general",
       "status": "preview"
     },
     {
       "name": "Input",
+      "zhName": "输入框",
       "phase": "P1",
-      "family": "ui",
+      "family": "form",
       "status": "preview"
     },
     {
       "name": "Tooltip",
+      "zhName": "文字提示",
       "phase": "P1",
-      "family": "ui",
+      "family": "overlay",
       "status": "preview",
       "use": "截断文本或图标名，关键限制直接展示",
       "spec": "docs/pilots.md"
     },
     {
       "name": "Card",
+      "zhName": "卡片",
       "phase": "P1",
-      "family": "ui",
+      "family": "layout",
       "status": "preview",
       "use": "摘要对象与次级操作，等构数据优先列表",
       "spec": "docs/pilots.md"
     },
     {
       "name": "Toast",
+      "zhName": "轻提示",
       "phase": "P1",
-      "family": "ui",
+      "family": "feedback",
       "status": "preview",
       "use": "短暂结果与可撤销操作，长期任务另有记录",
       "spec": "docs/pilots.md"
     },
     {
       "name": "Dialog",
+      "zhName": "对话框",
       "phase": "P1",
-      "family": "ui",
+      "family": "overlay",
       "status": "preview",
       "use": "短时模态编辑，持续参照用 FloatingWindow",
       "spec": "docs/pilots.md"
     },
     {
       "name": "AlertDialog",
+      "zhName": "警告对话框",
       "phase": "P1",
-      "family": "ui",
+      "family": "overlay",
       "status": "preview"
     },
     {
       "name": "Drawer",
+      "zhName": "抽屉",
       "phase": "P1",
-      "family": "ui",
+      "family": "overlay",
       "status": "preview"
     },
     {
       "name": "Popover",
+      "zhName": "弹出框",
       "phase": "P1",
-      "family": "ui",
+      "family": "overlay",
       "status": "preview"
     },
     {
       "name": "DropdownMenu",
+      "zhName": "下拉菜单",
       "phase": "P1",
-      "family": "ui",
+      "family": "overlay",
       "status": "preview"
     },
     {
       "name": "Tabs",
+      "zhName": "标签页",
       "phase": "P1",
-      "family": "ui",
+      "family": "navigation",
       "status": "preview"
     },
     {
       "name": "SplitPanel",
+      "zhName": "分割面板",
       "phase": "P2",
-      "family": "workspace",
+      "family": "layout",
       "status": "preview",
       "use": "可调整工作区，窄屏切换辅助区域",
       "spec": "docs/pilots.md"
     },
     {
       "name": "FloatingWindow",
+      "zhName": "浮动窗口",
       "phase": "P2",
-      "family": "workspace",
+      "family": "overlay",
       "status": "preview"
     },
     {
       "name": "Dock",
+      "zhName": "停靠栏",
       "phase": "P2",
-      "family": "workspace",
+      "family": "layout",
       "status": "preview"
     },
     {
       "name": "Toolbar",
+      "zhName": "工具栏",
       "phase": "P2",
-      "family": "workspace",
+      "family": "navigation",
       "status": "preview"
     },
     {
       "name": "Sidebar",
+      "zhName": "侧边栏",
       "phase": "P2",
-      "family": "workspace",
+      "family": "navigation",
       "status": "preview"
     },
     {
       "name": "CommandCenter",
+      "zhName": "命令中心",
       "phase": "P2",
-      "family": "workspace",
+      "family": "navigation",
       "status": "preview"
     },
     {
       "name": "ContextMenu",
+      "zhName": "上下文菜单",
       "phase": "P2",
-      "family": "workspace",
+      "family": "overlay",
       "status": "preview"
     },
     {
       "name": "Sortable",
+      "zhName": "排序列表",
       "phase": "P2",
       "family": "workspace",
       "status": "preview"
     },
     {
       "name": "Draggable",
+      "zhName": "拖拽元素",
       "phase": "P2",
       "family": "workspace",
       "status": "preview"
     },
     {
       "name": "Resizable",
+      "zhName": "尺寸调节",
       "phase": "P2",
-      "family": "workspace",
+      "family": "layout",
       "status": "preview"
     },
     {
       "name": "Inspector",
+      "zhName": "属性检查器",
       "phase": "P2",
       "family": "workspace",
       "status": "preview"
     },
     {
       "name": "Workspace",
+      "zhName": "工作区",
       "phase": "P2",
-      "family": "workspace",
+      "family": "layout",
       "status": "preview"
     },
     {
       "name": "StatusBar",
+      "zhName": "状态栏",
       "phase": "P2",
-      "family": "workspace",
+      "family": "layout",
       "status": "preview"
     },
     {
       "name": "ButtonGroup",
+      "zhName": "按钮组",
       "phase": "P3",
-      "family": "ui",
+      "family": "general",
       "status": "preview"
     },
     {
       "name": "SplitButton",
+      "zhName": "分裂按钮",
       "phase": "P3",
-      "family": "ui",
+      "family": "general",
       "status": "preview"
     },
     {
       "name": "Link",
+      "zhName": "链接",
       "phase": "P3",
-      "family": "ui",
+      "family": "general",
       "status": "preview"
     },
     {
       "name": "CopyButton",
+      "zhName": "复制按钮",
       "phase": "P3",
-      "family": "ui",
+      "family": "general",
       "status": "preview",
       "use": "复制文本并提供已复制、失败与自动复位反馈"
     },
     {
       "name": "Badge",
+      "zhName": "徽标",
       "phase": "P3",
-      "family": "ui",
+      "family": "data",
       "status": "preview"
     },
     {
       "name": "Tag",
+      "zhName": "标签",
       "phase": "P3",
-      "family": "ui",
+      "family": "data",
       "status": "preview"
     },
     {
       "name": "Avatar",
+      "zhName": "头像",
       "phase": "P3",
-      "family": "ui",
+      "family": "data",
       "status": "preview"
     },
     {
       "name": "Statistic",
+      "zhName": "统计数值",
       "phase": "P3",
-      "family": "ui",
+      "family": "data",
       "status": "preview"
     },
     {
       "name": "Description",
+      "zhName": "描述列表",
       "phase": "P3",
-      "family": "ui",
+      "family": "data",
       "status": "preview"
     },
     {
       "name": "Textarea",
+      "zhName": "多行输入",
       "phase": "P3",
-      "family": "ui",
+      "family": "form",
       "status": "preview"
     },
     {
       "name": "Select",
+      "zhName": "选择器",
       "phase": "P3",
-      "family": "ui",
+      "family": "form",
       "status": "preview"
     },
     {
       "name": "Checkbox",
+      "zhName": "复选框",
       "phase": "P3",
-      "family": "ui",
+      "family": "form",
       "status": "preview"
     },
     {
       "name": "Radio",
+      "zhName": "单选框",
       "phase": "P3",
-      "family": "ui",
+      "family": "form",
       "status": "preview"
     },
     {
       "name": "Switch",
+      "zhName": "开关",
       "phase": "P3",
-      "family": "ui",
+      "family": "form",
       "status": "preview"
     },
     {
       "name": "Slider",
+      "zhName": "滑块",
       "phase": "P3",
-      "family": "ui",
+      "family": "form",
       "status": "preview"
     },
     {
       "name": "DatePicker",
+      "zhName": "日期选择器",
       "phase": "P3",
-      "family": "ui",
+      "family": "form",
       "status": "preview"
     },
     {
       "name": "TimePicker",
+      "zhName": "时间选择器",
       "phase": "P3",
-      "family": "ui",
+      "family": "form",
       "status": "preview"
     },
     {
       "name": "ColorPicker",
+      "zhName": "颜色选择器",
       "phase": "P3",
-      "family": "ui",
+      "family": "form",
       "status": "preview"
     },
     {
       "name": "Combobox",
+      "zhName": "组合框",
       "phase": "P3",
-      "family": "ui",
+      "family": "form",
       "status": "preview"
     },
     {
       "name": "TreeSelect",
+      "zhName": "树形选择",
       "phase": "P3",
-      "family": "ui",
+      "family": "form",
       "status": "preview"
     },
     {
       "name": "HoverCard",
+      "zhName": "悬停卡片",
       "phase": "P3",
-      "family": "ui",
+      "family": "overlay",
       "status": "preview"
     },
     {
       "name": "Alert",
+      "zhName": "警告提示",
       "phase": "P3",
-      "family": "ui",
+      "family": "feedback",
       "status": "preview"
     },
     {
       "name": "Progress",
+      "zhName": "进度条",
       "phase": "P3",
-      "family": "ui",
+      "family": "feedback",
       "status": "preview"
     },
     {
       "name": "Skeleton",
+      "zhName": "骨架屏",
       "phase": "P3",
-      "family": "ui",
+      "family": "feedback",
       "status": "preview"
     },
     {
       "name": "Spinner",
+      "zhName": "加载指示器",
       "phase": "P3",
-      "family": "ui",
+      "family": "feedback",
       "status": "preview"
     },
     {
       "name": "Empty",
+      "zhName": "空状态",
       "phase": "P3",
-      "family": "ui",
+      "family": "feedback",
       "status": "preview"
     },
     {
       "name": "Result",
+      "zhName": "结果页",
       "phase": "P3",
-      "family": "ui",
+      "family": "feedback",
       "status": "preview"
     },
     {
       "name": "Breadcrumb",
+      "zhName": "面包屑",
       "phase": "P3",
-      "family": "ui",
+      "family": "navigation",
       "status": "preview"
     },
     {
       "name": "Pagination",
+      "zhName": "分页",
       "phase": "P3",
-      "family": "ui",
+      "family": "navigation",
       "status": "preview"
     },
     {
       "name": "Menu",
+      "zhName": "菜单",
       "phase": "P3",
-      "family": "ui",
+      "family": "navigation",
       "status": "preview"
     },
     {
       "name": "Stack",
+      "zhName": "堆叠布局",
       "phase": "P3",
-      "family": "ui",
+      "family": "layout",
       "status": "preview"
     },
     {
       "name": "Grid",
+      "zhName": "网格布局",
       "phase": "P3",
-      "family": "ui",
+      "family": "layout",
       "status": "preview"
     },
     {
       "name": "ScrollArea",
+      "zhName": "滚动区域",
       "phase": "P3",
-      "family": "ui",
+      "family": "layout",
       "status": "preview"
     },
     {
       "name": "Separator",
+      "zhName": "分隔线",
       "phase": "P3",
-      "family": "ui",
+      "family": "layout",
       "status": "preview"
     },
     {
       "name": "Table",
+      "zhName": "表格",
       "phase": "P3",
       "family": "data",
       "status": "preview"
     },
     {
       "name": "DataTable",
+      "zhName": "数据表格",
       "phase": "P3",
       "family": "data",
       "status": "preview"
     },
     {
       "name": "Tree",
+      "zhName": "树形控件",
       "phase": "P3",
       "family": "data",
       "status": "preview"
     },
     {
       "name": "VirtualList",
+      "zhName": "虚拟列表",
       "phase": "P3",
       "family": "data",
       "status": "preview"
     },
     {
       "name": "Timeline",
+      "zhName": "时间线",
       "phase": "P3",
       "family": "data",
       "status": "preview"
     },
     {
       "name": "LogViewer",
+      "zhName": "日志查看器",
       "phase": "P3",
       "family": "data",
       "status": "preview"
     },
     {
       "name": "FileTree",
+      "zhName": "文件树",
       "phase": "P3",
       "family": "data",
       "status": "preview"
     },
     {
       "name": "FilePicker",
+      "zhName": "文件选择器",
       "phase": "P3",
-      "family": "data",
+      "family": "form",
       "status": "preview"
     },
     {
       "name": "FileUpload",
+      "zhName": "文件上传",
       "phase": "P3",
-      "family": "data",
+      "family": "form",
       "status": "preview"
     },
     {
       "name": "FilePreview",
+      "zhName": "文件预览",
       "phase": "P3",
       "family": "data",
       "status": "preview"
     },
     {
       "name": "TransferList",
+      "zhName": "穿梭框",
       "phase": "P3",
-      "family": "data",
+      "family": "form",
       "status": "preview"
     },
     {
       "name": "Form",
+      "zhName": "表单",
       "phase": "P3",
-      "family": "data",
+      "family": "form",
       "status": "preview"
     },
     {
       "name": "FilterBar",
+      "zhName": "筛选栏",
       "phase": "P3",
-      "family": "data",
+      "family": "form",
       "status": "preview"
     },
     {
       "name": "BulkActions",
+      "zhName": "批量操作栏",
       "phase": "P3",
-      "family": "data",
+      "family": "workspace",
       "status": "preview"
     },
     {
       "name": "ChatComposer",
+      "zhName": "聊天输入框",
       "phase": "P4",
       "family": "ai",
       "status": "preview"
     },
     {
       "name": "ChatMessage",
+      "zhName": "聊天消息",
       "phase": "P4",
       "family": "ai",
       "status": "preview"
     },
     {
       "name": "StreamingText",
+      "zhName": "流式文本",
       "phase": "P4",
       "family": "ai",
       "status": "preview"
     },
     {
       "name": "ReasoningPanel",
+      "zhName": "推理面板",
       "phase": "P4",
       "family": "ai",
       "status": "preview"
     },
     {
       "name": "ToolCall",
+      "zhName": "工具调用",
       "phase": "P4",
       "family": "ai",
       "status": "preview"
     },
     {
       "name": "ToolResult",
+      "zhName": "工具结果",
       "phase": "P4",
       "family": "ai",
       "status": "preview"
     },
     {
       "name": "AgentTimeline",
+      "zhName": "智能体时间线",
       "phase": "P4",
       "family": "ai",
       "status": "preview"
     },
     {
       "name": "TaskProgress",
+      "zhName": "任务进度",
       "phase": "P4",
       "family": "ai",
       "status": "preview"
     },
     {
       "name": "Citation",
+      "zhName": "引用标注",
       "phase": "P4",
       "family": "ai",
       "status": "preview"
     },
     {
       "name": "SourcePreview",
+      "zhName": "来源预览",
       "phase": "P4",
       "family": "ai",
       "status": "preview"
     },
     {
       "name": "FileAttachment",
+      "zhName": "文件附件",
       "phase": "P4",
       "family": "ai",
       "status": "preview"
     },
     {
       "name": "TokenUsage",
+      "zhName": "Token 用量",
       "phase": "P4",
       "family": "ai",
       "status": "preview"
     },
     {
       "name": "ApprovalCard",
+      "zhName": "审批卡片",
       "phase": "P4",
       "family": "ai",
       "status": "preview"
     },
     {
       "name": "CodeBlock",
+      "zhName": "代码块",
       "phase": "P4",
       "family": "ai",
       "status": "preview"
     },
     {
       "name": "ArtifactPanel",
+      "zhName": "产物面板",
       "phase": "P4",
       "family": "ai",
       "status": "preview"
     },
     {
       "name": "ConversationList",
+      "zhName": "会话列表",
       "phase": "P4",
       "family": "ai",
       "status": "preview"
     },
     {
       "name": "FileManager",
+      "zhName": "文件管理模板",
       "phase": "P5",
       "family": "blocks",
       "status": "preview"
     },
     {
       "name": "ChatWorkspace",
+      "zhName": "聊天工作区模板",
       "phase": "P5",
       "family": "blocks",
       "status": "preview"
     },
     {
       "name": "SettingsPage",
+      "zhName": "设置页模板",
       "phase": "P5",
       "family": "blocks",
       "status": "preview"
     },
     {
       "name": "Dashboard",
+      "zhName": "仪表盘模板",
       "phase": "P5",
       "family": "blocks",
       "status": "preview"
     },
     {
       "name": "MorphCard",
+      "zhName": "形变卡片",
       "phase": "P5",
       "family": "motion",
       "status": "preview"
     },
     {
       "name": "AnimatedNumber",
+      "zhName": "数字滚动",
       "phase": "P5",
       "family": "motion",
       "status": "preview"
     },
     {
       "name": "Spotlight",
+      "zhName": "聚光效果",
       "phase": "P5",
       "family": "motion",
       "status": "preview"
     },
     {
       "name": "TextEffect",
+      "zhName": "文字动效",
       "phase": "P5",
       "family": "motion",
       "status": "preview"
     },
     {
       "name": "FloatingInspector",
+      "zhName": "浮动检查器",
       "phase": "P5",
-      "family": "flagship",
+      "family": "overlay",
       "status": "preview"
     },
     {
       "name": "MagneticWorkspace",
+      "zhName": "磁吸工作区",
       "phase": "P5",
-      "family": "flagship",
+      "family": "workspace",
       "status": "preview"
     },
     {
       "name": "AdaptiveActionBar",
+      "zhName": "自适应操作栏",
       "phase": "P5",
-      "family": "flagship",
+      "family": "workspace",
       "status": "preview"
     },
     {
       "name": "TaskNotifications",
+      "zhName": "任务通知",
       "phase": "P5",
-      "family": "flagship",
+      "family": "feedback",
       "status": "preview"
     },
     {
       "name": "AdaptivePanel",
+      "zhName": "自适应面板",
       "phase": "P5",
-      "family": "flagship",
+      "family": "workspace",
       "status": "preview"
     },
     {
       "name": "GlassSurface",
+      "zhName": "玻璃表面",
       "phase": "P5",
-      "family": "flagship",
+      "family": "motion",
       "status": "preview"
     },
     {
       "name": "Magnetic",
+      "zhName": "磁吸效果",
       "phase": "P5",
       "family": "motion",
+      "status": "preview"
+    },
+    {
+      "name": "WorkspaceTabs",
+      "zhName": "工作区标签页",
+      "phase": "P5",
+      "family": "navigation",
+      "status": "preview"
+    },
+    {
+      "name": "DynamicIsland",
+      "zhName": "灵动岛",
+      "phase": "P5",
+      "family": "feedback",
+      "status": "preview"
+    },
+    {
+      "name": "OTPInput",
+      "zhName": "验证码输入",
+      "phase": "P5",
+      "family": "form",
+      "status": "preview"
+    },
+    {
+      "name": "InlineEdit",
+      "zhName": "行内编辑",
+      "phase": "P5",
+      "family": "form",
+      "status": "preview"
+    },
+    {
+      "name": "SetupChecklist",
+      "zhName": "设置清单",
+      "phase": "P5",
+      "family": "feedback",
+      "status": "preview"
+    },
+    {
+      "name": "ProgressRing",
+      "zhName": "环形进度",
+      "phase": "P5",
+      "family": "feedback",
+      "status": "preview"
+    },
+    {
+      "name": "RevealValue",
+      "zhName": "原值查看",
+      "phase": "P5",
+      "family": "data",
+      "status": "preview"
+    },
+    {
+      "name": "ShortcutHints",
+      "zhName": "快捷键提示",
+      "phase": "P5",
+      "family": "motion",
+      "status": "preview"
+    },
+    {
+      "name": "ScrollMinimap",
+      "zhName": "滚动小地图",
+      "phase": "P5",
+      "family": "navigation",
+      "status": "preview"
+    },
+    {
+      "name": "ClickSpark",
+      "zhName": "点击火花",
+      "phase": "P5",
+      "family": "motion",
+      "status": "preview"
+    },
+    {
+      "name": "GlareHover",
+      "zhName": "指针高光",
+      "phase": "P5",
+      "family": "motion",
+      "status": "preview"
+    },
+    {
+      "name": "TiltCard",
+      "zhName": "倾斜卡片",
+      "phase": "P5",
+      "family": "motion",
+      "status": "preview"
+    },
+    {
+      "name": "ScrollReveal",
+      "zhName": "滚动揭示",
+      "phase": "P5",
+      "family": "motion",
+      "status": "preview"
+    },
+    {
+      "name": "LogoLoop",
+      "zhName": "标识轮播",
+      "phase": "P5",
+      "family": "motion",
+      "status": "preview"
+    },
+    {
+      "name": "Stepper",
+      "zhName": "步骤条",
+      "phase": "P5",
+      "family": "navigation",
+      "status": "preview"
+    },
+    {
+      "name": "MagnifyDock",
+      "zhName": "放大底座",
+      "phase": "P5",
+      "family": "navigation",
+      "status": "preview"
+    },
+    {
+      "name": "HoldButton",
+      "zhName": "长按确认按钮",
+      "phase": "P5",
+      "family": "form",
       "status": "preview"
     }
   ]

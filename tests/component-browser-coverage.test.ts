@@ -8,6 +8,9 @@ import { dataDemos } from '../apps/playground/src/browser/demos-data.js'
 import { aiDemos } from '../apps/playground/src/browser/demos-ai.js'
 import { blocksMotionDemos } from '../apps/playground/src/browser/demos-blocks-motion.js'
 import { effectsDemos } from '../apps/playground/src/browser/demos-effects.js'
+import { collectDemos } from '../apps/playground/src/browser/demos-collect.js'
+import { detailDemos } from '../apps/playground/src/browser/demos-detail.js'
+import { reactbitsDemos } from '../apps/playground/src/browser/demos-reactbits.js'
 import type { DemoRegistry } from '../apps/playground/src/browser/types.js'
 import { demoGroupByComponent } from '../apps/playground/src/browser/demo-loader.js'
 
@@ -19,6 +22,9 @@ const allDemos: DemoRegistry = {
   ...aiDemos,
   ...blocksMotionDemos,
   ...effectsDemos,
+  ...collectDemos,
+  ...detailDemos,
+  ...reactbitsDemos,
   ...featuredDemos,
 }
 
@@ -51,5 +57,10 @@ describe('Component browser catalog coverage', () => {
     expect(new Set(loaderNames).size).toBe(loaderNames.length)
     expect(loaderNames.filter(name => !catalogNames.has(name))).toEqual([])
     expect(catalog.components.map(component => component.name).filter(name => !(name in demoGroupByComponent))).toEqual([])
+  })
+
+  it('provides a Chinese display name for every catalog component', () => {
+    const missing = catalog.components.filter(component => !component.zhName?.trim())
+    expect(missing.map(component => component.name)).toEqual([])
   })
 })

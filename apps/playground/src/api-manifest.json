@@ -1,10 +1,10 @@
 {
   "generatedFrom": "packages/ui/dist/index.d.ts",
-  "count": 105,
+  "count": 122,
   "components": [
     {
       "name": "Button",
-      "family": "ui",
+      "family": "general",
       "phase": "P1",
       "status": "preview",
       "importSnippet": "import { Button } from '@wii/ui'",
@@ -40,7 +40,7 @@
     },
     {
       "name": "AsyncButton",
-      "family": "ui",
+      "family": "general",
       "phase": "P1",
       "status": "preview",
       "importSnippet": "import { AsyncButton } from '@wii/ui'",
@@ -111,7 +111,7 @@
     },
     {
       "name": "IconButton",
-      "family": "ui",
+      "family": "general",
       "phase": "P1",
       "status": "preview",
       "importSnippet": "import { IconButton } from '@wii/ui'",
@@ -152,7 +152,7 @@
     },
     {
       "name": "Input",
-      "family": "ui",
+      "family": "form",
       "phase": "P1",
       "status": "preview",
       "importSnippet": "import { Input } from '@wii/ui'",
@@ -178,7 +178,7 @@
     },
     {
       "name": "Tooltip",
-      "family": "ui",
+      "family": "overlay",
       "phase": "P1",
       "status": "preview",
       "importSnippet": "import { Tooltip } from '@wii/ui'",
@@ -213,7 +213,7 @@
     },
     {
       "name": "Card",
-      "family": "ui",
+      "family": "layout",
       "phase": "P1",
       "status": "preview",
       "importSnippet": "import { Card } from '@wii/ui'",
@@ -247,7 +247,7 @@
     },
     {
       "name": "Toast",
-      "family": "ui",
+      "family": "feedback",
       "phase": "P1",
       "status": "preview",
       "importSnippet": "import { Toast } from '@wii/ui'",
@@ -285,7 +285,7 @@
     },
     {
       "name": "Dialog",
-      "family": "ui",
+      "family": "overlay",
       "phase": "P1",
       "status": "preview",
       "importSnippet": "import { Dialog } from '@wii/ui'",
@@ -326,7 +326,7 @@
     },
     {
       "name": "AlertDialog",
-      "family": "ui",
+      "family": "overlay",
       "phase": "P1",
       "status": "preview",
       "importSnippet": "import { AlertDialog } from '@wii/ui'",
@@ -368,7 +368,7 @@
     },
     {
       "name": "Drawer",
-      "family": "ui",
+      "family": "overlay",
       "phase": "P1",
       "status": "preview",
       "importSnippet": "import { Drawer } from '@wii/ui'",
@@ -413,7 +413,7 @@
     },
     {
       "name": "Popover",
-      "family": "ui",
+      "family": "overlay",
       "phase": "P1",
       "status": "preview",
       "importSnippet": "import { Popover } from '@wii/ui'",
@@ -449,7 +449,7 @@
     },
     {
       "name": "DropdownMenu",
-      "family": "ui",
+      "family": "overlay",
       "phase": "P1",
       "status": "preview",
       "importSnippet": "import { DropdownMenu } from '@wii/ui'",
@@ -489,7 +489,7 @@
     },
     {
       "name": "Tabs",
-      "family": "ui",
+      "family": "navigation",
       "phase": "P1",
       "status": "preview",
       "importSnippet": "import { Tabs } from '@wii/ui'",
@@ -525,7 +525,7 @@
     },
     {
       "name": "SplitPanel",
-      "family": "workspace",
+      "family": "layout",
       "phase": "P2",
       "status": "preview",
       "importSnippet": "import { SplitPanel } from '@wii/ui'",
@@ -562,7 +562,7 @@
     },
     {
       "name": "FloatingWindow",
-      "family": "workspace",
+      "family": "overlay",
       "phase": "P2",
       "status": "preview",
       "importSnippet": "import { FloatingWindow } from '@wii/ui'",
@@ -648,7 +648,7 @@
     },
     {
       "name": "Dock",
-      "family": "workspace",
+      "family": "layout",
       "phase": "P2",
       "status": "preview",
       "importSnippet": "import { Dock } from '@wii/ui'",
@@ -689,7 +689,7 @@
     },
     {
       "name": "Toolbar",
-      "family": "workspace",
+      "family": "navigation",
       "phase": "P2",
       "status": "preview",
       "importSnippet": "import { Toolbar } from '@wii/ui'",
@@ -710,7 +710,7 @@
     },
     {
       "name": "Sidebar",
-      "family": "workspace",
+      "family": "navigation",
       "phase": "P2",
       "status": "preview",
       "importSnippet": "import { Sidebar } from '@wii/ui'",
@@ -737,7 +737,7 @@
     },
     {
       "name": "CommandCenter",
-      "family": "workspace",
+      "family": "navigation",
       "phase": "P2",
       "status": "preview",
       "importSnippet": "import { CommandCenter } from '@wii/ui'",
@@ -788,7 +788,7 @@
     },
     {
       "name": "ContextMenu",
-      "family": "workspace",
+      "family": "overlay",
       "phase": "P2",
       "status": "preview",
       "importSnippet": "import { ContextMenu } from '@wii/ui'",
@@ -907,7 +907,7 @@
     },
     {
       "name": "Resizable",
-      "family": "workspace",
+      "family": "layout",
       "phase": "P2",
       "status": "preview",
       "importSnippet": "import { Resizable } from '@wii/ui'",
@@ -988,7 +988,7 @@
     },
     {
       "name": "Workspace",
-      "family": "workspace",
+      "family": "layout",
       "phase": "P2",
       "status": "preview",
       "importSnippet": "import { Workspace } from '@wii/ui'",
@@ -1029,7 +1029,7 @@
     },
     {
       "name": "StatusBar",
-      "family": "workspace",
+      "family": "layout",
       "phase": "P2",
       "status": "preview",
       "importSnippet": "import { StatusBar } from '@wii/ui'",
@@ -1049,7 +1049,7 @@
     },
     {
       "name": "ButtonGroup",
-      "family": "ui",
+      "family": "general",
       "phase": "P3",
       "status": "preview",
       "importSnippet": "import { ButtonGroup } from '@wii/ui'",
@@ -1065,7 +1065,7 @@
     },
     {
       "name": "SplitButton",
-      "family": "ui",
+      "family": "general",
       "phase": "P3",
       "status": "preview",
       "importSnippet": "import { SplitButton } from '@wii/ui'",
@@ -1121,7 +1121,7 @@
     },
     {
       "name": "Link",
-      "family": "ui",
+      "family": "general",
       "phase": "P3",
       "status": "preview",
       "importSnippet": "import { Link } from '@wii/ui'",
@@ -1142,7 +1142,7 @@
     },
     {
       "name": "CopyButton",
-      "family": "ui",
+      "family": "general",
       "phase": "P3",
       "status": "preview",
       "importSnippet": "import { CopyButton } from '@wii/ui'",
@@ -1213,7 +1213,7 @@
     },
     {
       "name": "Badge",
-      "family": "ui",
+      "family": "data",
       "phase": "P3",
       "status": "preview",
       "importSnippet": "import { Badge } from '@wii/ui'",
@@ -1229,7 +1229,7 @@
     },
     {
       "name": "Tag",
-      "family": "ui",
+      "family": "data",
       "phase": "P3",
       "status": "preview",
       "importSnippet": "import { Tag } from '@wii/ui'",
@@ -1260,7 +1260,7 @@
     },
     {
       "name": "Avatar",
-      "family": "ui",
+      "family": "data",
       "phase": "P3",
       "status": "preview",
       "importSnippet": "import { Avatar } from '@wii/ui'",
@@ -1296,7 +1296,7 @@
     },
     {
       "name": "Statistic",
-      "family": "ui",
+      "family": "data",
       "phase": "P3",
       "status": "preview",
       "importSnippet": "import { Statistic } from '@wii/ui'",
@@ -1332,7 +1332,7 @@
     },
     {
       "name": "Description",
-      "family": "ui",
+      "family": "data",
       "phase": "P3",
       "status": "preview",
       "importSnippet": "import { Description } from '@wii/ui'",
@@ -1353,7 +1353,7 @@
     },
     {
       "name": "Textarea",
-      "family": "ui",
+      "family": "form",
       "phase": "P3",
       "status": "preview",
       "importSnippet": "import { Textarea } from '@wii/ui'",
@@ -1374,7 +1374,7 @@
     },
     {
       "name": "Select",
-      "family": "ui",
+      "family": "form",
       "phase": "P3",
       "status": "preview",
       "importSnippet": "import { Select } from '@wii/ui'",
@@ -1440,7 +1440,7 @@
     },
     {
       "name": "Checkbox",
-      "family": "ui",
+      "family": "form",
       "phase": "P3",
       "status": "preview",
       "importSnippet": "import { Checkbox } from '@wii/ui'",
@@ -1461,7 +1461,7 @@
     },
     {
       "name": "Radio",
-      "family": "ui",
+      "family": "form",
       "phase": "P3",
       "status": "preview",
       "importSnippet": "import { Radio } from '@wii/ui'",
@@ -1520,7 +1520,7 @@
     },
     {
       "name": "Switch",
-      "family": "ui",
+      "family": "form",
       "phase": "P3",
       "status": "preview",
       "importSnippet": "import { Switch } from '@wii/ui'",
@@ -1551,7 +1551,7 @@
     },
     {
       "name": "Slider",
-      "family": "ui",
+      "family": "form",
       "phase": "P3",
       "status": "preview",
       "importSnippet": "import { Slider } from '@wii/ui'",
@@ -1607,7 +1607,7 @@
     },
     {
       "name": "DatePicker",
-      "family": "ui",
+      "family": "form",
       "phase": "P3",
       "status": "preview",
       "importSnippet": "import { DatePicker } from '@wii/ui'",
@@ -1638,7 +1638,7 @@
     },
     {
       "name": "TimePicker",
-      "family": "ui",
+      "family": "form",
       "phase": "P3",
       "status": "preview",
       "importSnippet": "import { TimePicker } from '@wii/ui'",
@@ -1669,7 +1669,7 @@
     },
     {
       "name": "ColorPicker",
-      "family": "ui",
+      "family": "form",
       "phase": "P3",
       "status": "preview",
       "importSnippet": "import { ColorPicker } from '@wii/ui'",
@@ -1710,7 +1710,7 @@
     },
     {
       "name": "Combobox",
-      "family": "ui",
+      "family": "form",
       "phase": "P3",
       "status": "preview",
       "importSnippet": "import { Combobox } from '@wii/ui'",
@@ -1781,7 +1781,7 @@
     },
     {
       "name": "TreeSelect",
-      "family": "ui",
+      "family": "form",
       "phase": "P3",
       "status": "preview",
       "importSnippet": "import { TreeSelect } from '@wii/ui'",
@@ -1827,7 +1827,7 @@
     },
     {
       "name": "HoverCard",
-      "family": "ui",
+      "family": "overlay",
       "phase": "P3",
       "status": "preview",
       "importSnippet": "import { HoverCard } from '@wii/ui'",
@@ -1863,7 +1863,7 @@
     },
     {
       "name": "Alert",
-      "family": "ui",
+      "family": "feedback",
       "phase": "P3",
       "status": "preview",
       "importSnippet": "import { Alert } from '@wii/ui'",
@@ -1884,7 +1884,7 @@
     },
     {
       "name": "Progress",
-      "family": "ui",
+      "family": "feedback",
       "phase": "P3",
       "status": "preview",
       "importSnippet": "import { Progress } from '@wii/ui'",
@@ -1920,7 +1920,7 @@
     },
     {
       "name": "Skeleton",
-      "family": "ui",
+      "family": "feedback",
       "phase": "P3",
       "status": "preview",
       "importSnippet": "import { Skeleton } from '@wii/ui'",
@@ -1946,7 +1946,7 @@
     },
     {
       "name": "Spinner",
-      "family": "ui",
+      "family": "feedback",
       "phase": "P3",
       "status": "preview",
       "importSnippet": "import { Spinner } from '@wii/ui'",
@@ -1972,7 +1972,7 @@
     },
     {
       "name": "Empty",
-      "family": "ui",
+      "family": "feedback",
       "phase": "P3",
       "status": "preview",
       "importSnippet": "import { Empty } from '@wii/ui'",
@@ -2008,7 +2008,7 @@
     },
     {
       "name": "Result",
-      "family": "ui",
+      "family": "feedback",
       "phase": "P3",
       "status": "preview",
       "importSnippet": "import { Result } from '@wii/ui'",
@@ -2039,7 +2039,7 @@
     },
     {
       "name": "Breadcrumb",
-      "family": "ui",
+      "family": "navigation",
       "phase": "P3",
       "status": "preview",
       "importSnippet": "import { Breadcrumb } from '@wii/ui'",
@@ -2060,7 +2060,7 @@
     },
     {
       "name": "Pagination",
-      "family": "ui",
+      "family": "navigation",
       "phase": "P3",
       "status": "preview",
       "importSnippet": "import { Pagination } from '@wii/ui'",
@@ -2096,7 +2096,7 @@
     },
     {
       "name": "Menu",
-      "family": "ui",
+      "family": "navigation",
       "phase": "P3",
       "status": "preview",
       "importSnippet": "import { Menu } from '@wii/ui'",
@@ -2112,7 +2112,7 @@
     },
     {
       "name": "Stack",
-      "family": "ui",
+      "family": "layout",
       "phase": "P3",
       "status": "preview",
       "importSnippet": "import { Stack } from '@wii/ui'",
@@ -2148,7 +2148,7 @@
     },
     {
       "name": "Grid",
-      "family": "ui",
+      "family": "layout",
       "phase": "P3",
       "status": "preview",
       "importSnippet": "import { Grid } from '@wii/ui'",
@@ -2174,7 +2174,7 @@
     },
     {
       "name": "ScrollArea",
-      "family": "ui",
+      "family": "layout",
       "phase": "P3",
       "status": "preview",
       "importSnippet": "import { ScrollArea } from '@wii/ui'",
@@ -2190,7 +2190,7 @@
     },
     {
       "name": "Separator",
-      "family": "ui",
+      "family": "layout",
       "phase": "P3",
       "status": "preview",
       "importSnippet": "import { Separator } from '@wii/ui'",
@@ -2223,11 +2223,11 @@
         "Head",
         "Cell"
       ],
-      "propsType": "Table.Root props",
+      "propsType": "TableProps",
       "props": [
         {
-          "name": "...props",
-          "type": "DetailedHTMLProps<TableHTMLAttributes<HTMLTableElement>, HTMLTableElement>",
+          "name": "topScrollbar",
+          "type": "boolean",
           "required": false
         }
       ]
@@ -2555,7 +2555,7 @@
     },
     {
       "name": "FilePicker",
-      "family": "data",
+      "family": "form",
       "phase": "P3",
       "status": "preview",
       "importSnippet": "import { FilePicker } from '@wii/ui'",
@@ -2596,7 +2596,7 @@
     },
     {
       "name": "FileUpload",
-      "family": "data",
+      "family": "form",
       "phase": "P3",
       "status": "preview",
       "importSnippet": "import { FileUpload } from '@wii/ui'",
@@ -2678,7 +2678,7 @@
     },
     {
       "name": "TransferList",
-      "family": "data",
+      "family": "form",
       "phase": "P3",
       "status": "preview",
       "importSnippet": "import { TransferList } from '@wii/ui'",
@@ -2724,7 +2724,7 @@
     },
     {
       "name": "Form",
-      "family": "data",
+      "family": "form",
       "phase": "P3",
       "status": "preview",
       "importSnippet": "import { Form } from '@wii/ui'",
@@ -2749,7 +2749,7 @@
     },
     {
       "name": "FilterBar",
-      "family": "data",
+      "family": "form",
       "phase": "P3",
       "status": "preview",
       "importSnippet": "import { FilterBar } from '@wii/ui'",
@@ -2800,7 +2800,7 @@
     },
     {
       "name": "BulkActions",
-      "family": "data",
+      "family": "workspace",
       "phase": "P3",
       "status": "preview",
       "importSnippet": "import { BulkActions } from '@wii/ui'",
@@ -3586,12 +3586,17 @@
           "name": "intervalMs",
           "type": "number",
           "required": false
+        },
+        {
+          "name": "durationMs",
+          "type": "number",
+          "required": false
         }
       ]
     },
     {
       "name": "FloatingInspector",
-      "family": "flagship",
+      "family": "overlay",
       "phase": "P5",
       "status": "preview",
       "importSnippet": "import { FloatingInspector } from '@wii/ui'",
@@ -3652,7 +3657,7 @@
     },
     {
       "name": "MagneticWorkspace",
-      "family": "flagship",
+      "family": "workspace",
       "phase": "P5",
       "status": "preview",
       "importSnippet": "import { MagneticWorkspace } from '@wii/ui'",
@@ -3703,7 +3708,7 @@
     },
     {
       "name": "AdaptiveActionBar",
-      "family": "flagship",
+      "family": "workspace",
       "phase": "P5",
       "status": "preview",
       "importSnippet": "import { AdaptiveActionBar } from '@wii/ui'",
@@ -3739,7 +3744,7 @@
     },
     {
       "name": "TaskNotifications",
-      "family": "flagship",
+      "family": "feedback",
       "phase": "P5",
       "status": "preview",
       "importSnippet": "import { TaskNotifications } from '@wii/ui'",
@@ -3777,7 +3782,7 @@
     },
     {
       "name": "AdaptivePanel",
-      "family": "flagship",
+      "family": "workspace",
       "phase": "P5",
       "status": "preview",
       "importSnippet": "import { AdaptivePanel } from '@wii/ui'",
@@ -3853,7 +3858,7 @@
     },
     {
       "name": "GlassSurface",
-      "family": "flagship",
+      "family": "motion",
       "phase": "P5",
       "status": "preview",
       "importSnippet": "import { GlassSurface } from '@wii/ui'",
@@ -3944,6 +3949,776 @@
         {
           "name": "disabled",
           "type": "boolean",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "WorkspaceTabs",
+      "family": "navigation",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { WorkspaceTabs } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "WorkspaceTabsProps",
+      "props": [
+        {
+          "name": "tabs",
+          "type": "WorkspaceTab[]",
+          "required": true
+        },
+        {
+          "name": "activeId",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "onActiveChange",
+          "type": "(id: string) => void",
+          "required": true
+        },
+        {
+          "name": "onClose",
+          "type": "(id: string) => void",
+          "required": false
+        },
+        {
+          "name": "onAdd",
+          "type": "() => void",
+          "required": false
+        },
+        {
+          "name": "addLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "menuThreshold",
+          "type": "number",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "DynamicIsland",
+      "family": "feedback",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { DynamicIsland } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "DynamicIslandProps",
+      "props": [
+        {
+          "name": "status",
+          "type": "DynamicIslandStatus",
+          "required": false
+        },
+        {
+          "name": "label",
+          "type": "ReactNode",
+          "required": true
+        },
+        {
+          "name": "meta",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "progress",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "expanded",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "defaultExpanded",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "onExpandedChange",
+          "type": "(expanded: boolean) => void",
+          "required": false
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "floating",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "OTPInput",
+      "family": "form",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { OTPInput } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "OTPInputProps",
+      "props": [
+        {
+          "name": "length",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string) => void",
+          "required": false
+        },
+        {
+          "name": "onComplete",
+          "type": "(value: string) => void",
+          "required": false
+        },
+        {
+          "name": "invalid",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "autoFocus",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "InlineEdit",
+      "family": "form",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { InlineEdit } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "InlineEditProps",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "onSave",
+          "type": "(next: string) => void | Promise<void>",
+          "required": true
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "validate",
+          "type": "(next: string) => string",
+          "required": false
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "SetupChecklist",
+      "family": "feedback",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { SetupChecklist } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "SetupChecklistProps",
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "items",
+          "type": "SetupChecklistItem[]",
+          "required": true
+        },
+        {
+          "name": "collapsible",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "collapsed",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "defaultCollapsed",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "onCollapsedChange",
+          "type": "(collapsed: boolean) => void",
+          "required": false
+        },
+        {
+          "name": "onDismiss",
+          "type": "() => void",
+          "required": false
+        },
+        {
+          "name": "dismissLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "footer",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "ProgressRing",
+      "family": "feedback",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { ProgressRing } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "ProgressRingProps",
+      "props": [
+        {
+          "name": "value",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "size",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "thickness",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "showValue",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "tone",
+          "type": "ProgressRingTone",
+          "required": false
+        },
+        {
+          "name": "indeterminate",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "RevealValue",
+      "family": "data",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { RevealValue } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "RevealValueProps",
+      "props": [
+        {
+          "name": "value",
+          "type": "(string | number | readonly string[]) & ReactNode",
+          "required": true
+        },
+        {
+          "name": "detail",
+          "type": "ReactNode",
+          "required": true
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "ShortcutHints",
+      "family": "motion",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { ShortcutHints } from '@wii/ui'",
+      "compoundMembers": [
+        "Provider",
+        "Hint"
+      ],
+      "propsType": "ShortcutHintsProviderProps",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true
+        },
+        {
+          "name": "enabled",
+          "type": "boolean",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "ScrollMinimap",
+      "family": "navigation",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { ScrollMinimap } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "ScrollMinimapProps",
+      "props": [
+        {
+          "name": "containerRef",
+          "type": "RefObject<HTMLElement>",
+          "required": true
+        },
+        {
+          "name": "sections",
+          "type": "ScrollMinimapSection[]",
+          "required": true
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "offset",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "ClickSpark",
+      "family": "motion",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { ClickSpark } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "ClickSparkProps",
+      "props": [
+        {
+          "name": "color",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true
+        },
+        {
+          "name": "sparkCount",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "durationMs",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "radius",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "GlareHover",
+      "family": "motion",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { GlareHover } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "GlareHoverProps",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true
+        },
+        {
+          "name": "glareOpacity",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "glareSize",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "TiltCard",
+      "family": "motion",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { TiltCard } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "TiltCardProps",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true
+        },
+        {
+          "name": "maxTilt",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "scaleOnHover",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "perspective",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "glare",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "ScrollReveal",
+      "family": "motion",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { ScrollReveal } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "ScrollRevealProps",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true
+        },
+        {
+          "name": "direction",
+          "type": "ScrollRevealDirection",
+          "required": false
+        },
+        {
+          "name": "distance",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "durationMs",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "delayMs",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "threshold",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "once",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "blur",
+          "type": "boolean",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "LogoLoop",
+      "family": "motion",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { LogoLoop } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "LogoLoopProps",
+      "props": [
+        {
+          "name": "items",
+          "type": "ReactNode[]",
+          "required": true
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "loopDuration",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "reverse",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "pauseOnHover",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "gap",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "fade",
+          "type": "boolean",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "Stepper",
+      "family": "navigation",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { Stepper } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "StepperProps",
+      "props": [
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "steps",
+          "type": "StepperStep[]",
+          "required": true
+        },
+        {
+          "name": "currentStepId",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "orientation",
+          "type": "\"horizontal\" | \"vertical\"",
+          "required": false
+        },
+        {
+          "name": "onStepClick",
+          "type": "(id: string, index: number) => void",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "MagnifyDock",
+      "family": "navigation",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { MagnifyDock } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "MagnifyDockProps",
+      "props": [
+        {
+          "name": "items",
+          "type": "MagnifyDockItem[]",
+          "required": true
+        },
+        {
+          "name": "baseSize",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "maxScale",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "range",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "HoldButton",
+      "family": "form",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { HoldButton } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "HoldButtonProps",
+      "props": [
+        {
+          "name": "type",
+          "type": "\"button\" | \"submit\" | \"reset\"",
+          "required": false
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true
+        },
+        {
+          "name": "variant",
+          "type": "ButtonVariant",
+          "required": false
+        },
+        {
+          "name": "size",
+          "type": "ButtonSize",
+          "required": false
+        },
+        {
+          "name": "spinnerDelay",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "onConfirm",
+          "type": "() => void",
+          "required": true
+        },
+        {
+          "name": "holdDurationMs",
+          "type": "number",
           "required": false
         }
       ]

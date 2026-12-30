@@ -1,17 +1,50 @@
 # 组件地图
 
-候选项按目标交付阶段归类。family 是检索分类，不代表已发布子包。当前成熟度以 [机器目录](COMPONENTS.json) 为准。SplitPanel 在 P1 原型验证，P2 完成交付。P5 创意项按需选做。
+按交付阶段与功能分类登记全部组件。`family` 是检索分类，不代表已发布子包；当前成熟度以 [机器目录](COMPONENTS.json) 为准。候选组件按 P1 至 P5 推进，目录中 `status: preview` 的组件均已实现并配有浏览示例。
 
 |阶段|分类|候选组件|
 |---|---|---|
-|P1|ui|Button、AsyncButton、IconButton、Input、Tooltip、Card、Toast、Dialog、AlertDialog、Drawer、Popover、DropdownMenu、Tabs|
-|P2|workspace|SplitPanel、FloatingWindow、Dock、Toolbar、Sidebar、CommandCenter、ContextMenu、Sortable、Draggable、Resizable、Inspector、Workspace、StatusBar|
-|P3|ui|ButtonGroup、SplitButton、Link、CopyButton、Badge、Tag、Avatar、Statistic、Description、Textarea、Select、Checkbox、Radio、Switch、Slider、DatePicker、TimePicker、ColorPicker、Combobox、TreeSelect、HoverCard、Alert、Progress、Skeleton、Spinner、Empty、Result、Breadcrumb、Pagination、Menu、Stack、Grid、ScrollArea、Separator|
-|P3|data|Table、DataTable、Tree、VirtualList、Timeline、LogViewer、FileTree、FilePicker、FileUpload、FilePreview、TransferList、Form、FilterBar、BulkActions|
+|P1|general|Button、AsyncButton、IconButton|
+|P1|form|Input|
+|P1|navigation|Tabs|
+|P1|feedback|Toast|
+|P1|overlay|Tooltip、Dialog、AlertDialog、Drawer、Popover、DropdownMenu|
+|P1|layout|Card|
+|P2|navigation|Toolbar、Sidebar、CommandCenter|
+|P2|overlay|FloatingWindow、ContextMenu|
+|P2|layout|SplitPanel、Dock、Resizable、Workspace、StatusBar|
+|P2|workspace|Sortable、Draggable、Inspector|
+|P3|general|ButtonGroup、SplitButton、Link、CopyButton|
+|P3|form|Textarea、Select、Checkbox、Radio、Switch、Slider、DatePicker、TimePicker、ColorPicker、Combobox、TreeSelect、FilePicker、FileUpload、TransferList、Form、FilterBar|
+|P3|navigation|Breadcrumb、Pagination、Menu|
+|P3|feedback|Alert、Progress、Skeleton、Spinner、Empty、Result|
+|P3|overlay|HoverCard|
+|P3|data|Badge、Tag、Avatar、Statistic、Description、Table、DataTable、Tree、VirtualList、Timeline、LogViewer、FileTree、FilePreview|
+|P3|layout|Stack、Grid、ScrollArea、Separator|
+|P3|workspace|BulkActions|
 |P4|ai|ChatComposer、ChatMessage、StreamingText、ReasoningPanel、ToolCall、ToolResult、AgentTimeline、TaskProgress、Citation、SourcePreview、FileAttachment、TokenUsage、ApprovalCard、CodeBlock、ArtifactPanel、ConversationList|
+|P5|form|OTPInput、InlineEdit、HoldButton|
+|P5|navigation|WorkspaceTabs、ScrollMinimap、Stepper、MagnifyDock|
+|P5|feedback|TaskNotifications、DynamicIsland、SetupChecklist、ProgressRing|
+|P5|overlay|FloatingInspector|
+|P5|data|RevealValue|
+|P5|workspace|MagneticWorkspace、AdaptiveActionBar、AdaptivePanel|
+|P5|motion|MorphCard、AnimatedNumber、Spotlight、TextEffect、GlassSurface、Magnetic、ShortcutHints、ClickSpark、GlareHover、TiltCard、ScrollReveal、LogoLoop|
 |P5|blocks|FileManager、ChatWorkspace、SettingsPage、Dashboard|
-|P5|motion|MorphCard、AnimatedNumber、Spotlight、TextEffect、Magnetic|
-|P5|flagship|FloatingInspector、MagneticWorkspace、AdaptiveActionBar、TaskNotifications、AdaptivePanel、GlassSurface|
+
+## 分类说明
+
+- **基础组件（`general`）**：7 项。
+- **表单组件（`form`）**：20 项。
+- **导航组件（`navigation`）**：11 项。
+- **反馈组件（`feedback`）**：11 项。
+- **浮层组件（`overlay`）**：10 项。
+- **数据展示（`data`）**：14 项。
+- **布局与容器（`layout`）**：10 项。
+- **工作台组件（`workspace`）**：7 项。
+- **AI 交互（`ai`）**：16 项。
+- **动效与交互（`motion`）**：12 项。
+- **页面模板（`blocks`）**：4 项。
 
 ## 选择规则
 

@@ -175,6 +175,12 @@ function TextEffectDemo({ variant }: { variant: string }) {
           </span>
         ) : variant === 'gradient' ? (
           <TextEffect variant="gradient">流向下一状态的渐变标题</TextEffect>
+        ) : variant === 'blur' ? (
+          <TextEffect variant="blur">清晰来自被留意的细节</TextEffect>
+        ) : variant === 'scramble' ? (
+          <TextEffect variant="scramble" durationMs={620}>
+            发布流程已就绪
+          </TextEffect>
         ) : (
           <TextEffect variant="shimmer">正在同步工作区索引</TextEffect>
         )}
@@ -245,12 +251,14 @@ export const effectsDemos: DemoRegistry = {
           : `<AnimatedNumber value={1280} prefix="合计 " suffix=" 条" durationMs={620} />`,
   },
   TextEffect: {
-    summary: '文字入场与强调动效：逐字揭示、词组轮播、流动渐变与流光。',
+    summary: '文字入场与强调动效：逐字揭示、词组轮播、渐变、流光、模糊与解码。',
     variants: [
       { id: 'split', label: '逐字揭示' },
       { id: 'rotating', label: '轮换词组' },
       { id: 'gradient', label: '渐变标题' },
       { id: 'shimmer', label: '流光扫描' },
+      { id: 'blur', label: '模糊揭示' },
+      { id: 'scramble', label: '逐字解码' },
     ],
     render: variant => <TextEffectDemo variant={variant} />,
     code: variant =>
@@ -260,6 +268,10 @@ export const effectsDemos: DemoRegistry = {
           ? `<TextEffect\n  variant="rotating"\n  words={['更快', '更稳', '更清晰']}\n  intervalMs={1600}\n/>`
           : variant === 'gradient'
             ? `<TextEffect variant="gradient">流向下一状态的渐变标题</TextEffect>`
-            : `<TextEffect variant="shimmer">正在同步工作区索引</TextEffect>`,
+            : variant === 'blur'
+              ? `<TextEffect variant="blur">清晰来自被留意的细节</TextEffect>`
+              : variant === 'scramble'
+                ? `<TextEffect variant="scramble" durationMs={620}>发布流程已就绪</TextEffect>`
+                : `<TextEffect variant="shimmer">正在同步工作区索引</TextEffect>`,
   },
 }

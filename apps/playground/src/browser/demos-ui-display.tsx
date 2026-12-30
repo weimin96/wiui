@@ -2570,6 +2570,84 @@ function TableSortablePreview() {
   )
 }
 
+function TableWidePreview() {
+  const rows = [
+    { id: 'run-2041', name: '全量重建搜索索引', env: '生产', status: '运行中', queue: 'high', started: '22:14:08', duration: '3.2 秒', docs: 128, owner: '林溪', error: '—' },
+    { id: 'run-2040', name: '同步企业知识库目录', env: '生产', status: '成功', queue: 'normal', started: '22:02:41', duration: '1.8 秒', docs: 64, owner: '周岚', error: '—' },
+    { id: 'run-2039', name: '生成周报摘要附件', env: '预发布', status: '待同步', queue: 'low', started: '21:58:12', duration: '—', docs: 12, owner: '陈屿', error: '等待远端确认' },
+    { id: 'run-2038', name: '清理过期导出文件', env: '生产', status: '成功', queue: 'low', started: '21:40:03', duration: '4.6 秒', docs: 8, owner: '林溪', error: '—' },
+    { id: 'run-2037', name: '刷新权限快照', env: '测试', status: '成功', queue: 'normal', started: '21:22:17', duration: '0.9 秒', docs: 21, owner: '周岚', error: '—' },
+    { id: 'run-2036', name: '重试 Webhook 投递', env: '生产', status: '运行中', queue: 'high', started: '21:10:54', duration: '—', docs: 3, owner: '陈屿', error: '上次超时 1 次' },
+  ]
+  return (
+    <div style={{ ...frameStyle, maxWidth: 640 }}>
+      <Table.Root aria-label="宽表格：运行记录" style={{ minWidth: 1080 }}>
+        <Table.Header>
+          <Table.Row>
+            <Table.Head scope="col">运行 ID</Table.Head>
+            <Table.Head scope="col">任务名称</Table.Head>
+            <Table.Head scope="col">环境</Table.Head>
+            <Table.Head scope="col">状态</Table.Head>
+            <Table.Head scope="col">队列</Table.Head>
+            <Table.Head scope="col">开始时间</Table.Head>
+            <Table.Head scope="col">耗时</Table.Head>
+            <Table.Head scope="col">文档数</Table.Head>
+            <Table.Head scope="col">负责人</Table.Head>
+            <Table.Head scope="col">最近错误</Table.Head>
+          </Table.Row>
+        </Table.Header>
+        <Table.Body>
+          {rows.map(row => (
+            <Table.Row key={row.id}>
+              <Table.Cell>{row.id}</Table.Cell>
+              <Table.Cell>{row.name}</Table.Cell>
+              <Table.Cell>{row.env}</Table.Cell>
+              <Table.Cell>
+                <Badge tone={row.status === '成功' ? 'success' : row.status === '运行中' ? 'primary' : 'warning'}>
+                  {row.status}
+                </Badge>
+              </Table.Cell>
+              <Table.Cell>{row.queue}</Table.Cell>
+              <Table.Cell>{row.started}</Table.Cell>
+              <Table.Cell>{row.duration}</Table.Cell>
+              <Table.Cell>{row.docs}</Table.Cell>
+              <Table.Cell>{row.owner}</Table.Cell>
+              <Table.Cell>{row.error}</Table.Cell>
+            </Table.Row>
+          ))}
+        </Table.Body>
+      </Table.Root>
+      <Status>内容宽于容器时，顶部会出现镜像横向滚动条并与底部滚动同步。</Status>
+    </div>
+  )
+}
+
+const tableWideCode = `
+import { Badge, Table } from '@wii/ui'
+
+export function WideRunsTable() {
+  return (
+    <div style={{ maxWidth: 640 }}>
+      <Table.Root aria-label="运行记录" style={{ minWidth: 1080 }}>
+        <Table.Header>
+          <Table.Row>
+            <Table.Head>运行 ID</Table.Head>
+            <Table.Head>任务名称</Table.Head>
+            <Table.Head>环境</Table.Head>
+            <Table.Head>状态</Table.Head>
+            <Table.Head>开始时间</Table.Head>
+            <Table.Head>耗时</Table.Head>
+            <Table.Head>负责人</Table.Head>
+            <Table.Head>最近错误</Table.Head>
+          </Table.Row>
+        </Table.Header>
+        <Table.Body>{rows.map(row => <WideRow key={row.id} row={row} />)}</Table.Body>
+      </Table.Root>
+    </div>
+  )
+}
+`
+
 const tableOverviewCode = `
 import { Badge, Table } from '@wii/ui'
 
@@ -3983,18 +4061,26 @@ export const uiDisplayDemos: DemoRegistry = {
     compact: true,
   },
   Table: {
-    summary: '以行列对齐展示多字段数据并支持比较。',
+    summary: '以行列对齐展示多字段数据并支持比较；宽表在顶部镜像横向滚动条。',
     variants: [
       { id: 'overview', label: '基础表格' },
       { id: 'sortable', label: '按列排序' },
+      { id: 'wide', label: '宽表顶部滚动' },
     ],
     render: variant =>
       variant === 'sortable' ? (
         <TableSortablePreview key="sortable" />
+      ) : variant === 'wide' ? (
+        <TableWidePreview key="wide" />
       ) : (
         <TableOverviewPreview key="overview" />
       ),
-    code: variant => (variant === 'sortable' ? tableSortableCode : tableOverviewCode),
+    code: variant =>
+      variant === 'sortable'
+        ? tableSortableCode
+        : variant === 'wide'
+          ? tableWideCode
+          : tableOverviewCode,
   },
   HoverCard: {
     summary: '在悬停或聚焦时展示对象的补充摘要与操作。',

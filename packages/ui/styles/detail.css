@@ -1,0 +1,256 @@
+/* ---------- Detail.design inspired micro-interactions ---------- */
+
+/* Top scroll thumb of table */
+.wii-table-shell {
+  min-width: 0;
+}
+
+.wii-table-top-scroll {
+  box-sizing: border-box;
+  width: calc(100% - 2px);
+  height: 12px;
+  margin: 0 1px 3px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-color: var(--wii-border-strong, #d8dde2) transparent;
+  scrollbar-width: thin;
+}
+
+.wii-table-top-scroll-inner {
+  height: 1px;
+}
+
+.wii-table-top-scroll::-webkit-scrollbar {
+  height: 7px;
+}
+
+.wii-table-top-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.wii-table-top-scroll::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: var(--wii-border-strong, #d8dde2);
+}
+
+.wii-table-wrap {
+  box-sizing: border-box;
+  min-width: 0;
+  overscroll-behavior-x: contain;
+}
+
+.wii-workspace-tabs-scroll,
+.wii-chat-transcript {
+  overscroll-behavior: contain;
+}
+
+/* RevealValue: hold Option/Alt to reveal underlying details */
+.wii-reveal-value {
+  appearance: none;
+  display: inline-flex;
+  align-items: baseline;
+  margin: 0;
+  padding: 1px 4px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  cursor: default;
+  transition:
+    background-color var(--wii-duration-fast, 140ms) var(--wii-ease-standard, ease),
+    color var(--wii-duration-fast, 140ms) var(--wii-ease-standard, ease),
+    box-shadow var(--wii-duration-fast, 140ms) var(--wii-ease-standard, ease);
+}
+
+.wii-reveal-value:hover {
+  background: var(--wii-surface-hover, #f5f7f9);
+}
+
+.wii-reveal-value:focus-visible {
+  outline: 2px solid var(--wii-focus-outline, #09765d);
+  outline-offset: 1px;
+}
+
+.wii-reveal-value[data-revealed="true"] {
+  background: var(--wii-primary-soft, rgb(9 118 93 / 0.1));
+  color: var(--wii-primary, #09765d);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wii-primary, #09765d) 28%, transparent);
+}
+
+/* ShortcutHints: hold Meta/Control to reveal shortcut keycaps */
+.wii-shortcut-hint {
+  position: absolute;
+  top: -8px;
+  inset-inline-end: -6px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 5px;
+  border: 1px solid var(--wii-border-strong, #d8dde2);
+  border-radius: 5px;
+  background: var(--wii-surface-raised, #fff);
+  color: var(--wii-text, #191d24);
+  box-shadow: var(--wii-shadow-control);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(2px) scale(0.94);
+  transition:
+    opacity var(--wii-duration-fast, 140ms) var(--wii-ease-standard, ease),
+    transform var(--wii-duration-fast, 140ms) var(--wii-ease-enter, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.wii-shortcut-hint[data-variant="inline"] {
+  position: static;
+  margin-inline-start: auto;
+  box-shadow: none;
+  background: var(--wii-surface, #fff);
+  transform: translateX(4px);
+}
+
+.wii-shortcut-hint[data-active] {
+  opacity: 1;
+  transform: none;
+}
+
+/* ScrollMinimap: long conversation/document landmarks */
+.wii-minimap {
+  position: relative;
+  flex: 0 0 auto;
+  width: 18px;
+  user-select: none;
+}
+
+.wii-minimap-track {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 50%;
+  width: 3px;
+  border-radius: 999px;
+  background: var(--wii-surface-sunken, #eff1f4);
+  box-shadow: inset 0 0 0 1px var(--wii-border-subtle, #eef0f3);
+  transform: translateX(-50%);
+}
+
+.wii-minimap-marker {
+  position: absolute;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 16px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  cursor: default;
+  transform: translate(-50%, -50%);
+}
+
+.wii-minimap-marker:focus-visible {
+  outline: 2px solid var(--wii-focus-outline, #09765d);
+  outline-offset: 1px;
+}
+
+.wii-minimap-tick {
+  width: 7px;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--wii-border-strong, #d8dde2);
+  transition:
+    width var(--wii-duration-fast, 140ms) var(--wii-ease-standard, ease),
+    height var(--wii-duration-fast, 140ms) var(--wii-ease-standard, ease),
+    background-color var(--wii-duration-fast, 140ms) var(--wii-ease-standard, ease);
+}
+
+.wii-minimap-marker:hover .wii-minimap-tick,
+.wii-minimap-marker:focus-visible .wii-minimap-tick {
+  width: 9px;
+  height: 3px;
+  background: var(--wii-text, #191d24);
+}
+
+.wii-minimap-marker[data-active] .wii-minimap-tick {
+  width: 11px;
+  height: 3px;
+  background: var(--wii-primary, #09765d);
+}
+
+.wii-minimap-label {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 10px);
+  padding: 3px 8px;
+  border: 1px solid var(--wii-border, #e3e6ea);
+  border-radius: 7px;
+  background: var(--wii-surface-raised, #fff);
+  color: var(--wii-text, #191d24);
+  box-shadow: var(--wii-shadow-menu);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(4px, -50%);
+  transition:
+    opacity var(--wii-duration-fast, 140ms) var(--wii-ease-standard, ease),
+    transform var(--wii-duration-fast, 140ms) var(--wii-ease-enter, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.wii-minimap:hover .wii-minimap-label,
+.wii-minimap:focus-within .wii-minimap-label {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+
+.wii-minimap:hover .wii-minimap-marker[data-active] .wii-minimap-label {
+  color: var(--wii-primary, #09765d);
+  font-weight: 600;
+}
+
+.wii-minimap-focus-ring {
+  border-radius: 8px;
+  animation: wii-minimap-focus-flash 900ms var(--wii-ease-enter, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+@keyframes wii-minimap-focus-flash {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--wii-primary, #09765d) 55%, transparent); }
+  30% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--wii-primary, #09765d) 42%, transparent); }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+
+[data-wii-motion="reduced"] .wii-reveal-value,
+[data-wii-motion="reduced"] .wii-shortcut-hint,
+[data-wii-motion="reduced"] .wii-minimap-tick,
+[data-wii-motion="reduced"] .wii-minimap-label {
+  transition-duration: 0ms;
+}
+
+[data-wii-motion="reduced"] .wii-minimap-focus-ring {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wii-reveal-value,
+  .wii-shortcut-hint,
+  .wii-minimap-tick,
+  .wii-minimap-label {
+    transition-duration: 0ms;
+  }
+
+  .wii-minimap-focus-ring {
+    animation: none;
+  }
+}

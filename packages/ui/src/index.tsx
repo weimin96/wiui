@@ -175,6 +175,101 @@ export {
 } from './components/glass-surface.js'
 
 export {
+  ProgressRing,
+  type ProgressRingProps,
+  type ProgressRingTone,
+} from './components/progress-ring.js'
+
+export {
+  WorkspaceTabs,
+  type WorkspaceTab,
+  type WorkspaceTabsProps,
+} from './components/workspace-tabs.js'
+
+export {
+  DynamicIsland,
+  type DynamicIslandProps,
+  type DynamicIslandStatus,
+} from './components/dynamic-island.js'
+
+export {
+  OTPInput,
+  type OTPInputProps,
+} from './components/otp-input.js'
+
+export {
+  InlineEdit,
+  type InlineEditProps,
+} from './components/inline-edit.js'
+
+export {
+  SetupChecklist,
+  type SetupChecklistProps,
+  type SetupChecklistItem,
+} from './components/setup-checklist.js'
+
+export {
+  RevealValue,
+  type RevealValueProps,
+} from './components/reveal-value.js'
+
+export {
+  ShortcutHints,
+  type ShortcutHintsProviderProps,
+  type ShortcutHintProps,
+} from './components/shortcut-hints.js'
+
+export {
+  ScrollMinimap,
+  type ScrollMinimapProps,
+  type ScrollMinimapSection,
+} from './components/scroll-minimap.js'
+
+export {
+  ClickSpark,
+  type ClickSparkProps,
+} from './components/click-spark.js'
+
+export {
+  GlareHover,
+  type GlareHoverProps,
+} from './components/glare-hover.js'
+
+export {
+  TiltCard,
+  type TiltCardProps,
+} from './components/tilt-card.js'
+
+export {
+  ScrollReveal,
+  type ScrollRevealProps,
+  type ScrollRevealDirection,
+} from './components/scroll-reveal.js'
+
+export {
+  LogoLoop,
+  type LogoLoopProps,
+} from './components/logo-loop.js'
+
+export {
+  Stepper,
+  type StepperProps,
+  type StepperStep,
+  type StepStatus,
+} from './components/stepper.js'
+
+export {
+  MagnifyDock,
+  type MagnifyDockProps,
+  type MagnifyDockItem,
+} from './components/magnify-dock.js'
+
+export {
+  HoldButton,
+  type HoldButtonProps,
+} from './components/hold-button.js'
+
+export {
   Sidebar,
   type SidebarRootProps,
   type SidebarItemProps,

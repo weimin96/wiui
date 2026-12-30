@@ -1,14 +1,92 @@
-import { useMemo, useRef, useState, type ComponentPropsWithRef, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ComponentPropsWithRef, type ReactNode } from 'react'
 import { Button } from './button.js'
-import { cn } from './cn.js'
+import { assignRef, cn } from './cn.js'
 
 /* ---------- Table (lightweight semantic table) ---------- */
-export type TableProps = ComponentPropsWithRef<'table'>
+export type TableProps = ComponentPropsWithRef<'table'> & {
+  /** Mirror the horizontal scrollbar above the table when content overflows. */
+  topScrollbar?: boolean
+}
 
-function TableRoot({ className, ...props }: TableProps) {
+function TableRoot({ className, topScrollbar = true, ref, children, ...props }: TableProps) {
+  const wrapRef = useRef<HTMLDivElement | null>(null)
+  const topRef = useRef<HTMLDivElement | null>(null)
+  const [overflow, setOverflow] = useState(false)
+  const [contentWidth, setContentWidth] = useState(0)
+
+  useEffect(() => {
+    const wrap = wrapRef.current
+    if (!wrap || !topScrollbar) return
+    let alive = true
+    const measure = () => {
+      if (!alive) return
+      const nextOverflow = wrap.scrollWidth > wrap.clientWidth + 1
+      setOverflow(prev => (prev === nextOverflow ? prev : nextOverflow))
+      setContentWidth(prev => (prev === wrap.scrollWidth ? prev : wrap.scrollWidth))
+    }
+    const raf = requestAnimationFrame(measure)
+    let observer: ResizeObserver | null = null
+    if (typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(measure)
+      observer.observe(wrap)
+      const table = wrap.firstElementChild
+      if (table) observer.observe(table)
+    }
+    window.addEventListener('resize', measure)
+    return () => {
+      alive = false
+      cancelAnimationFrame(raf)
+      observer?.disconnect()
+      window.removeEventListener('resize', measure)
+    }
+  }, [topScrollbar])
+
+  useEffect(() => {
+    if (!overflow) return
+    const top = topRef.current
+    const wrap = wrapRef.current
+    if (top && wrap) top.scrollLeft = wrap.scrollLeft
+  }, [overflow])
+
+  const syncTopFromWrap = () => {
+    const top = topRef.current
+    const wrap = wrapRef.current
+    if (top && wrap && Math.abs(top.scrollLeft - wrap.scrollLeft) > 0.5) {
+      top.scrollLeft = wrap.scrollLeft
+    }
+  }
+
+  const syncWrapFromTop = () => {
+    const top = topRef.current
+    const wrap = wrapRef.current
+    if (top && wrap && Math.abs(wrap.scrollLeft - top.scrollLeft) > 0.5) {
+      wrap.scrollLeft = top.scrollLeft
+    }
+  }
+
   return (
-    <div className="wii-table-wrap" data-wii-table="">
-      <table {...props} className={cn('wii-simple-table', className)} />
+    <div className="wii-table-shell" data-wii-table-shell="">
+      {topScrollbar && overflow && (
+        <div
+          ref={topRef}
+          className="wii-table-top-scroll"
+          data-wii-table-top-scroll=""
+          aria-hidden="true"
+          onScroll={syncWrapFromTop}
+        >
+          <div className="wii-table-top-scroll-inner" style={{ width: `${contentWidth}px` }} />
+        </div>
+      )}
+      <div
+        ref={wrapRef}
+        className="wii-table-wrap"
+        data-wii-table=""
+        onScroll={syncTopFromWrap}
+      >
+        <table {...props} ref={node => assignRef(ref, node)} className={cn('wii-simple-table', className)}>
+          {children}
+        </table>
+      </div>
     </div>
   )
 }

@@ -29,6 +29,48 @@ test.describe('Component browser', () => {
     expect(text).toContain('<AsyncButton')
   })
 
+  test('organizes the sidebar by standard functional categories instead of inspiration sources', async ({
+    page,
+  }) => {
+    await page.goto('/')
+    const nav = page.getByRole('complementary', { name: '组件导航' })
+    const labels = [
+      '基础组件',
+      '表单组件',
+      '导航组件',
+      '反馈组件',
+      '浮层组件',
+      '数据展示',
+      '布局与容器',
+      '工作台组件',
+      'AI 交互',
+      '动效与交互',
+      '页面模板',
+    ]
+    for (const label of labels) {
+      await expect(nav.getByRole('heading', { name: new RegExp(`^${label}\\s*\\d+$`) })).toBeVisible()
+    }
+    await expect(nav).not.toContainText('Collect UI')
+    await expect(nav).not.toContainText('Detail 精选')
+    await expect(nav).not.toContainText('React Bits')
+    await expect(nav).not.toContainText('特色组件')
+
+    await expect(nav.locator('.browser-nav-item')).toHaveCount(122)
+    await expect(nav.locator('.browser-nav-zh')).toHaveCount(122)
+    await expect(nav.getByRole('region', { name: '基础组件' }).getByRole('button', { name: '按钮 Button', exact: true })).toBeVisible()
+    await expect(nav.getByRole('region', { name: '表单组件' }).getByRole('button', { name: '输入框 Input', exact: true })).toBeVisible()
+    await expect(nav.getByRole('region', { name: '表单组件' }).getByRole('button', { name: '验证码输入 OTPInput', exact: true })).toBeVisible()
+    await expect(nav.getByRole('region', { name: '导航组件' }).getByRole('button', { name: '步骤条 Stepper', exact: true })).toBeVisible()
+    await expect(nav.getByRole('region', { name: '反馈组件' }).getByRole('button', { name: '灵动岛 DynamicIsland', exact: true })).toBeVisible()
+    await expect(nav.getByRole('region', { name: '浮层组件' }).getByRole('button', { name: '对话框 Dialog', exact: true })).toBeVisible()
+    await expect(nav.getByRole('region', { name: '数据展示' }).getByRole('button', { name: '原值查看 RevealValue', exact: true })).toBeVisible()
+    await expect(nav.getByRole('region', { name: '布局与容器' }).getByRole('button', { name: '分割面板 SplitPanel', exact: true })).toBeVisible()
+    await expect(nav.getByRole('region', { name: '动效与交互' }).getByRole('button', { name: '倾斜卡片 TiltCard', exact: true })).toBeVisible()
+    await page.getByRole('searchbox', { name: '搜索组件' }).fill('验证码')
+    await expect(nav.getByRole('button', { name: '验证码输入 OTPInput', exact: true })).toBeVisible()
+    await page.getByRole('searchbox', { name: '搜索组件' }).fill('')
+  })
+
   test('premier component interactions work in real browser', async ({ page }) => {
     await page.goto('/?c=AsyncButton')
     await page.getByRole('button', { name: '失败重试' }).click()
@@ -165,5 +207,192 @@ test.describe('Component browser', () => {
       .locator('[data-wii-sortable-item]')
       .evaluateAll(els => els.map(el => el.getAttribute('data-item-id')))
     expect(order).toEqual(['snapshot', 'publish', 'check'])
+  })
+
+  test('Collect UI inspired components handle workspace tabs, island, OTP, inline save and checklist', async ({
+    page,
+  }) => {
+    await page.goto('/?c=WorkspaceTabs')
+    await expect(page.getByRole('tab', { name: '工作区概览' })).toHaveAttribute('aria-selected', 'true')
+    await page.getByRole('button', { name: '关闭同步规则（有未保存修改）' }).click()
+    await expect(page.getByRole('alertdialog', { name: '放弃未保存的修改？' })).toBeVisible()
+    await page.getByRole('button', { name: '继续编辑' }).click()
+    await expect(page.getByRole('tab', { name: '同步规则，未保存' })).toBeVisible()
+    await page.getByRole('button', { name: '新建标签页' }).click()
+    await expect(page.getByRole('tab', { name: '未命名草稿 2，未保存' })).toHaveAttribute('aria-selected', 'true')
+    await page.getByRole('tab', { name: '未命名草稿 2，未保存' }).focus()
+    await page.keyboard.press('ArrowLeft')
+    await expect(page.getByRole('tab', { name: '变更历史' })).toHaveAttribute('aria-selected', 'true')
+
+    await page.goto('/?c=DynamicIsland')
+    const islandPill = page.getByRole('button', { name: /正在同步工作区索引/ })
+    await islandPill.click()
+    await expect(islandPill).toHaveAttribute('aria-expanded', 'true')
+    await expect(page.getByRole('progressbar', { name: '正在同步工作区索引进度' })).toHaveAttribute('aria-valuenow', '64')
+    await page.getByRole('button', { name: '推进 12%' }).click()
+    await expect(page.getByRole('progressbar', { name: '正在同步工作区索引进度' })).toHaveAttribute('aria-valuenow', '76')
+    await page.keyboard.press('Escape')
+    await expect(islandPill).toHaveAttribute('aria-expanded', 'false')
+
+    await page.goto('/?c=OTPInput')
+    for (let index = 1; index <= 6; index += 1) {
+      await page.getByRole('textbox', { name: `验证码第 ${index} 位` }).fill(String(index))
+    }
+    await expect(page.getByText('验证通过，正在进入工作区。')).toBeVisible()
+
+    await page.goto('/?c=InlineEdit')
+    await page.getByRole('button', { name: /编辑工作区名称/ }).click()
+    await page.getByRole('textbox', { name: '工作区名称' }).fill('设计工作区')
+    await page.getByRole('button', { name: '保存工作区名称' }).click()
+    await expect(page.getByRole('button', { name: /当前值 设计工作区/ })).toBeVisible()
+    await expect(page.getByText('已保存', { exact: true })).toBeVisible()
+
+    await page.goto('/?c=SetupChecklist')
+    await expect(page.getByText('1 / 4 已完成')).toBeVisible()
+    await page.getByRole('button', { name: '完成', exact: true }).first().click()
+    await expect(page.getByText('2 / 4 已完成')).toBeVisible()
+    await page.getByRole('button', { name: '收起工作区设置向导' }).click()
+    await page.getByRole('button', { name: '展开工作区设置向导' }).click()
+
+    await page.goto('/?c=ProgressRing')
+    const ring = page.getByRole('progressbar', { name: '导出进度' })
+    await expect(ring).toHaveAttribute('aria-valuenow', '64')
+    await page.getByRole('button', { name: '+12' }).click()
+    await expect(ring).toHaveAttribute('aria-valuenow', '76')
+  })
+
+  test('Detail-inspired details reveal on hold, show shortcut hints and mirror minimap/table navigation', async ({
+    page,
+  }) => {
+    await page.goto('/?c=RevealValue')
+    const reveal = page.getByRole('button', { name: /本月支出/ })
+    await expect(reveal).toContainText('¥1,284.50')
+    await page.keyboard.down('Alt')
+    await expect(reveal).toContainText('原始数值 1284.50 CNY')
+    await page.keyboard.up('Alt')
+    await expect(reveal).toContainText('¥1,284.50')
+    await reveal.click()
+    await expect(reveal).toContainText('原始数值 1284.50 CNY')
+    await reveal.click()
+    await expect(reveal).toContainText('¥1,284.50')
+
+    await page.goto('/?c=ShortcutHints')
+    await expect(page.locator('.wii-shortcut-hint[data-active]')).toHaveCount(0)
+    await page.keyboard.down('Control')
+    await expect(page.locator('.wii-shortcut-hint[data-active]')).not.toHaveCount(0)
+    await page.keyboard.press('s')
+    await expect(page.getByText(/已保存；按住/)).toBeVisible()
+    await page.keyboard.up('Control')
+    await expect(page.locator('.wii-shortcut-hint[data-active]')).toHaveCount(0)
+
+    await page.goto('/?c=ScrollMinimap')
+    const transcript = page.getByRole('region', { name: '对话内容' })
+    await expect(transcript).toBeVisible()
+    const lastMarker = page.getByRole('button', { name: '跳转到：发布步骤' })
+    await lastMarker.click()
+    const lastSection = page.locator('[data-minimap-section="a5"]')
+    await expect(lastSection).toHaveClass(/wii-minimap-focus-ring/)
+    await expect
+      .poll(() => transcript.evaluate(el => el.scrollTop))
+      .toBeGreaterThan(0)
+
+    await page.goto('/?c=Table')
+    await page.getByRole('button', { name: '宽表顶部滚动' }).click()
+    const wideTable = page.getByRole('table', { name: '宽表格：运行记录' })
+    await expect(wideTable).toBeVisible()
+    const topMirror = page.locator('[data-wii-table-top-scroll]')
+    await expect(topMirror).toBeVisible()
+    const wrap = page.locator('.wii-table-wrap')
+    await wrap.evaluate(el => {
+      el.scrollLeft = 120
+      el.dispatchEvent(new Event('scroll'))
+    })
+    await expect.poll(() => topMirror.evaluate(el => el.scrollLeft)).toBe(120)
+  })
+
+  test('React Bits inspired effects run through spark, glare, tilt, reveal, loop, stepper, dock and hold interactions', async ({
+    page,
+  }) => {
+    await page.goto('/?c=ClickSpark')
+    const sparkButton = page.getByRole('button', { name: /发布更新/ })
+    await sparkButton.click()
+    await expect(sparkButton).toContainText('发布更新 · 1')
+    await expect(page.locator('.wii-click-spark')).not.toHaveCount(0)
+
+    await page.goto('/?c=GlareHover')
+    const glare = page.locator('.wii-glare-hover')
+    const glareBox = await glare.boundingBox()
+    await page.mouse.move(glareBox!.x + glareBox!.width * 0.3, glareBox!.y + glareBox!.height * 0.4)
+    await expect
+      .poll(() => glare.evaluate(el => el.style.getPropertyValue('--wii-glare-x')))
+      .not.toBe('')
+    await page.getByRole('button', { name: /查看发布说明/ }).click()
+    await expect(page.getByRole('button', { name: /查看发布说明/ })).toContainText('查看发布说明 · 1')
+
+    await page.goto('/?c=TiltCard')
+    const tilt = page.locator('.wii-tilt-card')
+    const tiltBox = await tilt.boundingBox()
+    await page.mouse.move(tiltBox!.x + tiltBox!.width - 4, tiltBox!.y + tiltBox!.height / 2)
+    await expect
+      .poll(() => tilt.evaluate(el => el.style.getPropertyValue('--wii-tilt-ry')))
+      .not.toBe('')
+    await page.mouse.move(0, 0)
+    await expect.poll(() => tilt.evaluate(el => el.style.getPropertyValue('--wii-tilt-ry'))).toBe('0.00deg')
+
+    await page.goto('/?c=ScrollReveal')
+    await expect(page.locator('.wii-scroll-reveal[data-revealed="true"]')).toHaveCount(3)
+    await page.getByRole('button', { name: '重播揭示' }).click()
+    await expect(page.locator('.wii-scroll-reveal[data-revealed="true"]')).toHaveCount(3)
+    await page.getByRole('button', { name: '方向与模糊' }).click()
+    await expect(page.locator('.wii-scroll-reveal[data-blur]')).toHaveCount(3)
+
+    await page.goto('/?c=LogoLoop')
+    const loop = page.locator('.wii-logo-loop')
+    const groups = loop.locator('.wii-logo-loop-group')
+    await expect(groups).toHaveCount(2)
+    await expect(groups.nth(1)).toHaveAttribute('aria-hidden', 'true')
+    await loop.hover()
+    await expect
+      .poll(() => loop.locator('.wii-logo-loop-track').evaluate(el => getComputedStyle(el).animationPlayState))
+      .toBe('paused')
+
+    await page.goto('/?c=Stepper')
+    const list = page.getByRole('list', { name: '发布流程' })
+    await expect(list.locator('li[data-status="current"]')).toContainText('灰度校验')
+    await page.getByRole('button', { name: '下一步' }).click()
+    await expect(list.locator('li[data-status="current"]')).toContainText('切换流量')
+    await page.getByRole('button', { name: /确认配置/ }).click()
+    await expect(list.locator('li[data-status="current"]')).toContainText('确认配置')
+    await page.getByRole('button', { name: '错误与可选' }).click()
+    await expect(list.locator('li[data-status="error"]')).toContainText('2 项冒烟检查未通过')
+
+    await page.goto('/?c=MagnifyDock')
+    const dock = page.getByRole('toolbar', { name: '工作台快捷工具' })
+    const search = dock.getByRole('button', { name: '搜索' })
+    const searchBox = await search.boundingBox()
+    await page.mouse.move(searchBox!.x + searchBox!.width / 2, searchBox!.y + searchBox!.height / 2)
+    await expect
+      .poll(() => search.evaluate(el => parseFloat(el.style.getPropertyValue('--wii-dock-scale'))))
+      .toBeGreaterThan(1.2)
+    await dock.getByRole('button', { name: '消息，3' }).click()
+    await expect(dock.getByRole('button', { name: '消息，3' })).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.getByText(/当前工具：消息/)).toBeVisible()
+    await search.focus()
+    await page.keyboard.press('ArrowRight')
+    await expect(dock.getByRole('button', { name: '工作区' })).toBeFocused()
+
+    await page.goto('/?c=HoldButton')
+    const hold = page.getByRole('button', { name: '按住删除工作区' })
+    const holdBox = await hold.boundingBox()
+    await page.mouse.move(holdBox!.x + holdBox!.width / 2, holdBox!.y + holdBox!.height / 2)
+    await page.mouse.down()
+    await page.waitForTimeout(1150)
+    await page.mouse.up()
+    await expect(page.getByText('已确认 1 次')).toBeVisible()
+    await page.mouse.down()
+    await page.waitForTimeout(180)
+    await page.mouse.up()
+    await page.waitForTimeout(950)
+    await expect(page.getByText('已确认 1 次')).toBeVisible()
   })
 })

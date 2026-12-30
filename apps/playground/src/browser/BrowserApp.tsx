@@ -26,6 +26,7 @@ import './browser.css'
 
 type CatalogEntry = {
   name: string
+  zhName?: string
   phase: string
   family: string
   status: string
@@ -56,16 +57,32 @@ type DemoLoadState =
   | { name: string; attempt: number; status: 'ready'; demo: DemoDefinition | null }
   | { name: string; attempt: number; status: 'error'; error: unknown }
 
-const FAMILY_ORDER = ['flagship', 'ui', 'workspace', 'data', 'ai', 'motion', 'blocks'] as const
+const FAMILY_ORDER = [
+  'general',
+  'form',
+  'navigation',
+  'feedback',
+  'overlay',
+  'data',
+  'layout',
+  'workspace',
+  'ai',
+  'motion',
+  'blocks',
+] as const
 
 const FAMILY_LABEL: Record<string, string> = {
-  flagship: '特色组件',
-  ui: '基础组件',
-  workspace: '工作台',
-  data: '数据组件',
-  ai: 'AI 组件',
-  motion: '动效',
-  blocks: '组合模板',
+  general: '基础组件',
+  form: '表单组件',
+  navigation: '导航组件',
+  feedback: '反馈组件',
+  overlay: '浮层组件',
+  data: '数据展示',
+  layout: '布局与容器',
+  workspace: '工作台组件',
+  ai: 'AI 交互',
+  motion: '动效与交互',
+  blocks: '页面模板',
 }
 
 const STATUS_LABEL: Record<string, string> = {
@@ -99,7 +116,7 @@ function matchesQuery(entry: CatalogEntry, query: string): boolean {
   const needle = query.trim().toLowerCase()
   if (!needle) return true
   const familyLabel = FAMILY_LABEL[entry.family] ?? entry.family
-  const haystack = `${entry.name} ${familyLabel} ${entry.family} ${entry.phase} ${entry.status} ${entry.use ?? ''}`.toLowerCase()
+  const haystack = `${entry.name} ${entry.zhName ?? ''} ${familyLabel} ${entry.family} ${entry.phase} ${entry.status} ${entry.use ?? ''}`.toLowerCase()
   return haystack.includes(needle)
 }
 
@@ -203,7 +220,7 @@ function BrowserShell({
   const summary =
     demo?.summary ??
     selectedEntry.use ??
-    `${FAMILY_LABEL[selectedEntry.family] ?? selectedEntry.family}组件`
+    (FAMILY_LABEL[selectedEntry.family] ?? selectedEntry.family)
 
   const selectComponent = (name: string) => {
     setSelectedName(name)
@@ -345,13 +362,18 @@ function BrowserShell({
                       key={entry.name}
                       type="button"
                       className="browser-nav-item"
+                      aria-label={`${entry.zhName ?? entry.name} ${entry.name}`}
+                      title={`${entry.zhName ?? entry.name} · ${entry.name}`}
                       data-active={entry.name === selectedEntry.name ? '' : undefined}
                       aria-current={entry.name === selectedEntry.name ? 'page' : undefined}
                       onPointerEnter={() => prefetchDemoForComponent(entry.name)}
                       onFocus={() => prefetchDemoForComponent(entry.name)}
                       onClick={() => selectComponent(entry.name)}
                     >
-                      <span className="browser-nav-name">{entry.name}</span>
+                      <span className="browser-nav-name">
+                        <span className="browser-nav-zh">{entry.zhName ?? entry.name}</span>
+                        <span className="browser-nav-en">{entry.name}</span>
+                      </span>
                       {entry.status !== 'preview' && (
                         <span className="browser-nav-badge">{STATUS_LABEL[entry.status] ?? entry.status}</span>
                       )}

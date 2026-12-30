@@ -864,7 +864,7 @@ function CatalogExplorerP5Lab() {
     if (statusFilter !== 'all' && c.status !== statusFilter) return false
     const q = query.trim().toLowerCase()
     if (!q) return true
-    return `${c.name} ${c.family} ${c.phase}`.toLowerCase().includes(q)
+    return `${c.name} ${c.zhName ?? ''} ${c.family} ${c.phase}`.toLowerCase().includes(q)
   })
   const visibleMatches = showAll ? matches : matches.slice(0, 16)
   const selectedApi = apiManifest.components.find(c => c.name === selectedName) ?? apiManifest.components[0]
