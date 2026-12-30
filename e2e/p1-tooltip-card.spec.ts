@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 test.describe('P1.2 Tooltip & Card', () => {
   test('shows overflow tooltip only when truncated and removes it when widened', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 })
-    await page.goto('/')
+    await page.goto('/?view=lab')
 
     const section = page.getByRole('region', { name: 'P1.2 Tooltip 与 Card' })
     const overflowText = section.locator('[data-wii-overflow-text]')
@@ -20,7 +20,7 @@ test.describe('P1.2 Tooltip & Card', () => {
   })
 
   test('keeps card menu and checkbox independent from primary card action', async ({ page }) => {
-    await page.goto('/')
+    await page.goto('/?view=lab')
 
     const section = page.getByRole('region', { name: 'P1.2 Tooltip 与 Card' })
     const status = section.getByTestId('p1-2-status')

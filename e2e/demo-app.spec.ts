@@ -115,3 +115,21 @@ test.describe('Demo consumer app (demo/) real-browser E2E', () => {
     expect(overflow).toBeLessThanOrEqual(1)
   })
 })
+
+test('status filters exclude hidden bulk targets and preset cards support keyboard changes', async ({ page }) => {
+  await page.goto('/')
+  const filters = page.getByRole('group', { name: '同步状态筛选' })
+  await page.getByRole('checkbox', { name: '选择行 kb-1' }).check()
+  await expect(page.getByRole('button', { name: '批量同步' })).toBeVisible()
+  await filters.getByRole('button', { name: /异常/ }).click()
+  await expect(page.getByText('空间交互算法说明')).toBeVisible()
+  await expect(page.getByRole('button', { name: '批量同步' })).toHaveCount(0)
+  await filters.getByRole('button', { name: /全部/ }).click()
+  await expect(page.getByRole('checkbox', { name: '选择行 kb-1' })).toBeChecked()
+
+  await page.getByRole('button', { name: '系统设置' }).click()
+  await page.getByRole('radio', { name: '现代应用' }).focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(page.getByRole('radio', { name: '专业工作台' })).toBeChecked()
+  await expect(page.locator('#root > [data-wii]')).toHaveAttribute('data-wii-preset', 'studio')
+})

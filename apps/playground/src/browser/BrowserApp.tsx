@@ -1,0 +1,545 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import {
+  Layers,
+  Menu,
+  Monitor,
+  Moon,
+  Search,
+  Sun,
+  X,
+} from 'lucide-react'
+import {
+  Button,
+  CopyButton,
+  DropdownMenu,
+  IconButton,
+  Input,
+  Toast,
+  UIProvider,
+  useToast,
+} from '@wii/ui'
+import catalogData from '../../../../COMPONENTS.json'
+import apiManifest from '../api-manifest.json'
+import { loadDemoForComponent, prefetchDemoForComponent } from './demo-loader.js'
+import type { DemoDefinition, DemoVariant } from './types.js'
+import './browser.css'
+
+type CatalogEntry = {
+  name: string
+  phase: string
+  family: string
+  status: string
+  use?: string
+}
+
+type ApiProp = { name: string; type: string; required: boolean }
+
+type ApiEntry = {
+  name: string
+  family: string
+  phase: string
+  status: string
+  importSnippet: string
+  compoundMembers: string[]
+  propsType: string | null
+  props: ApiProp[]
+}
+
+type ThemeKey = 'light' | 'dark' | 'system'
+type DensityKey = 'default' | 'compact' | 'comfortable'
+
+const catalog = (catalogData as { components: CatalogEntry[] }).components
+const apiEntries = (apiManifest as { components: ApiEntry[] }).components
+const apiByName = new Map(apiEntries.map(entry => [entry.name, entry]))
+
+type DemoLoadState =
+  | { name: string; attempt: number; status: 'ready'; demo: DemoDefinition | null }
+  | { name: string; attempt: number; status: 'error'; error: unknown }
+
+const FAMILY_ORDER = ['flagship', 'ui', 'workspace', 'data', 'ai', 'motion', 'blocks'] as const
+
+const FAMILY_LABEL: Record<string, string> = {
+  flagship: '特色组件',
+  ui: '基础组件',
+  workspace: '工作台',
+  data: '数据组件',
+  ai: 'AI 组件',
+  motion: '动效',
+  blocks: '组合模板',
+}
+
+const STATUS_LABEL: Record<string, string> = {
+  preview: '可用',
+  experimental: '实验',
+  planned: '规划中',
+  beta: 'Beta',
+  stable: '稳定',
+  featured: '精选',
+}
+
+const THEMES: Array<{ id: ThemeKey; label: string; Icon: typeof Sun }> = [
+  { id: 'light', label: '浅色', Icon: Sun },
+  { id: 'dark', label: '深色', Icon: Moon },
+  { id: 'system', label: '系统', Icon: Monitor },
+]
+
+const DENSITIES: Array<{ id: DensityKey; label: string }> = [
+  { id: 'compact', label: '紧凑' },
+  { id: 'default', label: '标准' },
+  { id: 'comfortable', label: '宽松' },
+]
+
+function readSelectedFromUrl(): string {
+  if (typeof window === 'undefined') return 'Button'
+  const candidate = new URLSearchParams(window.location.search).get('c')
+  return candidate && catalog.some(entry => entry.name === candidate) ? candidate : 'Button'
+}
+
+function matchesQuery(entry: CatalogEntry, query: string): boolean {
+  const needle = query.trim().toLowerCase()
+  if (!needle) return true
+  const familyLabel = FAMILY_LABEL[entry.family] ?? entry.family
+  const haystack = `${entry.name} ${familyLabel} ${entry.family} ${entry.phase} ${entry.status} ${entry.use ?? ''}`.toLowerCase()
+  return haystack.includes(needle)
+}
+
+type BrowserShellProps = {
+  theme: ThemeKey
+  density: DensityKey
+  reduced: boolean
+  onThemeChange: (theme: ThemeKey) => void
+  onDensityChange: (density: DensityKey) => void
+  onReducedChange: (reduced: boolean) => void
+}
+
+function BrowserShell({
+  theme,
+  density,
+  reduced,
+  onThemeChange,
+  onDensityChange,
+  onReducedChange,
+}: BrowserShellProps) {
+  const toast = useToast()
+  const [query, setQuery] = useState('')
+  const [selectedName, setSelectedName] = useState<string>(readSelectedFromUrl)
+  const [variantByComponent, setVariantByComponent] = useState<Record<string, string>>({})
+  const [mobileNavOpen, setMobileNavOpen] = useState(false)
+  const [demoState, setDemoState] = useState<DemoLoadState | null>(null)
+  const [demoAttempt, setDemoAttempt] = useState(0)
+  const searchRef = useRef<HTMLInputElement | null>(null)
+
+  useEffect(() => {
+    const onPopState = () => setSelectedName(readSelectedFromUrl())
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [])
+
+  useEffect(() => {
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) return
+      const target = event.target as HTMLElement | null
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return
+      }
+      event.preventDefault()
+      searchRef.current?.focus()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [])
+
+  const groups = useMemo(
+    () =>
+      FAMILY_ORDER.map(family => ({
+        family,
+        label: FAMILY_LABEL[family] ?? family,
+        items: catalog.filter(entry => entry.family === family && matchesQuery(entry, query)),
+      })).filter(group => group.items.length > 0),
+    [query],
+  )
+  const matchCount = groups.reduce((sum, group) => sum + group.items.length, 0)
+
+  const selectedEntry = catalog.find(entry => entry.name === selectedName) ?? catalog[0]!
+  const activeName = selectedEntry.name
+  const api = apiByName.get(selectedEntry.name)
+  const loadedDemo =
+    demoState && demoState.name === activeName && demoState.attempt === demoAttempt
+      ? demoState
+      : null
+  const demo = loadedDemo?.status === 'ready' ? loadedDemo.demo : null
+  const demoLoading = loadedDemo === null
+  const demoError = loadedDemo?.status === 'error' ? loadedDemo.error : null
+
+  useEffect(() => {
+    let alive = true
+    loadDemoForComponent(activeName)
+      .then(demo => {
+        if (alive) {
+          setDemoState({ name: activeName, attempt: demoAttempt, status: 'ready', demo })
+        }
+      })
+      .catch(error => {
+        if (alive) {
+          setDemoState({ name: activeName, attempt: demoAttempt, status: 'error', error })
+        }
+      })
+    return () => {
+      alive = false
+    }
+  }, [activeName, demoAttempt])
+
+  const variants: DemoVariant[] = demo?.variants?.length
+    ? demo.variants
+    : [{ id: 'default', label: '默认' }]
+  const activeVariant = variantByComponent[selectedEntry.name] ?? variants[0]!.id
+  const codeText = demo ? demo.code(activeVariant) : ''
+  const summary =
+    demo?.summary ??
+    selectedEntry.use ??
+    `${FAMILY_LABEL[selectedEntry.family] ?? selectedEntry.family}组件`
+
+  const selectComponent = (name: string) => {
+    setSelectedName(name)
+    setMobileNavOpen(false)
+    const url = new URL(window.location.href)
+    url.searchParams.set('c', name)
+    window.history.pushState({}, '', url)
+    window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' })
+  }
+
+  const reportCopyError = () => {
+    toast.show({
+      title: '剪贴板不可用',
+      description: '请手动选择内容复制。',
+      variant: 'danger',
+    })
+  }
+
+  return (
+    <div className="browser-shell">
+      <header className="browser-topbar">
+        <div className="browser-topbar-inner">
+          <div className="browser-topbar-left">
+            <IconButton
+              className="browser-menu-btn"
+              variant="ghost"
+              size="sm"
+              aria-label="打开组件导航"
+              onClick={() => setMobileNavOpen(true)}
+            >
+              <Menu size={18} />
+            </IconButton>
+            <a className="browser-brand" href="/">
+              <span className="browser-brand-mark" aria-hidden="true">
+                <Layers size={16} />
+              </span>
+              <span>Wii UI</span>
+            </a>
+          </div>
+
+          <label className="browser-search">
+            <Search size={15} aria-hidden="true" />
+            <Input
+              ref={searchRef}
+              type="search"
+              aria-label="搜索组件"
+              placeholder="搜索组件、分类或阶段"
+              value={query}
+              onChange={event => setQuery(event.target.value)}
+            />
+            {query && (
+              <button
+                type="button"
+                className="browser-search-clear"
+                aria-label="清除搜索"
+                onClick={() => setQuery('')}
+              >
+                <X size={14} aria-hidden="true" />
+              </button>
+            )}
+          </label>
+
+          <div className="browser-topbar-actions">
+            <div className="browser-segments" role="group" aria-label="主题">
+              {THEMES.map(({ id, label, Icon }) => (
+                <IconButton
+                  key={id}
+                  size="sm"
+                  variant="ghost"
+                  aria-label={label}
+                  aria-pressed={theme === id}
+                  onClick={() => onThemeChange(id)}
+                >
+                  <Icon size={15} />
+                </IconButton>
+              ))}
+            </div>
+
+            <DropdownMenu.Root>
+              <DropdownMenu.Trigger>
+                <Button className="browser-density-trigger" size="sm" variant="ghost" aria-label={`信息密度：${DENSITIES.find(item => item.id === density)?.label}`}>
+                  {DENSITIES.find(item => item.id === density)?.label}
+                </Button>
+              </DropdownMenu.Trigger>
+              <DropdownMenu.Content>
+                {DENSITIES.map(item => (
+                  <DropdownMenu.Item key={item.id} onSelect={() => onDensityChange(item.id)}>
+                    {item.label}
+                  </DropdownMenu.Item>
+                ))}
+              </DropdownMenu.Content>
+            </DropdownMenu.Root>
+
+            <Button
+              className="browser-motion-toggle"
+              size="sm"
+              variant={reduced ? 'primary' : 'ghost'}
+              aria-pressed={reduced}
+              onClick={() => onReducedChange(!reduced)}
+            >
+              减少动效
+            </Button>
+
+            <a className="browser-lab-link" href="/?view=lab">
+              工程验证
+            </a>
+          </div>
+        </div>
+      </header>
+
+      <div className="browser-layout">
+        <aside
+          className={`browser-sidebar${mobileNavOpen ? ' is-open' : ''}`}
+          aria-label="组件导航"
+        >
+          <div className="browser-sidebar-head">
+            <span>组件</span>
+            <span className="browser-sidebar-count">{matchCount}</span>
+            <IconButton
+              className="browser-sidebar-close"
+              size="xs"
+              variant="ghost"
+              aria-label="关闭组件导航"
+              onClick={() => setMobileNavOpen(false)}
+            >
+              <X size={16} />
+            </IconButton>
+          </div>
+          <nav className="browser-sidebar-list" aria-label="组件分类">
+            {groups.map(group => (
+              <section key={group.family} className="browser-nav-group" aria-label={group.label}>
+                <h2 className="browser-nav-group-title">
+                  <span>{group.label}</span>
+                  <span>{group.items.length}</span>
+                </h2>
+                <div className="browser-nav-items">
+                  {group.items.map(entry => (
+                    <button
+                      key={entry.name}
+                      type="button"
+                      className="browser-nav-item"
+                      data-active={entry.name === selectedEntry.name ? '' : undefined}
+                      aria-current={entry.name === selectedEntry.name ? 'page' : undefined}
+                      onPointerEnter={() => prefetchDemoForComponent(entry.name)}
+                      onFocus={() => prefetchDemoForComponent(entry.name)}
+                      onClick={() => selectComponent(entry.name)}
+                    >
+                      <span className="browser-nav-name">{entry.name}</span>
+                      {entry.status !== 'preview' && (
+                        <span className="browser-nav-badge">{STATUS_LABEL[entry.status] ?? entry.status}</span>
+                      )}
+                    </button>
+                  ))}
+                </div>
+              </section>
+            ))}
+            {groups.length === 0 && (
+              <div className="browser-sidebar-empty">
+                <p>没有匹配的组件</p>
+                <Button size="xs" variant="outline" onClick={() => setQuery('')}>
+                  清除搜索
+                </Button>
+              </div>
+            )}
+          </nav>
+        </aside>
+        {mobileNavOpen && (
+          <button
+            type="button"
+            className="browser-sidebar-backdrop"
+            aria-label="关闭组件导航"
+            onClick={() => setMobileNavOpen(false)}
+          />
+        )}
+
+        <main className="browser-main" id="browser-main">
+          <div className="browser-content">
+            <nav className="browser-breadcrumb" aria-label="面包屑">
+              <span>组件</span>
+              <span aria-hidden="true">/</span>
+              <span>{FAMILY_LABEL[selectedEntry.family] ?? selectedEntry.family}</span>
+              <span aria-hidden="true">/</span>
+              <strong>{selectedEntry.name}</strong>
+            </nav>
+
+            <header className="browser-comp-head">
+              <div className="browser-comp-head-main">
+                <div className="browser-comp-meta">
+                  <span className="browser-pill">{FAMILY_LABEL[selectedEntry.family] ?? selectedEntry.family}</span>
+                  <span className="browser-meta-text">{selectedEntry.phase}</span>
+                  <span className="browser-meta-text">{STATUS_LABEL[selectedEntry.status] ?? selectedEntry.status}</span>
+                </div>
+                <h1>{selectedEntry.name}</h1>
+                <p className="browser-comp-summary">{summary}</p>
+              </div>
+              {api && (
+                <CopyButton
+                  value={api.importSnippet}
+                  label="复制导入"
+                  copiedLabel="已复制导入"
+                  size="sm"
+                  variant="outline"
+                  className="browser-copy-import"
+                  onError={reportCopyError}
+                />
+              )}
+            </header>
+
+            <section className="browser-panel browser-preview-panel" aria-label={`${selectedEntry.name} 预览`}>
+              {demo && variants.length > 1 && (
+                <div className="browser-panel-head">
+                  <div className="browser-variant-group" role="group" aria-label="变体">
+                    {variants.map(variant => (
+                      <Button
+                        key={variant.id}
+                        size="xs"
+                        variant={variant.id === activeVariant ? 'primary' : 'outline'}
+                        aria-pressed={variant.id === activeVariant}
+                        onClick={() =>
+                          setVariantByComponent(prev => ({
+                            ...prev,
+                            [selectedEntry.name]: variant.id,
+                          }))
+                        }
+                      >
+                        {variant.label}
+                      </Button>
+                    ))}
+                  </div>
+                </div>
+              )}
+              <div className="browser-preview-stage" data-preview-stage="">
+                {demoLoading ? (
+                  <div className="browser-demo-loading" role="status">
+                    正在加载示例…
+                  </div>
+                ) : demoError ? (
+                  <div className="browser-demo-fallback" role="alert">
+                    <p>示例加载失败。</p>
+                    <Button size="xs" variant="outline" onClick={() => setDemoAttempt(value => value + 1)}>
+                      重试
+                    </Button>
+                  </div>
+                ) : demo ? (
+                  demo.render(activeVariant)
+                ) : (
+                  <div className="browser-demo-fallback">
+                    <p>该组件暂无精选交互示例。</p>
+                    <code>{api?.importSnippet ?? selectedEntry.name}</code>
+                  </div>
+                )}
+              </div>
+            </section>
+
+            <section className="browser-panel browser-code-panel" aria-label="示例代码">
+              <div className="browser-panel-head">
+                <h2>示例代码</h2>
+                <CopyButton
+                  value={codeText}
+                  label="复制代码"
+                  copiedLabel="已复制"
+                  size="xs"
+                  variant="ghost"
+                  disabled={!demo}
+                  onError={reportCopyError}
+                />
+              </div>
+              <pre className="browser-code" tabIndex={0}>
+                <code>{demoLoading ? '正在加载示例…' : codeText}</code>
+              </pre>
+            </section>
+
+            {api && (
+              <section className="browser-panel browser-api-panel" aria-label="组件 API">
+                <div className="browser-panel-head">
+                  <h2>API</h2>
+                  <code className="browser-import-snippet">{api.importSnippet}</code>
+                </div>
+                {api.compoundMembers.length > 0 && (
+                  <p className="browser-api-meta">
+                    组合成员：{api.compoundMembers.map(member => `${selectedEntry.name}.${member}`).join('、')}
+                  </p>
+                )}
+                {api.props.length > 0 ? (
+                  <div className="browser-table-wrap">
+                    <table className="browser-api-table">
+                      <thead>
+                        <tr>
+                          <th scope="col">属性</th>
+                          <th scope="col">类型</th>
+                          <th scope="col">必填</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {api.props.map(prop => (
+                          <tr key={prop.name}>
+                            <td><code>{prop.name}</code></td>
+                            <td><code>{prop.type}</code></td>
+                            <td>{prop.required ? '是' : '否'}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : (
+                  <p className="browser-api-meta">
+                    {api.family === 'blocks'
+                      ? 'Registry 组合模板，源码位于上方导入路径。'
+                      : '使用标准 HTML 属性或复合子组件 Props。'}
+                  </p>
+                )}
+              </section>
+            )}
+          </div>
+        </main>
+      </div>
+    </div>
+  )
+}
+
+export function BrowserApp() {
+  const [theme, setTheme] = useState<ThemeKey>('light')
+  const [density, setDensity] = useState<DensityKey>('default')
+  const [reduced, setReduced] = useState(false)
+  return (
+    <UIProvider theme={theme} density={density} motion={reduced ? 'reduced' : 'system'}>
+      <Toast.Provider>
+        <BrowserShell
+          theme={theme}
+          density={density}
+          reduced={reduced}
+          onThemeChange={setTheme}
+          onDensityChange={setDensity}
+          onReducedChange={setReduced}
+        />
+      </Toast.Provider>
+    </UIProvider>
+  )
+}

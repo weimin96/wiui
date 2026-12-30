@@ -1,6 +1,11 @@
 import { useMemo, useRef, useState } from 'react'
 import {
   BookOpen,
+  PanelTop,
+  CircleCheck,
+  Clock3,
+  CircleAlert,
+  ListFilter,
   Bot,
   Boxes,
   Braces,
@@ -97,6 +102,10 @@ const MODEL_OPTIONS = [
   { value: 'gpt-5-mini', label: 'GPT-5 Mini' },
 ]
 
+const filters = [
+  ['全部', ListFilter], ['已同步', CircleCheck], ['待更新', Clock3], ['异常', CircleAlert],
+] as const
+
 function filterKbRow(row: KnowledgeBaseRow, query: string): boolean {
   const q = query.trim().toLowerCase()
   if (!q) return true
@@ -127,6 +136,11 @@ function DemoContent({
   // Knowledge Base state
   const [rows, setRows] = useState<KnowledgeBaseRow[]>(INITIAL_KB)
   const [query, setQuery] = useState('')
+  const [statusFilter, setStatusFilter] = useState<'全部' | KnowledgeBaseRow['status']>('全部')
+  const filteredRows = useMemo(
+    () => statusFilter === '全部' ? rows : rows.filter(row => row.status === statusFilter),
+    [rows, statusFilter],
+  )
   const [selection, setSelection] = useState<SelectionState>({
     scope: 'page',
     selectedKeys: [],
@@ -208,18 +222,18 @@ function DemoContent({
   const [autoSync, setAutoSync] = useState(true)
   const [auditLog, setAuditLog] = useState(true)
   const [releaseChannel, setReleaseChannel] = useState('stable')
-  const [notes, setNotes] = useState('优先使用 compact 密度与局部主题变量接入。')
+  const [notes, setNotes] = useState('')
 
   const { visibleSelectedKeys } = useMemo(
     () =>
       resolveEffectiveSelection(
-        rows,
+        filteredRows,
         r => r.id,
         selection.selectedKeys,
         query,
         filterKbRow,
       ),
-    [rows, selection.selectedKeys, query],
+    [filteredRows, selection.selectedKeys, query],
   )
 
   const columns: DataTableColumn<KnowledgeBaseRow>[] = useMemo(
@@ -283,6 +297,8 @@ function DemoContent({
       status: '待更新',
     }
     setRows(prev => [nextRow, ...prev])
+    setStatusFilter('全部')
+    setQuery('')
     setDraftName('')
     setCreateOpen(false)
     setLastEvent(`已创建知识库：${trimmed}`)
@@ -395,9 +411,12 @@ function DemoContent({
             size="sm"
             variant="ghost"
             className="demo-dev-only demo-dev-toggle"
+            aria-pressed={narrowToolbar}
+            aria-label={narrowToolbar ? '收起窄工具栏' : '测试窄工具栏'}
+            title={narrowToolbar ? '收起工具栏' : '展开工具栏'}
             onClick={() => setNarrowToolbar(v => !v)}
           >
-            {narrowToolbar ? '收起窄工具栏' : '测试窄工具栏'}
+            <PanelTop size={16} />
           </Button>
           <AsyncButton
             size="sm"
@@ -459,7 +478,7 @@ function DemoContent({
         sidebar={
           <Sidebar.Root aria-label="主导航">
             <Sidebar.Item active={view === 'kb'} onClick={() => setView('kb')}>
-              <Database size={15} /> 知识库管理
+              <Database size={16} /> 知识库管理
             </Sidebar.Item>
             <Sidebar.Item active={view === 'canvas'} onClick={() => setView('canvas')}>
               <LayoutGrid size={15} /> 空间工作台
@@ -508,9 +527,8 @@ function DemoContent({
         statusBar={
           <StatusBar.Root data-testid="demo-status-bar">
             <StatusBar.Section>
-              <StatusBar.Item>视图: {view.toUpperCase()}</StatusBar.Item>
-              <StatusBar.Item>模型: {model}</StatusBar.Item>
-              <StatusBar.Item>已选知识库: {visibleSelectedKeys.length}</StatusBar.Item>
+              {(view === 'ai' || view === 'canvas') && <StatusBar.Item>模型: {model}</StatusBar.Item>}
+              {view === 'kb' && <StatusBar.Item>已选知识库: {visibleSelectedKeys.length}</StatusBar.Item>}
             </StatusBar.Section>
             <StatusBar.Section align="end">
               <StatusBar.Item>{lastEvent}</StatusBar.Item>
@@ -539,7 +557,15 @@ function DemoContent({
                     onChange={e => setQuery(e.target.value)}
                   />
                 </div>
-                <span className="demo-kb-summary">共 {rows.length} 个知识库</span>
+                <div role="group" aria-label="同步状态筛选" className="demo-filters">
+                  {filters.map(([status, Icon]) => (
+                    <Button key={status} size="sm" variant="ghost" aria-pressed={statusFilter === status}
+                      onClick={() => setStatusFilter(status)}>
+                      <Icon size={14} />{status}
+                      <span>{status === '全部' ? rows.length : rows.filter(r => r.status === status).length}</span>
+                    </Button>
+                  ))}
+                </div>
               </div>
 
               <BulkActions
@@ -563,7 +589,7 @@ function DemoContent({
               />
 
               <DataTable
-                rows={rows}
+                rows={filteredRows}
                 columns={columns}
                 getRowKey={r => r.id}
                 filterQuery={query}
@@ -738,84 +764,105 @@ function DemoContent({
               <div className="demo-page-head">
                 <h1 className="demo-page-title">系统设置</h1>
               </div>
-              <Card.Root>
-                <Card.Header>
-                  <Card.Title>工作区偏好</Card.Title>
-                </Card.Header>
-                <Card.Content>
-                  <Stack gap="md">
-                    <Select
-                      aria-label="部署区域"
-                      value={region}
-                      onValueChange={setRegion}
-                      options={[
-                        { value: 'cn-shanghai', label: '华东（上海）' },
-                        { value: 'cn-beijing', label: '华北（北京）' },
-                        { value: 'us-west', label: '美西（硅谷）' },
-                      ]}
-                    />
-                    <Switch
-                      label="开启自动增量同步"
-                      checked={autoSync}
-                      onCheckedChange={setAutoSync}
-                    />
-                    <Checkbox
-                      label="记录敏感操作审计日志"
-                      checked={auditLog}
-                      onChange={e => setAuditLog(e.target.checked)}
-                    />
-                    <Radio.Group
-                      aria-label="视觉预设"
-                      orientation="horizontal"
-                      value={preset}
-                      onValueChange={v => onPresetChange(v as UIPreset)}
-                    >
-                      <Radio.Item value="clean" label="Clean（现代应用）" />
-                      <Radio.Item value="studio" label="Studio（专业工作台）" />
-                      <Radio.Item value="expressive" label="Expressive（精品动效）" />
+              <div className="demo-preferences">
+                <Card.Root>
+                  <Card.Header><Card.Title>外观</Card.Title></Card.Header>
+                  <Card.Content>
+                    <Radio.Group aria-label="视觉预设" orientation="horizontal" variant="card" className="demo-presets"
+                      value={preset} onValueChange={v => onPresetChange(v as UIPreset)}>
+                      {([['clean', '现代应用'], ['studio', '专业工作台'], ['expressive', '精品动效']] as const).map(([key, title]) => (
+                        <Radio.Item key={key} value={key} label={
+                          <span className="demo-preset-label">
+                            <span className="demo-preview" data-preview={key} aria-hidden="true">
+                              <span className="demo-preview-nav" />
+                              <span className="demo-preview-pane"><i /><i /><i /></span>
+                            </span>
+                            {title}
+                          </span>
+                        } />
+                      ))}
                     </Radio.Group>
-                    <Radio.Group
-                      aria-label="更新通道"
-                      value={releaseChannel}
-                      onValueChange={setReleaseChannel}
-                    >
-                      <Radio.Item value="stable" label="稳定通道 (Stable)" />
-                      <Radio.Item value="preview" label="预览通道 (Preview)" />
-                    </Radio.Group>
-                    <Textarea
-                      aria-label="维护备注"
-                      value={notes}
-                      onChange={e => setNotes(e.target.value)}
-                      rows={3}
-                    />
-                    <Progress label="配额使用率" value={64} showValue />
-                    <SplitButton
-                      label="保存设置"
-                      onPrimaryClick={() => {
-                        setLastEvent('系统设置已保存')
-                        toast.show({ title: '设置已保存', variant: 'success' })
-                      }}
-                      items={[
-                        {
-                          id: 'export-json',
-                          label: '导出配置 JSON',
-                          onSelect: () => setLastEvent('已导出配置 JSON'),
-                        },
-                        {
-                          id: 'reset-default',
-                          label: '恢复默认值',
-                          danger: true,
-                          onSelect: () => {
-                            setRegion('cn-shanghai')
-                            setAutoSync(true)
-                            setLastEvent('已恢复默认设置')
+                  </Card.Content>
+                </Card.Root>
+                <Card.Root>
+                  <Card.Header><Card.Title>工作区偏好</Card.Title></Card.Header>
+                  <Card.Content>
+                    <div className="demo-settings-grid">
+                      <div className="demo-field">
+                        <span className="demo-field-label">部署区域</span>
+                        <Select
+                          aria-label="部署区域"
+                          value={region}
+                          onValueChange={setRegion}
+                          options={[
+                            { value: 'cn-shanghai', label: '华东（上海）' },
+                            { value: 'cn-beijing', label: '华北（北京）' },
+                            { value: 'us-west', label: '美西（硅谷）' },
+                          ]}
+                        />
+                      </div>
+                      <div className="demo-field">
+                        <span className="demo-field-label">更新通道</span>
+                        <Radio.Group aria-label="更新通道" orientation="horizontal"
+                          value={releaseChannel} onValueChange={setReleaseChannel}>
+                          <Radio.Item value="stable" label="稳定通道" />
+                          <Radio.Item value="preview" label="预览通道" />
+                        </Radio.Group>
+                      </div>
+                      <Switch
+                        label="开启自动增量同步"
+                        checked={autoSync}
+                        onCheckedChange={setAutoSync}
+                      />
+                      <Checkbox
+                        label="记录敏感操作审计日志"
+                        checked={auditLog}
+                        onChange={e => setAuditLog(e.target.checked)}
+                      />
+                    </div>
+                    <div className="demo-field">
+                      <label className="demo-field-label" htmlFor="maintenance">维护备注</label>
+                      <Textarea
+                        id="maintenance"
+                        placeholder="添加备注"
+                        value={notes}
+                        onChange={e => setNotes(e.target.value)}
+                        rows={2}
+                      />
+                    </div>
+                    <div className="demo-settings-footer">
+                      <div className="demo-field">
+                        <span className="demo-field-label">配额使用率</span>
+                        <Progress label="配额使用率" value={64} showValue />
+                      </div>
+                      <SplitButton
+                        label="保存设置"
+                        onPrimaryClick={() => {
+                          setLastEvent('系统设置已保存')
+                          toast.show({ title: '设置已保存', variant: 'success' })
+                        }}
+                        items={[
+                          {
+                            id: 'export-json',
+                            label: '导出配置 JSON',
+                            onSelect: () => setLastEvent('已导出配置 JSON'),
                           },
-                        },
-                      ]}
-                    />
-                  </Stack>
-                </Card.Content>
-              </Card.Root>
+                          {
+                            id: 'reset-default',
+                            label: '恢复默认值',
+                            danger: true,
+                            onSelect: () => {
+                              setRegion('cn-shanghai')
+                              setAutoSync(true)
+                              setLastEvent('已恢复默认设置')
+                            },
+                          },
+                        ]}
+                      />
+                    </div>
+                  </Card.Content>
+                </Card.Root>
+              </div>
             </>
           )}
         </div>

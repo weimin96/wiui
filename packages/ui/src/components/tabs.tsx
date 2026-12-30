@@ -77,35 +77,141 @@ function TabsRoot({
   )
 }
 
-function TabsList({ className, children, ...props }: ComponentPropsWithRef<'div'>) {
+type IndicatorRect = {
+  left: number
+  top: number
+  width: number
+  height: number
+  ready: boolean
+}
+
+function TabsList({
+  className,
+  children,
+  indicatorMotion = 'spring',
+  ...props
+}: ComponentPropsWithRef<'div'> & {
+  /** Indicator travel easing: spring overshoots slightly, smooth uses the standard curve. */
+  indicatorMotion?: 'spring' | 'smooth'
+}) {
   const { value, orientation, listRef } = useTabsContext('Tabs.List')
-  const [indicator, setIndicator] = useState<{ left: number; top: number; width: number; height: number } | null>(
-    null,
-  )
+  const [indicator, setIndicator] = useState<IndicatorRect | null>(null)
+  const readyRef = useRef(false)
 
   useLayoutEffect(() => {
     const listEl = listRef.current
     if (!listEl) return
+    let alive = true
+    let raf = 0
+
     const measure = () => {
+      if (!alive) return
       const active = listEl.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')
       if (!active) {
+        readyRef.current = false
         setIndicator(null)
         return
       }
-      if (active.offsetWidth > 0 || active.offsetHeight > 0) {
-        setIndicator({
-          left: active.offsetLeft,
-          top: active.offsetTop,
-          width: active.offsetWidth,
-          height: active.offsetHeight,
+      const listRect = listEl.getBoundingClientRect()
+      const activeRect = active.getBoundingClientRect()
+      if (activeRect.width <= 0 && activeRect.height <= 0) {
+        readyRef.current = false
+        setIndicator(null)
+        return
+      }
+      const next: IndicatorRect = {
+        left: Number((activeRect.left - listRect.left + listEl.scrollLeft).toFixed(2)),
+        top: Number((activeRect.top - listRect.top + listEl.scrollTop).toFixed(2)),
+        width: Number(activeRect.width.toFixed(2)),
+        height: Number(activeRect.height.toFixed(2)),
+        ready: readyRef.current,
+      }
+      setIndicator(prev => {
+        if (
+          prev &&
+          prev.left === next.left &&
+          prev.top === next.top &&
+          prev.width === next.width &&
+          prev.height === next.height &&
+          prev.ready === next.ready
+        ) {
+          return prev
+        }
+        return next
+      })
+      if (!readyRef.current) {
+        readyRef.current = true
+        // Defer enabling transitions until the indicator has been placed once,
+        // so first paint never slides in from the origin.
+        cancelAnimationFrame(raf)
+        raf = requestAnimationFrame(() => {
+          if (!alive) return
+          setIndicator(prev => (prev ? { ...prev, ready: true } : prev))
         })
       }
     }
+
+    const scheduleMeasure = () => {
+      cancelAnimationFrame(raf)
+      raf = requestAnimationFrame(measure)
+    }
+
     measure()
-    if (typeof ResizeObserver === 'undefined') return
-    const observer = new ResizeObserver(measure)
-    observer.observe(listEl)
-    return () => observer.disconnect()
+
+    let resizeObserver: ResizeObserver | null = null
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(scheduleMeasure)
+      resizeObserver.observe(listEl)
+      for (const tab of Array.from(listEl.querySelectorAll<HTMLElement>('[role="tab"]'))) {
+        resizeObserver.observe(tab)
+      }
+    }
+
+    let mutationObserver: MutationObserver | null = null
+    if (typeof MutationObserver !== 'undefined') {
+      mutationObserver = new MutationObserver(records => {
+        const relevant = records.some(record => {
+          if (record.type === 'attributes') {
+            return !(record.target as Element).hasAttribute?.('data-wii-tabs-indicator')
+          }
+          if (record.type === 'childList') {
+            const touched = [...Array.from(record.addedNodes), ...Array.from(record.removedNodes)]
+            return touched.some(node => !(node instanceof Element && node.hasAttribute('data-wii-tabs-indicator')))
+          }
+          return true
+        })
+        if (relevant) {
+          // Tabs added/removed later also need size observation.
+          if (resizeObserver) {
+            for (const tab of Array.from(listEl.querySelectorAll<HTMLElement>('[role="tab"]'))) {
+              resizeObserver.observe(tab)
+            }
+          }
+          scheduleMeasure()
+        }
+      })
+      mutationObserver.observe(listEl, {
+        childList: true,
+        subtree: true,
+        characterData: true,
+        attributes: true,
+        attributeFilter: ['aria-selected', 'class', 'style', 'disabled', 'hidden'],
+      })
+    }
+
+    const onFontsReady = () => {
+      if (document.fonts?.ready) void document.fonts.ready.then(scheduleMeasure)
+    }
+    onFontsReady()
+    window.addEventListener('resize', scheduleMeasure)
+
+    return () => {
+      alive = false
+      cancelAnimationFrame(raf)
+      resizeObserver?.disconnect()
+      mutationObserver?.disconnect()
+      window.removeEventListener('resize', scheduleMeasure)
+    }
   }, [value, orientation, listRef])
 
   return (
@@ -115,6 +221,7 @@ function TabsList({ className, children, ...props }: ComponentPropsWithRef<'div'
       role="tablist"
       aria-orientation={orientation}
       data-wii-tabs-list=""
+      data-indicator-motion={indicatorMotion}
       className={cn('wii-tabs-list', className)}
     >
       {children}
@@ -122,15 +229,17 @@ function TabsList({ className, children, ...props }: ComponentPropsWithRef<'div'
         <span
           aria-hidden="true"
           data-wii-tabs-indicator=""
+          data-ready={indicator.ready ? 'true' : 'false'}
+          data-orientation={orientation}
           className="wii-tabs-indicator"
           style={
             orientation === 'horizontal'
               ? {
-                  transform: `translateX(${indicator.left}px)`,
+                  transform: `translate3d(${indicator.left}px, 0, 0)`,
                   width: `${indicator.width}px`,
                 }
               : {
-                  transform: `translateY(${indicator.top}px)`,
+                  transform: `translate3d(0, ${indicator.top}px, 0)`,
                   height: `${indicator.height}px`,
                 }
           }

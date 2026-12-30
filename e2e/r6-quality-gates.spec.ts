@@ -4,7 +4,7 @@ test.describe('R6 quality gates: overlay leak, global theme/density, and accessi
   test('repeated Dialog open/close leaves zero residual backdrop, scroll lock, or stuck inert attributes', async ({
     page,
   }) => {
-    await page.goto('/')
+    await page.goto('/?view=lab')
     const section = page.getByRole('region', { name: 'P1.4 Dialog 与 AlertDialog' })
     const trigger = section.getByRole('button', { name: '编辑配置名称' })
 
@@ -33,7 +33,7 @@ test.describe('R6 quality gates: overlay leak, global theme/density, and accessi
   test('global theme and density switcher propagates to root UIProvider without horizontal overflow', async ({
     page,
   }) => {
-    await page.goto('/')
+    await page.goto('/?view=lab')
     const themeGroup = page.getByRole('group', { name: '全局主题' })
     const densityGroup = page.getByRole('group', { name: '全局密度' })
 
@@ -53,7 +53,7 @@ test.describe('R6 quality gates: overlay leak, global theme/density, and accessi
   test('R7: Dialog has non-zero transition-duration (0s in reduced motion) and Tabs indicator slides on tab switch', async ({
     page,
   }) => {
-    await page.goto('/')
+    await page.goto('/?view=lab')
 
     // Verify Dialog transition-duration is non-zero in normal motion
     const dialogSection = page.getByRole('region', { name: 'P1.4 Dialog 与 AlertDialog' })

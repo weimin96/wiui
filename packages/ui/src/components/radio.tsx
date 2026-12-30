@@ -24,6 +24,7 @@ export type RadioGroupProps = Omit<ComponentPropsWithRef<'div'>, 'onChange'> & {
   defaultValue?: string
   onValueChange?: (value: string) => void
   orientation?: 'vertical' | 'horizontal'
+  variant?: 'default' | 'card'
   disabled?: boolean
   'aria-label'?: string
   children: ReactNode
@@ -35,6 +36,7 @@ function RadioGroup({
   defaultValue = '',
   onValueChange,
   orientation = 'vertical',
+  variant = 'default',
   disabled = false,
   className,
   children,
@@ -61,6 +63,7 @@ function RadioGroup({
         role="radiogroup"
         aria-orientation={orientation}
         data-wii-radio-group=""
+        data-variant={variant}
         data-orientation={orientation}
         className={cn('wii-radio-group', className)}
       >

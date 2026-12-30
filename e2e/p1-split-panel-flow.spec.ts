@@ -5,7 +5,7 @@ test.describe('P1.6 SplitPanel & Cross-Component Flow', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 900 })
-    await page.goto('/')
+    await page.goto('/?view=lab')
 
     const section = page.getByRole('region', { name: 'P1.6 SplitPanel 工作台' })
     const handle = section.getByRole('separator', { name: '调整工作区分栏' })
@@ -50,7 +50,7 @@ test.describe('P1.6 SplitPanel & Cross-Component Flow', () => {
 
   test('switches SplitPanel to narrow pane tabs on 390px viewport', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
-    await page.goto('/')
+    await page.goto('/?view=lab')
 
     const section = page.getByRole('region', { name: 'P1.6 SplitPanel 工作台' })
     await expect(section.getByRole('tab', { name: '记忆列表' })).toBeVisible()

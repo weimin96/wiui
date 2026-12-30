@@ -4,7 +4,7 @@ test.describe('P1.5 Drawer, Popover, DropdownMenu & Tabs', () => {
   test('supports keyboard navigation for DropdownMenu and Tabs, and Escape close for Drawer and Popover', async ({
     page,
   }) => {
-    await page.goto('/')
+    await page.goto('/?view=lab')
 
     const section = page.getByRole('region', { name: 'P1.5 浮层与标签页' })
 

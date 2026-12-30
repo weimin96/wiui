@@ -1,0 +1,595 @@
+import { useState } from 'react'
+import {
+  AgentTimeline,
+  ApprovalCard,
+  ArtifactPanel,
+  Button,
+  ChatComposer,
+  ChatMessage,
+  Citation,
+  CodeBlock,
+  ConversationList,
+  FileAttachment,
+  ReasoningPanel,
+  SourcePreview,
+  StreamingText,
+  TaskProgress,
+  TokenUsage,
+  ToolCall,
+  ToolResult,
+  type AICitation,
+  type AIApprovalRecord,
+  type AIToolCallRecord,
+  type AIToolStatus,
+  type ConversationItem,
+} from '@wii/ui'
+import type { DemoRegistry } from './types.js'
+
+/* ---------- ChatComposer ---------- */
+
+function ChatComposerDemo({ variant }: { variant: string }) {
+  const [value, setValue] = useState('')
+  const [events, setEvents] = useState<string[]>([])
+  const [streaming, setStreaming] = useState(variant === 'streaming')
+  return (
+    <div className="browser-demo-stack browser-demo-wide">
+      <ChatComposer
+        key={variant}
+        value={value}
+        onChange={setValue}
+        streaming={streaming}
+        placeholder="输入问题，Enter 发送，Shift+Enter 换行"
+        onSend={({ text }) => {
+          if (!text.trim()) return
+          setEvents(prev => [`已发送：${text}`, ...prev].slice(0, 3))
+          setValue('')
+        }}
+        onStop={() => {
+          setStreaming(false)
+          setEvents(prev => ['已停止生成', ...prev].slice(0, 3))
+        }}
+      />
+      <div className="browser-demo-row">
+        <Button size="xs" variant="outline" onClick={() => setStreaming(v => !v)}>
+          {streaming ? '切到可发送' : '切换到生成中'}
+        </Button>
+      </div>
+      {events.length > 0 && (
+        <span className="browser-demo-feedback" aria-live="polite">
+          {events.join(' · ')}
+        </span>
+      )}
+    </div>
+  )
+}
+
+/* ---------- ChatMessage ---------- */
+
+function ChatMessageDemo({ variant }: { variant: string }) {
+  const [streaming, setStreaming] = useState(false)
+  const stopped = variant === 'stopped'
+  return (
+    <div className="browser-demo-stack browser-demo-wide">
+      <ChatMessage
+        role={variant === 'user' ? 'user' : 'assistant'}
+        content={
+          variant === 'user'
+            ? '请把发布流程拆成可回滚的步骤。'
+            : '已整理三步发布流程：先构建产物，再执行灰度校验，最后切换流量。'
+        }
+        streaming={streaming && variant === 'assistant'}
+        stopped={stopped}
+      >
+        {variant === 'assistant' && (
+          <Citation
+            citations={[{ id: 'c1', title: '分发与回退规范', source: 'docs/release.md' }]}
+          />
+        )}
+      </ChatMessage>
+      {variant === 'assistant' && !stopped && (
+        <Button size="xs" variant="outline" onClick={() => setStreaming(v => !v)}>
+          {streaming ? '停止流式' : '模拟流式输出'}
+        </Button>
+      )}
+    </div>
+  )
+}
+
+/* ---------- StreamingText ---------- */
+
+function StreamingTextDemo({ variant }: { variant: string }) {
+  const [streaming, setStreaming] = useState(variant === 'streaming')
+  const [stopped, setStopped] = useState(variant === 'stopped')
+  const [text, setText] = useState('正在生成发布检查清单')
+  return (
+    <div className="browser-demo-stack">
+      <StreamingText text={`${text}${streaming ? '，正在检查配置…' : '。'}`} streaming={streaming} stopped={stopped} />
+      <div className="browser-demo-row">
+        <Button
+          size="xs"
+          variant="primary"
+          onClick={() => {
+            setStopped(false)
+            setStreaming(true)
+            setText(prev => (prev.endsWith('…') ? prev.slice(0, -1) : prev))
+          }}
+        >
+          重新生成
+        </Button>
+        <Button
+          size="xs"
+          variant="outline"
+          onClick={() => {
+            setStreaming(false)
+            setStopped(true)
+          }}
+        >
+          停止
+        </Button>
+        <Button
+          size="xs"
+          variant="ghost"
+          onClick={() => {
+            setStreaming(false)
+            setStopped(false)
+            setText('发布检查清单已生成')
+          }}
+        >
+          标记完成
+        </Button>
+      </div>
+    </div>
+  )
+}
+
+/* ---------- ReasoningPanel ---------- */
+
+function ReasoningPanelDemo({ variant }: { variant: string }) {
+  return (
+    <div className="browser-demo-stack browser-demo-wide">
+      <ReasoningPanel
+        key={variant}
+        summary="执行摘要"
+        durationMs={1240}
+        defaultOpen={variant === 'open'}
+        content="已完成公开步骤摘要：读取配置、校验类型签名、运行目标测试。未展示模型内部推理内容。"
+      />
+    </div>
+  )
+}
+
+/* ---------- ToolCall ---------- */
+
+function ToolCallDemo({ variant }: { variant: string }) {
+  const [status, setStatus] = useState<AIToolStatus>(variant === 'failed' ? 'failed' : 'completed')
+  const record: AIToolCallRecord = {
+    id: 'tool-1',
+    name: 'validate_release',
+    status,
+    safeArgs: { env: 'staging', target: 'web-console' },
+    summary: status === 'completed' ? '配置与产物校验通过' : undefined,
+    error: status === 'failed' ? '目标环境未配置发布密钥' : undefined,
+  }
+  return (
+    <div className="browser-demo-stack browser-demo-wide">
+      <ToolCall tool={record} />
+      <div className="browser-demo-row">
+        <Button size="xs" variant="outline" onClick={() => setStatus(status === 'completed' ? 'failed' : 'completed')}>
+          {status === 'completed' ? '模拟失败' : '重试并完成'}
+        </Button>
+      </div>
+    </div>
+  )
+}
+
+/* ---------- ToolResult ---------- */
+
+function ToolResultDemo({ variant }: { variant: string }) {
+  return (
+    <div className="browser-demo-stack browser-demo-wide">
+      {variant === 'error' ? (
+        <ToolResult
+          name="search_docs"
+          status="failed"
+          durationMs={812}
+          error="索引暂时不可用，请稍后重试。"
+        />
+      ) : (
+        <ToolResult
+          name="search_docs"
+          status="completed"
+          durationMs={438}
+          output={'3 条匹配结果\n- 分发与回退规范\n- 灰度发布清单\n- 环境变量约定'}
+        />
+      )}
+    </div>
+  )
+}
+
+/* ---------- AgentTimeline ---------- */
+
+function AgentTimelineDemo({ variant }: { variant: string }) {
+  const steps =
+    variant === 'running'
+      ? [
+          { id: 's1', title: '读取需求与约束', status: 'completed' as const, detail: '已确认目标目录与验证命令' },
+          { id: 's2', title: '修改组件实现', status: 'running' as const, detail: '正在写入样式与状态逻辑' },
+          { id: 's3', title: '运行浏览器验收', status: 'pending' as const },
+        ]
+      : [
+          { id: 's1', title: '读取需求与约束', status: 'completed' as const, detail: '已确认目标目录与验证命令' },
+          { id: 's2', title: '修改组件实现', status: 'completed' as const, detail: '4 个文件已更新' },
+          { id: 's3', title: '运行浏览器验收', status: 'completed' as const, detail: '桌面与窄屏路径通过' },
+        ]
+  return (
+    <div className="browser-demo-stack browser-demo-wide">
+      <AgentTimeline steps={steps} />
+    </div>
+  )
+}
+
+/* ---------- TaskProgress ---------- */
+
+function TaskProgressDemo({ variant }: { variant: string }) {
+  const [completed, setCompleted] = useState(variant === 'failed' ? 3 : 2)
+  const [failed, setFailed] = useState(variant === 'failed')
+  const total = 5
+  return (
+    <div className="browser-demo-stack browser-demo-wide">
+      <TaskProgress
+        title="索引工作区文件"
+        completed={completed}
+        total={total}
+        status={failed ? 'failed' : completed >= total ? 'completed' : 'running'}
+        onCancel={() => setFailed(true)}
+        onRetry={() => {
+          setFailed(false)
+          setCompleted(0)
+        }}
+      />
+      <div className="browser-demo-row">
+        <Button
+          size="xs"
+          variant="outline"
+          disabled={failed || completed >= total}
+          onClick={() => setCompleted(value => Math.min(total, value + 1))}
+        >
+          完成下一批
+        </Button>
+        <Button size="xs" variant="ghost" onClick={() => { setFailed(false); setCompleted(2) }}>
+          重置
+        </Button>
+      </div>
+    </div>
+  )
+}
+
+/* ---------- Citation ---------- */
+
+function CitationDemo({ variant }: { variant: string }) {
+  const [selected, setSelected] = useState('尚未选择引用')
+  const citations: AICitation[] = [
+    { id: 'c1', title: '分发与回退规范', source: 'docs/release.md' },
+    { id: 'c2', title: '组件接口约定', source: 'docs/component-api.md' },
+  ]
+  return (
+    <div className="browser-demo-stack browser-demo-wide">
+      <Citation
+        citations={variant === 'single' ? citations.slice(0, 1) : citations}
+        onSelect={citation => setSelected(`已定位：${citation.title}`)}
+      />
+      <span className="browser-demo-feedback" aria-live="polite">{selected}</span>
+    </div>
+  )
+}
+
+/* ---------- SourcePreview ---------- */
+
+function SourcePreviewDemo({ variant }: { variant: string }) {
+  const [opened, setOpened] = useState('')
+  const citation: AICitation = {
+    id: 'src-1',
+    title: '分发与回退规范',
+    source: 'docs/release.md',
+    excerpt: variant === 'excerpt' ? '阶段勾选代表交付物通过对应验证，不能替代单组件成熟度。' : undefined,
+  }
+  return (
+    <div className="browser-demo-stack browser-demo-wide">
+      <SourcePreview citation={citation} onOpen={item => setOpened(`已打开 ${item.source}`)} />
+      {opened && <span className="browser-demo-feedback">{opened}</span>}
+    </div>
+  )
+}
+
+/* ---------- FileAttachment ---------- */
+
+function FileAttachmentDemo({ variant }: { variant: string }) {
+  const [status, setStatus] = useState<'ready' | 'uploading' | 'failed'>(
+    variant === 'failed' ? 'failed' : variant === 'uploading' ? 'uploading' : 'ready',
+  )
+  const [removed, setRemoved] = useState(false)
+  return (
+    <div className="browser-demo-stack browser-demo-wide">
+      {removed ? (
+        <div className="browser-demo-row">
+          <span className="browser-demo-feedback">附件已移除</span>
+          <Button size="xs" variant="outline" onClick={() => { setRemoved(false); setStatus('ready') }}>
+            恢复附件
+          </Button>
+        </div>
+      ) : (
+        <FileAttachment
+          name="发布检查清单.md"
+          sizeLabel="18 KB"
+          status={status}
+          error={status === 'failed' ? '上传中断，可重试' : undefined}
+          onRetry={() => setStatus('ready')}
+          onRemove={() => setRemoved(true)}
+        />
+      )}
+    </div>
+  )
+}
+
+/* ---------- TokenUsage ---------- */
+
+function TokenUsageDemo({ variant }: { variant: string }) {
+  const [used, setUsed] = useState(variant === 'quota' ? 9200 : 3200)
+  return (
+    <div className="browser-demo-stack browser-demo-wide">
+      <TokenUsage promptTokens={used} completionTokens={Math.round(used * 0.28)} limit={variant === 'quota' ? 12800 : 32000} />
+      <Button size="xs" variant="outline" onClick={() => setUsed(value => Math.min(12000, value + 1200))}>
+        增加一次调用
+      </Button>
+    </div>
+  )
+}
+
+/* ---------- CodeBlock ---------- */
+
+function CodeBlockDemo({ variant }: { variant: string }) {
+  const code =
+    variant === 'tsx'
+      ? `import { Button, Dialog } from '@wii/ui'\n\nexport function Example() {\n  return (\n    <Dialog.Root>\n      <Dialog.Trigger><Button>打开</Button></Dialog.Trigger>\n      <Dialog.Content><Dialog.Title>示例弹窗</Dialog.Title></Dialog.Content>\n    </Dialog.Root>\n  )\n}`
+      : `interface ReleaseConfig {\n  env: 'staging' | 'production'\n  retries: number\n}\n\nconst config: ReleaseConfig = {\n  env: 'staging',\n  retries: 3,\n}`
+  return (
+    <div className="browser-demo-stack browser-demo-wide">
+      <CodeBlock
+        key={variant}
+        code={code}
+        language={variant === 'tsx' ? 'tsx' : 'ts'}
+        filename={variant === 'tsx' ? 'Example.tsx' : 'release.ts'}
+        showLineNumbers
+      />
+    </div>
+  )
+}
+
+/* ---------- ArtifactPanel ---------- */
+
+function ArtifactPanelDemo({ variant }: { variant: string }) {
+  const [copied, setCopied] = useState(false)
+  return (
+    <div className="browser-demo-stack browser-demo-wide">
+      <ArtifactPanel
+        title="发布检查清单"
+        typeLabel="Markdown"
+        version={variant === 'versioned' ? 'v3' : undefined}
+        actions={
+          <Button size="xs" variant="outline" onClick={() => setCopied(true)}>
+            {copied ? '已定位' : '定位原文'}
+          </Button>
+        }
+      >
+        <div className="browser-demo-form">
+          <strong>发布前检查</strong>
+          <span className="browser-demo-feedback">1. 确认工作区没有未保存修改</span>
+          <span className="browser-demo-feedback">2. 运行类型检查与单元测试</span>
+          <span className="browser-demo-feedback">3. 保存回退版本与验证记录</span>
+        </div>
+      </ArtifactPanel>
+      {copied && <span className="browser-demo-feedback">已在产物面板中定位当前版本</span>}
+    </div>
+  )
+}
+
+/* ---------- ConversationList ---------- */
+
+function ConversationListDemo({ variant }: { variant: string }) {
+  const [items, setItems] = useState<ConversationItem[]>([
+    { id: 'c1', title: '发布流程检查', updatedAt: '10:24', unreadCount: 2 },
+    { id: 'c2', title: '组件接口讨论', updatedAt: '昨天' },
+    { id: 'c3', title: '窄屏布局问题', updatedAt: '周一' },
+  ])
+  const [activeId, setActiveId] = useState('c1')
+  return (
+    <div className="browser-demo-stack browser-demo-wide">
+      <ConversationList
+        items={items}
+        activeId={activeId}
+        onSelect={id => setActiveId(id)}
+        onDelete={variant === 'deletable' ? id => setItems(prev => prev.filter(item => item.id !== id)) : undefined}
+      />
+      <span className="browser-demo-feedback" aria-live="polite">
+        当前会话：{items.find(item => item.id === activeId)?.title ?? '未选择'}
+      </span>
+    </div>
+  )
+}
+
+/* ---------- ApprovalCard ---------- */
+
+function ApprovalCardDemo({ variant }: { variant: string }) {
+  const [approval, setApproval] = useState<AIApprovalRecord>({
+    id: 'approval-1',
+    target: 'staging 发布工作区',
+    impact: '切换灰度流量到新版本，可回滚到上一版本。',
+    status: variant === 'approved' ? 'approved' : variant === 'denied' ? 'denied' : 'pending',
+  })
+  return (
+    <div className="browser-demo-stack browser-demo-wide">
+      <ApprovalCard
+        key={variant}
+        approval={approval}
+        onApprove={id => setApproval(prev => ({ ...prev, id, status: 'approved' }))}
+        onDeny={id => setApproval(prev => ({ ...prev, id, status: 'denied' }))}
+      />
+      {approval.status !== 'pending' && (
+        <span className="browser-demo-feedback" aria-live="polite">
+          {approval.status === 'approved' ? '已批准执行' : '已拒绝执行'}
+        </span>
+      )}
+    </div>
+  )
+}
+
+export const aiDemos: DemoRegistry = {
+  ChatComposer: {
+    summary: '会话输入框，支持发送、停止流式输出与附件状态。',
+    variants: [
+      { id: 'idle', label: '可发送' },
+      { id: 'streaming', label: '生成中' },
+    ],
+    render: variant => <ChatComposerDemo variant={variant} />,
+    code: () => `<ChatComposer\n  value={value}\n  onChange={setValue}\n  streaming={streaming}\n  onSend={({ text, attachments }) => send(text, attachments)}\n  onStop={stopStreaming}\n/>`,
+  },
+  ChatMessage: {
+    summary: '按角色展示会话消息，区分流式、停止与附加引用。',
+    variants: [
+      { id: 'assistant', label: '助手消息' },
+      { id: 'user', label: '用户消息' },
+      { id: 'stopped', label: '停止输出' },
+    ],
+    render: variant => <ChatMessageDemo variant={variant} />,
+    code: variant => `<ChatMessage\n  role="${variant === 'user' ? 'user' : 'assistant'}"\n  content="${variant === 'user' ? '请拆解发布步骤。' : '已整理三步发布流程。'}"\n  stopped={${variant === 'stopped' ? 'true' : 'false'}}\n/>`,
+  },
+  StreamingText: {
+    summary: '流式文本展示，带活动光标与停止标记。',
+    variants: [
+      { id: 'streaming', label: '流式中' },
+      { id: 'stopped', label: '已停止' },
+      { id: 'done', label: '已完成' },
+    ],
+    render: variant => <StreamingTextDemo variant={variant} />,
+    code: variant => `<StreamingText\n  text="正在生成发布检查清单…"\n  streaming={${variant === 'streaming' ? 'true' : 'false'}}\n  stopped={${variant === 'stopped' ? 'true' : 'false'}}\n/>`,
+  },
+  ReasoningPanel: {
+    summary: '公开执行摘要与耗时，可展开查看允许展示的步骤说明。',
+    variants: [
+      { id: 'collapsed', label: '收起摘要' },
+      { id: 'open', label: '展开摘要' },
+    ],
+    render: variant => <ReasoningPanelDemo variant={variant} />,
+    code: variant => `<ReasoningPanel\n  summary="执行摘要"\n  durationMs={1240}\n  defaultOpen={${variant === 'open' ? 'true' : 'false'}}\n  content="读取配置、校验类型签名并运行目标测试。"\n/>`,
+  },
+  ToolCall: {
+    summary: '工具调用状态与安全参数摘要，区分完成与失败。',
+    variants: [
+      { id: 'completed', label: '已完成' },
+      { id: 'failed', label: '失败' },
+    ],
+    render: variant => <ToolCallDemo variant={variant} />,
+    code: variant => `<ToolCall\n  tool={{\n    id: 'tool-1',\n    name: 'validate_release',\n    status: '${variant}',\n    safeArgs: { env: 'staging', target: 'web-console' },\n  }}\n/>`,
+  },
+  ToolResult: {
+    summary: '工具执行的输出或失败原因，带耗时信息。',
+    variants: [
+      { id: 'success', label: '成功输出' },
+      { id: 'error', label: '失败原因' },
+    ],
+    render: variant => <ToolResultDemo variant={variant} />,
+    code: variant => `<ToolResult\n  name="search_docs"\n  status="${variant === 'error' ? 'failed' : 'completed'}"\n  durationMs={438}\n  ${variant === 'error' ? "error=\"索引暂时不可用，请稍后重试。\"" : "output=\"3 条匹配结果\""}\n/>`,
+  },
+  AgentTimeline: {
+    summary: '按步骤展示代理执行进度与完成状态。',
+    variants: [
+      { id: 'running', label: '执行中' },
+      { id: 'completed', label: '全部完成' },
+    ],
+    render: variant => <AgentTimelineDemo variant={variant} />,
+    code: () => `<AgentTimeline\n  steps={[\n    { id: 's1', title: '读取需求', status: 'completed' },\n    { id: 's2', title: '修改实现', status: 'running' },\n    { id: 's3', title: '运行验收', status: 'pending' },\n  ]}\n/>`,
+  },
+  TaskProgress: {
+    summary: '批量任务进度、取消与失败重试入口。',
+    variants: [
+      { id: 'running', label: '进行中' },
+      { id: 'failed', label: '失败重试' },
+    ],
+    render: variant => <TaskProgressDemo variant={variant} />,
+    code: () => `<TaskProgress\n  title="索引工作区文件"\n  completed={completed}\n  total={5}\n  status={status}\n  onCancel={cancel}\n  onRetry={retry}\n/>`,
+  },
+  Citation: {
+    summary: '回答附带的来源引用标签，可触发定位。',
+    variants: [
+      { id: 'multi', label: '多条引用' },
+      { id: 'single', label: '单条引用' },
+    ],
+    render: variant => <CitationDemo variant={variant} />,
+    code: () => `<Citation\n  citations={[\n    { id: 'c1', title: '分发与回退规范', source: 'docs/release.md' },\n  ]}\n  onSelect={citation => openSource(citation)}\n/>`,
+  },
+  SourcePreview: {
+    summary: '来源摘要卡片，支持查看摘录与打开原文。',
+    variants: [
+      { id: 'excerpt', label: '含摘录' },
+      { id: 'minimal', label: '仅元数据' },
+    ],
+    render: variant => <SourcePreviewDemo variant={variant} />,
+    code: () => `<SourcePreview\n  citation={{\n    id: 'src-1',\n    title: '分发与回退规范',\n    source: 'docs/release.md',\n    excerpt: '阶段勾选代表交付物通过对应验证。',\n  }}\n  onOpen={citation => openSource(citation)}\n/>`,
+  },
+  FileAttachment: {
+    summary: '附件条目，覆盖就绪、上传中、失败重试与移除。',
+    variants: [
+      { id: 'ready', label: '已就绪' },
+      { id: 'uploading', label: '上传中' },
+      { id: 'failed', label: '失败重试' },
+    ],
+    render: variant => <FileAttachmentDemo variant={variant} />,
+    code: () => `<FileAttachment\n  name="发布检查清单.md"\n  sizeLabel="18 KB"\n  status={status}\n  error={status === 'failed' ? '上传中断，可重试' : undefined}\n  onRetry={retryUpload}\n  onRemove={removeAttachment}\n/>`,
+  },
+  TokenUsage: {
+    summary: '输入、输出与配额使用量，数字使用等宽排版。',
+    variants: [
+      { id: 'normal', label: '常规用量' },
+      { id: 'quota', label: '接近配额' },
+    ],
+    render: variant => <TokenUsageDemo variant={variant} />,
+    code: () => `<TokenUsage promptTokens={3200} completionTokens={896} limit={32000} />`,
+  },
+  CodeBlock: {
+    summary: '带行号、自动换行与复制的代码区域。',
+    variants: [
+      { id: 'ts', label: 'TypeScript' },
+      { id: 'tsx', label: 'TSX' },
+    ],
+    render: variant => <CodeBlockDemo variant={variant} />,
+    code: () => `<CodeBlock\n  code={source}\n  language="tsx"\n  filename="Example.tsx"\n  showLineNumbers\n  onCopy={code => copied(code)}\n/>`,
+  },
+  ArtifactPanel: {
+    summary: '内容产物面板，带类型、版本与操作区。',
+    variants: [
+      { id: 'default', label: '基础产物' },
+      { id: 'versioned', label: '版本产物' },
+    ],
+    render: variant => <ArtifactPanelDemo variant={variant} />,
+    code: () => `<ArtifactPanel\n  title="发布检查清单"\n  typeLabel="Markdown"\n  version="v3"\n  actions={<Button size="xs">定位原文</Button>}\n>\n  <Checklist />\n</ArtifactPanel>`,
+  },
+  ConversationList: {
+    summary: '会话列表，支持当前会话、未读计数与删除。',
+    variants: [
+      { id: 'default', label: '默认列表' },
+      { id: 'deletable', label: '可删除' },
+    ],
+    render: variant => <ConversationListDemo variant={variant} />,
+    code: () => `<ConversationList\n  items={conversations}\n  activeId={activeId}\n  onSelect={setActiveId}\n  onDelete={removeConversation}\n/>`,
+  },
+  ApprovalCard: {
+    summary: '高风险操作审批，展示对象、影响与批准/拒绝入口。',
+    variants: [
+      { id: 'pending', label: '等待审批' },
+      { id: 'approved', label: '已批准' },
+      { id: 'denied', label: '已拒绝' },
+    ],
+    render: variant => <ApprovalCardDemo variant={variant} />,
+    code: () => `<ApprovalCard\n  approval={approval}\n  onApprove={id => updateApproval(id, 'approved')}\n  onDeny={id => updateApproval(id, 'denied')}\n/>`,
+  },
+}

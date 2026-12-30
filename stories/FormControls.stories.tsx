@@ -54,3 +54,16 @@ export const SettingsFormControls: Story = {
     return <Demo />
   },
 }
+
+export const RadioCards: Story = {
+  args: { options: [] },
+  render: () => (
+    <UIProvider>
+      <Radio.Group variant="card" orientation="horizontal" defaultValue="team" aria-label="共享范围">
+        <Radio.Item value="private" label="仅自己" />
+        <Radio.Item value="team" label="当前团队" />
+        <Radio.Item value="public" label="公开" disabled />
+      </Radio.Group>
+    </UIProvider>
+  ),
+}

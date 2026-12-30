@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 
 test.describe('R1.1–R1.4 Browser Regressions', () => {
   test('R1.1: Dialog keeps focus in input during character-by-character typing', async ({ page }) => {
-    await page.goto('/')
+    await page.goto('/?view=lab')
     const section = page.getByRole('region', { name: 'P1.4 Dialog 与 AlertDialog' })
     await section.getByRole('button', { name: '编辑配置名称' }).click()
 
@@ -19,7 +19,7 @@ test.describe('R1.1–R1.4 Browser Regressions', () => {
   test('R1.3: DataTable filter hides ds-1 and BulkActions does not execute on hidden selection', async ({
     page,
   }) => {
-    await page.goto('/')
+    await page.goto('/?view=lab')
     const section = page.getByRole('region', { name: 'P3 数据密集工作台' })
     await section.getByRole('checkbox', { name: '选择行 ds-1' }).check()
     await expect(section.getByRole('button', { name: '批量同步' })).toBeVisible()
@@ -34,7 +34,7 @@ test.describe('R1.1–R1.4 Browser Regressions', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 900 })
-    await page.goto('/')
+    await page.goto('/?view=lab')
 
     const section = page.getByRole('region', { name: 'P2.3 空间工作台' })
     const fw = section.getByRole('region', { name: 'Modra 属性面板', exact: true })
@@ -71,7 +71,8 @@ test.describe('R1.1–R1.4 Browser Regressions', () => {
     })
     const page = await context.newPage()
     try {
-      await page.goto('/')
+      await page.goto('/?view=lab')
+      await page.waitForSelector('.sample .wii-button[data-size="xs"]')
       const heights = await page.evaluate(() => {
         const sizes = ['xs', 'sm', 'md']
         return sizes.map(size => {
@@ -91,7 +92,7 @@ test.describe('R1.1–R1.4 Browser Regressions', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 1024, height: 600 })
-    await page.goto('/')
+    await page.goto('/?view=lab')
 
     const section = page.getByRole('region', { name: 'P1.5 浮层与标签页' })
     const trigger = section.getByRole('button', { name: '打开气泡' })
@@ -115,7 +116,7 @@ test.describe('R1.1–R1.4 Browser Regressions', () => {
   })
 
   test('R1.8: Dialog blocks programmatic focus escape to background button', async ({ page }) => {
-    await page.goto('/')
+    await page.goto('/?view=lab')
 
     const section = page.getByRole('region', { name: 'P1.4 Dialog 与 AlertDialog' })
     await section.getByRole('button', { name: '编辑配置名称' }).click()

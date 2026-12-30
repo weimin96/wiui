@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 test('R5 high-density workbench: Toolbar.Adaptive overflow, Inspector sections, Combobox & Slider sync with StatusBar', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/?view=lab')
   const section = page.getByRole('region', { name: 'R5 高密度工作台验收' })
   await section.scrollIntoViewIfNeeded()
 

@@ -10,6 +10,13 @@
       "spec": "docs/pilots.md"
     },
     {
+      "name": "AsyncButton",
+      "phase": "P1",
+      "family": "ui",
+      "status": "preview",
+      "use": "异步动作按钮，等待、成功、失败重试形态稳定"
+    },
+    {
       "name": "IconButton",
       "phase": "P1",
       "family": "ui",
@@ -180,6 +187,13 @@
       "phase": "P3",
       "family": "ui",
       "status": "preview"
+    },
+    {
+      "name": "CopyButton",
+      "phase": "P3",
+      "family": "ui",
+      "status": "preview",
+      "use": "复制文本并提供已复制、失败与自动复位反馈"
     },
     {
       "name": "Badge",
@@ -585,6 +599,48 @@
     },
     {
       "name": "TextEffect",
+      "phase": "P5",
+      "family": "motion",
+      "status": "preview"
+    },
+    {
+      "name": "FloatingInspector",
+      "phase": "P5",
+      "family": "flagship",
+      "status": "preview"
+    },
+    {
+      "name": "MagneticWorkspace",
+      "phase": "P5",
+      "family": "flagship",
+      "status": "preview"
+    },
+    {
+      "name": "AdaptiveActionBar",
+      "phase": "P5",
+      "family": "flagship",
+      "status": "preview"
+    },
+    {
+      "name": "TaskNotifications",
+      "phase": "P5",
+      "family": "flagship",
+      "status": "preview"
+    },
+    {
+      "name": "AdaptivePanel",
+      "phase": "P5",
+      "family": "flagship",
+      "status": "preview"
+    },
+    {
+      "name": "GlassSurface",
+      "phase": "P5",
+      "family": "flagship",
+      "status": "preview"
+    },
+    {
+      "name": "Magnetic",
       "phase": "P5",
       "family": "motion",
       "status": "preview"

@@ -197,6 +197,46 @@
   gap: 0.875rem;
 }
 
+.wii-radio-group[data-variant="card"] > .wii-radio-label {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: calc(var(--wii-card-pad) * 0.5);
+  border: 1px solid var(--wii-border-strong);
+  border-radius: var(--wii-radius-container);
+  box-shadow: var(--wii-shadow-xs);
+  transition: background-color var(--wii-duration-fast), border-color var(--wii-duration-fast),
+    box-shadow var(--wii-duration-fast);
+}
+
+.wii-radio-group[data-variant="card"] > .wii-radio-label:not([data-disabled]):hover {
+  border-color: var(--wii-control-border);
+  background: var(--wii-surface-hover);
+}
+
+.wii-radio-group[data-variant="card"] > .wii-radio-label[data-checked] {
+  background: var(--wii-surface-selected);
+  border-color: var(--wii-primary);
+  box-shadow: 0 0 0 1px var(--wii-primary);
+  color: var(--wii-primary);
+  font-weight: 600;
+}
+
+.wii-radio-group[data-variant="card"] > .wii-radio-label:has(> input:focus-visible) {
+  outline: 2px solid var(--wii-focus-outline);
+  outline-offset: 3px;
+}
+
+.wii-radio-group[data-variant="card"] > .wii-radio-label::before,
+.wii-radio-group[data-variant="card"] > .wii-radio-label::after {
+  display: none;
+}
+
+.wii-radio-group[data-variant="card"] > .wii-radio-label > .wii-radio-text {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
 .wii-switch-wrap {
   display: inline-flex;
   align-items: center;
@@ -248,6 +288,7 @@
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.24), 0 0 0 0.5px rgb(0 0 0 / 0.04);
   transform: translateX(0);
   transition:
+    scale var(--wii-motion-press) ease,
     transform var(--wii-motion-normal, 180ms) var(--wii-ease-enter, cubic-bezier(0.16, 1, 0.3, 1)),
     background-color var(--wii-motion-normal, 180ms) var(--wii-ease-standard, ease);
 }
@@ -255,6 +296,16 @@
 .wii-switch[data-state="checked"] .wii-switch-thumb {
   background: var(--wii-switch-thumb-on, #fff);
   transform: translateX(1rem);
+}
+
+.wii-switch:dir(rtl)[data-state="checked"] .wii-switch-thumb {
+  transform: translateX(-1rem);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-wii-motion="system"] .wii-switch:not(:disabled):active .wii-switch-thumb {
+    scale: 1.12 .94;
+  }
 }
 
 .wii-switch-label {

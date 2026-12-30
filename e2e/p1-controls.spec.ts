@@ -4,7 +4,7 @@ test.describe('P1.1 Controls', () => {
   test('blocks duplicate clicks while loading, keeps button width stable, and preserves focus on failure', async ({
     page,
   }) => {
-    await page.goto('/')
+    await page.goto('/?view=lab')
 
     const section = page.getByRole('region', { name: 'P1.1 基础控件' })
     const saveBtn = section.getByRole('button', { name: '保存修改' })
@@ -31,7 +31,7 @@ test.describe('P1.1 Controls', () => {
   })
 
   test('does not submit on IME Enter and submits on regular Enter', async ({ page }) => {
-    await page.goto('/')
+    await page.goto('/?view=lab')
 
     const section = page.getByRole('region', { name: 'P1.1 基础控件' })
     const input = section.getByRole('textbox', { name: '条目名称' })

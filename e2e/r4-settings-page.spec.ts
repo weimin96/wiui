@@ -4,7 +4,7 @@ test.describe('R4 Real Settings Page E2E', () => {
   test('completes full settings configuration with Select, Radio, Switch, Checkbox, Textarea, and SplitButton', async ({
     page,
   }) => {
-    await page.goto('/')
+    await page.goto('/?view=lab')
 
     const section = page.getByRole('region', { name: 'R4 完整设置页验收' })
 

@@ -5,7 +5,7 @@ test.describe('P3.4 Enterprise KB & MCP Suite DataTable', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 900 })
-    await page.goto('/')
+    await page.goto('/?view=lab')
 
     const section = page.getByRole('region', { name: 'P3 数据密集工作台' })
 

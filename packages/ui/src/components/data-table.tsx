@@ -4,6 +4,7 @@ import {
   useState,
   type ReactNode,
 } from 'react'
+import { Button } from './button.js'
 import { cn } from './cn.js'
 
 export type SortDirection = 'asc' | 'desc'
@@ -306,7 +307,11 @@ export function DataTable<T>({
                           onClick={() => toggleSort(col)}
                         >
                           {col.header}
-                          {isSorted ? (sort.direction === 'asc' ? ' ↑' : ' ↓') : ''}
+                          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor"
+                            strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" aria-hidden="true">
+                            {(!isSorted || sort.direction === 'asc') && <path d="m5 6 3-3 3 3" />}
+                            {(!isSorted || sort.direction === 'desc') && <path d="m5 10 3 3 3-3" />}
+                          </svg>
                         </button>
                       ) : (
                         <span>{col.header}</span>
@@ -361,28 +366,16 @@ export function DataTable<T>({
         <span data-testid="datatable-page-info">
           第 {currentPage} / {totalPages} 页 · 共 {effectiveTotal} 条
         </span>
-        <div className="wii-datatable-pager">
-          <button
-            type="button"
-            className="wii-button"
-            data-variant="outline"
-            data-size="xs"
-            disabled={currentPage <= 1}
-            onClick={() => setPage(currentPage - 1)}
-          >
-            上一页
-          </button>
-          <button
-            type="button"
-            className="wii-button"
-            data-variant="outline"
-            data-size="xs"
-            disabled={currentPage >= totalPages}
-            onClick={() => setPage(currentPage + 1)}
-          >
-            下一页
-          </button>
-        </div>
+        {totalPages > 1 && (
+          <div className="wii-datatable-pager">
+            <Button variant="outline" size="sm" disabled={currentPage <= 1} onClick={() => setPage(currentPage - 1)}>
+              上一页
+            </Button>
+            <Button variant="outline" size="sm" disabled={currentPage >= totalPages} onClick={() => setPage(currentPage + 1)}>
+              下一页
+            </Button>
+          </div>
+        )}
       </div>
     </div>
   )

@@ -4,7 +4,7 @@ test.describe('P1.4 Dialog & AlertDialog', () => {
   test('handles dirty draft nested Escape order, save failure recovery, and focus return', async ({
     page,
   }) => {
-    await page.goto('/')
+    await page.goto('/?view=lab')
 
     const section = page.getByRole('region', { name: 'P1.4 Dialog 与 AlertDialog' })
     const trigger = section.getByRole('button', { name: '编辑配置名称' })

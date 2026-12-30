@@ -6,6 +6,7 @@ import {
   useContext,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type ComponentPropsWithRef,
@@ -30,7 +31,7 @@ import {
   type OpenChangeHandler,
   type OpenChangeReason,
 } from './overlay-stack.js'
-import { UIPortal } from './provider.js'
+import { UIPortal, useUIOptions } from './provider.js'
 
 type DialogContextValue = {
   open: boolean
@@ -162,10 +163,160 @@ function DialogTrigger({ children }: DialogTriggerProps) {
 
 export type DialogContentProps = ComponentPropsWithRef<'div'> & {
   initialFocusRef?: React.RefObject<HTMLElement | null>
+  /** Smoothly animate height when body content changes while open. */
+  animateSize?: boolean
+}
+
+function useAnimatedDialogHeight(
+  contentRef: React.RefObject<HTMLDivElement | null>,
+  open: boolean,
+  animateSize: boolean,
+) {
+  const { motion } = useUIOptions()
+  const generationRef = useRef(0)
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const lastOpenRef = useRef(false)
+
+  const clearScheduled = useCallback(() => {
+    generationRef.current += 1
+    if (timerRef.current) {
+      clearTimeout(timerRef.current)
+      timerRef.current = null
+    }
+  }, [])
+
+  useLayoutEffect(() => {
+    const el = contentRef.current
+    if (!el) return
+    if (!open) {
+      lastOpenRef.current = false
+      clearScheduled()
+      el.style.height = ''
+      return
+    }
+    const firstOpen = !lastOpenRef.current
+    lastOpenRef.current = true
+    if (firstOpen) {
+      el.style.height = ''
+    }
+    if (!animateSize) return
+
+    const reduce =
+      motion === 'reduced' ||
+      (typeof window !== 'undefined' &&
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+    let raf = 0
+    let disposed = false
+
+    const animateToNaturalHeight = () => {
+      if (disposed) return
+      const current = el.getBoundingClientRect().height
+      if (current <= 0) return
+
+      // Snapshot the true content height synchronously without animating the measurement
+      // (setting height:auto also lets the dialog shrink when content is removed).
+      const previousTransition = el.style.transition
+      el.style.transition = 'none'
+      el.style.height = 'auto'
+      const natural = el.getBoundingClientRect().height
+      el.style.height = `${current}px`
+      void el.offsetHeight
+      el.style.transition = previousTransition
+
+      if (Math.abs(natural - current) < 0.5) {
+        el.style.height = ''
+        return
+      }
+      if (reduce) {
+        clearScheduled()
+        el.style.height = ''
+        return
+      }
+      clearScheduled()
+      const generation = generationRef.current
+      el.style.height = `${natural}px`
+      const settle = () => {
+        if (disposed || generation !== generationRef.current) return
+        clearScheduled()
+        el.style.height = ''
+      }
+      const onEnd = (event: TransitionEvent) => {
+        if (event.target !== el || event.propertyName !== 'height') return
+        el.removeEventListener('transitionend', onEnd)
+        settle()
+      }
+      el.addEventListener('transitionend', onEnd)
+      timerRef.current = setTimeout(() => {
+        el.removeEventListener('transitionend', onEnd)
+        settle()
+      }, 320)
+    }
+
+    const scheduleMeasure = () => {
+      cancelAnimationFrame(raf)
+      raf = requestAnimationFrame(animateToNaturalHeight)
+    }
+
+    const mutationObserver =
+      typeof MutationObserver !== 'undefined'
+        ? new MutationObserver(records => {
+            const relevant = records.some(record => {
+              const target = record.target as Element | null
+              if (record.type === 'attributes' && target === el) return false
+              return true
+            })
+            if (relevant) {
+              observeIntrinsicChildren()
+              scheduleMeasure()
+            }
+          })
+        : null
+    mutationObserver?.observe(el, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+      attributes: true,
+      attributeFilter: ['open', 'hidden', 'style', 'class'],
+    })
+
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(scheduleMeasure)
+        : null
+    const observeIntrinsicChildren = () => {
+      if (!resizeObserver) return
+      resizeObserver.disconnect()
+      for (const child of Array.from(el.children) as HTMLElement[]) {
+        if (child.classList.contains('wii-dialog-body')) {
+          for (const inner of Array.from(child.children) as HTMLElement[]) {
+            resizeObserver.observe(inner)
+          }
+        } else {
+          resizeObserver.observe(child)
+        }
+      }
+    }
+    observeIntrinsicChildren()
+
+    const windowResize = () => scheduleMeasure()
+    window.addEventListener('resize', windowResize)
+
+    return () => {
+      disposed = true
+      cancelAnimationFrame(raf)
+      mutationObserver?.disconnect()
+      resizeObserver?.disconnect()
+      window.removeEventListener('resize', windowResize)
+    }
+  }, [open, animateSize, motion, contentRef, clearScheduled])
+
+  useEffect(() => clearScheduled, [clearScheduled])
 }
 
 function DialogContent({
   initialFocusRef,
+  animateSize = true,
   className,
   style,
   children,
@@ -178,6 +329,7 @@ function DialogContent({
   const previousFocusRef = useRef<HTMLElement | null>(null)
   const backdropDownRef = useRef(false)
   const [layerIndex, setLayerIndex] = useState(0)
+  useAnimatedDialogHeight(contentRef, open, animateSize)
 
   useEffect(() => {
     if (!open) return
@@ -286,6 +438,7 @@ function DialogContent({
           tabIndex={-1}
           data-wii-dialog=""
           data-state={presence.state}
+          data-size-animation={animateSize ? 'auto' : undefined}
           className={cn('wii-dialog', className)}
           style={style}
         >

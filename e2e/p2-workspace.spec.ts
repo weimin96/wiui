@@ -6,7 +6,7 @@ test.describe('P2.3 Workspace (FloatingWindow, Dock, Toolbar, Sidebar)', () => {
   }) => {
     // Simulate 150% zoom on a 1280px screen (~853 CSS px width)
     await page.setViewportSize({ width: 853, height: 600 })
-    await page.goto('/')
+    await page.goto('/?view=lab')
 
     const section = page.getByRole('region', { name: 'P2.3 空间工作台' })
     const runBtn = section.getByRole('button', { name: '执行任务' })

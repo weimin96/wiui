@@ -51,7 +51,6 @@ const ALLOWED_EXTRA_RUNTIME_EXPORTS = new Set([
   'UIPortal',
   'useUIOptions',
   'useToast',
-  'AsyncButton',
   'OverflowTooltip',
   'ChatTranscript',
   'clampValidPage',
@@ -59,6 +58,7 @@ const ALLOWED_EXTRA_RUNTIME_EXPORTS = new Set([
   'createAIStore',
   'reduceAIEvent',
   'reduceAIEvents',
+  'useTaskNotifications',
 ])
 
 let verifiedUi = 0

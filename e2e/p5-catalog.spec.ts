@@ -4,7 +4,7 @@ test.describe('P5.3 Read-only Catalog Explorer', () => {
   test('filters preview vs planned components and only shows import snippets for implemented exports', async ({
     page,
   }) => {
-    await page.goto('/')
+    await page.goto('/?view=lab')
 
     const section = page.getByRole('region', { name: 'P5.3 组件目录只读检索' })
     const search = section.getByRole('searchbox', { name: '检索组件目录' })
@@ -16,10 +16,10 @@ test.describe('P5.3 Read-only Catalog Explorer', () => {
     await search.fill('DatePicker')
     await expect(section.getByText("import { DatePicker } from '@wii/ui'")).toBeVisible()
 
-    // Filter by preview -> all 96 catalog items are implemented
+    // Filter by preview -> all catalog items are implemented
     await search.fill('')
     await section.getByRole('button', { name: '已可用' }).click()
-    await expect(section.getByTestId('p5-catalog-count')).toContainText('共匹配 96 项')
+    await expect(section.getByTestId('p5-catalog-count')).toContainText('共匹配 105 项')
     await expect(section.getByText('规划中（暂无公开导出）')).toHaveCount(0)
 
     // Filter by planned -> 0 items remaining

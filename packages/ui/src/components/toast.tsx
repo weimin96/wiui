@@ -3,15 +3,19 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
+  type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent,
   type ReactNode,
 } from 'react'
+import { Button } from './button.js'
+import { IconButton } from './icon-button.js'
 import { cn } from './cn.js'
 import { isPrimaryPointerDown } from './interaction-helpers.js'
-import { UIPortal } from './provider.js'
+import { UIPortal, useUIOptions } from './provider.js'
 
 export type ToastVariant = 'info' | 'success' | 'warning' | 'danger' | 'loading'
 
@@ -104,27 +108,43 @@ export type ToastProviderProps = {
   stacked?: boolean
 }
 
+const STACK_PEEK_PX = 30
+const EXIT_FALLBACK_MS = 190
+
+type DragAxis = 'x' | 'y' | null
+
 function ToastCard({
   item,
   stackIndex,
   stackedCollapsed,
-  measuredOverlapPx,
+  marginTopPx,
   onHeightChange,
   onDismiss,
   onPauseChange,
+  registerSlot,
 }: {
   item: ToastItem
   stackIndex: number
   stackedCollapsed: boolean
-  measuredOverlapPx: number
+  marginTopPx: number
   onHeightChange: (id: string, height: number) => void
   onDismiss: (id: string) => void
   onPauseChange: (id: string, reason: 'hover' | 'focus', active: boolean) => void
+  registerSlot: (id: string, el: HTMLDivElement | null) => void
 }) {
   const cardRef = useRef<HTMLDivElement | null>(null)
   const [dragX, setDragX] = useState(0)
   const [swiping, setSwiping] = useState(false)
-  const dragStartRef = useRef<{ pointerId: number; startX: number; startedAt: number } | null>(null)
+  const [exiting, setExiting] = useState<{ direction: -1 | 1 } | null>(null)
+  const exitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const dragStartRef = useRef<{
+    pointerId: number
+    startX: number
+    startY: number
+    startedAt: number
+    axis: DragAxis
+    width: number
+  } | null>(null)
 
   useEffect(() => {
     const el = cardRef.current
@@ -140,11 +160,26 @@ function ToastCard({
     return () => ro.disconnect()
   }, [item.id, item.title, item.description, onHeightChange])
 
+  useEffect(
+    () => () => {
+      if (exitTimerRef.current) clearTimeout(exitTimerRef.current)
+    },
+    [],
+  )
+
   const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    if (!isPrimaryPointerDown(event)) return
+    if (exiting || !isPrimaryPointerDown(event)) return
     const target = event.target as HTMLElement | null
-    if (target?.closest('button, a, input')) return
-    dragStartRef.current = { pointerId: event.pointerId, startX: event.clientX, startedAt: Date.now() }
+    if (target?.closest('button, a, input, select, textarea')) return
+    const width = cardRef.current?.offsetWidth || 320
+    dragStartRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      startedAt: Date.now(),
+      axis: null,
+      width,
+    }
     setSwiping(true)
     try {
       event.currentTarget.setPointerCapture?.(event.pointerId)
@@ -156,20 +191,50 @@ function ToastCard({
   const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
     const start = dragStartRef.current
     if (!start || start.pointerId !== event.pointerId) return
-    const delta = Math.max(0, event.clientX - start.startX)
-    setDragX(delta)
+    const dx = event.clientX - start.startX
+    const dy = event.clientY - start.startY
+    if (start.axis === null) {
+      if (Math.hypot(dx, dy) < 4) return
+      start.axis = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y'
+      if (start.axis === 'x') {
+        try {
+          event.currentTarget.setPointerCapture?.(event.pointerId)
+        } catch {
+          // Synthetic pointer
+        }
+      }
+    }
+    if (start.axis !== 'x') return
+    setDragX(dx)
+  }
+
+  const beginExit = (direction: -1 | 1) => {
+    setExiting({ direction })
+    const travel = (cardRef.current?.offsetWidth || 360) + 48
+    setDragX(direction * travel)
+    const reduce =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const delay = reduce ? 0 : EXIT_FALLBACK_MS
+    exitTimerRef.current = setTimeout(() => onDismiss(item.id), delay)
   }
 
   const handlePointerUp = (event: PointerEvent<HTMLDivElement>) => {
     const start = dragStartRef.current
     if (!start || start.pointerId !== event.pointerId) return
-    const delta = Math.max(0, event.clientX - start.startX)
-    const elapsed = Math.max(1, Date.now() - start.startedAt)
-    const velocity = delta / elapsed // px/ms
     dragStartRef.current = null
     setSwiping(false)
-    if (delta >= 80 || (delta >= 32 && velocity >= 0.45)) {
-      onDismiss(item.id)
+    if (start.axis !== 'x') {
+      setDragX(0)
+      return
+    }
+    const dx = event.clientX - start.startX
+    const distance = Math.abs(dx)
+    const elapsed = Math.max(1, Date.now() - start.startedAt)
+    const velocity = distance / elapsed
+    if (distance >= 84 || (distance >= 32 && velocity >= 0.45)) {
+      beginExit(dx >= 0 ? 1 : -1)
     } else {
       setDragX(0)
     }
@@ -178,89 +243,104 @@ function ToastCard({
   const handlePointerCancel = () => {
     dragStartRef.current = null
     setSwiping(false)
-    setDragX(0)
+    if (!exiting) setDragX(0)
+  }
+
+  const handleKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'Escape' && !exiting) {
+      event.preventDefault()
+      event.stopPropagation()
+      onDismiss(item.id)
+    }
   }
 
   const isAlert = item.variant === 'danger'
-  const stackOffset = stackedCollapsed ? stackIndex * -10 : 0
-  const stackScale = stackedCollapsed ? Math.max(0.88, 1 - stackIndex * 0.05) : 1
+  const stackScale = Math.max(0.88, 1 - stackIndex * 0.05)
   const transformParts: string[] = []
-  if (dragX > 0) transformParts.push(`translateX(${dragX}px)`)
-  if (stackedCollapsed && stackIndex > 0) {
-    transformParts.push(`translateY(${stackOffset}px) scale(${stackScale})`)
-  }
+  if (dragX !== 0) transformParts.push(`translateX(${dragX}px)`)
+  if (stackedCollapsed && stackIndex > 0) transformParts.push(`scale(${stackScale})`)
+
+  const opacity =
+    dragX !== 0 ? Math.max(0.2, 1 - Math.abs(dragX) / 190) : undefined
 
   return (
     <div
-      ref={cardRef}
-      role={isAlert ? 'alert' : 'status'}
-      aria-live={isAlert ? 'assertive' : 'polite'}
-      aria-atomic="true"
-      data-wii-toast=""
-      data-variant={item.variant}
-      data-toast-id={item.id}
-      data-swiping={swiping ? '' : undefined}
+      ref={node => {
+        registerSlot(item.id, node)
+      }}
+      className="wii-toast-slot"
+      data-toast-slot-id={item.id}
       data-stack-index={stackIndex}
-      className={cn('wii-toast')}
-      style={{
-        marginTop: stackedCollapsed && measuredOverlapPx > 0 ? `-${measuredOverlapPx}px` : undefined,
-        transform: transformParts.length > 0 ? transformParts.join(' ') : undefined,
-        opacity:
-          dragX > 0
-            ? Math.max(0.35, 1 - dragX / 160)
-            : stackedCollapsed && stackIndex > 0
-              ? Math.max(0.6, 1 - stackIndex * 0.18)
-              : undefined,
-      }}
-      onPointerEnter={() => onPauseChange(item.id, 'hover', true)}
-      onPointerLeave={() => onPauseChange(item.id, 'hover', false)}
-      onFocusCapture={() => onPauseChange(item.id, 'focus', true)}
-      onBlurCapture={event => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-          onPauseChange(item.id, 'focus', false)
-        }
-      }}
-      onPointerDown={handlePointerDown}
-      onPointerMove={handlePointerMove}
-      onPointerUp={handlePointerUp}
-      onPointerCancel={handlePointerCancel}
+      data-expanded={stackedCollapsed ? 'false' : 'true'}
+      style={{ marginTop: `${marginTopPx}px` }}
     >
-      <ToastIcon variant={item.variant} />
-      <div className="wii-toast-body">
-        <div className="wii-toast-title-row">
-          <span className="wii-toast-title">{item.title}</span>
-          {item.count > 1 && (
-            <span className="wii-toast-count" data-testid="toast-count">
-              ×{item.count}
-            </span>
-          )}
+      <div
+        ref={cardRef}
+        role={isAlert ? 'alert' : 'status'}
+        aria-live={isAlert ? 'assertive' : 'polite'}
+        aria-atomic="true"
+        data-wii-toast=""
+        data-variant={item.variant}
+        data-toast-id={item.id}
+        data-state={exiting ? 'exiting' : 'open'}
+        data-swiping={swiping && dragX !== 0 ? '' : undefined}
+        data-stack-index={stackIndex}
+        className={cn('wii-toast')}
+        style={{
+          transform: transformParts.length > 0 ? transformParts.join(' ') : undefined,
+          opacity,
+          transition: exiting
+            ? `transform ${EXIT_FALLBACK_MS}ms cubic-bezier(0.4, 0, 1, 1), opacity ${EXIT_FALLBACK_MS}ms ease`
+            : undefined,
+        }}
+        onPointerEnter={() => onPauseChange(item.id, 'hover', true)}
+        onPointerLeave={() => onPauseChange(item.id, 'hover', false)}
+        onFocusCapture={() => onPauseChange(item.id, 'focus', true)}
+        onBlurCapture={event => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+            onPauseChange(item.id, 'focus', false)
+          }
+        }}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerCancel}
+        onKeyDown={handleKeyDown}
+      >
+        <ToastIcon variant={item.variant} />
+        <div className="wii-toast-body">
+          <div className="wii-toast-title-row">
+            <span className="wii-toast-title">{item.title}</span>
+            {item.count > 1 && (
+              <span className="wii-toast-count" data-testid="toast-count">
+                ×{item.count}
+              </span>
+            )}
+          </div>
+          {item.description && <p className="wii-toast-description">{item.description}</p>}
         </div>
-        {item.description && <p className="wii-toast-description">{item.description}</p>}
-      </div>
-      <div className="wii-toast-actions">
-        {item.action && (
-          <button
-            type="button"
-            className="wii-button wii-toast-action-btn"
-            data-variant="outline"
-            data-size="sm"
-            onClick={() => item.action?.onClick()}
+        <div className="wii-toast-actions">
+          {item.action && (
+            <Button
+              className="wii-toast-action-btn"
+              variant="outline"
+              size="sm"
+              onClick={() => item.action?.onClick()}
+            >
+              {item.action.label}
+            </Button>
+          )}
+          <IconButton
+            variant="ghost"
+            size="xs"
+            aria-label="关闭通知"
+            onClick={() => onDismiss(item.id)}
           >
-            {item.action.label}
-          </button>
-        )}
-        <button
-          type="button"
-          className="wii-button wii-icon-button"
-          data-variant="ghost"
-          data-size="xs"
-          aria-label="关闭通知"
-          onClick={() => onDismiss(item.id)}
-        >
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
-            <path d="M4 4l8 8M12 4l-8 8" />
-          </svg>
-        </button>
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
+              <path d="M4 4l8 8M12 4l-8 8" />
+            </svg>
+          </IconButton>
+        </div>
       </div>
     </div>
   )
@@ -276,6 +356,25 @@ function ToastProvider({
   const [items, setItems] = useState<ToastItem[]>([])
   const [stackExpanded, setStackExpanded] = useState(false)
   const [heights, setHeights] = useState<Record<string, number>>({})
+  const { motion } = useUIOptions()
+  const slotRefs = useRef<Map<string, HTMLDivElement>>(new Map())
+  const previousRectsRef = useRef<Map<string, DOMRect> | null>(null)
+  const flipRafRef = useRef<number | null>(null)
+
+  const capturePositions = useCallback(() => {
+    const next = new Map<string, DOMRect>()
+    for (const [id, el] of slotRefs.current) {
+      const rect = el.getBoundingClientRect()
+      if (rect.width > 0 || rect.height > 0) next.set(id, rect)
+    }
+    previousRectsRef.current = next
+  }, [])
+
+  const registerSlot = useCallback((id: string, el: HTMLDivElement | null) => {
+    if (el) slotRefs.current.set(id, el)
+    else slotRefs.current.delete(id)
+  }, [])
+
   const handleHeightChange = useCallback((id: string, height: number) => {
     setHeights(prev => (prev[id] === height ? prev : { ...prev, [id]: height }))
   }, [])
@@ -287,11 +386,53 @@ function ToastProvider({
   )
   const hiddenRef = useRef(typeof document !== 'undefined' && document.visibilityState === 'hidden')
   const itemsRef = useRef<ToastItem[]>(items)
-  const commitItems = useCallback((updater: (prev: ToastItem[]) => ToastItem[]) => {
-    const next = updater(itemsRef.current)
-    itemsRef.current = next
-    setItems(next)
-  }, [])
+  const commitItems = useCallback(
+    (updater: (prev: ToastItem[]) => ToastItem[]) => {
+      capturePositions()
+      const next = updater(itemsRef.current)
+      itemsRef.current = next
+      setItems(next)
+    },
+    [capturePositions],
+  )
+
+  // FLIP surviving slots after removals/reorders so stack gaps close smoothly.
+  useLayoutEffect(() => {
+    const previous = previousRectsRef.current
+    previousRectsRef.current = null
+    if (!previous) return
+    const reduce =
+      motion === 'reduced' ||
+      (typeof window !== 'undefined' &&
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+    if (reduce) return
+    for (const [id, el] of slotRefs.current) {
+      const before = previous.get(id)
+      if (!before || typeof el.animate !== 'function') continue
+      const after = el.getBoundingClientRect()
+      const dy = before.top - after.top
+      const dx = before.left - after.left
+      if (Math.abs(dy) < 1 && Math.abs(dx) < 1) continue
+      el.animate(
+        [
+          { transform: `translate3d(${dx}px, ${dy}px, 0)` },
+          { transform: 'translate3d(0, 0, 0)' },
+        ],
+        {
+          duration: 260,
+          easing: 'cubic-bezier(0.2, 0, 0, 1)',
+        },
+      )
+    }
+  }, [items, motion])
+
+  useEffect(
+    () => () => {
+      if (flipRafRef.current !== null) cancelAnimationFrame(flipRafRef.current)
+    },
+    [],
+  )
 
   const clearTimer = useCallback((id: string) => {
     const entry = timersRef.current.get(id)
@@ -321,7 +462,6 @@ function ToastProvider({
 
   const recordDismissed = useCallback((key: string) => {
     dismissedRef.current.add(key)
-    // Bound dismissed set to prevent unbounded growth in long-running workbenches
     if (dismissedRef.current.size > 200) {
       const first = dismissedRef.current.values().next().value
       if (first !== undefined) dismissedRef.current.delete(first)
@@ -404,8 +544,10 @@ function ToastProvider({
         pauseReasonsRef.current.set(id, set)
       }
       if (active) {
-        set.add(reason)
-        pauseItem(id)
+        if (!set.has(reason)) {
+          set.add(reason)
+          pauseItem(id)
+        }
       } else {
         set.delete(reason)
         if (set.size === 0) {
@@ -544,7 +686,7 @@ function ToastProvider({
         remainingMs: nextDuration,
         persistent: nextPersistent,
         updatedAt: Date.now(),
-        action: patch.action !== undefined ? patch.action : existing.action,
+        action: 'action' in patch ? patch.action : existing.action,
       }
       commitItems(prev => prev.map(t => (t.id === existing.id ? updated : t)))
       scheduleTimer(existing.id, nextDuration, nextPersistent)
@@ -584,28 +726,36 @@ function ToastProvider({
             data-expanded={!isStackedCollapsed ? 'true' : 'false'}
             aria-label="通知列表"
             onPointerEnter={() => stacked && setStackExpanded(true)}
-            onPointerLeave={() => stacked && setStackExpanded(false)}
+            onPointerLeave={event => {
+              if (!event.currentTarget.contains(document.activeElement)) setStackExpanded(false)
+            }}
             onFocusCapture={() => stacked && setStackExpanded(true)}
             onBlurCapture={event => {
               if (stacked && !event.currentTarget.contains(event.relatedTarget as Node | null)) {
-                setStackExpanded(false)
+                setStackExpanded(event.currentTarget.matches(':hover'))
               }
             }}
           >
             {visibleItems.map((item, idx) => {
               const prevItem = idx > 0 ? visibleItems[idx - 1] : undefined
-              const prevHeight = prevItem ? (heights[prevItem.id] ?? 64) : 0
-              const measuredOverlapPx = prevItem ? Math.max(0, prevHeight - 12) : 0
+              const prevHeight = prevItem ? (heights[prevItem.id] ?? 68) : 0
+              const marginTopPx =
+                idx === 0
+                  ? 0
+                  : isStackedCollapsed
+                    ? -Math.max(0, prevHeight - STACK_PEEK_PX)
+                    : 10
               return (
                 <ToastCard
                   key={item.id}
                   item={item}
                   stackIndex={visibleItems.length - 1 - idx}
                   stackedCollapsed={isStackedCollapsed}
-                  measuredOverlapPx={measuredOverlapPx}
+                  marginTopPx={marginTopPx}
                   onHeightChange={handleHeightChange}
                   onDismiss={dismiss}
                   onPauseChange={handlePauseChange}
+                  registerSlot={registerSlot}
                 />
               )
             })}

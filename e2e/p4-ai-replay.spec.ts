@@ -4,7 +4,7 @@ test.describe('P4.4 AI Synthetic Replay', () => {
   test('replays out-of-order events safely, blocks private/sensitive leaks, approves action, and ignores late chunks after stop', async ({
     page,
   }) => {
-    await page.goto('/')
+    await page.goto('/?view=lab')
 
     const section = page.getByRole('region', { name: 'P4 AI 交互回放' })
     await section.getByRole('button', { name: '回放合成事件' }).click()

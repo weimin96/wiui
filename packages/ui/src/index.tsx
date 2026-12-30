@@ -124,10 +124,55 @@ export {
 
 export {
   Toolbar,
+  AdaptiveActionBar,
   type ToolbarRootProps,
   type AdaptiveToolbarProps,
   type AdaptiveToolbarAction,
 } from './components/toolbar.js'
+
+export {
+  FloatingInspector,
+  type FloatingInspectorProps,
+} from './components/floating-inspector.js'
+
+export {
+  MagneticWorkspace,
+  type MagneticPanelDef,
+  type MagneticWorkspaceProps,
+} from './components/magnetic-workspace.js'
+
+export {
+  TaskNotifications,
+  useTaskNotifications,
+  type TaskStatus,
+  type TaskRunContext,
+  type TaskDefinition,
+  type TaskRecord,
+  type TaskController,
+  type TaskNotificationsProviderProps,
+} from './components/task-notifications.js'
+
+export {
+  AdaptivePanel,
+  type AdaptivePanelProps,
+} from './components/adaptive-panel.js'
+
+export {
+  CopyButton,
+  type CopyButtonProps,
+  type CopyButtonState,
+} from './components/copy-button.js'
+
+export {
+  Magnetic,
+  type MagneticProps,
+} from './components/magnetic.js'
+
+export {
+  GlassSurface,
+  type GlassSurfaceProps,
+  type GlassSurfaceVariant,
+} from './components/glass-surface.js'
 
 export {
   Sidebar,

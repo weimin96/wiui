@@ -59,6 +59,9 @@
 - [x] P5.3 展示站复用 Storybook 用例，目录与公开类型自动比对。先提供只读搜索和示例，再评估 CLI 与 UI MCP。
 - [x] P5.4a 外部独立消费应用（`wii-ui-demo`）通过离线 tarball 安装、运行、升级与回退验证。
 - [ ] P5.4b 复盘两个真实产品项目的升级成本、重复样式和交互缺陷。遇到单项目需求优先保留在组合层。
+- [x] P5.5 精品化 AsyncButton、Toast、Dialog、DropdownMenu、Tabs、MorphCard，沉淀五个特色组合组件；Playground 默认提供独立组件浏览站，工程验证区独立保留。
+- [x] P5.6 借鉴 Liquid Glass、Motion、Number Flow、dnd-kit、Animate UI、React Bits 与 bezier-easing，实现 GlassSurface、逐位数字滚轮、磁吸包装、复制三态、指针排序及动效数学。
+- [x] P5.7 优化 Playground 构建：组件示例按分组懒加载并在悬停预取，工程验证区独立分包，消除超大单 chunk 构建告警。
 
 ## 排期与决策
 

@@ -1,0 +1,169 @@
+import type { DemoDefinition, DemoRegistry } from './types.js'
+
+type DemoGroup =
+  | 'effects'
+  | 'uiControls'
+  | 'uiDisplay'
+  | 'workspaceA'
+  | 'workspaceB'
+  | 'data'
+  | 'ai'
+  | 'blocksMotion'
+  | 'featured'
+
+// First matching group wins; effects overrides AnimatedNumber/TextEffect from blocksMotion.
+const GROUP_MEMBERS: Array<[DemoGroup, string[]]> = [
+  ['effects', ['GlassSurface', 'Magnetic', 'CopyButton', 'AnimatedNumber', 'TextEffect']],
+  [
+    'uiControls',
+    [
+      'Button',
+      'IconButton',
+      'Input',
+      'Textarea',
+      'Checkbox',
+      'Radio',
+      'Switch',
+      'Select',
+      'Slider',
+      'Combobox',
+      'DatePicker',
+      'TimePicker',
+      'ColorPicker',
+      'TreeSelect',
+      'Form',
+      'FileUpload',
+      'FilterBar',
+      'ButtonGroup',
+      'SplitButton',
+      'Link',
+    ],
+  ],
+  [
+    'uiDisplay',
+    [
+      'Tooltip',
+      'Card',
+      'Badge',
+      'Tag',
+      'Avatar',
+      'Statistic',
+      'Description',
+      'Alert',
+      'Progress',
+      'Skeleton',
+      'Spinner',
+      'Empty',
+      'Result',
+      'Breadcrumb',
+      'Pagination',
+      'Menu',
+      'Stack',
+      'Grid',
+      'ScrollArea',
+      'Separator',
+      'Table',
+      'HoverCard',
+      'Popover',
+      'Drawer',
+      'AlertDialog',
+      'ContextMenu',
+    ],
+  ],
+  ['workspaceA', ['SplitPanel', 'FloatingWindow', 'Dock', 'Toolbar', 'Sidebar', 'StatusBar']],
+  ['workspaceB', ['CommandCenter', 'Sortable', 'Draggable', 'Resizable', 'Inspector', 'Workspace']],
+  [
+    'data',
+    [
+      'DataTable',
+      'Tree',
+      'VirtualList',
+      'Timeline',
+      'LogViewer',
+      'FileTree',
+      'FilePicker',
+      'FilePreview',
+      'TransferList',
+      'BulkActions',
+    ],
+  ],
+  [
+    'ai',
+    [
+      'ChatComposer',
+      'ChatMessage',
+      'StreamingText',
+      'ReasoningPanel',
+      'ToolCall',
+      'ToolResult',
+      'AgentTimeline',
+      'TaskProgress',
+      'Citation',
+      'SourcePreview',
+      'FileAttachment',
+      'TokenUsage',
+      'CodeBlock',
+      'ArtifactPanel',
+      'ConversationList',
+      'ApprovalCard',
+    ],
+  ],
+  ['blocksMotion', ['FileManager', 'ChatWorkspace', 'SettingsPage', 'Dashboard', 'MorphCard', 'Spotlight']],
+  [
+    'featured',
+    [
+      'AsyncButton',
+      'Toast',
+      'Dialog',
+      'DropdownMenu',
+      'Tabs',
+      'FloatingInspector',
+      'MagneticWorkspace',
+      'AdaptiveActionBar',
+      'TaskNotifications',
+      'AdaptivePanel',
+    ],
+  ],
+]
+
+export const demoGroupByComponent: Record<string, DemoGroup> = Object.fromEntries(
+  GROUP_MEMBERS.flatMap(([group, names]) => names.map(name => [name, group])),
+)
+
+const loaders: Record<DemoGroup, () => Promise<DemoRegistry>> = {
+  effects: () => import('./demos-effects.js').then(module => module.effectsDemos),
+  uiControls: () => import('./demos-ui-controls.js').then(module => module.uiControlsDemos),
+  uiDisplay: () => import('./demos-ui-display.js').then(module => module.uiDisplayDemos),
+  workspaceA: () => import('./demos-workspace-a.js').then(module => module.workspaceADemos),
+  workspaceB: () => import('./demos-workspace-b.js').then(module => module.workspaceBDemos),
+  data: () => import('./demos-data.js').then(module => module.dataDemos),
+  ai: () => import('./demos-ai.js').then(module => module.aiDemos),
+  blocksMotion: () => import('./demos-blocks-motion.js').then(module => module.blocksMotionDemos),
+  featured: () => import('./demos-featured.js').then(module => module.featuredDemos),
+}
+
+const groupCache = new Map<DemoGroup, Promise<DemoRegistry>>()
+
+function loadGroup(group: DemoGroup): Promise<DemoRegistry> {
+  const cached = groupCache.get(group)
+  if (cached) return cached
+  const pending = loaders[group]().catch(error => {
+    groupCache.delete(group)
+    throw error
+  })
+  groupCache.set(group, pending)
+  return pending
+}
+
+export async function loadDemoForComponent(name: string): Promise<DemoDefinition | null> {
+  const group = demoGroupByComponent[name]
+  if (!group) return null
+  const registry = await loadGroup(group)
+  return registry[name] ?? null
+}
+
+export function prefetchDemoForComponent(name: string): void {
+  const group = demoGroupByComponent[name]
+  if (!group) return
+  void loadGroup(group).catch(() => undefined)
+}

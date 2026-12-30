@@ -1,6 +1,6 @@
 {
   "generatedFrom": "packages/ui/dist/index.d.ts",
-  "count": 96,
+  "count": 105,
   "components": [
     {
       "name": "Button",
@@ -39,6 +39,77 @@
       ]
     },
     {
+      "name": "AsyncButton",
+      "family": "ui",
+      "phase": "P1",
+      "status": "preview",
+      "importSnippet": "import { AsyncButton } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "AsyncButtonProps",
+      "props": [
+        {
+          "name": "type",
+          "type": "\"button\" | \"submit\" | \"reset\"",
+          "required": false
+        },
+        {
+          "name": "onError",
+          "type": "ReactEventHandler<HTMLButtonElement> & ((error: unknown) => void)",
+          "required": false
+        },
+        {
+          "name": "variant",
+          "type": "ButtonVariant",
+          "required": false
+        },
+        {
+          "name": "size",
+          "type": "ButtonSize",
+          "required": false
+        },
+        {
+          "name": "spinnerDelay",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "action",
+          "type": "() => void | Promise<void>",
+          "required": true
+        },
+        {
+          "name": "pendingLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "successLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "retryLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "successDuration",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "onSuccess",
+          "type": "() => void",
+          "required": false
+        },
+        {
+          "name": "showStateIcon",
+          "type": "boolean",
+          "required": false
+        }
+      ]
+    },
+    {
       "name": "IconButton",
       "family": "ui",
       "phase": "P1",
@@ -53,6 +124,11 @@
           "required": false
         },
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false
+        },
+        {
           "name": "variant",
           "type": "ButtonVariant",
           "required": false
@@ -60,11 +136,6 @@
         {
           "name": "size",
           "type": "ButtonSize",
-          "required": false
-        },
-        {
-          "name": "loading",
-          "type": "boolean",
           "required": false
         },
         {
@@ -387,7 +458,10 @@
         "Trigger",
         "Content",
         "Item",
-        "Separator"
+        "Separator",
+        "Sub",
+        "SubTrigger",
+        "SubContent"
       ],
       "propsType": "DropdownMenuRootProps",
       "props": [
@@ -1067,6 +1141,77 @@
       ]
     },
     {
+      "name": "CopyButton",
+      "family": "ui",
+      "phase": "P3",
+      "status": "preview",
+      "importSnippet": "import { CopyButton } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "CopyButtonProps",
+      "props": [
+        {
+          "name": "type",
+          "type": "\"button\" | \"submit\" | \"reset\"",
+          "required": false
+        },
+        {
+          "name": "value",
+          "type": "string | (readonly string[] & string)",
+          "required": true
+        },
+        {
+          "name": "onCopy",
+          "type": "ClipboardEventHandler<HTMLButtonElement> & ((value: string) => void)",
+          "required": false
+        },
+        {
+          "name": "onError",
+          "type": "ReactEventHandler<HTMLButtonElement> & ((error: unknown) => void)",
+          "required": false
+        },
+        {
+          "name": "variant",
+          "type": "ButtonVariant",
+          "required": false
+        },
+        {
+          "name": "size",
+          "type": "ButtonSize",
+          "required": false
+        },
+        {
+          "name": "spinnerDelay",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "copiedLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "errorLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "resetAfterMs",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "showLabel",
+          "type": "boolean",
+          "required": false
+        }
+      ]
+    },
+    {
       "name": "Badge",
       "family": "ui",
       "phase": "P3",
@@ -1359,6 +1504,11 @@
         {
           "name": "orientation",
           "type": "\"horizontal\" | \"vertical\"",
+          "required": false
+        },
+        {
+          "name": "variant",
+          "type": "\"default\" | \"card\"",
           "required": false
         },
         {
@@ -3356,6 +3506,11 @@
       "propsType": "AnimatedNumberProps",
       "props": [
         {
+          "name": "prefix",
+          "type": "string",
+          "required": false
+        },
+        {
           "name": "value",
           "type": "number",
           "required": true
@@ -3371,7 +3526,17 @@
           "required": false
         },
         {
-          "name": "className",
+          "name": "locale",
+          "type": "string | string[]",
+          "required": false
+        },
+        {
+          "name": "options",
+          "type": "NumberFormatOptions",
+          "required": false
+        },
+        {
+          "name": "suffix",
           "type": "string",
           "required": false
         }
@@ -3387,8 +3552,13 @@
       "propsType": "SpotlightProps",
       "props": [
         {
-          "name": "...props",
-          "type": "SpotlightProps",
+          "name": "size",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "intensity",
+          "type": "number",
           "required": false
         }
       ]
@@ -3405,6 +3575,375 @@
         {
           "name": "variant",
           "type": "TextEffectVariant",
+          "required": false
+        },
+        {
+          "name": "words",
+          "type": "string[]",
+          "required": false
+        },
+        {
+          "name": "intervalMs",
+          "type": "number",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "FloatingInspector",
+      "family": "flagship",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { FloatingInspector } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "FloatingInspectorProps",
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true
+        },
+        {
+          "name": "boundsRef",
+          "type": "RefObject<HTMLElement>",
+          "required": true
+        },
+        {
+          "name": "storageKey",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "defaultDock",
+          "type": "FloatingDockSide",
+          "required": false
+        },
+        {
+          "name": "defaultRect",
+          "type": "Rect",
+          "required": false
+        },
+        {
+          "name": "minWidth",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "minHeight",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "dockWidth",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "MagneticWorkspace",
+      "family": "flagship",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { MagneticWorkspace } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "MagneticWorkspaceProps",
+      "props": [
+        {
+          "name": "panels",
+          "type": "MagneticPanelDef[]",
+          "required": true
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true
+        },
+        {
+          "name": "header",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "sidebar",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "statusBar",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "storageKey",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "dockWidth",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "AdaptiveActionBar",
+      "family": "flagship",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { AdaptiveActionBar } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "AdaptiveActionBarProps",
+      "props": [
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "actions",
+          "type": "AdaptiveToolbarAction[]",
+          "required": true
+        },
+        {
+          "name": "itemEstimatedWidth",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "moreLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "TaskNotifications",
+      "family": "flagship",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { TaskNotifications } from '@wii/ui'",
+      "compoundMembers": [
+        "Provider"
+      ],
+      "propsType": "TaskNotificationsProviderProps",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true
+        },
+        {
+          "name": "storageKey",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "maxVisible",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "successDuration",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "onResume",
+          "type": "(task: TaskRecord) => void | Promise<void>",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "AdaptivePanel",
+      "family": "flagship",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { AdaptivePanel } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "AdaptivePanelProps",
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(next: boolean, detail: OpenChangeDetail) => void",
+          "required": false
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true
+        },
+        {
+          "name": "footer",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "side",
+          "type": "\"right\" | \"left\"",
+          "required": false
+        },
+        {
+          "name": "mobilePlacement",
+          "type": "\"bottom\" | \"side\"",
+          "required": false
+        },
+        {
+          "name": "breakpoint",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "width",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "boundsRef",
+          "type": "RefObject<HTMLElement>",
+          "required": false
+        },
+        {
+          "name": "closeOnOutsideClick",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "GlassSurface",
+      "family": "flagship",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { GlassSurface } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "GlassSurfaceProps",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true
+        },
+        {
+          "name": "variant",
+          "type": "GlassSurfaceVariant",
+          "required": false
+        },
+        {
+          "name": "radius",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "padding",
+          "type": "string | number",
+          "required": false
+        },
+        {
+          "name": "refraction",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "blur",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "saturation",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "aberration",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "interactive",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "elasticity",
+          "type": "number",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "Magnetic",
+      "family": "motion",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { Magnetic } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "MagneticProps",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true
+        },
+        {
+          "name": "strength",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "maxDistance",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "scaleOnHover",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
           "required": false
         }
       ]

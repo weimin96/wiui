@@ -1,44 +1,219 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
-body { background: #f5f6f8; font-family: system-ui, sans-serif }
-.wrap { width: min(1080px, 92%); margin-inline: auto }
-header { background: white; border-bottom: 1px solid var(--wii-border); padding-block: 18px }
-strong { font-size: 19px; letter-spacing: -.03em }
-h1 { font-size: clamp(24px, 4vw, 32px); font-weight: 650; margin: 1.5em 0 .8em }
-h2 { font-size: 16px; font-weight: 600 }
-.sample, dialog {
+body {
+  font-family: system-ui, 'PingFang SC', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.app-loading {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  color: var(--wii-muted);
+  background: var(--wii-canvas);
+  font-size: 0.875rem;
+}
+
+#root > [data-wii] {
+  background: var(--wii-canvas);
+  min-height: 100vh;
+  padding-bottom: 48px;
+}
+.wrap {
+  width: min(1080px, 92%);
+  margin-inline: auto;
+}
+.play-header {
+  background: var(--wii-surface);
+  border-bottom: 1px solid var(--wii-border);
+  padding-block: 14px;
+}
+.play-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 19px;
+  letter-spacing: -0.03em;
+}
+.play-brand svg {
+  color: var(--wii-on-primary);
+  background: var(--wii-primary);
+  border-radius: 10px;
+  box-sizing: content-box;
+  padding: 6px;
+  box-shadow: var(--wii-shadow-primary);
+}
+.play-header nav a {
+  font-size: 14px;
+  color: var(--wii-muted);
+}
+.play-header nav a:hover {
+  color: var(--wii-primary);
+}
+.wrap h1 {
+  font-size: clamp(24px, 3vw, 30px);
+  font-weight: 650;
+  letter-spacing: -0.04em;
+  margin: 1.22em 0 0.75em;
+}
+.wrap h2,
+.preview-params h2 {
+  font-size: 16px;
+  font-weight: 600;
+}
+.sample,
+.preview,
+.preview-params {
   background: var(--wii-surface);
   color: var(--wii-text);
   border: 1px solid var(--wii-border);
-  border-radius: 14px;
-  padding: clamp(14px, 2.5vw, 28px);
+  border-radius: var(--wii-radius-overlay);
+  box-shadow: var(--wii-shadow-xs);
+  padding: clamp(14px, 2vw, 26px);
 }
-.sample { display: grid; gap: 22px; grid-template-columns: minmax(0, 1fr) }
-button, input[type=search] {
-  border-radius: var(--wii-radius);
-  min-height: var(--wii-control);
-  padding: 4px 10px;
-  transition: background-color var(--wii-duration), color var(--wii-duration);
+.sample {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: minmax(0, 1fr);
+  scroll-margin: 18px;
 }
-button { display: inline-flex; gap: 6px; justify-content: center; align-items: center; cursor: pointer }
-button:hover { background: var(--wii-canvas) }
-button:active { opacity: .8 }
-button[aria-pressed=true] { color: var(--wii-primary); background: color-mix(in srgb, var(--wii-primary) 12%, transparent) }
-button.primary { background: var(--wii-primary); color: var(--wii-on-primary) }
-button.primary:hover { filter: brightness(.9) }
-:focus-visible { outline: 2px solid var(--wii-primary); outline-offset: 2px }
-.density { background: var(--wii-canvas); border-radius: 8px; padding: 3px }
-.density button { flex: 1 }
-.sheet { padding: var(--wii-gap); border: 1px solid var(--wii-border); border-radius: 9px }
-.sheet svg, dialog svg { width: var(--wii-icon); height: var(--wii-icon) }
-input[type=search] { flex: 1 1 100px; min-width: 0; border: 1px solid var(--wii-control-border) }
-input::placeholder, li svg { color: var(--wii-muted) }
-ul { margin-top: var(--wii-gap) }
-li { min-height: var(--wii-row); display: flex; align-items: center; gap: 8px; flex-wrap: wrap }
-li + li { border-top: 1px solid var(--wii-border) }
-li button, code { color: var(--wii-primary) }
-.swatch { height: 28px; flex: 1; border-radius: 5px }
-dialog { margin: auto; width: min(340px, 90vw); font-size: var(--wii-font) }
-dialog p { margin-block: var(--wii-gap) }
-dialog::backdrop { background: #10182866 }
-@media (pointer: coarse) { button, input[type=search] { min-height: 44px; min-width: 44px } }
+.preview {
+  padding: 0;
+  overflow: hidden;
+  box-shadow:
+    var(--wii-shadow-xs),
+    0 6px 22px -12px rgb(20 30 40 / 20%);
+}
+.landscape {
+  width: 100%;
+  height: clamp(94px, 10vw, 128px);
+}
+.preview-body {
+  display: grid;
+  gap: var(--wii-gap);
+  padding: var(--wii-card-pad) clamp(15px, 2.2vw, 26px);
+  grid-template-columns: minmax(0, 1fr);
+}
+.preview-body h2 {
+  font-size: 19px;
+  letter-spacing: -0.02em;
+}
+.segments {
+  display: flex;
+  gap: 2px;
+  background: var(--wii-surface-sunken);
+  border-radius: 10px;
+  padding: 3px;
+}
+.segments .wii-button {
+  border-radius: 7px;
+  color: var(--wii-muted);
+  font-weight: 500;
+}
+.segments .wii-button[aria-pressed='true'] {
+  background: var(--wii-surface-raised);
+  box-shadow: var(--wii-shadow-control);
+  color: var(--wii-text);
+}
+.density .wii-button {
+  flex: 1;
+}
+.file-search {
+  position: relative;
+  flex: 1 1 116px;
+  min-width: 0;
+}
+.file-search > svg {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  transform: translateY(-50%);
+  color: var(--wii-muted);
+  pointer-events: none;
+}
+.file-search input.wii-input {
+  padding-left: 36px;
+  height: 100%;
+}
+.preview-body li + li {
+  border-top: 1px solid var(--wii-border-subtle);
+}
+.preview-body .file-link {
+  display: flex;
+  align-items: center;
+  min-height: max(var(--wii-row), var(--wii-touch-target, 0px));
+  gap: 12px;
+  color: var(--wii-text);
+  font-weight: 500;
+  text-decoration: none;
+}
+.file-link svg:first-child {
+  color: var(--wii-primary);
+  box-sizing: content-box;
+  padding: 6px;
+  border-radius: 8px;
+  background: var(--wii-surface-selected);
+}
+.file-link svg:last-child {
+  margin-inline-start: auto;
+  color: var(--wii-muted);
+}
+.preview-body .file-link:is(:hover, :focus-visible),
+.file-link:hover svg:last-child {
+  color: var(--wii-primary);
+  text-decoration: none;
+}
+.palette {
+  display: flex;
+  gap: 6px;
+}
+.palette .wii-button {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+.palette .wii-button-content,
+.palette span {
+  display: block;
+  width: 100%;
+  border-radius: inherit;
+  height: 100%;
+  min-height: inherit;
+}
+.palette .wii-button:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--wii-shadow-control);
+}
+.preview-params {
+  margin: auto;
+  width: min(350px, 90vw);
+  box-shadow: var(--wii-shadow-dialog);
+}
+.preview-params p {
+  margin-top: var(--wii-gap);
+}
+.preview-params::backdrop {
+  background: var(--wii-backdrop);
+  backdrop-filter: blur(4px);
+}
+@media (max-width: 620px) {
+  .play-header .wrap > div {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .play-header .segments {
+    gap: 0;
+  }
+  .play-header .wrap > div:last-child {
+    row-gap: 4px;
+  }
+  .play-header .segments .wii-button:not(.wii-icon-button) {
+    padding-inline: 7px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .palette .wii-button:hover {
+    transform: none;
+  }
+}

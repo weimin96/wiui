@@ -4,7 +4,7 @@ test.describe('P1.3 Toast', () => {
   test('updates async task toast by id, retries on failure, and merges duplicate errors', async ({
     page,
   }) => {
-    await page.goto('/')
+    await page.goto('/?view=lab')
 
     const section = page.getByRole('region', { name: 'P1.3 Toast 通知' })
     await section.getByRole('button', { name: '启动异步任务' }).click()

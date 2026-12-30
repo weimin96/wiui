@@ -5,26 +5,26 @@
  */
 [data-wii] {
   /* Surfaces */
-  --wii-canvas: light-dark(#f3f6f4, #0e1211);
-  --wii-surface: light-dark(#ffffff, #161b19);
-  --wii-surface-raised: light-dark(#ffffff, #1c2320);
-  --wii-surface-sunken: light-dark(#eef2f0, #111614);
-  --wii-surface-hover: light-dark(#f2f6f4, #202724);
+  --wii-canvas: light-dark(#f6f7f9, #101113);
+  --wii-surface: light-dark(#ffffff, #191b1e);
+  --wii-surface-raised: light-dark(#ffffff, #202226);
+  --wii-surface-sunken: light-dark(#eff1f4, #111614);
+  --wii-surface-hover: light-dark(#f5f7f9, #202724);
   --wii-surface-active: light-dark(#e8efec, #27312d);
   --wii-surface-selected: color-mix(in srgb, var(--wii-primary) 10%, var(--wii-surface));
   --wii-backdrop: light-dark(rgb(14 30 25 / 0.34), rgb(0 0 0 / 0.62));
 
   /* Text */
-  --wii-text: light-dark(#16211d, #edf3f0);
-  --wii-muted: light-dark(#5b6b64, #9eb0a8);
-  --wii-subtle: light-dark(#7b8b84, #7f9089);
+  --wii-text: light-dark(#191d24, #edf3f0);
+  --wii-muted: light-dark(#606a76, #9eb0a8);
+  --wii-subtle: light-dark(#697483, #7f9089);
   --wii-on-solid: light-dark(#ffffff, #0b1310);
 
   /* Borders */
-  --wii-border: light-dark(#e2e8e5, #29322e);
-  --wii-border-subtle: light-dark(#edf1ef, #212926);
-  --wii-border-strong: light-dark(#ccd7d2, #3a4641);
-  --wii-control-border: light-dark(#86978f, #5f736b);
+  --wii-border: light-dark(#e3e6ea, #29322e);
+  --wii-border-subtle: light-dark(#eef0f3, #212926);
+  --wii-border-strong: light-dark(#d8dde2, #3a4641);
+  --wii-control-border: light-dark(#89939e, #5f736b);
   --wii-control-border-hover: light-dark(#61746c, #7f948b);
 
   /* Accent */
@@ -58,27 +58,27 @@
   --wii-radius-pill: 9999px;
 
   /* Elevation */
-  --wii-shadow-xs: light-dark(0 1px 2px rgb(16 38 30 / 0.06), 0 1px 2px rgb(0 0 0 / 0.36));
+  --wii-shadow-xs: 0 1px 2px light-dark(rgb(16 38 30 / 0.06), rgb(0 0 0 / 0.36));
   --wii-shadow-control:
-    light-dark(0 1px 2px rgb(16 38 30 / 0.08), 0 1px 2px rgb(0 0 0 / 0.4)),
-    light-dark(inset 0 1px 0 rgb(255 255 255 / 0.7), inset 0 1px 0 rgb(255 255 255 / 0.04));
+    0 1px 2px light-dark(rgb(16 38 30 / 0.08), rgb(0 0 0 / 0.4)),
+    inset 0 1px 0 light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.04));
   --wii-shadow-primary:
-    light-dark(0 1px 2px rgb(12 90 72 / 0.28), 0 1px 2px rgb(0 0 0 / 0.4)),
+    0 1px 2px light-dark(rgb(12 90 72 / 0.28), rgb(0 0 0 / 0.4)),
     inset 0 1px 0 rgb(255 255 255 / 0.18);
   --wii-shadow-menu:
-    light-dark(0 12px 32px -8px rgb(15 38 30 / 0.18), 0 16px 40px -8px rgb(0 0 0 / 0.55)),
-    light-dark(0 2px 6px rgb(15 38 30 / 0.06), 0 2px 6px rgb(0 0 0 / 0.32));
+    0 12px 32px -8px light-dark(rgb(15 38 30 / 0.18), rgb(0 0 0 / 0.55)),
+    0 2px 6px light-dark(rgb(15 38 30 / 0.06), rgb(0 0 0 / 0.32));
   --wii-shadow-dialog:
-    light-dark(0 28px 70px -18px rgb(10 30 24 / 0.36), 0 28px 70px -14px rgb(0 0 0 / 0.68)),
-    light-dark(0 4px 14px rgb(10 30 24 / 0.08), 0 4px 14px rgb(0 0 0 / 0.34));
+    0 28px 70px -18px light-dark(rgb(10 30 24 / 0.36), rgb(0 0 0 / 0.68)),
+    0 4px 14px light-dark(rgb(10 30 24 / 0.08), rgb(0 0 0 / 0.34));
   --wii-shadow-floating:
-    light-dark(0 18px 44px -12px rgb(10 30 24 / 0.24), 0 20px 48px -12px rgb(0 0 0 / 0.6)),
-    light-dark(0 2px 8px rgb(10 30 24 / 0.06), 0 2px 8px rgb(0 0 0 / 0.3));
+    0 18px 44px -12px light-dark(rgb(10 30 24 / 0.24), rgb(0 0 0 / 0.6)),
+    0 2px 8px light-dark(rgb(10 30 24 / 0.06), rgb(0 0 0 / 0.3));
   --wii-shadow-toast:
-    light-dark(0 16px 40px -10px rgb(10 30 24 / 0.22), 0 18px 44px -10px rgb(0 0 0 / 0.6)),
-    light-dark(0 2px 8px rgb(10 30 24 / 0.06), 0 2px 8px rgb(0 0 0 / 0.3));
+    0 16px 40px -10px light-dark(rgb(10 30 24 / 0.22), rgb(0 0 0 / 0.6)),
+    0 2px 8px light-dark(rgb(10 30 24 / 0.06), rgb(0 0 0 / 0.3));
   --wii-shadow-dragging:
-    light-dark(0 30px 64px -16px rgb(10 30 24 / 0.34), 0 32px 64px -12px rgb(0 0 0 / 0.7));
+    0 30px 64px -16px light-dark(rgb(10 30 24 / 0.34), rgb(0 0 0 / 0.7));
 
   /* Typography scale */
   --wii-type-display: 1.625rem;
@@ -123,11 +123,11 @@
   --wii-radius-control: 6px;
   --wii-radius-container: 8px;
   --wii-radius-overlay: 10px;
-  --wii-shadow-xs: light-dark(0 1px 1px rgb(16 38 30 / 0.04), 0 1px 1px rgb(0 0 0 / 0.3));
-  --wii-shadow-control: light-dark(0 1px 1px rgb(16 38 30 / 0.05), 0 1px 1px rgb(0 0 0 / 0.32));
+  --wii-shadow-xs: 0 1px 1px light-dark(rgb(16 38 30 / 0.04), rgb(0 0 0 / 0.3));
+  --wii-shadow-control: 0 1px 1px light-dark(rgb(16 38 30 / 0.05), rgb(0 0 0 / 0.32));
   --wii-shadow-floating:
-    light-dark(0 12px 28px -8px rgb(10 30 24 / 0.2), 0 14px 32px -8px rgb(0 0 0 / 0.54)),
-    light-dark(0 1px 4px rgb(10 30 24 / 0.06), 0 1px 4px rgb(0 0 0 / 0.28));
+    0 12px 28px -8px light-dark(rgb(10 30 24 / 0.2), rgb(0 0 0 / 0.54)),
+    0 1px 4px light-dark(rgb(10 30 24 / 0.06), rgb(0 0 0 / 0.28));
 }
 
 [data-wii-preset="expressive"] {
@@ -137,11 +137,11 @@
   --wii-radius-overlay: 20px;
   --wii-ease-enter: var(--wii-ease-spring);
   --wii-shadow-primary:
-    light-dark(0 2px 6px rgb(9 118 93 / 0.32), 0 2px 6px rgb(0 0 0 / 0.45)),
+    0 2px 6px light-dark(rgb(9 118 93 / 0.32), rgb(0 0 0 / 0.45)),
     inset 0 1px 0 rgb(255 255 255 / 0.24);
   --wii-shadow-dialog:
-    light-dark(0 32px 80px -16px rgb(10 30 24 / 0.4), 0 32px 80px -14px rgb(0 0 0 / 0.72)),
-    light-dark(0 6px 18px rgb(10 30 24 / 0.09), 0 6px 18px rgb(0 0 0 / 0.36));
+    0 32px 80px -16px light-dark(rgb(10 30 24 / 0.4), rgb(0 0 0 / 0.72)),
+    0 6px 18px light-dark(rgb(10 30 24 / 0.09), rgb(0 0 0 / 0.36));
 }
 
 [data-wii-density="default"] {

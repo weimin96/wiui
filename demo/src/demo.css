@@ -176,6 +176,7 @@ body,
 .demo-main-pane {
   box-sizing: border-box;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
   align-content: start;
   min-width: 0;
@@ -220,7 +221,8 @@ body,
   position: relative;
   display: flex;
   align-items: center;
-  flex: 0 1 340px;
+  flex: 1 1 220px;
+  max-width: 340px;
   min-width: 0;
 }
 
@@ -234,12 +236,6 @@ body,
 
 .demo-search .wii-input {
   padding-inline-start: 2.25rem;
-}
-
-.demo-kb-summary {
-  color: var(--wii-muted, #5b6b64);
-  font-size: 0.8125rem;
-  font-variant-numeric: tabular-nums;
 }
 
 .demo-kb-name {
@@ -397,4 +393,131 @@ body,
     width: 100%;
     box-sizing: border-box;
   }
+}
+
+.demo-filters {
+  display: flex;
+  gap: 3px;
+  flex-wrap: wrap;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--wii-surface-sunken);
+}
+
+.demo-filters .wii-button { color: var(--wii-muted); }
+.demo-filters .wii-button[aria-pressed="true"] {
+  color: var(--wii-text);
+  background: var(--wii-surface);
+  box-shadow: var(--wii-shadow-control);
+}
+
+.demo-filters .wii-button-content > span {
+  color: var(--wii-muted);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--wii-type-caption);
+}
+
+.demo-preferences {
+  display: grid;
+  min-width: 0;
+  gap: 18px;
+  max-width: 850px;
+}
+
+.demo-preferences .wii-card-content {
+  display: grid;
+  gap: 18px;
+}
+
+.demo-settings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 12px 32px;
+}
+
+.demo-settings-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--wii-border);
+  padding-top: 16px;
+}
+
+.demo-settings-footer > .demo-field { flex: 0 1 200px; }
+
+.demo-presets.wii-radio-group {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.demo-preset-label { display: grid; gap: 10px; font-size: 13px; text-align: center; font-weight: 550; }
+.demo-preview {
+  height: 88px;
+  display: flex;
+  overflow: hidden;
+  background: var(--wii-surface-sunken);
+  border-radius: 7px;
+  padding: 14px 12% 0;
+  box-sizing: border-box;
+}
+.demo-preview-nav {
+  width: 20%;
+  border-radius: 6px 0 0;
+  background: var(--wii-surface-hover);
+  border-inline-end: 1px solid var(--wii-border);
+  box-shadow: var(--wii-shadow-xs);
+}
+.demo-preview-pane {
+  flex: 1;
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  padding: 10px;
+  border-radius: 0 6px 0 0;
+  background: var(--wii-surface);
+}
+.demo-preview-pane i { height: 9px; border-radius: 3px; background: var(--wii-border); }
+.demo-preview-pane i:first-child { width: 52%; background: var(--wii-primary); height: 6px; }
+.demo-preview[data-preview="studio"] { padding-inline: 6%; background: var(--wii-border-strong); }
+.demo-preview[data-preview="studio"] .demo-preview-nav { background: var(--wii-muted); }
+.demo-preview[data-preview="studio"] .demo-preview-pane {
+  border-radius: 0;
+  gap: 4px;
+  border-inline-end: 24px solid var(--wii-surface-active);
+}
+.demo-preview[data-preview="studio"] i { height: 6px; }
+.demo-preview[data-preview="expressive"] {
+  background: linear-gradient(130deg, #b9afed, #b0eadc);
+  justify-content: center;
+}
+.demo-preview[data-preview="expressive"] .demo-preview-nav { display: none; }
+.demo-preview[data-preview="expressive"] .demo-preview-pane {
+  max-width: 70%;
+  border-radius: 14px;
+  transform: rotate(-7deg);
+  box-shadow: var(--wii-shadow-menu);
+  transition: transform var(--wii-duration-smooth) var(--wii-ease-spring);
+}
+.demo-presets [data-checked] .demo-preview[data-preview="expressive"] .demo-preview-pane { transform: rotate(0); }
+@media (max-width: 620px) {
+  .demo-brand-name { display: none; }
+  .demo-brand { gap: 5px; }
+  .demo-topbar { padding-inline: 8px; }
+  .demo-topbar .demo-toolbar-group > .wii-button[data-variant="ghost"] { padding-inline: 8px; }
+  .demo-page-head { gap: 10px; }
+  .demo-page-title { font-size: 1.25rem; }
+  .demo-search { max-width: none; }
+  .demo-presets.wii-radio-group { gap: 6px; }
+  .demo-presets { --wii-card-pad: 10px; }
+  .demo-preview { height: 58px; padding: 8px 5px 0; }
+  .demo-preview-pane { padding: 5px; }
+  .demo-preview[data-preview="studio"] .demo-preview-pane { border-inline-end-width: 8px; }
+  .demo-filters { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+}
+@media (forced-colors: active) {
+  .demo-presets.wii-radio-group { grid-template-columns: 1fr; }
+  .demo-preview { display: none; }
 }

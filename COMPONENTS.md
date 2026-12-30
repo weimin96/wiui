@@ -4,13 +4,14 @@
 
 |阶段|分类|候选组件|
 |---|---|---|
-|P1|ui|Button、IconButton、Input、Tooltip、Card、Toast、Dialog、AlertDialog、Drawer、Popover、DropdownMenu、Tabs|
+|P1|ui|Button、AsyncButton、IconButton、Input、Tooltip、Card、Toast、Dialog、AlertDialog、Drawer、Popover、DropdownMenu、Tabs|
 |P2|workspace|SplitPanel、FloatingWindow、Dock、Toolbar、Sidebar、CommandCenter、ContextMenu、Sortable、Draggable、Resizable、Inspector、Workspace、StatusBar|
-|P3|ui|ButtonGroup、SplitButton、Link、Badge、Tag、Avatar、Statistic、Description、Textarea、Select、Checkbox、Radio、Switch、Slider、DatePicker、TimePicker、ColorPicker、Combobox、TreeSelect、HoverCard、Alert、Progress、Skeleton、Spinner、Empty、Result、Breadcrumb、Pagination、Menu、Stack、Grid、ScrollArea、Separator|
+|P3|ui|ButtonGroup、SplitButton、Link、CopyButton、Badge、Tag、Avatar、Statistic、Description、Textarea、Select、Checkbox、Radio、Switch、Slider、DatePicker、TimePicker、ColorPicker、Combobox、TreeSelect、HoverCard、Alert、Progress、Skeleton、Spinner、Empty、Result、Breadcrumb、Pagination、Menu、Stack、Grid、ScrollArea、Separator|
 |P3|data|Table、DataTable、Tree、VirtualList、Timeline、LogViewer、FileTree、FilePicker、FileUpload、FilePreview、TransferList、Form、FilterBar、BulkActions|
 |P4|ai|ChatComposer、ChatMessage、StreamingText、ReasoningPanel、ToolCall、ToolResult、AgentTimeline、TaskProgress、Citation、SourcePreview、FileAttachment、TokenUsage、ApprovalCard、CodeBlock、ArtifactPanel、ConversationList|
 |P5|blocks|FileManager、ChatWorkspace、SettingsPage、Dashboard|
-|P5|motion|MorphCard、AnimatedNumber、Spotlight、TextEffect|
+|P5|motion|MorphCard、AnimatedNumber、Spotlight、TextEffect、Magnetic|
+|P5|flagship|FloatingInspector、MagneticWorkspace、AdaptiveActionBar、TaskNotifications、AdaptivePanel、GlassSurface|
 
 ## 选择规则
 

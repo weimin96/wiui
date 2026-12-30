@@ -496,3 +496,116 @@ export function computeFloatingPosition(
     transformOrigin,
   }
 }
+
+/* ---------- Motion math: cubic-bezier easing & spring integration ---------- */
+
+function bezierAxis(t: number, p1: number, p2: number): number {
+  const a = 1 - 3 * p2 + 3 * p1
+  const b = 3 * p2 - 6 * p1
+  const c = 3 * p1
+  return ((a * t + b) * t + c) * t
+}
+
+function bezierSlope(t: number, p1: number, p2: number): number {
+  const a = 1 - 3 * p2 + 3 * p1
+  const b = 3 * p2 - 6 * p1
+  const c = 3 * p1
+  return (3 * a * t + 2 * b) * t + c
+}
+
+/**
+ * CSS cubic-bezier(x1, y1, x2, y2) as a JS easing function.
+ * x1/x2 are clamped to [0, 1]; y values may overshoot for spring-like curves.
+ * Uses Newton-Raphson with a bisection fallback for browser-grade precision.
+ */
+export function cubicBezier(x1: number, y1: number, x2: number, y2: number): (x: number) => number {
+  const cx1 = Math.max(0, Math.min(1, Number.isFinite(x1) ? x1 : 0))
+  const cx2 = Math.max(0, Math.min(1, Number.isFinite(x2) ? x2 : 1))
+  const cy1 = Number.isFinite(y1) ? y1 : 0
+  const cy2 = Number.isFinite(y2) ? y2 : 1
+  if (cx1 === cy1 && cx2 === cy2) return x => Math.max(0, Math.min(1, x))
+
+  const sampleCurveX = (t: number) => bezierAxis(t, cx1, cx2)
+  const sampleCurveY = (t: number) => bezierAxis(t, cy1, cy2)
+  const sampleDerivativeX = (t: number) => bezierSlope(t, cx1, cx2)
+
+  return (x: number) => {
+    if (!Number.isFinite(x)) return x > 0 ? 1 : 0
+    if (x <= 0) return 0
+    if (x >= 1) return 1
+    let t = x
+    for (let i = 0; i < 8; i += 1) {
+      const currentX = sampleCurveX(t) - x
+      if (Math.abs(currentX) < 1e-6) return sampleCurveY(t)
+      const slope = sampleDerivativeX(t)
+      if (Math.abs(slope) < 1e-6) break
+      t -= currentX / slope
+    }
+    let low = 0
+    let high = 1
+    t = x
+    for (let i = 0; i < 20; i += 1) {
+      const currentX = sampleCurveX(t)
+      if (Math.abs(currentX - x) < 1e-6) break
+      if (currentX < x) low = t
+      else high = t
+      t = (low + high) / 2
+    }
+    return sampleCurveY(t)
+  }
+}
+
+export const easings = {
+  standard: cubicBezier(0.2, 0, 0, 1),
+  enter: cubicBezier(0.16, 1, 0.3, 1),
+  exit: cubicBezier(0.4, 0, 1, 1),
+  spring: cubicBezier(0.22, 1.2, 0.36, 1),
+} as const
+
+export type SpringConfig = {
+  stiffness?: number
+  damping?: number
+  mass?: number
+  restDelta?: number
+  restSpeed?: number
+}
+
+export type SpringState = {
+  position: number
+  velocity: number
+}
+
+/**
+ * Advances a damped harmonic oscillator by dtSeconds with fixed sub-stepping so
+ * frame-time spikes cannot destabilise the integration. Deterministic and pure.
+ */
+export function stepSpring(
+  state: SpringState,
+  target: number,
+  dtSeconds: number,
+  config: SpringConfig = {},
+): SpringState {
+  const stiffness = config.stiffness ?? 220
+  const damping = config.damping ?? 24
+  const mass = Math.max(0.01, config.mass ?? 1)
+  const restDelta = config.restDelta ?? 0.001
+  const restSpeed = config.restSpeed ?? 0.001
+  const dt = Math.max(0, Math.min(0.064, Number.isFinite(dtSeconds) ? dtSeconds : 0.016))
+  if (dt === 0) return state
+  if (Math.abs(state.position - target) < restDelta && Math.abs(state.velocity) < restSpeed) {
+    return { position: target, velocity: 0 }
+  }
+  const steps = Math.max(1, Math.ceil(dt / 0.008))
+  const h = dt / steps
+  let position = state.position
+  let velocity = state.velocity
+  for (let i = 0; i < steps; i += 1) {
+    const force = -stiffness * (position - target) - damping * velocity
+    velocity += (force / mass) * h
+    position += velocity * h
+  }
+  if (Math.abs(position - target) < restDelta && Math.abs(velocity) < restSpeed) {
+    return { position: target, velocity: 0 }
+  }
+  return { position, velocity }
+}

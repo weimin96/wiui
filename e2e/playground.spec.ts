@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 
 test.describe('Playground P0 baseline', () => {
   test('isolates side-by-side themes and densities', async ({ page }) => {
-    await page.goto('/')
+    await page.goto('/?view=lab')
 
     const regionA = page.getByRole('region', { name: '预览 A' })
     const regionB = page.getByRole('region', { name: '预览 B' })
@@ -36,7 +36,7 @@ test.describe('Playground P0 baseline', () => {
   })
 
   test('handles empty filter state and recovery', async ({ page }) => {
-    await page.goto('/')
+    await page.goto('/?view=lab')
 
     const regionA = page.getByRole('region', { name: '预览 A' })
     const search = regionA.getByRole('searchbox', { name: '筛选文件' })
@@ -52,7 +52,7 @@ test.describe('Playground P0 baseline', () => {
   })
 
   test('propagates theme and density to portal dialog and closes cleanly', async ({ page }) => {
-    await page.goto('/')
+    await page.goto('/?view=lab')
 
     const regionB = page.getByRole('region', { name: '预览 B' })
     await regionB.getByRole('button', { name: '宽松' }).click()
@@ -72,7 +72,7 @@ test.describe('Playground P0 baseline', () => {
   })
 
   test('toggles reduced motion CSS variable', async ({ page }) => {
-    await page.goto('/')
+    await page.goto('/?view=lab')
 
     const checkbox = page.getByRole('checkbox', { name: '减少动效' })
     const rootScope = page.locator('#root > [data-wii]')
@@ -94,7 +94,7 @@ test.describe('Playground P0 baseline', () => {
   ]) {
     test(`has no horizontal overflow at ${viewport.name}`, async ({ page }) => {
       await page.setViewportSize({ width: viewport.width, height: viewport.height })
-      await page.goto('/')
+      await page.goto('/?view=lab')
 
       const metrics = await page.evaluate(() => {
         const doc = document.documentElement
@@ -119,4 +119,28 @@ test.describe('Playground P0 baseline', () => {
       }
     })
   }
+})
+
+test('theme previews render valid shadows and provide downloadable files and clipboard feedback', async ({ page }) => {
+  await page.goto('/?view=lab')
+  for (const name of ['预览 A', '预览 B']) {
+    const region = page.getByRole('region', { name })
+    const button = region.getByRole('button', { name: '查看参数' })
+    await expect(button).toBeVisible()
+    expect(await button.evaluate(el => getComputedStyle(el).boxShadow)).not.toBe('none')
+  }
+
+  const preview = page.getByRole('region', { name: '预览 A' })
+  const download = page.waitForEvent('download')
+  await preview.getByRole('link', { name: '下载组件设计规范' }).click()
+  expect((await download).suggestedFilename()).toBe('DESIGN.md')
+
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: () => Promise.reject(new Error('denied')) },
+    })
+  })
+  await preview.getByRole('button', { name: '复制 --wii-primary' }).click()
+  await expect(page.getByRole('alert')).toContainText('剪贴板不可用')
+  await expect(page.getByRole('alert')).toContainText('var(--wii-primary)')
 })

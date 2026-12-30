@@ -4,7 +4,7 @@ test.describe('P2.4 Sortable, CommandCenter & ContextMenu', () => {
   test('reorders via keyboard with undo, opens CommandCenter with shortcut, and opens ContextMenu via right-click', async ({
     page,
   }) => {
-    await page.goto('/')
+    await page.goto('/?view=lab')
 
     const section = page.getByRole('region', { name: 'P2.4 排序、命令中心与右键菜单' })
 
