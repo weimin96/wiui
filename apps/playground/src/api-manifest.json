@@ -1,0 +1,3378 @@
+{
+  "generatedFrom": "packages/ui/dist/index.d.ts",
+  "count": 96,
+  "components": [
+    {
+      "name": "Button",
+      "family": "ui",
+      "phase": "P1",
+      "status": "preview",
+      "importSnippet": "import { Button } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "ButtonProps",
+      "props": [
+        {
+          "name": "type",
+          "type": "\"button\" | \"submit\" | \"reset\"",
+          "required": false
+        },
+        {
+          "name": "variant",
+          "type": "ButtonVariant",
+          "required": false
+        },
+        {
+          "name": "size",
+          "type": "ButtonSize",
+          "required": false
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "spinnerDelay",
+          "type": "number",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "IconButton",
+      "family": "ui",
+      "phase": "P1",
+      "status": "preview",
+      "importSnippet": "import { IconButton } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "IconButtonProps",
+      "props": [
+        {
+          "name": "type",
+          "type": "\"button\" | \"submit\" | \"reset\"",
+          "required": false
+        },
+        {
+          "name": "variant",
+          "type": "ButtonVariant",
+          "required": false
+        },
+        {
+          "name": "size",
+          "type": "ButtonSize",
+          "required": false
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "spinnerDelay",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "Input",
+      "family": "ui",
+      "phase": "P1",
+      "status": "preview",
+      "importSnippet": "import { Input } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "InputProps",
+      "props": [
+        {
+          "name": "size",
+          "type": "InputSize",
+          "required": false
+        },
+        {
+          "name": "invalid",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "onEnter",
+          "type": "(event: KeyboardEvent<HTMLInputElement>) => void",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "Tooltip",
+      "family": "ui",
+      "phase": "P1",
+      "status": "preview",
+      "importSnippet": "import { Tooltip } from '@wii/ui'",
+      "compoundMembers": [
+        "Root",
+        "Trigger",
+        "Content"
+      ],
+      "propsType": "TooltipRootProps",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true
+        },
+        {
+          "name": "delayDuration",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "skipDelayDuration",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "Card",
+      "family": "ui",
+      "phase": "P1",
+      "status": "preview",
+      "importSnippet": "import { Card } from '@wii/ui'",
+      "compoundMembers": [
+        "Root",
+        "Header",
+        "Title",
+        "Actions",
+        "Content",
+        "Footer",
+        "PrimaryAction"
+      ],
+      "propsType": "CardRootProps",
+      "props": [
+        {
+          "name": "interactive",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "selected",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "status",
+          "type": "\"loading\" | \"default\" | \"error\"",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "Toast",
+      "family": "ui",
+      "phase": "P1",
+      "status": "preview",
+      "importSnippet": "import { Toast } from '@wii/ui'",
+      "compoundMembers": [
+        "Provider"
+      ],
+      "propsType": "ToastProviderProps",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true
+        },
+        {
+          "name": "maxVisible",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "defaultDuration",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "dedupeWindowMs",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "stacked",
+          "type": "boolean",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "Dialog",
+      "family": "ui",
+      "phase": "P1",
+      "status": "preview",
+      "importSnippet": "import { Dialog } from '@wii/ui'",
+      "compoundMembers": [
+        "Root",
+        "Trigger",
+        "Content",
+        "Header",
+        "Title",
+        "Description",
+        "Body",
+        "Footer",
+        "Close"
+      ],
+      "propsType": "DialogRootProps",
+      "props": [
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "onOpenChange",
+          "type": "OpenChangeHandler",
+          "required": false
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "AlertDialog",
+      "family": "ui",
+      "phase": "P1",
+      "status": "preview",
+      "importSnippet": "import { AlertDialog } from '@wii/ui'",
+      "compoundMembers": [
+        "Root",
+        "Trigger",
+        "Content",
+        "Header",
+        "Title",
+        "Description",
+        "Body",
+        "Footer",
+        "Cancel",
+        "Action"
+      ],
+      "propsType": "AlertDialogRootProps",
+      "props": [
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "onOpenChange",
+          "type": "OpenChangeHandler",
+          "required": false
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "Drawer",
+      "family": "ui",
+      "phase": "P1",
+      "status": "preview",
+      "importSnippet": "import { Drawer } from '@wii/ui'",
+      "compoundMembers": [
+        "Root",
+        "Trigger",
+        "Content",
+        "Header",
+        "Title",
+        "Body",
+        "Footer",
+        "Close"
+      ],
+      "propsType": "DrawerRootProps",
+      "props": [
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "onOpenChange",
+          "type": "OpenChangeHandler",
+          "required": false
+        },
+        {
+          "name": "side",
+          "type": "DrawerSide",
+          "required": false
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "Popover",
+      "family": "ui",
+      "phase": "P1",
+      "status": "preview",
+      "importSnippet": "import { Popover } from '@wii/ui'",
+      "compoundMembers": [
+        "Root",
+        "Trigger",
+        "Content",
+        "Close"
+      ],
+      "propsType": "PopoverRootProps",
+      "props": [
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "onOpenChange",
+          "type": "OpenChangeHandler",
+          "required": false
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "DropdownMenu",
+      "family": "ui",
+      "phase": "P1",
+      "status": "preview",
+      "importSnippet": "import { DropdownMenu } from '@wii/ui'",
+      "compoundMembers": [
+        "Root",
+        "Trigger",
+        "Content",
+        "Item",
+        "Separator"
+      ],
+      "propsType": "DropdownMenuRootProps",
+      "props": [
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "onOpenChange",
+          "type": "OpenChangeHandler",
+          "required": false
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "Tabs",
+      "family": "ui",
+      "phase": "P1",
+      "status": "preview",
+      "importSnippet": "import { Tabs } from '@wii/ui'",
+      "compoundMembers": [
+        "Root",
+        "List",
+        "Trigger",
+        "Content"
+      ],
+      "propsType": "TabsRootProps",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string) => void",
+          "required": false
+        },
+        {
+          "name": "orientation",
+          "type": "\"horizontal\" | \"vertical\"",
+          "required": false
+        },
+        {
+          "name": "activationMode",
+          "type": "\"automatic\" | \"manual\"",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "SplitPanel",
+      "family": "workspace",
+      "phase": "P2",
+      "status": "preview",
+      "importSnippet": "import { SplitPanel } from '@wii/ui'",
+      "compoundMembers": [
+        "Group",
+        "Pane",
+        "Handle",
+        "ResetButton",
+        "CollapseButton"
+      ],
+      "propsType": "SplitPanelGroupProps",
+      "props": [
+        {
+          "name": "orientation",
+          "type": "\"horizontal\" | \"vertical\"",
+          "required": false
+        },
+        {
+          "name": "storageKey",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "narrowBreakpoint",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "onLayoutCommit",
+          "type": "(layout: SplitLayout) => void",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "FloatingWindow",
+      "family": "workspace",
+      "phase": "P2",
+      "status": "preview",
+      "importSnippet": "import { FloatingWindow } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "FloatingWindowProps",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: boolean) => void",
+          "required": false
+        },
+        {
+          "name": "defaultRect",
+          "type": "Rect",
+          "required": false
+        },
+        {
+          "name": "minWidth",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "minHeight",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "boundsRef",
+          "type": "RefObject<HTMLElement>",
+          "required": false
+        },
+        {
+          "name": "storageKey",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "onLayoutCommit",
+          "type": "(rect: Rect) => void",
+          "required": false
+        },
+        {
+          "name": "onDock",
+          "type": "(side: FloatingDockSide) => void",
+          "required": false
+        },
+        {
+          "name": "dockThreshold",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "Dock",
+      "family": "workspace",
+      "phase": "P2",
+      "status": "preview",
+      "importSnippet": "import { Dock } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "DockProps",
+      "props": [
+        {
+          "name": "side",
+          "type": "DockSide",
+          "required": false
+        },
+        {
+          "name": "defaultSize",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "minSize",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "maxSize",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "defaultCollapsed",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "storageKey",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "Toolbar",
+      "family": "workspace",
+      "phase": "P2",
+      "status": "preview",
+      "importSnippet": "import { Toolbar } from '@wii/ui'",
+      "compoundMembers": [
+        "Root",
+        "Button",
+        "Separator",
+        "Adaptive"
+      ],
+      "propsType": null,
+      "props": []
+    },
+    {
+      "name": "Sidebar",
+      "family": "workspace",
+      "phase": "P2",
+      "status": "preview",
+      "importSnippet": "import { Sidebar } from '@wii/ui'",
+      "compoundMembers": [
+        "Root",
+        "Header",
+        "Nav",
+        "Item",
+        "Toggle"
+      ],
+      "propsType": "SidebarRootProps",
+      "props": [
+        {
+          "name": "defaultCollapsed",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "storageKey",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "CommandCenter",
+      "family": "workspace",
+      "phase": "P2",
+      "status": "preview",
+      "importSnippet": "import { CommandCenter } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "CommandCenterProps",
+      "props": [
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: boolean) => void",
+          "required": false
+        },
+        {
+          "name": "items",
+          "type": "CommandItem[]",
+          "required": true
+        },
+        {
+          "name": "enableShortcut",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "ContextMenu",
+      "family": "workspace",
+      "phase": "P2",
+      "status": "preview",
+      "importSnippet": "import { ContextMenu } from '@wii/ui'",
+      "compoundMembers": [
+        "Root",
+        "Trigger",
+        "Content",
+        "Item",
+        "Separator"
+      ],
+      "propsType": null,
+      "props": []
+    },
+    {
+      "name": "Sortable",
+      "family": "workspace",
+      "phase": "P2",
+      "status": "preview",
+      "importSnippet": "import { Sortable } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "SortableProps",
+      "props": [
+        {
+          "name": "items",
+          "type": "T[]",
+          "required": true
+        },
+        {
+          "name": "onReorder",
+          "type": "(nextItems: T[]) => void",
+          "required": true
+        },
+        {
+          "name": "getLabel",
+          "type": "(item: T) => string",
+          "required": true
+        },
+        {
+          "name": "renderItem",
+          "type": "(item: T, meta: { index: number; isGrabbed: boolean; }) => ReactNode",
+          "required": true
+        },
+        {
+          "name": "ariaLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "Draggable",
+      "family": "workspace",
+      "phase": "P2",
+      "status": "preview",
+      "importSnippet": "import { Draggable } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "DraggableProps",
+      "props": [
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "position",
+          "type": "DraggablePosition",
+          "required": false
+        },
+        {
+          "name": "defaultPosition",
+          "type": "DraggablePosition",
+          "required": false
+        },
+        {
+          "name": "onPositionChange",
+          "type": "(next: DraggablePosition) => void",
+          "required": false
+        },
+        {
+          "name": "onDragCommit",
+          "type": "(pos: DraggablePosition) => void",
+          "required": false
+        },
+        {
+          "name": "boundsRef",
+          "type": "RefObject<HTMLElement>",
+          "required": false
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "step",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "Resizable",
+      "family": "workspace",
+      "phase": "P2",
+      "status": "preview",
+      "importSnippet": "import { Resizable } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "ResizableProps",
+      "props": [
+        {
+          "name": "size",
+          "type": "ResizableSize",
+          "required": false
+        },
+        {
+          "name": "defaultSize",
+          "type": "ResizableSize",
+          "required": false
+        },
+        {
+          "name": "minWidth",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "minHeight",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "maxWidth",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "maxHeight",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "edges",
+          "type": "ResizeEdge[]",
+          "required": false
+        },
+        {
+          "name": "onSizeChange",
+          "type": "(next: ResizableSize) => void",
+          "required": false
+        },
+        {
+          "name": "onSizeCommit",
+          "type": "(next: ResizableSize) => void",
+          "required": false
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "Inspector",
+      "family": "workspace",
+      "phase": "P2",
+      "status": "preview",
+      "importSnippet": "import { Inspector } from '@wii/ui'",
+      "compoundMembers": [
+        "Root",
+        "Section",
+        "Row"
+      ],
+      "propsType": "InspectorRootProps",
+      "props": [
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "Workspace",
+      "family": "workspace",
+      "phase": "P2",
+      "status": "preview",
+      "importSnippet": "import { Workspace } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "WorkspaceProps",
+      "props": [
+        {
+          "name": "header",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "sidebar",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "inspector",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "statusBar",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "StatusBar",
+      "family": "workspace",
+      "phase": "P2",
+      "status": "preview",
+      "importSnippet": "import { StatusBar } from '@wii/ui'",
+      "compoundMembers": [
+        "Root",
+        "Section",
+        "Item"
+      ],
+      "propsType": null,
+      "props": []
+    },
+    {
+      "name": "ButtonGroup",
+      "family": "ui",
+      "phase": "P3",
+      "status": "preview",
+      "importSnippet": "import { ButtonGroup } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "ButtonGroupProps",
+      "props": [
+        {
+          "name": "orientation",
+          "type": "\"horizontal\" | \"vertical\"",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "SplitButton",
+      "family": "ui",
+      "phase": "P3",
+      "status": "preview",
+      "importSnippet": "import { SplitButton } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "SplitButtonProps",
+      "props": [
+        {
+          "name": "label",
+          "type": "ReactNode",
+          "required": true
+        },
+        {
+          "name": "onPrimaryClick",
+          "type": "() => void",
+          "required": true
+        },
+        {
+          "name": "items",
+          "type": "SplitButtonItem[]",
+          "required": true
+        },
+        {
+          "name": "variant",
+          "type": "ButtonVariant",
+          "required": false
+        },
+        {
+          "name": "size",
+          "type": "ButtonSize",
+          "required": false
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "menuLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "Link",
+      "family": "ui",
+      "phase": "P3",
+      "status": "preview",
+      "importSnippet": "import { Link } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "LinkProps",
+      "props": [
+        {
+          "name": "external",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "underline",
+          "type": "\"hover\" | \"always\" | \"none\"",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "Badge",
+      "family": "ui",
+      "phase": "P3",
+      "status": "preview",
+      "importSnippet": "import { Badge } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "BadgeProps",
+      "props": [
+        {
+          "name": "tone",
+          "type": "SemanticTone",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "Tag",
+      "family": "ui",
+      "phase": "P3",
+      "status": "preview",
+      "importSnippet": "import { Tag } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "TagProps",
+      "props": [
+        {
+          "name": "tone",
+          "type": "SemanticTone",
+          "required": false
+        },
+        {
+          "name": "removable",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "removeLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "onRemove",
+          "type": "() => void",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "Avatar",
+      "family": "ui",
+      "phase": "P3",
+      "status": "preview",
+      "importSnippet": "import { Avatar } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "AvatarProps",
+      "props": [
+        {
+          "name": "src",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "alt",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "fallback",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "size",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "Statistic",
+      "family": "ui",
+      "phase": "P3",
+      "status": "preview",
+      "importSnippet": "import { Statistic } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "StatisticProps",
+      "props": [
+        {
+          "name": "label",
+          "type": "ReactNode",
+          "required": true
+        },
+        {
+          "name": "value",
+          "type": "ReactNode",
+          "required": true
+        },
+        {
+          "name": "delta",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "deltaTone",
+          "type": "\"neutral\" | \"positive\" | \"negative\"",
+          "required": false
+        },
+        {
+          "name": "hint",
+          "type": "ReactNode",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "Description",
+      "family": "ui",
+      "phase": "P3",
+      "status": "preview",
+      "importSnippet": "import { Description } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "DescriptionProps",
+      "props": [
+        {
+          "name": "items",
+          "type": "DescriptionItem[]",
+          "required": true
+        },
+        {
+          "name": "columns",
+          "type": "1 | 2 | 3",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "Textarea",
+      "family": "ui",
+      "phase": "P3",
+      "status": "preview",
+      "importSnippet": "import { Textarea } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "TextareaProps",
+      "props": [
+        {
+          "name": "invalid",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "onModEnter",
+          "type": "(event: KeyboardEvent<HTMLTextAreaElement>) => void",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "Select",
+      "family": "ui",
+      "phase": "P3",
+      "status": "preview",
+      "importSnippet": "import { Select } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "SelectProps",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "options",
+          "type": "SelectOption[]",
+          "required": true
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string) => void",
+          "required": false
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "invalid",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "aria-describedby",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "Checkbox",
+      "family": "ui",
+      "phase": "P3",
+      "status": "preview",
+      "importSnippet": "import { Checkbox } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "CheckboxProps",
+      "props": [
+        {
+          "name": "label",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "indeterminate",
+          "type": "boolean",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "Radio",
+      "family": "ui",
+      "phase": "P3",
+      "status": "preview",
+      "importSnippet": "import { Radio } from '@wii/ui'",
+      "compoundMembers": [
+        "Group",
+        "Item"
+      ],
+      "propsType": "RadioGroupProps",
+      "props": [
+        {
+          "name": "defaultValue",
+          "type": "string | (readonly string[] & string)",
+          "required": false
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string) => void",
+          "required": false
+        },
+        {
+          "name": "orientation",
+          "type": "\"horizontal\" | \"vertical\"",
+          "required": false
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "Switch",
+      "family": "ui",
+      "phase": "P3",
+      "status": "preview",
+      "importSnippet": "import { Switch } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "SwitchProps",
+      "props": [
+        {
+          "name": "defaultChecked",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "checked",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "onCheckedChange",
+          "type": "(checked: boolean) => void",
+          "required": false
+        },
+        {
+          "name": "label",
+          "type": "ReactNode",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "Slider",
+      "family": "ui",
+      "phase": "P3",
+      "status": "preview",
+      "importSnippet": "import { Slider } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "SliderProps",
+      "props": [
+        {
+          "name": "max",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "min",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "step",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "value",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "defaultValue",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "unit",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "showValue",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: number) => void",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "DatePicker",
+      "family": "ui",
+      "phase": "P3",
+      "status": "preview",
+      "importSnippet": "import { DatePicker } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "DatePickerProps",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string) => void",
+          "required": false
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "TimePicker",
+      "family": "ui",
+      "phase": "P3",
+      "status": "preview",
+      "importSnippet": "import { TimePicker } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "TimePickerProps",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string) => void",
+          "required": false
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "ColorPicker",
+      "family": "ui",
+      "phase": "P3",
+      "status": "preview",
+      "importSnippet": "import { ColorPicker } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "ColorPickerProps",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "onValueChange",
+          "type": "(hex: string) => void",
+          "required": false
+        },
+        {
+          "name": "swatches",
+          "type": "string[]",
+          "required": false
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "Combobox",
+      "family": "ui",
+      "phase": "P3",
+      "status": "preview",
+      "importSnippet": "import { Combobox } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "ComboboxProps",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "options",
+          "type": "ComboboxOption[]",
+          "required": true
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string) => void",
+          "required": false
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "invalid",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "aria-describedby",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "TreeSelect",
+      "family": "ui",
+      "phase": "P3",
+      "status": "preview",
+      "importSnippet": "import { TreeSelect } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "TreeSelectProps",
+      "props": [
+        {
+          "name": "nodes",
+          "type": "TreeNode[]",
+          "required": true
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "onValueChange",
+          "type": "(id: string) => void",
+          "required": false
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "HoverCard",
+      "family": "ui",
+      "phase": "P3",
+      "status": "preview",
+      "importSnippet": "import { HoverCard } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "HoverCardProps",
+      "props": [
+        {
+          "name": "trigger",
+          "type": "ReactNode",
+          "required": true
+        },
+        {
+          "name": "content",
+          "type": "ReactNode",
+          "required": true
+        },
+        {
+          "name": "openDelay",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "closeDelay",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "Alert",
+      "family": "ui",
+      "phase": "P3",
+      "status": "preview",
+      "importSnippet": "import { Alert } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "AlertProps",
+      "props": [
+        {
+          "name": "variant",
+          "type": "AlertVariant",
+          "required": false
+        },
+        {
+          "name": "action",
+          "type": "ReactNode",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "Progress",
+      "family": "ui",
+      "phase": "P3",
+      "status": "preview",
+      "importSnippet": "import { Progress } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "ProgressProps",
+      "props": [
+        {
+          "name": "value",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "showValue",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "Skeleton",
+      "family": "ui",
+      "phase": "P3",
+      "status": "preview",
+      "importSnippet": "import { Skeleton } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "SkeletonProps",
+      "props": [
+        {
+          "name": "width",
+          "type": "string | number",
+          "required": false
+        },
+        {
+          "name": "height",
+          "type": "string | number",
+          "required": false
+        },
+        {
+          "name": "circle",
+          "type": "boolean",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "Spinner",
+      "family": "ui",
+      "phase": "P3",
+      "status": "preview",
+      "importSnippet": "import { Spinner } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "SpinnerProps",
+      "props": [
+        {
+          "name": "size",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "required": false
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "Empty",
+      "family": "ui",
+      "phase": "P3",
+      "status": "preview",
+      "importSnippet": "import { Empty } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "EmptyProps",
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "variant",
+          "type": "\"error\" | \"initial\" | \"filtered\"",
+          "required": false
+        },
+        {
+          "name": "action",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "Result",
+      "family": "ui",
+      "phase": "P3",
+      "status": "preview",
+      "importSnippet": "import { Result } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "ResultProps",
+      "props": [
+        {
+          "name": "status",
+          "type": "ResultStatus",
+          "required": false
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "Breadcrumb",
+      "family": "ui",
+      "phase": "P3",
+      "status": "preview",
+      "importSnippet": "import { Breadcrumb } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "BreadcrumbProps",
+      "props": [
+        {
+          "name": "items",
+          "type": "BreadcrumbItem[]",
+          "required": true
+        },
+        {
+          "name": "separator",
+          "type": "ReactNode",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "Pagination",
+      "family": "ui",
+      "phase": "P3",
+      "status": "preview",
+      "importSnippet": "import { Pagination } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "PaginationProps",
+      "props": [
+        {
+          "name": "page",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "totalPages",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "onPageChange",
+          "type": "(page: number) => void",
+          "required": true
+        },
+        {
+          "name": "ariaLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "Menu",
+      "family": "ui",
+      "phase": "P3",
+      "status": "preview",
+      "importSnippet": "import { Menu } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "MenuProps",
+      "props": [
+        {
+          "name": "items",
+          "type": "MenuItem[]",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "Stack",
+      "family": "ui",
+      "phase": "P3",
+      "status": "preview",
+      "importSnippet": "import { Stack } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "StackProps",
+      "props": [
+        {
+          "name": "direction",
+          "type": "\"horizontal\" | \"vertical\"",
+          "required": false
+        },
+        {
+          "name": "gap",
+          "type": "SpaceScale",
+          "required": false
+        },
+        {
+          "name": "align",
+          "type": "AlignItems",
+          "required": false
+        },
+        {
+          "name": "justify",
+          "type": "JustifyContent",
+          "required": false
+        },
+        {
+          "name": "wrap",
+          "type": "boolean",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "Grid",
+      "family": "ui",
+      "phase": "P3",
+      "status": "preview",
+      "importSnippet": "import { Grid } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "GridProps",
+      "props": [
+        {
+          "name": "columns",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "minItemWidth",
+          "type": "string | number",
+          "required": false
+        },
+        {
+          "name": "gap",
+          "type": "SpaceScale",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "ScrollArea",
+      "family": "ui",
+      "phase": "P3",
+      "status": "preview",
+      "importSnippet": "import { ScrollArea } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "ScrollAreaProps",
+      "props": [
+        {
+          "name": "maxHeight",
+          "type": "string | number",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "Separator",
+      "family": "ui",
+      "phase": "P3",
+      "status": "preview",
+      "importSnippet": "import { Separator } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "SeparatorProps",
+      "props": [
+        {
+          "name": "orientation",
+          "type": "\"horizontal\" | \"vertical\"",
+          "required": false
+        },
+        {
+          "name": "decorative",
+          "type": "boolean",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "Table",
+      "family": "data",
+      "phase": "P3",
+      "status": "preview",
+      "importSnippet": "import { Table } from '@wii/ui'",
+      "compoundMembers": [
+        "Root",
+        "Header",
+        "Body",
+        "Row",
+        "Head",
+        "Cell"
+      ],
+      "propsType": null,
+      "props": []
+    },
+    {
+      "name": "DataTable",
+      "family": "data",
+      "phase": "P3",
+      "status": "preview",
+      "importSnippet": "import { DataTable } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "DataTableProps",
+      "props": [
+        {
+          "name": "rows",
+          "type": "T[]",
+          "required": true
+        },
+        {
+          "name": "columns",
+          "type": "DataTableColumn<T>[]",
+          "required": true
+        },
+        {
+          "name": "getRowKey",
+          "type": "(row: T) => string",
+          "required": true
+        },
+        {
+          "name": "page",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "pageSize",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "totalCount",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "onPageChange",
+          "type": "(page: number) => void",
+          "required": false
+        },
+        {
+          "name": "sort",
+          "type": "{ columnId: string; direction: SortDirection; }",
+          "required": false
+        },
+        {
+          "name": "onSortChange",
+          "type": "(sort: { columnId: string; direction: SortDirection; }) => void",
+          "required": false
+        },
+        {
+          "name": "filterQuery",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "filterPredicate",
+          "type": "(row: T, query: string) => boolean",
+          "required": false
+        },
+        {
+          "name": "selection",
+          "type": "SelectionState",
+          "required": false
+        },
+        {
+          "name": "onSelectionChange",
+          "type": "(next: SelectionState) => void",
+          "required": false
+        },
+        {
+          "name": "columnWidths",
+          "type": "Record<string, number>",
+          "required": false
+        },
+        {
+          "name": "onColumnWidthsChange",
+          "type": "(widths: Record<string, number>) => void",
+          "required": false
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "ariaLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "Tree",
+      "family": "data",
+      "phase": "P3",
+      "status": "preview",
+      "importSnippet": "import { Tree } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "TreeProps",
+      "props": [
+        {
+          "name": "nodes",
+          "type": "TreeNode[]",
+          "required": true
+        },
+        {
+          "name": "selectedId",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "onSelect",
+          "type": "(node: TreeNode) => void",
+          "required": false
+        },
+        {
+          "name": "onLoadChildren",
+          "type": "(nodeId: string) => Promise<TreeNode[]>",
+          "required": false
+        },
+        {
+          "name": "onSearch",
+          "type": "(query: string) => Promise<TreeNode[]>",
+          "required": false
+        },
+        {
+          "name": "searchable",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "itemHeight",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "ariaLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "VirtualList",
+      "family": "data",
+      "phase": "P3",
+      "status": "preview",
+      "importSnippet": "import { VirtualList } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "VirtualListProps",
+      "props": [
+        {
+          "name": "items",
+          "type": "T[]",
+          "required": true
+        },
+        {
+          "name": "getItemKey",
+          "type": "(item: T, index: number) => string",
+          "required": true
+        },
+        {
+          "name": "itemHeight",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "overscan",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "renderItem",
+          "type": "(item: T, meta: { index: number; active: boolean; }) => ReactNode",
+          "required": true
+        },
+        {
+          "name": "onSelect",
+          "type": "(item: T, index: number) => void",
+          "required": false
+        },
+        {
+          "name": "ariaLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "Timeline",
+      "family": "data",
+      "phase": "P3",
+      "status": "preview",
+      "importSnippet": "import { Timeline } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "TimelineProps",
+      "props": [
+        {
+          "name": "items",
+          "type": "TimelineItem[]",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "LogViewer",
+      "family": "data",
+      "phase": "P3",
+      "status": "preview",
+      "importSnippet": "import { LogViewer } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "LogViewerProps",
+      "props": [
+        {
+          "name": "entries",
+          "type": "LogEntry[]",
+          "required": true
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "FileTree",
+      "family": "data",
+      "phase": "P3",
+      "status": "preview",
+      "importSnippet": "import { FileTree } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "FileTreeProps",
+      "props": [
+        {
+          "name": "nodes",
+          "type": "TreeNode[]",
+          "required": true
+        },
+        {
+          "name": "selectedId",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "onSelect",
+          "type": "(node: TreeNode) => void",
+          "required": false
+        },
+        {
+          "name": "onLoadChildren",
+          "type": "(nodeId: string) => Promise<TreeNode[]>",
+          "required": false
+        },
+        {
+          "name": "onSearch",
+          "type": "(query: string) => Promise<TreeNode[]>",
+          "required": false
+        },
+        {
+          "name": "searchable",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "itemHeight",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "ariaLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "FilePicker",
+      "family": "data",
+      "phase": "P3",
+      "status": "preview",
+      "importSnippet": "import { FilePicker } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "FilePickerProps",
+      "props": [
+        {
+          "name": "accept",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "multiple",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "onFilesSelected",
+          "type": "(files: File[]) => void",
+          "required": true
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "FileUpload",
+      "family": "data",
+      "phase": "P3",
+      "status": "preview",
+      "importSnippet": "import { FileUpload } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "FileUploadProps",
+      "props": [
+        {
+          "name": "accept",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "multiple",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "onUpload",
+          "type": "(file: File) => Promise<UploadOutcome>",
+          "required": true
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "FilePreview",
+      "family": "data",
+      "phase": "P3",
+      "status": "preview",
+      "importSnippet": "import { FilePreview } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "FilePreviewProps",
+      "props": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "mimeType",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "sizeBytes",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "previewText",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "imageUrl",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "TransferList",
+      "family": "data",
+      "phase": "P3",
+      "status": "preview",
+      "importSnippet": "import { TransferList } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "TransferListProps",
+      "props": [
+        {
+          "name": "items",
+          "type": "TransferItem[]",
+          "required": true
+        },
+        {
+          "name": "targetIds",
+          "type": "string[]",
+          "required": false
+        },
+        {
+          "name": "defaultTargetIds",
+          "type": "string[]",
+          "required": false
+        },
+        {
+          "name": "onTargetIdsChange",
+          "type": "(next: string[]) => void",
+          "required": false
+        },
+        {
+          "name": "sourceTitle",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "targetTitle",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "Form",
+      "family": "data",
+      "phase": "P3",
+      "status": "preview",
+      "importSnippet": "import { Form } from '@wii/ui'",
+      "compoundMembers": [
+        "Root",
+        "Field",
+        "Submit"
+      ],
+      "propsType": "FormRootProps",
+      "props": [
+        {
+          "name": "submitting",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "onSubmit",
+          "type": "(event: FormEvent<HTMLFormElement>) => void",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "FilterBar",
+      "family": "data",
+      "phase": "P3",
+      "status": "preview",
+      "importSnippet": "import { FilterBar } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "FilterBarProps",
+      "props": [
+        {
+          "name": "query",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "onQueryChange",
+          "type": "(q: string) => void",
+          "required": false
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "chips",
+          "type": "FilterChip[]",
+          "required": false
+        },
+        {
+          "name": "onRemoveChip",
+          "type": "(id: string) => void",
+          "required": false
+        },
+        {
+          "name": "onClearAll",
+          "type": "() => void",
+          "required": false
+        },
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "BulkActions",
+      "family": "data",
+      "phase": "P3",
+      "status": "preview",
+      "importSnippet": "import { BulkActions } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "BulkActionsProps",
+      "props": [
+        {
+          "name": "selectedIds",
+          "type": "string[]",
+          "required": true
+        },
+        {
+          "name": "actions",
+          "type": "BulkActionDef[]",
+          "required": true
+        },
+        {
+          "name": "onClearSelection",
+          "type": "() => void",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "ChatComposer",
+      "family": "ai",
+      "phase": "P4",
+      "status": "preview",
+      "importSnippet": "import { ChatComposer } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "ChatComposerProps",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "onChange",
+          "type": "(next: string) => void",
+          "required": false
+        },
+        {
+          "name": "onSend",
+          "type": "(payload: { text: string; attachments: ChatAttachmentItem[]; }) => void",
+          "required": true
+        },
+        {
+          "name": "onStop",
+          "type": "() => void",
+          "required": false
+        },
+        {
+          "name": "onAttach",
+          "type": "(file: File) => Promise<{ status: \"ready\" | \"failed\"; error?: string; }>",
+          "required": false
+        },
+        {
+          "name": "streaming",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "ChatMessage",
+      "family": "ai",
+      "phase": "P4",
+      "status": "preview",
+      "importSnippet": "import { ChatMessage } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "ChatMessageProps",
+      "props": [
+        {
+          "name": "role",
+          "type": "AIRole",
+          "required": true
+        },
+        {
+          "name": "content",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "streaming",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "stopped",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "StreamingText",
+      "family": "ai",
+      "phase": "P4",
+      "status": "preview",
+      "importSnippet": "import { StreamingText } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "StreamingTextProps",
+      "props": [
+        {
+          "name": "text",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "streaming",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "stopped",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "ReasoningPanel",
+      "family": "ai",
+      "phase": "P4",
+      "status": "preview",
+      "importSnippet": "import { ReasoningPanel } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "ReasoningPanelProps",
+      "props": [
+        {
+          "name": "summary",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "content",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "durationMs",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "ToolCall",
+      "family": "ai",
+      "phase": "P4",
+      "status": "preview",
+      "importSnippet": "import { ToolCall } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "ToolCallProps",
+      "props": [
+        {
+          "name": "tool",
+          "type": "AIToolCallRecord",
+          "required": true
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "ToolResult",
+      "family": "ai",
+      "phase": "P4",
+      "status": "preview",
+      "importSnippet": "import { ToolResult } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "ToolResultProps",
+      "props": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "status",
+          "type": "AIToolStatus",
+          "required": true
+        },
+        {
+          "name": "output",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "error",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "durationMs",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "AgentTimeline",
+      "family": "ai",
+      "phase": "P4",
+      "status": "preview",
+      "importSnippet": "import { AgentTimeline } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "AgentTimelineProps",
+      "props": [
+        {
+          "name": "steps",
+          "type": "AgentTimelineStep[]",
+          "required": true
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "TaskProgress",
+      "family": "ai",
+      "phase": "P4",
+      "status": "preview",
+      "importSnippet": "import { TaskProgress } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "TaskProgressProps",
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "completed",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "total",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "status",
+          "type": "\"failed\" | \"running\" | \"completed\" | \"paused\"",
+          "required": false
+        },
+        {
+          "name": "onCancel",
+          "type": "() => void",
+          "required": false
+        },
+        {
+          "name": "onRetry",
+          "type": "() => void",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "Citation",
+      "family": "ai",
+      "phase": "P4",
+      "status": "preview",
+      "importSnippet": "import { Citation } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "CitationProps",
+      "props": [
+        {
+          "name": "citations",
+          "type": "AICitation[]",
+          "required": true
+        },
+        {
+          "name": "onSelect",
+          "type": "(citation: AICitation) => void",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "SourcePreview",
+      "family": "ai",
+      "phase": "P4",
+      "status": "preview",
+      "importSnippet": "import { SourcePreview } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "SourcePreviewProps",
+      "props": [
+        {
+          "name": "citation",
+          "type": "AICitation",
+          "required": true
+        },
+        {
+          "name": "onOpen",
+          "type": "(citation: AICitation) => void",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "FileAttachment",
+      "family": "ai",
+      "phase": "P4",
+      "status": "preview",
+      "importSnippet": "import { FileAttachment } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "FileAttachmentProps",
+      "props": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "sizeLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "status",
+          "type": "\"ready\" | \"failed\" | \"uploading\"",
+          "required": false
+        },
+        {
+          "name": "error",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "onRemove",
+          "type": "() => void",
+          "required": false
+        },
+        {
+          "name": "onRetry",
+          "type": "() => void",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "TokenUsage",
+      "family": "ai",
+      "phase": "P4",
+      "status": "preview",
+      "importSnippet": "import { TokenUsage } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "TokenUsageProps",
+      "props": [
+        {
+          "name": "promptTokens",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "completionTokens",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "ApprovalCard",
+      "family": "ai",
+      "phase": "P4",
+      "status": "preview",
+      "importSnippet": "import { ApprovalCard } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "ApprovalCardProps",
+      "props": [
+        {
+          "name": "approval",
+          "type": "AIApprovalRecord",
+          "required": true
+        },
+        {
+          "name": "onApprove",
+          "type": "(id: string) => void",
+          "required": true
+        },
+        {
+          "name": "onDeny",
+          "type": "(id: string) => void",
+          "required": true
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "CodeBlock",
+      "family": "ai",
+      "phase": "P4",
+      "status": "preview",
+      "importSnippet": "import { CodeBlock } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "CodeBlockProps",
+      "props": [
+        {
+          "name": "code",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "language",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "filename",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "showLineNumbers",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "onCopy",
+          "type": "(code: string) => void",
+          "required": false
+        },
+        {
+          "name": "onCopyError",
+          "type": "(error: unknown) => void",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "ArtifactPanel",
+      "family": "ai",
+      "phase": "P4",
+      "status": "preview",
+      "importSnippet": "import { ArtifactPanel } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "ArtifactPanelProps",
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "typeLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "version",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "ConversationList",
+      "family": "ai",
+      "phase": "P4",
+      "status": "preview",
+      "importSnippet": "import { ConversationList } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "ConversationListProps",
+      "props": [
+        {
+          "name": "items",
+          "type": "ConversationItem[]",
+          "required": true
+        },
+        {
+          "name": "activeId",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "onSelect",
+          "type": "(id: string) => void",
+          "required": true
+        },
+        {
+          "name": "onDelete",
+          "type": "(id: string) => void",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "FileManager",
+      "family": "blocks",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "registry/blocks/FileManager.tsx",
+      "compoundMembers": [],
+      "propsType": null,
+      "props": []
+    },
+    {
+      "name": "ChatWorkspace",
+      "family": "blocks",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "registry/blocks/ChatWorkspace.tsx",
+      "compoundMembers": [],
+      "propsType": null,
+      "props": []
+    },
+    {
+      "name": "SettingsPage",
+      "family": "blocks",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "registry/blocks/SettingsPage.tsx",
+      "compoundMembers": [],
+      "propsType": null,
+      "props": []
+    },
+    {
+      "name": "Dashboard",
+      "family": "blocks",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "registry/blocks/Dashboard.tsx",
+      "compoundMembers": [],
+      "propsType": null,
+      "props": []
+    },
+    {
+      "name": "MorphCard",
+      "family": "motion",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { MorphCard } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "MorphCardProps",
+      "props": [
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": true
+        },
+        {
+          "name": "summary",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "detail",
+          "type": "ReactNode",
+          "required": true
+        },
+        {
+          "name": "defaultExpanded",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "expanded",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "onExpandedChange",
+          "type": "(expanded: boolean) => void",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "AnimatedNumber",
+      "family": "motion",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { AnimatedNumber } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "AnimatedNumberProps",
+      "props": [
+        {
+          "name": "value",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "durationMs",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "format",
+          "type": "(n: number) => string",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "Spotlight",
+      "family": "motion",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { Spotlight } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": null,
+      "props": []
+    },
+    {
+      "name": "TextEffect",
+      "family": "motion",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { TextEffect } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "TextEffectProps",
+      "props": [
+        {
+          "name": "variant",
+          "type": "TextEffectVariant",
+          "required": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,10 +1,11 @@
 import { StrictMode, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Layers, Moon, Sun, Monitor, FileText, SlidersHorizontal, X, RotateCcw, MoreVertical } from 'lucide-react'
-import { AgentTimeline, AlertDialog, ApprovalCard, AsyncButton, Badge, BulkActions, Button, Card, ChatComposer, ChatMessage, ChatTranscript, Citation, Combobox, CommandCenter, ContextMenu, DataTable, Dialog, Dock, Drawer, DropdownMenu, FileTree, FloatingWindow, IconButton, Input, Inspector, OverflowTooltip, Popover, Sidebar, Slider, Sortable, SplitPanel, StatusBar, Tabs, Toast, ToolCall, Toolbar, Tooltip, UIProvider, UIPortal, Workspace, createAIStore, reduceAIEvents, resolveEffectiveSelection, useToast, type AIEvent, type DataTableColumn, type FloatingDockSide, type SelectionState } from '@wii/ui'
+import { AgentTimeline, AlertDialog, ApprovalCard, AsyncButton, Badge, BulkActions, Button, Card, ChatComposer, ChatMessage, ChatTranscript, Citation, Combobox, CommandCenter, ContextMenu, DataTable, Dialog, Dock, Drawer, DropdownMenu, FileTree, FloatingWindow, IconButton, Input, Inspector, MorphCard, OverflowTooltip, Popover, Sidebar, Slider, Sortable, SplitPanel, StatusBar, Table, Tabs, TextEffect, Toast, ToolCall, Toolbar, Tooltip, UIProvider, UIPortal, Workspace, createAIStore, reduceAIEvents, resolveEffectiveSelection, useToast, type AIEvent, type DataTableColumn, type FloatingDockSide, type SelectionState } from '@wii/ui'
 import '@wii/ui/styles.css'
 import './style.css'
 import catalogData from '../../../COMPONENTS.json'
+import apiManifest from './api-manifest.json'
 import { SettingsPage } from '../../../registry/blocks/SettingsPage.js'
 
 const themes = [
@@ -923,6 +924,8 @@ function CatalogExplorerP5Lab() {
   const [query, setQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState<'all' | 'preview' | 'planned'>('all')
   const [showAll, setShowAll] = useState(false)
+  const [selectedName, setSelectedName] = useState<string>('Button')
+  const [slowMotion, setSlowMotion] = useState(false)
 
   const matches = catalogData.components.filter(c => {
     if (statusFilter !== 'all' && c.status !== statusFilter) return false
@@ -931,11 +934,12 @@ function CatalogExplorerP5Lab() {
     return `${c.name} ${c.family} ${c.phase}`.toLowerCase().includes(q)
   })
   const visibleMatches = showAll ? matches : matches.slice(0, 16)
+  const selectedApi = apiManifest.components.find(c => c.name === selectedName) ?? apiManifest.components[0]
 
   return (
     <section aria-label="P5.3 组件目录只读检索" className="sample" style={{ marginTop: '24px' }}>
       <div className="flex items-center justify-between flex-wrap gap-2">
-        <h2>组件目录检索（只读）</h2>
+        <h2>组件目录与自动 API / 动效实验室（96 项）</h2>
         <div className="flex gap-1" role="group" aria-label="按成熟度筛选">
           {([
             ['all', '全部'],
@@ -975,12 +979,17 @@ function CatalogExplorerP5Lab() {
 
       <div className="grid gap-2 md:grid-cols-2" style={{ maxHeight: '300px', overflowY: 'auto' }}>
         {visibleMatches.map(item => (
-          <Card.Root key={item.name}>
+          <Card.Root key={item.name} selected={item.name === selectedName}>
             <Card.Header>
               <Card.Title>{item.name}</Card.Title>
-              <span className="wii-status-pill" data-status={item.status === 'preview' ? 'completed' : 'pending'}>
-                {item.phase} · {item.status}
-              </span>
+              <div className="flex items-center gap-1">
+                <span className="wii-status-pill" data-status={item.status === 'preview' ? 'completed' : 'pending'}>
+                  {item.phase} · {item.status}
+                </span>
+                <Button size="xs" variant="ghost" onClick={() => setSelectedName(item.name)}>
+                  查看 API
+                </Button>
+              </div>
             </Card.Header>
             <Card.Content>
               {item.status === 'planned' ? (
@@ -993,6 +1002,88 @@ function CatalogExplorerP5Lab() {
             </Card.Content>
           </Card.Root>
         ))}
+      </div>
+
+      {selectedApi && (
+        <div
+          aria-label="组件 API 详情"
+          role="region"
+          style={{ marginTop: '12px', padding: '12px', border: '1px solid var(--wii-border)', borderRadius: '8px' }}
+        >
+          <div className="flex items-center justify-between flex-wrap gap-2">
+            <strong>
+              {selectedApi.name} {selectedApi.propsType ? `(${selectedApi.propsType})` : ''}
+            </strong>
+            <code>{selectedApi.importSnippet}</code>
+          </div>
+          {selectedApi.compoundMembers.length > 0 && (
+            <p style={{ margin: '6px 0', fontSize: '0.8125rem' }}>
+              子组件：{selectedApi.compoundMembers.map(m => `${selectedApi.name}.${m}`).join('、')}
+            </p>
+          )}
+          {selectedApi.props.length > 0 ? (
+            <div style={{ marginTop: '8px' }}>
+              <Table.Root>
+                <Table.Header>
+                  <Table.Row>
+                    <Table.Head>Prop</Table.Head>
+                    <Table.Head>类型</Table.Head>
+                    <Table.Head>必填</Table.Head>
+                  </Table.Row>
+                </Table.Header>
+                <Table.Body>
+                  {selectedApi.props.map(p => (
+                    <Table.Row key={p.name}>
+                      <Table.Cell><code>{p.name}</code></Table.Cell>
+                      <Table.Cell><code>{p.type}</code></Table.Cell>
+                      <Table.Cell>{p.required ? '是' : '否'}</Table.Cell>
+                    </Table.Row>
+                  ))}
+                </Table.Body>
+              </Table.Root>
+            </div>
+          ) : (
+            <p style={{ margin: '6px 0 0', fontSize: '0.8125rem', color: 'var(--wii-muted)' }}>
+              {selectedApi.family === 'blocks' ? 'Registry 组合模板，源码见上方路径。' : '使用标准 HTML/复合子组件 Props。'}
+            </p>
+          )}
+        </div>
+      )}
+
+      <div
+        aria-label="R16 交互动效实验室"
+        role="region"
+        style={{
+          marginTop: '12px',
+          padding: '12px',
+          border: '1px solid var(--wii-border)',
+          borderRadius: '8px',
+          display: 'grid',
+          gap: '10px',
+          ...(slowMotion
+            ? ({
+                '--wii-duration-normal': '720ms',
+                '--wii-duration-smooth': '960ms',
+                '--wii-duration-spatial': '1120ms',
+              } as Record<string, string>)
+            : undefined),
+        }}
+      >
+        <div className="flex items-center justify-between flex-wrap gap-2">
+          <strong>交互动效实验室（MorphCard / TextEffect）</strong>
+          <Button size="xs" variant={slowMotion ? 'primary' : 'outline'} onClick={() => setSlowMotion(v => !v)}>
+            {slowMotion ? '慢放中 (0.25x)' : '切换慢放 (0.25x)'}
+          </Button>
+        </div>
+        <div className="flex items-center gap-4 flex-wrap">
+          <TextEffect variant="reveal" data-testid="r16-text-reveal">渐显文本效果</TextEffect>
+          <TextEffect variant="shimmer" data-testid="r16-text-shimmer">流光扫描状态</TextEffect>
+        </div>
+        <MorphCard
+          title="展开查看真实高度过渡"
+          summary="基于 CSS Grid 0fr → 1fr 平滑插值，Esc 关闭并归还焦点。"
+          detail={<p style={{ margin: 0 }}>这里是被平滑展开的详情区域，支持慢放与减少动效降级。</p>}
+        />
       </div>
     </section>
   )

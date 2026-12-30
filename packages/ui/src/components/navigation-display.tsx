@@ -263,8 +263,18 @@ export function HoverCard({
   const overlayId = useId()
 
   const schedule = (next: boolean, delay: number) => {
-    if (timerRef.current) clearTimeout(timerRef.current)
-    timerRef.current = setTimeout(() => setOpen(next), delay)
+    if (timerRef.current) {
+      clearTimeout(timerRef.current)
+      timerRef.current = null
+    }
+    if (delay <= 0) {
+      setOpen(next)
+      return
+    }
+    timerRef.current = setTimeout(() => {
+      timerRef.current = null
+      setOpen(next)
+    }, delay)
   }
 
   useEffect(() => {
@@ -274,6 +284,10 @@ export function HoverCard({
       if (e.key === 'Escape' && isTopOverlay(overlayId)) {
         e.preventDefault()
         e.stopPropagation()
+        if (timerRef.current) {
+          clearTimeout(timerRef.current)
+          timerRef.current = null
+        }
         setOpen(false)
       }
     }

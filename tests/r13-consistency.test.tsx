@@ -55,6 +55,7 @@ describe('R13/R14 consistency: scoped multi-workspace FloatingWindow, HoverCard 
               <Dialog.Title>父弹窗</Dialog.Title>
             </Dialog.Header>
             <Dialog.Body>
+              <button type="button">其他按钮</button>
               <HoverCard
                 trigger={<button type="button">触发悬浮卡</button>}
                 content={<div>悬浮详情</div>}
@@ -66,7 +67,7 @@ describe('R13/R14 consistency: scoped multi-workspace FloatingWindow, HoverCard 
       </UIProvider>,
     )
 
-    fireEvent.focus(screen.getByRole('button', { name: '触发悬浮卡' }))
+    await user.pointer({ target: screen.getByRole('button', { name: '触发悬浮卡' }) })
     expect(await screen.findByText('悬浮详情')).toBeInTheDocument()
 
     await user.keyboard('{Escape}')

@@ -7,7 +7,7 @@
   "scripts": {
     "check:docs": "node scripts/check-docs.mjs",
     "lint": "eslint .",
-    "build:ui": "pnpm --filter @wii/interaction build && pnpm --filter @wii/ui build",
+    "build:ui": "pnpm --filter @wii/interaction build && pnpm --filter @wii/ui build && node scripts/generate-api-manifest.mjs",
     "dev": "pnpm build:ui && pnpm --filter @wii/playground dev",
     "dev:demo": "pnpm build:ui && pnpm --filter @wii/demo dev",
     "build:demo": "pnpm build:ui && tsc -p demo --noEmit && pnpm --filter @wii/demo build",

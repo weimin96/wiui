@@ -74,5 +74,15 @@ test.describe('R6 quality gates: overlay leak, global theme/density, and accessi
     await expect
       .poll(() => indicator.evaluate(el => el.style.transform))
       .not.toBe(beforeTransform)
+
+    // R15/R16: Auto-generated Props API table & real TextEffect animations
+    const apiPanel = page.getByRole('region', { name: '组件 API 详情' })
+    await expect(apiPanel).toContainText('ButtonProps')
+    await expect(apiPanel).toContainText('spinnerDelay')
+
+    const revealAnim = await page.getByTestId('r16-text-reveal').evaluate(el => getComputedStyle(el).animationName)
+    const shimmerAnim = await page.getByTestId('r16-text-shimmer').evaluate(el => getComputedStyle(el).animationName)
+    expect(revealAnim).not.toBe('none')
+    expect(shimmerAnim).not.toBe('none')
   })
 })
