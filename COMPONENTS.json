@@ -5,7 +5,7 @@
       "name": "Button",
       "phase": "P1",
       "family": "ui",
-      "status": "planned",
+      "status": "preview",
       "use": "立即执行动作，导航使用 Link",
       "spec": "docs/pilots.md"
     },
@@ -13,13 +13,13 @@
       "name": "IconButton",
       "phase": "P1",
       "family": "ui",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "Input",
       "phase": "P1",
       "family": "ui",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "Tooltip",

@@ -1,7 +1,7 @@
 import { StrictMode, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { Layers, Moon, Sun, Monitor, FileText, SlidersHorizontal, X } from 'lucide-react'
-import { UIProvider, UIPortal } from '@wii/ui'
+import { Layers, Moon, Sun, Monitor, FileText, SlidersHorizontal, X, RotateCcw } from 'lucide-react'
+import { Button, IconButton, Input, UIProvider, UIPortal } from '@wii/ui'
 import '@wii/ui/styles.css'
 import './style.css'
 
@@ -66,6 +66,74 @@ function Sample({ name, initial }: { name: string; initial: 'light' | 'dark' }) 
   </UIProvider>
 }
 
+function ControlsLab() {
+  const [name, setName] = useState('记忆条目-默认')
+  const [saving, setSaving] = useState(false)
+  const [submitCount, setSubmitCount] = useState(0)
+  const [failNext, setFailNext] = useState(false)
+  const [status, setStatus] = useState('')
+
+  const handleSave = () => {
+    if (saving) return
+    setSaving(true)
+    setStatus('')
+    setSubmitCount(c => c + 1)
+    setTimeout(() => {
+      setSaving(false)
+      if (failNext) {
+        setStatus('保存失败，修改已保留。请重试。')
+      } else {
+        setStatus(`已保存「${name}」`)
+      }
+    }, 350)
+  }
+
+  return (
+    <section aria-label="P1.1 基础控件" className="sample" style={{ marginTop: '24px' }}>
+      <div className="flex items-center justify-between flex-wrap gap-3">
+        <h2>基础控件：防重复保存与 IME 保护</h2>
+        <div className="flex items-center gap-2">
+          <label className="flex items-center gap-1">
+            <input
+              type="checkbox"
+              checked={failNext}
+              onChange={e => setFailNext(e.target.checked)}
+            />
+            模拟失败
+          </label>
+          <IconButton
+            aria-label="重置示例"
+            onClick={() => {
+              setName('记忆条目-默认')
+              setSubmitCount(0)
+              setStatus('')
+            }}
+          >
+            <RotateCcw aria-hidden="true" />
+          </IconButton>
+        </div>
+      </div>
+      <div className="flex gap-2 flex-wrap items-center">
+        <div style={{ flex: '1 1 220px', minWidth: 0 }}>
+          <Input
+            aria-label="条目名称"
+            value={name}
+            invalid={status.includes('失败')}
+            onChange={e => setName(e.target.value)}
+            onEnter={handleSave}
+          />
+        </div>
+        <Button variant="primary" loading={saving} onClick={handleSave}>
+          保存修改
+        </Button>
+      </div>
+      <p aria-live="polite" data-testid="p1-1-status">
+        提交次数：{submitCount}{status ? ` · ${status}` : ''}
+      </p>
+    </section>
+  )
+}
+
 function App() {
   const [reduced, setReduced] = useState(false)
   return <UIProvider theme="light" motion={reduced ? 'reduced' : 'system'}>
@@ -80,6 +148,7 @@ function App() {
         <Sample name="预览 A" initial="light" />
         <Sample name="预览 B" initial="dark" />
       </div>
+      <ControlsLab />
     </main>
   </UIProvider>
 }
