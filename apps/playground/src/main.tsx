@@ -1149,13 +1149,43 @@ function WorkbenchR5Lab() {
 }
 
 function App() {
+  const [globalTheme, setGlobalTheme] = useState<'light' | 'dark' | 'system'>('light')
+  const [globalDensity, setGlobalDensity] = useState<'compact' | 'default' | 'comfortable'>('default')
   const [reduced, setReduced] = useState(false)
-  return <UIProvider theme="light" motion={reduced ? 'reduced' : 'system'}>
+  return <UIProvider theme={globalTheme} density={globalDensity} motion={reduced ? 'reduced' : 'system'}>
     <Toast.Provider>
-      <header><div className="wrap flex items-center justify-between gap-4">
+      <header><div className="wrap flex items-center justify-between flex-wrap gap-3">
         <strong className="flex items-center gap-2"><Layers color="#1d4ed8" /> Wii UI</strong>
-        <label className="flex items-center gap-2"><input type="checkbox" checked={reduced}
-          onChange={event => setReduced(event.target.checked)} />减少动效</label>
+        <div className="flex items-center flex-wrap gap-3">
+          <div className="flex items-center gap-1" role="group" aria-label="全局主题">
+            {([['light', '浅色'], ['dark', '深色'], ['system', '系统']] as const).map(([key, label]) => (
+              <Button
+                key={key}
+                size="xs"
+                variant={globalTheme === key ? 'primary' : 'outline'}
+                aria-pressed={globalTheme === key}
+                onClick={() => setGlobalTheme(key)}
+              >
+                {label}
+              </Button>
+            ))}
+          </div>
+          <div className="flex items-center gap-1" role="group" aria-label="全局密度">
+            {([['compact', '紧凑'], ['default', '标准'], ['comfortable', '宽松']] as const).map(([key, label]) => (
+              <Button
+                key={key}
+                size="xs"
+                variant={globalDensity === key ? 'primary' : 'outline'}
+                aria-pressed={globalDensity === key}
+                onClick={() => setGlobalDensity(key)}
+              >
+                {label}
+              </Button>
+            ))}
+          </div>
+          <label className="flex items-center gap-2"><input type="checkbox" checked={reduced}
+            onChange={event => setReduced(event.target.checked)} />减少动效</label>
+        </div>
       </div></header>
       <main className="wrap">
         <h1>主题与密度</h1>

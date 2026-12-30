@@ -1,0 +1,52 @@
+import { expect, test } from '@playwright/test'
+
+test.describe('R6 quality gates: overlay leak, global theme/density, and accessible names', () => {
+  test('repeated Dialog open/close leaves zero residual backdrop, scroll lock, or stuck inert attributes', async ({
+    page,
+  }) => {
+    await page.goto('/')
+    const section = page.getByRole('region', { name: 'P1.4 Dialog 与 AlertDialog' })
+    const trigger = section.getByRole('button', { name: '编辑配置名称' })
+
+    for (let i = 0; i < 12; i += 1) {
+      await trigger.click()
+      await expect(page.getByRole('dialog', { name: '重命名配置' })).toBeVisible()
+      await page.keyboard.press('Escape')
+      await expect(page.getByRole('dialog', { name: '重命名配置' })).toHaveCount(0)
+    }
+
+    const residual = await page.evaluate(() => ({
+      backdrops: document.querySelectorAll('[data-wii-dialog-backdrop]').length,
+      bodyOverflow: document.body.style.overflow,
+      inertChildren: Array.from(document.body.children).filter(el => (el as HTMLElement).inert).length,
+      ariaHiddenChildren: Array.from(document.body.children).filter(
+        el => el.getAttribute('aria-hidden') === 'true',
+      ).length,
+    }))
+
+    expect(residual.backdrops).toBe(0)
+    expect(residual.bodyOverflow).toBe('')
+    expect(residual.inertChildren).toBe(0)
+    expect(residual.ariaHiddenChildren).toBe(0)
+  })
+
+  test('global theme and density switcher propagates to root UIProvider without horizontal overflow', async ({
+    page,
+  }) => {
+    await page.goto('/')
+    const themeGroup = page.getByRole('group', { name: '全局主题' })
+    const densityGroup = page.getByRole('group', { name: '全局密度' })
+
+    await themeGroup.getByRole('button', { name: '深色' }).click()
+    await densityGroup.getByRole('button', { name: '紧凑' }).click()
+
+    const rootProvider = page.locator('[data-wii-theme]').first()
+    await expect(rootProvider).toHaveAttribute('data-wii-theme', 'dark')
+    await expect(rootProvider).toHaveAttribute('data-wii-density', 'compact')
+
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    )
+    expect(overflow).toBeLessThanOrEqual(1)
+  })
+})

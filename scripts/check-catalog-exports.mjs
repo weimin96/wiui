@@ -2,24 +2,64 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import ts from 'typescript'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const catalog = JSON.parse(readFileSync(resolve(root, 'COMPONENTS.json'), 'utf8'))
 const registry = JSON.parse(readFileSync(resolve(root, 'registry/registry.json'), 'utf8'))
-const uiDts = readFileSync(resolve(root, 'packages/ui/dist/index.d.ts'), 'utf8')
+const dtsPath = resolve(root, 'packages/ui/dist/index.d.ts')
 
-// Parse exported runtime symbols from packages/ui/dist/index.d.ts
-const exportedSymbols = new Set()
-for (const match of uiDts.matchAll(/export\s*\{([\s\S]*?)\}\s*from/g)) {
-  for (const part of match[1].split(',')) {
-    const cleaned = part.trim()
-    if (!cleaned || cleaned.startsWith('type ')) continue
-    const symbol = cleaned.includes(' as ') ? cleaned.split(' as ')[1].trim() : cleaned
-    exportedSymbols.add(symbol)
+// Use the TypeScript Compiler API to inspect the true public contract of @wii/ui
+const program = ts.createProgram([dtsPath], {
+  target: ts.ScriptTarget.ES2022,
+  module: ts.ModuleKind.NodeNext,
+  moduleResolution: ts.ModuleResolutionKind.NodeNext,
+  skipLibCheck: true,
+})
+const checker = program.getTypeChecker()
+const sourceFile = program.getSourceFile(dtsPath)
+assert(sourceFile, `Failed to load declaration entry: ${dtsPath}`)
+
+const moduleSymbol = checker.getSymbolAtLocation(sourceFile)
+assert(moduleSymbol, `Failed to resolve module symbol for ${dtsPath}`)
+
+const exportedRuntime = new Map()
+const exportedTypes = new Set()
+
+for (const sym of checker.getExportsOfModule(moduleSymbol)) {
+  const resolved = sym.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(sym) : sym
+  const name = sym.getName()
+  const isValue = Boolean(resolved.flags & ts.SymbolFlags.Value)
+  if (isValue) {
+    const type = checker.getTypeOfSymbolAtLocation(resolved, sourceFile)
+    const subMembers = checker
+      .getPropertiesOfType(type)
+      .map(p => p.getName())
+      .filter(n => /^[A-Z]/.test(n))
+    exportedRuntime.set(name, subMembers)
+  } else {
+    exportedTypes.add(name)
   }
 }
 
 const registryBlocks = new Set(registry.items.map(i => i.componentName))
+const catalogNames = new Set(catalog.components.map(c => c.name))
+
+// Explicitly allowed non-catalog runtime exports (providers, hooks, pure helpers, companion helpers)
+const ALLOWED_EXTRA_RUNTIME_EXPORTS = new Set([
+  'UIProvider',
+  'UIPortal',
+  'useUIOptions',
+  'useToast',
+  'AsyncButton',
+  'OverflowTooltip',
+  'ChatTranscript',
+  'clampValidPage',
+  'resolveEffectiveSelection',
+  'createAIStore',
+  'reduceAIEvent',
+  'reduceAIEvents',
+])
 
 let verifiedUi = 0
 let verifiedBlocks = 0
@@ -29,7 +69,7 @@ for (const entry of catalog.components) {
   if (entry.status === 'planned') {
     plannedCount += 1
     assert(
-      !exportedSymbols.has(entry.name),
+      !exportedRuntime.has(entry.name),
       `Catalog drift: "${entry.name}" is marked planned in COMPONENTS.json but exported in @wii/ui/dist/index.d.ts`,
     )
     continue
@@ -43,13 +83,24 @@ for (const entry of catalog.components) {
     verifiedBlocks += 1
   } else {
     assert(
-      exportedSymbols.has(entry.name),
+      exportedRuntime.has(entry.name),
       `Catalog drift: "${entry.name}" (${entry.status}) is missing from packages/ui/dist/index.d.ts`,
     )
     verifiedUi += 1
   }
 }
 
+// Ensure no undocumented component runtime export silently slips past COMPONENTS.json
+for (const runtimeName of exportedRuntime.keys()) {
+  if (!catalogNames.has(runtimeName) && !ALLOWED_EXTRA_RUNTIME_EXPORTS.has(runtimeName)) {
+    assert.fail(
+      `Uncataloged runtime export "${runtimeName}" in @wii/ui — add it to COMPONENTS.json or ALLOWED_EXTRA_RUNTIME_EXPORTS`,
+    )
+  }
+}
+
+const compoundCount = Array.from(exportedRuntime.values()).filter(subs => subs.length > 0).length
+
 console.log(
-  `Catalog-vs-types check PASSED: ${verifiedUi} @wii/ui exports, ${verifiedBlocks} registry blocks, ${plannedCount} planned`,
+  `Catalog-vs-TS-API check PASSED: ${verifiedUi} @wii/ui catalog exports (${exportedRuntime.size} runtime, ${compoundCount} compound, ${exportedTypes.size} types), ${verifiedBlocks} registry blocks, ${plannedCount} planned`,
 )
