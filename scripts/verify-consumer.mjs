@@ -300,6 +300,41 @@ createRoot(document.getElementById('root')!).render(
   const deltaCssRaw = withWii.cssRaw - baseline.cssRaw
   const deltaCssGzip = withWii.cssGzip - baseline.cssGzip
 
+  // Step 6: Also verify real component bundle (Button + Dialog + DataTable) in blank consumer
+  writeFileSync(
+    join(appDir, 'src/main.tsx'),
+    `import { StrictMode, useState } from 'react'
+import { createRoot } from 'react-dom/client'
+import { Button, DataTable, Dialog, UIProvider } from '@wii/ui'
+import '@wii/ui/styles.css'
+
+function ConsumerApp() {
+  const [open, setOpen] = useState(false)
+  return (
+    <UIProvider theme="light">
+      <Dialog.Root open={open} onOpenChange={next => setOpen(next)}>
+        <Dialog.Trigger><Button variant="primary">新建</Button></Dialog.Trigger>
+        <Dialog.Content>
+          <Dialog.Header><Dialog.Title>新建条目</Dialog.Title></Dialog.Header>
+          <Dialog.Body>表单内容</Dialog.Body>
+        </Dialog.Content>
+      </Dialog.Root>
+      <DataTable
+        rows={[{ id: '1', name: '数据源 A' }]}
+        columns={[{ id: 'name', header: '名称', cell: r => r.name }]}
+        getRowKey={r => r.id}
+      />
+    </UIProvider>
+  )
+}
+
+createRoot(document.getElementById('root')!).render(<StrictMode><ConsumerApp /></StrictMode>)
+`,
+  )
+  run('pnpm', ['typecheck'], appDir)
+  run('pnpm', ['build'], appDir)
+  const withComponents = measureAssets(join(appDir, 'dist'))
+
   console.log('Consumer tarball verification PASSED:')
   console.log(
     JSON.stringify(
@@ -314,6 +349,12 @@ createRoot(document.getElementById('root')!).render(
           jsGzip: deltaJsGzip,
           cssRaw: deltaCssRaw,
           cssGzip: deltaCssGzip,
+        },
+        withComponentsDelta: {
+          jsRaw: withComponents.jsRaw - baseline.jsRaw,
+          jsGzip: withComponents.jsGzip - baseline.jsGzip,
+          cssRaw: withComponents.cssRaw - baseline.cssRaw,
+          cssGzip: withComponents.cssGzip - baseline.cssGzip,
         },
       },
       null,

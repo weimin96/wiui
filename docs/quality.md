@@ -12,7 +12,7 @@
 |可访问性|自动扫描、键盘、读屏与触摸|无名称、无法退出、必须拖动才能完成|
 |真实集成|干净消费项目、候选应用试点|升级后丢数据、重复依赖、无法回退|
 
-只有第一行当前已有脚本。其余随实现补齐。测试按用户可见角色与名称定位，等待可观察结果，避免固定 sleep。视觉基线不得批量无审阅更新。
+当前已落地 `pnpm check:docs`、`pnpm lint`、`pnpm typecheck`、`pnpm check:catalog`、`pnpm check:registry`、`pnpm test`、`pnpm build:storybook`、`pnpm test:e2e`（Chromium）、`pnpm check:consumer` 与 `pnpm check:release`。Firefox / WebKit、视觉截图基线、自动无障碍扫描及真实消费项目试点仍待补齐。测试按用户可见角色与名称定位，等待可观察结果，避免固定 sleep。视觉基线不得批量无审阅更新。
 
 ## 场景矩阵
 

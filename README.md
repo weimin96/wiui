@@ -16,14 +16,14 @@ pnpm dev
 - `pnpm check` 依次执行文档校验、lint、类型检查、生产构建、目录与公开类型比对、Registry 冲突校验、Vitest 单元测试、Storybook 构建、Playwright 浏览器测试、空白消费端打包验证及离线回退演练。
 - `pnpm check:docs` 独立验证文档与目录索引，也可直接运行 `node scripts/check-docs.mjs`。
 - 专项命令：`pnpm lint`、`pnpm typecheck`、`pnpm check:catalog`、`pnpm check:registry`、`pnpm test`、`pnpm storybook`、`pnpm build:storybook`、`pnpm test:e2e`、`pnpm check:consumer`、`pnpm check:release`。
-- packages/tokens 提供主题变量，packages/ui 提供 UIProvider、UIPortal 及 @wii/ui/styles.css。开发服务经 wii-source 条件加载工作区源码，生产构建使用 dist。Portal 传递主题、密度和动效选项，自定义宿主 CSS 变量需另行设置。
-- apps/playground 使用原生控件和合成文件名。当前包均为私有，目录里的业务组件尚未实现。
+- `packages/tokens` 提供语义颜色、密度与动效变量；`packages/interaction` 提供零 React 依赖的几何吸附、缩放、浮层定位与持久化算法；`packages/ui` 提供基础、工作台、数据与 AI 组件及 `@wii/ui/styles.css`；`registry/` 提供自建 shadcn Registry Blocks。开发服务经 `wii-source` 条件加载工作区源码，生产构建使用 `dist`。
+- `apps/playground` 为交互验证与目录只读检索站。当前所有包均为私有 `0.0.0`，已验证的 38 项组件/Blocks 处于 `preview` 阶段，其余 58 项为 `planned`。
 
-本轮基线为 React 与 React DOM 19.3.1、TypeScript 5.9.3、Vite 7.3.8、Tailwind CSS 4.3.5。主题依赖浏览器支持 light-dark()。实际版本以锁文件为准。空白 Vite 消费端安装本地 tarball 首包增量基线：JS +733 B（gzip +364 B，相对空 React 19 应用 69.35 kB gzip）、CSS +1,210 B（gzip +479 B）。
+本轮基线为 React 与 React DOM 19.3.1、TypeScript 5.9.3、Vite 7.3.8、Tailwind CSS 4.3.5。主题依赖浏览器支持 `light-dark()`。实际版本以锁文件为准。空白 Vite 消费端安装本地 tarball 实测：纯 `UIProvider` 引入 JS 增量 `+382 B` gzip，引入 `Button` + `Dialog` + `DataTable` 组合的实时测量由 `pnpm check:consumer` 输出。
 
 ## 从哪里开始
 
-1. 开发者从 [计划](PLAN.md) 的 P5.1 开始。AI 先读 [协作约定](AGENTS.md) 和 [检索入口](llms.txt)。
+1. 开发者从 [计划](PLAN.md) 的 P5.4（真实项目接入复盘）与后续组件精品化整改开始。AI 先读 [协作约定](AGENTS.md) 和 [检索入口](llms.txt)。
 2. 选择组件时查 [组件地图](COMPONENTS.md) 和 [机器目录](COMPONENTS.json)。查看 [首批交互规格](docs/pilots.md) 后再拟定 API。
 3. 设计评审使用 [视觉](DESIGN.md)、[密度](docs/density.md)、[交互](INTERACTION.md)、[动效](MOTION.md)、[无障碍](docs/accessibility.md) 和 [拖拽与吸附](docs/spatial.md)。
 4. 工程实现遵循 [架构](docs/architecture.md)、[编码及 API](docs/component-api.md) 与 [贡献流程](CONTRIBUTING.md)。

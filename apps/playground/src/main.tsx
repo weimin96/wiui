@@ -921,6 +921,7 @@ function AIInteractionP4Lab() {
 function CatalogExplorerP5Lab() {
   const [query, setQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState<'all' | 'preview' | 'planned'>('all')
+  const [showAll, setShowAll] = useState(false)
 
   const matches = catalogData.components.filter(c => {
     if (statusFilter !== 'all' && c.status !== statusFilter) return false
@@ -928,6 +929,7 @@ function CatalogExplorerP5Lab() {
     if (!q) return true
     return `${c.name} ${c.family} ${c.phase}`.toLowerCase().includes(q)
   })
+  const visibleMatches = showAll ? matches : matches.slice(0, 16)
 
   return (
     <section aria-label="P5.3 组件目录只读检索" className="sample" style={{ marginTop: '24px' }}>
@@ -959,10 +961,19 @@ function CatalogExplorerP5Lab() {
         onChange={e => setQuery(e.target.value)}
       />
 
-      <p data-testid="p5-catalog-count">共匹配 {matches.length} 项</p>
+      <div className="flex items-center justify-between gap-2 flex-wrap">
+        <p data-testid="p5-catalog-count">
+          共匹配 {matches.length} 项（当前展示 {visibleMatches.length} 项）
+        </p>
+        {matches.length > 16 && (
+          <Button size="xs" variant="outline" onClick={() => setShowAll(v => !v)}>
+            {showAll ? '收起至前 16 项' : `展开全部 ${matches.length} 项`}
+          </Button>
+        )}
+      </div>
 
-      <div className="grid gap-2 md:grid-cols-2" style={{ maxHeight: '260px', overflowY: 'auto' }}>
-        {matches.slice(0, 16).map(item => (
+      <div className="grid gap-2 md:grid-cols-2" style={{ maxHeight: '300px', overflowY: 'auto' }}>
+        {visibleMatches.map(item => (
           <Card.Root key={item.name}>
             <Card.Header>
               <Card.Title>{item.name}</Card.Title>
