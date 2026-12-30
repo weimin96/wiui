@@ -1,0 +1,211 @@
+/* ---------- Badge, Tag, Avatar, Alert, Progress, Spinner, Skeleton, Empty & Pagination ---------- */
+.wii-badge,
+.wii-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  border: 1px solid var(--wii-border, #e4e4e7);
+  background: var(--wii-canvas, #f7f8fa);
+  color: var(--wii-text, #18181b);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.wii-tag {
+  border-radius: var(--wii-radius, 6px);
+}
+
+.wii-badge[data-tone="primary"],
+.wii-tag[data-tone="primary"] {
+  border-color: color-mix(in srgb, var(--wii-primary, #1d4ed8) 40%, transparent);
+  background: color-mix(in srgb, var(--wii-primary, #1d4ed8) 12%, transparent);
+  color: var(--wii-primary, #1d4ed8);
+}
+
+.wii-badge[data-tone="success"],
+.wii-tag[data-tone="success"] {
+  border-color: color-mix(in srgb, var(--wii-success, #166534) 40%, transparent);
+  color: var(--wii-success, #166534);
+}
+
+.wii-badge[data-tone="warning"],
+.wii-tag[data-tone="warning"] {
+  border-color: color-mix(in srgb, var(--wii-warning, #854d0e) 40%, transparent);
+  color: var(--wii-warning, #854d0e);
+}
+
+.wii-badge[data-tone="danger"],
+.wii-tag[data-tone="danger"] {
+  border-color: color-mix(in srgb, var(--wii-danger, #b91c1c) 40%, transparent);
+  color: var(--wii-danger, #b91c1c);
+}
+
+.wii-tag-remove {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  padding: 0 2px;
+  line-height: 1;
+  border-radius: 4px;
+}
+
+.wii-avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9999px;
+  overflow: hidden;
+  border: 1px solid var(--wii-border, #e4e4e7);
+  background: var(--wii-canvas, #f7f8fa);
+  color: var(--wii-text, #18181b);
+  font-size: 0.75rem;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.wii-avatar[data-size="sm"] { width: 24px; height: 24px; font-size: 0.6875rem; }
+.wii-avatar[data-size="lg"] { width: 40px; height: 40px; font-size: 0.875rem; }
+
+.wii-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.wii-alert {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--wii-border, #e4e4e7);
+  background: var(--wii-canvas, #f7f8fa);
+  font-size: var(--wii-font, 0.875rem);
+}
+
+.wii-alert[data-variant="danger"] { border-color: var(--wii-danger, #b91c1c); }
+.wii-alert[data-variant="success"] { border-color: var(--wii-success, #166534); }
+.wii-alert[data-variant="warning"] { border-color: var(--wii-warning, #854d0e); }
+
+.wii-alert-body {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.wii-alert-content {
+  color: var(--wii-muted, #52525b);
+}
+
+.wii-progress-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.wii-progress-track {
+  position: relative;
+  flex: 1 1 auto;
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--wii-canvas, #f7f8fa);
+  border: 1px solid var(--wii-border, #e4e4e7);
+  overflow: hidden;
+}
+
+.wii-progress-fill {
+  height: 100%;
+  background: var(--wii-primary, #1d4ed8);
+  transition: width var(--wii-motion-normal, 180ms) var(--wii-ease-enter, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.wii-progress-track[data-indeterminate] .wii-progress-fill {
+  width: 35%;
+  animation: wii-indeterminate 1.2s ease-in-out infinite;
+}
+
+@keyframes wii-indeterminate {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(350%); }
+}
+
+.wii-progress-value {
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--wii-muted, #52525b);
+}
+
+.wii-spinner {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 9999px;
+  border: 2px solid var(--wii-border, #e4e4e7);
+  border-top-color: var(--wii-primary, #1d4ed8);
+  animation: wii-spin 0.7s linear infinite;
+}
+
+.wii-spinner[data-size="sm"] { width: 0.875rem; height: 0.875rem; }
+.wii-spinner[data-size="lg"] { width: 1.5rem; height: 1.5rem; }
+
+.wii-skeleton {
+  border-radius: var(--wii-radius, 6px);
+  background: var(--wii-canvas, #f7f8fa);
+  border: 1px solid var(--wii-border, #e4e4e7);
+  animation: wii-pulse 1.5s ease-in-out infinite;
+}
+
+.wii-skeleton[data-circle] {
+  border-radius: 9999px;
+}
+
+@keyframes wii-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+[data-wii-motion="reduced"] .wii-spinner,
+[data-wii-motion="reduced"] .wii-skeleton,
+[data-wii-motion="reduced"] .wii-progress-track[data-indeterminate] .wii-progress-fill {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wii-spinner,
+  .wii-skeleton,
+  .wii-progress-track[data-indeterminate] .wii-progress-fill {
+    animation: none;
+  }
+}
+
+.wii-empty {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 24px 16px;
+  text-align: center;
+  border: 1px dashed var(--wii-border, #e4e4e7);
+  border-radius: 10px;
+  background: var(--wii-surface, #fff);
+}
+
+.wii-empty-description {
+  margin: 0;
+  color: var(--wii-muted, #52525b);
+  font-size: 0.8125rem;
+}
+
+.wii-pagination {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}

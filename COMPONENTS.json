@@ -185,19 +185,19 @@
       "name": "Badge",
       "phase": "P3",
       "family": "ui",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "Tag",
       "phase": "P3",
       "family": "ui",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "Avatar",
       "phase": "P3",
       "family": "ui",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "Statistic",
@@ -287,31 +287,31 @@
       "name": "Alert",
       "phase": "P3",
       "family": "ui",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "Progress",
       "phase": "P3",
       "family": "ui",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "Skeleton",
       "phase": "P3",
       "family": "ui",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "Spinner",
       "phase": "P3",
       "family": "ui",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "Empty",
       "phase": "P3",
       "family": "ui",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "Result",
@@ -329,7 +329,7 @@
       "name": "Pagination",
       "phase": "P3",
       "family": "ui",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "Menu",

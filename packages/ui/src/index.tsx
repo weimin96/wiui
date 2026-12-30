@@ -253,3 +253,32 @@ export {
   type SelectProps,
   type SelectOption,
 } from './components/select.js'
+
+export {
+  Badge,
+  Tag,
+  Avatar,
+  type BadgeProps,
+  type TagProps,
+  type AvatarProps,
+  type SemanticTone,
+} from './components/display.js'
+
+export {
+  Alert,
+  Progress,
+  Spinner,
+  Skeleton,
+  Empty,
+  type AlertProps,
+  type AlertVariant,
+  type ProgressProps,
+  type SpinnerProps,
+  type SkeletonProps,
+  type EmptyProps,
+} from './components/feedback.js'
+
+export {
+  Pagination,
+  type PaginationProps,
+} from './components/pagination.js'
