@@ -1,5 +1,6 @@
-import { useId, useState, type ComponentPropsWithRef } from 'react'
+import { useEffect, useId, useRef, useState, type ComponentPropsWithRef, type KeyboardEvent } from 'react'
 import { cn } from './cn.js'
+import { isTopOverlay, popOverlay, pushOverlay } from './overlay-stack.js'
 import type { TreeNode } from './tree.js'
 
 /* ---------- DatePicker ---------- */
@@ -196,33 +197,106 @@ export function TreeSelect({
   const [uncontrolled, setUncontrolled] = useState(defaultValue)
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
+  const [activeIndex, setActiveIndex] = useState(0)
   const isControlled = controlledValue !== undefined
   const value = isControlled ? controlledValue : uncontrolled
   const listboxId = useId()
+  const overlayId = useId()
+  const rootRef = useRef<HTMLDivElement | null>(null)
+  const triggerRef = useRef<HTMLButtonElement | null>(null)
 
   const flat = flattenNodes(nodes)
   const selected = flat.find(n => n.id === value)
   const visible = query.trim()
     ? flat.filter(n => n.label.toLowerCase().includes(query.trim().toLowerCase()))
     : flat
+  const safeActive = visible.length === 0 ? -1 : Math.min(activeIndex, visible.length - 1)
+
+  const close = (restoreTriggerFocus = false) => {
+    setOpen(false)
+    setQuery('')
+    if (restoreTriggerFocus) triggerRef.current?.focus()
+  }
 
   const select = (id: string) => {
     if (!isControlled) setUncontrolled(id)
     onValueChange?.(id)
-    setOpen(false)
-    setQuery('')
+    close(true)
+  }
+
+  useEffect(() => {
+    if (!open) return
+    pushOverlay(overlayId)
+
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key === 'Escape' && isTopOverlay(overlayId)) {
+        event.preventDefault()
+        event.stopPropagation()
+        setOpen(false)
+        setQuery('')
+        triggerRef.current?.focus()
+      }
+    }
+    const onPointerDown = (event: globalThis.PointerEvent) => {
+      if (!isTopOverlay(overlayId)) return
+      const target = event.target as Node | null
+      if (target && rootRef.current?.contains(target)) return
+      setOpen(false)
+      setQuery('')
+    }
+
+    document.addEventListener('keydown', onKeyDown, true)
+    document.addEventListener('pointerdown', onPointerDown, true)
+    return () => {
+      document.removeEventListener('keydown', onKeyDown, true)
+      document.removeEventListener('pointerdown', onPointerDown, true)
+      popOverlay(overlayId)
+    }
+  }, [open, overlayId])
+
+  const handleNavKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    if (event.key === 'ArrowDown') {
+      event.preventDefault()
+      if (!open) {
+        setOpen(true)
+        setActiveIndex(0)
+      } else if (visible.length > 0) {
+        setActiveIndex(i => (i + 1) % visible.length)
+      }
+    } else if (event.key === 'ArrowUp' && open && visible.length > 0) {
+      event.preventDefault()
+      setActiveIndex(i => (i - 1 + visible.length) % visible.length)
+    } else if (event.key === 'Home' && open && visible.length > 0) {
+      event.preventDefault()
+      setActiveIndex(0)
+    } else if (event.key === 'End' && open && visible.length > 0) {
+      event.preventDefault()
+      setActiveIndex(visible.length - 1)
+    } else if (event.key === 'Enter' && open && safeActive >= 0) {
+      event.preventDefault()
+      const item = visible[safeActive]
+      if (item) select(item.id)
+    } else if (event.key === 'Tab' && open) {
+      close(false)
+    }
   }
 
   return (
-    <div data-wii-tree-select="" className={cn('wii-tree-select', className)}>
+    <div ref={rootRef} data-wii-tree-select="" className={cn('wii-tree-select', className)}>
       <button
+        ref={triggerRef}
         type="button"
         role="combobox"
         aria-label={ariaLabel}
         aria-expanded={open}
         aria-controls={listboxId}
+        aria-activedescendant={open && safeActive >= 0 ? `${listboxId}-${visible[safeActive]!.id}` : undefined}
         className="wii-select-trigger"
-        onClick={() => setOpen(v => !v)}
+        onClick={() => {
+          setOpen(v => !v)
+          setActiveIndex(0)
+        }}
+        onKeyDown={handleNavKeyDown}
       >
         <span>{selected ? selected.label : placeholder}</span>
         <span aria-hidden="true">▾</span>
@@ -235,16 +309,23 @@ export function TreeSelect({
             placeholder="筛选节点..."
             value={query}
             className="wii-input"
-            onChange={e => setQuery(e.target.value)}
+            onChange={e => {
+              setQuery(e.target.value)
+              setActiveIndex(0)
+            }}
+            onKeyDown={handleNavKeyDown}
           />
           <ul id={listboxId} role="listbox" className="wii-tree-select-list">
-            {visible.map(item => (
+            {visible.map((item, idx) => (
               <li
                 key={item.id}
+                id={`${listboxId}-${item.id}`}
                 role="option"
                 aria-selected={item.id === value}
+                data-active={idx === safeActive ? '' : undefined}
                 className="wii-tree-select-option"
                 style={{ paddingLeft: `${10 + item.depth * 14}px` }}
+                onMouseEnter={() => setActiveIndex(idx)}
                 onClick={() => select(item.id)}
               >
                 {item.label}

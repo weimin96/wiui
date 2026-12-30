@@ -58,7 +58,9 @@ export function Combobox({
   const value = isControlled ? controlledValue : uncontrolledValue
 
   const selectedOption = options.find(o => o.value === value)
-  const [query, setQuery] = useState(selectedOption?.label ?? '')
+  // null means "not actively editing" -> always mirror committed selectedOption.label
+  const [editingQuery, setEditingQuery] = useState<string | null>(null)
+  const displayValue = editingQuery !== null ? editingQuery : (selectedOption?.label ?? '')
   const [open, setOpen] = useState(false)
   const [activeIndex, setActiveIndex] = useState(0)
   const [layerIndex, setLayerIndex] = useState(0)
@@ -82,20 +84,20 @@ export function Combobox({
   }, [onValueChange])
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase()
+    const q = (editingQuery ?? '').trim().toLowerCase()
     if (!q) return options
     return options.filter(opt => {
       const hay = [opt.label, opt.value, ...(opt.keywords ?? [])].join(' ').toLowerCase()
       return hay.includes(q)
     })
-  }, [options, query])
+  }, [options, editingQuery])
 
   const commitOption = useCallback(
     (opt: ComboboxOption) => {
       if (opt.disabled) return
       if (!isControlled) setUncontrolledValue(opt.value)
       onValueChangeRef.current?.(opt.value)
-      setQuery(opt.label)
+      setEditingQuery(null)
       setOpen(false)
     },
     [isControlled],
@@ -131,6 +133,7 @@ export function Combobox({
       if (!target) return
       if (listRef.current?.contains(target) || inputRef.current?.contains(target)) return
       setOpen(false)
+      setEditingQuery(null)
     }
 
     document.addEventListener('pointerdown', onPointerDown, true)
@@ -155,7 +158,13 @@ export function Combobox({
       event.preventDefault()
       event.stopPropagation()
       setOpen(false)
-      setQuery(selectedOption?.label ?? '')
+      setEditingQuery(null)
+      return
+    }
+
+    if (event.key === 'Tab' && open) {
+      setOpen(false)
+      setEditingQuery(null)
       return
     }
 
@@ -198,14 +207,22 @@ export function Combobox({
         aria-invalid={invalid || undefined}
         disabled={disabled}
         placeholder={placeholder}
-        value={query}
+        value={displayValue}
         data-invalid={invalid ? '' : undefined}
         className="wii-input"
         onFocus={() => {
           if (!disabled) setOpen(true)
         }}
+        onBlur={e => {
+          const next = e.relatedTarget as Node | null
+          if (next && (listRef.current?.contains(next) || inputRef.current?.contains(next))) {
+            return
+          }
+          setOpen(false)
+          setEditingQuery(null)
+        }}
         onChange={e => {
-          setQuery(e.target.value)
+          setEditingQuery(e.target.value)
           setOpen(true)
           setActiveIndex(0)
         }}

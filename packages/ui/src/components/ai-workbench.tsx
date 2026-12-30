@@ -261,6 +261,7 @@ export type CodeBlockProps = {
   filename?: string
   showLineNumbers?: boolean
   onCopy?: (code: string) => void
+  onCopyError?: (error: unknown) => void
   className?: string
 }
 
@@ -270,21 +271,29 @@ export function CodeBlock({
   filename,
   showLineNumbers = true,
   onCopy,
+  onCopyError,
   className,
 }: CodeBlockProps) {
-  const [copied, setCopied] = useState(false)
+  const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'failed'>('idle')
   const [wrap, setWrap] = useState(false)
   const lines = code.split('\n')
 
   const handleCopy = async () => {
-    try {
-      await navigator.clipboard?.writeText(code)
-    } catch {
-      // Clipboard may be unavailable in test environments
+    if (typeof navigator === 'undefined' || !navigator.clipboard?.writeText) {
+      const err = new Error('Clipboard API unavailable')
+      setCopyStatus('failed')
+      onCopyError?.(err)
+      return
     }
-    onCopy?.(code)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 1200)
+    try {
+      await navigator.clipboard.writeText(code)
+      onCopy?.(code)
+      setCopyStatus('copied')
+      setTimeout(() => setCopyStatus('idle'), 1200)
+    } catch (err) {
+      setCopyStatus('failed')
+      onCopyError?.(err)
+    }
   }
 
   return (
@@ -299,8 +308,13 @@ export function CodeBlock({
           <Button size="xs" variant="ghost" onClick={() => setWrap(v => !v)}>
             {wrap ? '取消换行' : '自动换行'}
           </Button>
-          <Button size="xs" variant="outline" onClick={handleCopy}>
-            {copied ? '已复制' : '复制代码'}
+          <Button
+            size="xs"
+            variant={copyStatus === 'failed' ? 'danger' : 'outline'}
+            data-copy-status={copyStatus}
+            onClick={handleCopy}
+          >
+            {copyStatus === 'copied' ? '已复制' : copyStatus === 'failed' ? '复制失败' : '复制代码'}
           </Button>
         </div>
       </div>

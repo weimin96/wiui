@@ -128,6 +128,63 @@ export type AIEvent =
       seq: number
     }
 
+const BUCKET_COUNT = 256
+
+function hashKey(key: string): number {
+  let h = 2166136261
+  for (let i = 0; i < key.length; i += 1) {
+    h ^= key.charCodeAt(i)
+    h = Math.imul(h, 16777619)
+  }
+  return (h >>> 0) & (BUCKET_COUNT - 1)
+}
+
+/**
+ * Persistent immutable Set-like structure backed by 256 copy-on-write buckets.
+ * Preserves pure reducer semantics (React StrictMode / replay safe) while keeping
+ * deduplication O(1) amortized for thousands of streaming events.
+ */
+class PersistentStringSet extends Set<string> {
+  private readonly buckets: readonly (readonly string[] | undefined)[]
+  private readonly count: number
+
+  constructor(
+    buckets: readonly (readonly string[] | undefined)[] = new Array<readonly string[] | undefined>(
+      BUCKET_COUNT,
+    ),
+    count = 0,
+  ) {
+    super()
+    this.buckets = buckets
+    this.count = count
+  }
+
+  override get size(): number {
+    return this.count
+  }
+
+  override has(value: string): boolean {
+    const bucket = this.buckets[hashKey(value)]
+    return bucket ? bucket.includes(value) : false
+  }
+
+  with(value: string): PersistentStringSet {
+    const idx = hashKey(value)
+    const bucket = this.buckets[idx]
+    if (bucket && bucket.includes(value)) return this
+    const nextBuckets = this.buckets.slice()
+    nextBuckets[idx] = bucket ? [...bucket, value] : [value]
+    return new PersistentStringSet(nextBuckets, this.count + 1)
+  }
+
+  override *[Symbol.iterator](): SetIterator<string> {
+    for (const bucket of this.buckets) {
+      if (!bucket) continue
+      for (const item of bucket) yield item
+    }
+  }
+}
+
 export function createAIStore(initialSessionId: string): AIStoreState {
   return {
     activeSessionId: initialSessionId,
@@ -138,7 +195,7 @@ export function createAIStore(initialSessionId: string): AIStoreState {
         messages: [],
       },
     },
-    seenEvents: new Set<string>(),
+    seenEvents: new PersistentStringSet(),
   }
 }
 
@@ -175,18 +232,28 @@ function upsertMessage(messages: AIMessage[], next: AIMessage): AIMessage[] {
   return copy
 }
 
+function addSeenEvent(seen: Set<string>, key: string): Set<string> {
+  if (seen instanceof PersistentStringSet) {
+    return seen.with(key)
+  }
+  const next = new Set(seen)
+  next.add(key)
+  return next
+}
+
 export function reduceAIEvent(state: AIStoreState, event: AIEvent): AIStoreState {
   const dedupeKey = `${event.sessionId}:${event.eventId}`
   if (state.seenEvents.has(dedupeKey)) {
     return state
   }
-  state.seenEvents.add(dedupeKey)
+  const seenEvents = addSeenEvent(state.seenEvents, dedupeKey)
 
   const session = ensureSession(state, event.sessionId)
 
   if (event.type === 'connection.state') {
     return {
       ...state,
+      seenEvents,
       sessions: {
         ...state.sessions,
         [event.sessionId]: { ...session, connection: event.status },
@@ -213,15 +280,15 @@ export function reduceAIEvent(state: AIStoreState, event: AIEvent): AIStoreState
       currentMsg.status === 'completed' ||
       event.visibility === 'private_reasoning'
     ) {
-      return state
+      return { ...state, seenEvents }
     }
 
-    // O(1) in-order fast path: directly append chunk without sorting or copying all chunks
+    // Pure immutable in-order fast path (no sorting, no mutation of prior snapshots)
     if (event.seq > currentMsg.lastSeq) {
-      currentMsg.chunks.push({ seq: event.seq, text: event.chunk })
       nextMsg = {
         ...currentMsg,
         lastSeq: event.seq,
+        chunks: [...currentMsg.chunks, { seq: event.seq, text: event.chunk }],
         content: currentMsg.content + event.chunk,
       }
     } else {
@@ -241,7 +308,7 @@ export function reduceAIEvent(state: AIStoreState, event: AIEvent): AIStoreState
     nextMsg = { ...currentMsg, status: 'stopped', chunks: [] }
   } else if (event.type === 'message.done') {
     if (currentMsg.status === 'stopped') {
-      return state
+      return { ...state, seenEvents }
     }
     // Compact temporary chunk buffer on finalize
     nextMsg = {
@@ -285,6 +352,7 @@ export function reduceAIEvent(state: AIStoreState, event: AIEvent): AIStoreState
 
   return {
     ...state,
+    seenEvents,
     sessions: {
       ...state.sessions,
       [event.sessionId]: {
