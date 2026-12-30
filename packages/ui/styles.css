@@ -7,6 +7,7 @@
 
 /* ---------- Button & IconButton ---------- */
 .wii-button {
+  --wii-btn-h: var(--wii-control, 2rem);
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -22,7 +23,7 @@
   white-space: nowrap;
   cursor: pointer;
   user-select: none;
-  min-height: var(--wii-control, 2rem);
+  min-height: max(var(--wii-btn-h), var(--wii-touch-target, 0px));
   padding: 0 12px;
   color: var(--wii-text, #18181b);
   background: transparent;
@@ -34,24 +35,24 @@
 }
 
 .wii-button[data-size="xs"] {
-  min-height: 1.5rem;
+  --wii-btn-h: 1.5rem;
   padding: 0 8px;
   font-size: 0.75rem;
 }
 
 .wii-button[data-size="sm"] {
-  min-height: 1.75rem;
+  --wii-btn-h: 1.75rem;
   padding: 0 10px;
   font-size: 0.8125rem;
 }
 
 .wii-button[data-size="md"] {
-  min-height: var(--wii-control, 2rem);
+  --wii-btn-h: var(--wii-control, 2rem);
   padding: 0 12px;
 }
 
 .wii-button[data-size="lg"] {
-  min-height: 2.5rem;
+  --wii-btn-h: 2.5rem;
   padding: 0 16px;
   font-size: 0.9375rem;
 }
@@ -165,19 +166,19 @@
 
 .wii-icon-button {
   padding: 0;
-  width: var(--wii-control, 2rem);
+  width: max(var(--wii-btn-h), var(--wii-touch-target, 0px));
 }
 
 .wii-icon-button[data-size="xs"] {
-  width: 1.5rem;
+  --wii-btn-h: 1.5rem;
 }
 
 .wii-icon-button[data-size="sm"] {
-  width: 1.75rem;
+  --wii-btn-h: 1.75rem;
 }
 
 .wii-icon-button[data-size="lg"] {
-  width: 2.5rem;
+  --wii-btn-h: 2.5rem;
 }
 
 .wii-icon-button svg,
@@ -189,10 +190,11 @@
 
 /* ---------- Input ---------- */
 .wii-input {
+  --wii-input-h: var(--wii-control, 2rem);
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  min-height: var(--wii-control, 2rem);
+  min-height: max(var(--wii-input-h), var(--wii-touch-target, 0px));
   padding: 0 10px;
   border: 1px solid var(--wii-control-border, #71717a);
   border-radius: var(--wii-radius, 6px);
@@ -207,12 +209,12 @@
 }
 
 .wii-input[data-size="sm"] {
-  min-height: 1.75rem;
+  --wii-input-h: 1.75rem;
   font-size: 0.8125rem;
 }
 
 .wii-input[data-size="lg"] {
-  min-height: 2.5rem;
+  --wii-input-h: 2.5rem;
   font-size: 0.9375rem;
 }
 
@@ -238,11 +240,7 @@
   .wii-button,
   .wii-icon-button,
   .wii-input {
-    min-height: 44px;
-  }
-
-  .wii-icon-button {
-    min-width: 44px;
+    --wii-touch-target: 44px;
   }
 }
 

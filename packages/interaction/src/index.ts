@@ -397,3 +397,73 @@ export function writeVersionedLayout<T>(
     return false
   }
 }
+
+export type FloatingSide = 'top' | 'bottom'
+
+export type FloatingPositionResult = {
+  top: number
+  left: number
+  side: FloatingSide
+  maxHeight: number
+  transformOrigin: string
+}
+
+export function computeFloatingPosition(
+  anchor: { top: number; bottom: number; left: number; right: number; width: number; height: number },
+  floating: { width: number; height: number },
+  viewport: { width: number; height: number },
+  options: {
+    preferredSide?: FloatingSide
+    align?: 'start' | 'center'
+    sideOffset?: number
+    padding?: number
+  } = {},
+): FloatingPositionResult {
+  const preferredSide = options.preferredSide ?? 'bottom'
+  const align = options.align ?? 'start'
+  const sideOffset = options.sideOffset ?? 6
+  const padding = options.padding ?? 8
+
+  const spaceBelow = viewport.height - anchor.bottom - sideOffset - padding
+  const spaceAbove = anchor.top - sideOffset - padding
+
+  let side: FloatingSide = preferredSide
+  if (preferredSide === 'bottom' && floating.height > spaceBelow && spaceAbove > spaceBelow) {
+    side = 'top'
+  } else if (preferredSide === 'top' && floating.height > spaceAbove && spaceBelow > spaceAbove) {
+    side = 'bottom'
+  }
+
+  const availableHeight = Math.max(80, Math.floor(side === 'bottom' ? spaceBelow : spaceAbove))
+  const effectiveHeight = Math.min(floating.height, availableHeight)
+
+  const rawTop =
+    side === 'bottom'
+      ? anchor.bottom + sideOffset
+      : anchor.top - sideOffset - effectiveHeight
+
+  const top = Math.max(padding, Math.min(viewport.height - effectiveHeight - padding, rawTop))
+
+  const rawLeft =
+    align === 'center'
+      ? anchor.left + anchor.width / 2 - floating.width / 2
+      : anchor.left
+  const left = Math.max(padding, Math.min(viewport.width - floating.width - padding, rawLeft))
+
+  const transformOrigin =
+    side === 'bottom'
+      ? align === 'center'
+        ? 'top center'
+        : 'top left'
+      : align === 'center'
+        ? 'bottom center'
+        : 'bottom left'
+
+  return {
+    top: Math.round(top),
+    left: Math.round(left),
+    side,
+    maxHeight: availableHeight,
+    transformOrigin,
+  }
+}

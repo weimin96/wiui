@@ -60,4 +60,77 @@ test.describe('R1.1–R1.4 Browser Regressions', () => {
     const persistedWidth = await reloadedFw.evaluate(el => parseFloat(el.style.width))
     expect(persistedWidth).toBe(beforeWidth)
   })
+
+  test('R1.5: Touch device buttons (xs, sm, md) meet 44px minimum target height', async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+      isMobile: true,
+    })
+    const page = await context.newPage()
+    try {
+      await page.goto('/')
+      const heights = await page.evaluate(() => {
+        const sizes = ['xs', 'sm', 'md']
+        return sizes.map(size => {
+          const btn = document.querySelector(`.wii-button[data-size="${size}"]`)
+          return { size, height: btn ? btn.getBoundingClientRect().height : 0 }
+        })
+      })
+      for (const item of heights) {
+        expect(item.height, `button size=${item.size} under coarse pointer`).toBeGreaterThanOrEqual(44)
+      }
+    } finally {
+      await context.close()
+    }
+  })
+
+  test('R1.7: Popover flips above trigger near bottom of viewport without clipping', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1024, height: 600 })
+    await page.goto('/')
+
+    const section = page.getByRole('region', { name: 'P1.5 浮层与标签页' })
+    const trigger = section.getByRole('button', { name: '打开气泡' })
+
+    // Scroll trigger right near the bottom edge of the 600px viewport
+    await trigger.evaluate(el => {
+      const rect = el.getBoundingClientRect()
+      window.scrollBy(0, rect.bottom - (window.innerHeight - 16))
+    })
+
+    await trigger.click()
+    const popover = page.locator('[data-wii-popover]')
+    await expect(popover).toBeVisible()
+
+    await expect
+      .poll(async () => {
+        const box = await popover.boundingBox()
+        return box ? box.y + box.height <= 600 : false
+      })
+      .toBe(true)
+  })
+
+  test('R1.8: Dialog blocks programmatic focus escape to background button', async ({ page }) => {
+    await page.goto('/')
+
+    const section = page.getByRole('region', { name: 'P1.4 Dialog 与 AlertDialog' })
+    await section.getByRole('button', { name: '编辑配置名称' }).click()
+    const dialog = page.getByRole('dialog', { name: '重命名配置' })
+    await expect(dialog).toBeVisible()
+
+    // Attempt to programmatically focus background popover button
+    const escaped = await page.evaluate(() => {
+      const bgBtn = Array.from(document.querySelectorAll('button')).find(
+        b => b.textContent?.trim() === '打开气泡',
+      )
+      bgBtn?.focus()
+      const dlg = document.querySelector('[role="dialog"]')
+      return dlg ? !dlg.contains(document.activeElement) : true
+    })
+    expect(escaped).toBe(false)
+  })
 })

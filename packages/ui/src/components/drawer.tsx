@@ -22,8 +22,10 @@ import {
   lockBodyScroll,
   popOverlay,
   pushOverlay,
+  registerModalIsolation,
   trapFocusKeyDown,
   unlockBodyScroll,
+  unregisterModalIsolation,
   type OpenChangeHandler,
   type OpenChangeReason,
 } from './overlay-stack.js'
@@ -146,6 +148,7 @@ function DrawerContent({ className, style, children, ...props }: ComponentPropsW
       setLayerIndex(getOverlayIndex(overlayId))
       const container = contentRef.current
       if (!container) return
+      registerModalIsolation(overlayId, container)
       const target = getFocusableElements(container)[0] ?? container
       target.focus()
     })
@@ -163,10 +166,22 @@ function DrawerContent({ className, style, children, ...props }: ComponentPropsW
       }
     }
 
+    const onFocusIn = (event: FocusEvent) => {
+      if (!isTopOverlay(overlayId)) return
+      const container = contentRef.current
+      const target = event.target as Node | null
+      if (!container || !target || container.contains(target)) return
+      const fallback = getFocusableElements(container)[0] ?? container
+      fallback.focus()
+    }
+
     document.addEventListener('keydown', onKeyDown, true)
+    document.addEventListener('focusin', onFocusIn, true)
     return () => {
       cancelAnimationFrame(raf)
       document.removeEventListener('keydown', onKeyDown, true)
+      document.removeEventListener('focusin', onFocusIn, true)
+      unregisterModalIsolation(overlayId)
       popOverlay(overlayId)
       unlockBodyScroll(overlayId)
       const restore = previousFocusRef.current

@@ -14,6 +14,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from 'react'
+import { computeFloatingPosition, type FloatingPositionResult } from '@wii/interaction'
 import { assignRef, cn } from './cn.js'
 import {
   getOverlayIndex,
@@ -137,7 +138,13 @@ function DropdownMenuContent({
   const { open, overlayId, menuId, triggerRef, requestOpenChange } =
     useMenuContext('DropdownMenu.Content')
   const menuRef = useRef<HTMLDivElement | null>(null)
-  const [coords, setCoords] = useState<{ top: number; left: number }>({ top: 0, left: 0 })
+  const [pos, setPos] = useState<FloatingPositionResult>({
+    top: 8,
+    left: 8,
+    side: 'bottom',
+    maxHeight: 360,
+    transformOrigin: 'top left',
+  })
   const [layerIndex, setLayerIndex] = useState(0)
 
   const getItems = () =>
@@ -150,11 +157,17 @@ function DropdownMenuContent({
     pushOverlay(overlayId)
     const update = () => {
       setLayerIndex(getOverlayIndex(overlayId))
-      const rect = triggerRef.current?.getBoundingClientRect()
-      if (!rect) return
-      const left = Math.max(8, Math.min(window.innerWidth - 200, rect.left))
-      const top = Math.min(window.innerHeight - 60, rect.bottom + sideOffset)
-      setCoords({ top, left })
+      const anchorRect = triggerRef.current?.getBoundingClientRect()
+      const menuRect = menuRef.current?.getBoundingClientRect()
+      if (!anchorRect) return
+      setPos(
+        computeFloatingPosition(
+          anchorRect,
+          { width: menuRect?.width || 180, height: menuRect?.height || 120 },
+          { width: window.innerWidth, height: window.innerHeight },
+          { preferredSide: 'bottom', align: 'start', sideOffset, padding: 8 },
+        ),
+      )
     }
     const items = getItems()
     items[0]?.focus()
@@ -223,12 +236,16 @@ function DropdownMenuContent({
         id={menuId}
         role="menu"
         data-wii-menu=""
+        data-side={pos.side}
         data-state="open"
         className={cn('wii-menu', className)}
         style={{
           position: 'fixed',
-          top: `${coords.top}px`,
-          left: `${coords.left}px`,
+          top: `${pos.top}px`,
+          left: `${pos.left}px`,
+          maxHeight: `${pos.maxHeight}px`,
+          overflowY: 'auto',
+          transformOrigin: pos.transformOrigin,
           zIndex: 115 + layerIndex * 10,
           ...style,
         }}

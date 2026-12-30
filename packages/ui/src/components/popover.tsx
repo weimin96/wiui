@@ -13,6 +13,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from 'react'
+import { computeFloatingPosition, type FloatingPositionResult } from '@wii/interaction'
 import { assignRef, cn } from './cn.js'
 import {
   getOverlayIndex,
@@ -132,7 +133,13 @@ function PopoverContent({
   const { open, overlayId, contentId, triggerRef, requestOpenChange } =
     usePopoverContext('Popover.Content')
   const contentRef = useRef<HTMLDivElement | null>(null)
-  const [coords, setCoords] = useState<{ top: number; left: number }>({ top: 0, left: 0 })
+  const [pos, setPos] = useState<FloatingPositionResult>({
+    top: 8,
+    left: 8,
+    side: 'bottom',
+    maxHeight: 400,
+    transformOrigin: 'top left',
+  })
   const [layerIndex, setLayerIndex] = useState(0)
 
   useEffect(() => {
@@ -140,13 +147,26 @@ function PopoverContent({
     pushOverlay(overlayId)
     const update = () => {
       setLayerIndex(getOverlayIndex(overlayId))
-      const rect = triggerRef.current?.getBoundingClientRect()
-      if (!rect) return
-      const left = Math.max(8, Math.min(window.innerWidth - 260, rect.left))
-      const top = Math.min(window.innerHeight - 60, rect.bottom + sideOffset)
-      setCoords({ top, left })
+      const anchorRect = triggerRef.current?.getBoundingClientRect()
+      const floatingRect = contentRef.current?.getBoundingClientRect()
+      if (!anchorRect) return
+      const next = computeFloatingPosition(
+        anchorRect,
+        {
+          width: floatingRect?.width || 240,
+          height: floatingRect?.height || 120,
+        },
+        { width: window.innerWidth, height: window.innerHeight },
+        { preferredSide: 'bottom', align: 'start', sideOffset, padding: 8 },
+      )
+      setPos(next)
     }
     const raf = requestAnimationFrame(update)
+    const observer =
+      contentRef.current && typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(update)
+        : null
+    if (contentRef.current && observer) observer.observe(contentRef.current)
     window.addEventListener('scroll', update, true)
     window.addEventListener('resize', update)
 
@@ -155,8 +175,7 @@ function PopoverContent({
       if (event.key === 'Escape' && !event.isComposing && event.keyCode !== 229) {
         event.preventDefault()
         event.stopPropagation()
-        requestOpenChange(false, 'escape')
-        triggerRef.current?.focus()
+        requestOpenChange(false, 'escape', true)
       }
     }
 
@@ -172,6 +191,7 @@ function PopoverContent({
     document.addEventListener('pointerdown', onPointerDown, true)
     return () => {
       cancelAnimationFrame(raf)
+      observer?.disconnect()
       window.removeEventListener('scroll', update, true)
       window.removeEventListener('resize', update)
       document.removeEventListener('keydown', onKeyDown, true)
@@ -190,12 +210,16 @@ function PopoverContent({
         id={contentId}
         role="dialog"
         data-wii-popover=""
+        data-side={pos.side}
         data-state="open"
         className={cn('wii-popover', className)}
         style={{
           position: 'fixed',
-          top: `${coords.top}px`,
-          left: `${coords.left}px`,
+          top: `${pos.top}px`,
+          left: `${pos.left}px`,
+          maxHeight: `${pos.maxHeight}px`,
+          overflowY: 'auto',
+          transformOrigin: pos.transformOrigin,
           zIndex: 110 + layerIndex * 10,
           ...style,
         }}

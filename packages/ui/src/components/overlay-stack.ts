@@ -49,6 +49,70 @@ export function unlockBodyScroll(ownerId: string): void {
   }
 }
 
+type ModalHostEntry = {
+  id: string
+  portalEl: HTMLElement
+}
+
+const modalStack: ModalHostEntry[] = []
+const savedInertState = new Map<HTMLElement, { inert: boolean; ariaHidden: string | null }>()
+
+function syncModalInert(): void {
+  if (typeof document === 'undefined') return
+  const bodyChildren = Array.from(document.body.children).filter(
+    (el): el is HTMLElement => el instanceof HTMLElement,
+  )
+
+  if (modalStack.length === 0) {
+    for (const [el, prev] of savedInertState.entries()) {
+      el.inert = prev.inert
+      if (prev.ariaHidden === null) el.removeAttribute('aria-hidden')
+      else el.setAttribute('aria-hidden', prev.ariaHidden)
+    }
+    savedInertState.clear()
+    return
+  }
+
+  const topPortal = modalStack[modalStack.length - 1]!.portalEl
+  for (const child of bodyChildren) {
+    if (child === topPortal || child.contains(topPortal)) {
+      const prev = savedInertState.get(child)
+      if (prev) {
+        child.inert = prev.inert
+        if (prev.ariaHidden === null) child.removeAttribute('aria-hidden')
+        else child.setAttribute('aria-hidden', prev.ariaHidden)
+      }
+      continue
+    }
+    if (!savedInertState.has(child)) {
+      savedInertState.set(child, {
+        inert: Boolean(child.inert),
+        ariaHidden: child.getAttribute('aria-hidden'),
+      })
+    }
+    child.inert = true
+    child.setAttribute('aria-hidden', 'true')
+  }
+}
+
+export function registerModalIsolation(id: string, modalEl: HTMLElement): void {
+  if (typeof document === 'undefined') return
+  let portalEl: HTMLElement = modalEl
+  while (portalEl.parentElement && portalEl.parentElement !== document.body) {
+    portalEl = portalEl.parentElement
+  }
+  const idx = modalStack.findIndex(m => m.id === id)
+  if (idx !== -1) modalStack.splice(idx, 1)
+  modalStack.push({ id, portalEl })
+  syncModalInert()
+}
+
+export function unregisterModalIsolation(id: string): void {
+  const idx = modalStack.findIndex(m => m.id === id)
+  if (idx !== -1) modalStack.splice(idx, 1)
+  syncModalInert()
+}
+
 const FOCUSABLE_SELECTOR = [
   'a[href]',
   'button:not([disabled])',
