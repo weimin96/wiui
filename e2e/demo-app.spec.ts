@@ -48,9 +48,21 @@ test.describe('Demo consumer app (demo/) real-browser E2E', () => {
     await winLayers.click({ position: { x: 24, y: 20 } })
     await expect(winLayers).toHaveAttribute('data-active', 'true')
 
+    // Edit note inside floating window, dock it -> docked panel stays mounted with draft preserved!
+    const floatNote = winLayers.getByRole('textbox', { name: '属性面板备注' })
+    await floatNote.fill('停靠前后保留的草稿')
     await winLayers.getByRole('button', { name: '停靠' }).click()
     await expect(winLayers).toHaveCount(0)
     await expect(statusBar).toContainText('属性浮窗已停靠至 right')
+
+    const dockedPanel = page.getByRole('complementary', { name: '已停靠属性面板' })
+    await expect(dockedPanel).toBeVisible()
+    await expect(dockedPanel.getByRole('textbox', { name: '属性面板备注' })).toHaveValue('停靠前后保留的草稿')
+
+    // Restore back to floating window -> draft still preserved
+    await dockedPanel.getByRole('button', { name: '恢复浮窗' }).click()
+    await expect(winLayers).toBeVisible()
+    await expect(winLayers.getByRole('textbox', { name: '属性面板备注' })).toHaveValue('停靠前后保留的草稿')
 
     const modelCombo = page.getByRole('combobox', { name: '默认模型' })
     await modelCombo.click()

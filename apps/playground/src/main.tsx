@@ -926,6 +926,7 @@ function CatalogExplorerP5Lab() {
   const [showAll, setShowAll] = useState(false)
   const [selectedName, setSelectedName] = useState<string>('Button')
   const [slowMotion, setSlowMotion] = useState(false)
+  const [replayKey, setReplayKey] = useState(0)
 
   const matches = catalogData.components.filter(c => {
     if (statusFilter !== 'all' && c.status !== statusFilter) return false
@@ -1062,21 +1063,24 @@ function CatalogExplorerP5Lab() {
           gap: '10px',
           ...(slowMotion
             ? ({
-                '--wii-duration-normal': '720ms',
-                '--wii-duration-smooth': '960ms',
-                '--wii-duration-spatial': '1120ms',
+                '--wii-motion-scale': '4',
               } as Record<string, string>)
             : undefined),
         }}
       >
         <div className="flex items-center justify-between flex-wrap gap-2">
           <strong>交互动效实验室（MorphCard / TextEffect）</strong>
-          <Button size="xs" variant={slowMotion ? 'primary' : 'outline'} onClick={() => setSlowMotion(v => !v)}>
-            {slowMotion ? '慢放中 (0.25x)' : '切换慢放 (0.25x)'}
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button size="xs" variant="outline" onClick={() => setReplayKey(k => k + 1)}>
+              重播动画
+            </Button>
+            <Button size="xs" variant={slowMotion ? 'primary' : 'outline'} onClick={() => setSlowMotion(v => !v)}>
+              {slowMotion ? '慢放中 (0.25x)' : '切换慢放 (0.25x)'}
+            </Button>
+          </div>
         </div>
         <div className="flex items-center gap-4 flex-wrap">
-          <TextEffect variant="reveal" data-testid="r16-text-reveal">渐显文本效果</TextEffect>
+          <TextEffect key={replayKey} variant="reveal" data-testid="r16-text-reveal">渐显文本效果</TextEffect>
           <TextEffect variant="shimmer" data-testid="r16-text-shimmer">流光扫描状态</TextEffect>
         </div>
         <MorphCard

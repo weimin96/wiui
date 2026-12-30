@@ -1,6 +1,8 @@
 import { useEffect, useId, useRef, useState, type ComponentPropsWithRef, type KeyboardEvent } from 'react'
+import { computeFloatingPosition, type FloatingPositionResult } from '@wii/interaction'
 import { cn } from './cn.js'
-import { isTopOverlay, popOverlay, pushOverlay } from './overlay-stack.js'
+import { getOverlayIndex, isTopOverlay, popOverlay, pushOverlay } from './overlay-stack.js'
+import { UIPortal } from './provider.js'
 import type { TreeNode } from './tree.js'
 
 /* ---------- DatePicker ---------- */
@@ -220,6 +222,18 @@ export function TreeSelect({
   const overlayId = useId()
   const rootRef = useRef<HTMLDivElement | null>(null)
   const triggerRef = useRef<HTMLButtonElement | null>(null)
+  const panelRef = useRef<HTMLDivElement | null>(null)
+  const listRef = useRef<HTMLUListElement | null>(null)
+  const composingRef = useRef(false)
+  const [layerIndex, setLayerIndex] = useState(0)
+  const [anchorWidth, setAnchorWidth] = useState(220)
+  const [pos, setPos] = useState<FloatingPositionResult>({
+    top: 8,
+    left: 8,
+    side: 'bottom',
+    maxHeight: 260,
+    transformOrigin: 'top left',
+  })
 
   const flat = flattenNodes(nodes)
   const selected = flat.find(n => n.id === value)
@@ -227,6 +241,7 @@ export function TreeSelect({
     ? flat.filter(n => n.label.toLowerCase().includes(query.trim().toLowerCase()))
     : flat
   const safeActive = visible.length === 0 ? -1 : Math.min(activeIndex, visible.length - 1)
+  const activeItem = safeActive >= 0 ? visible[safeActive] : undefined
 
   const close = (restoreTriggerFocus = false) => {
     setOpen(false)
@@ -244,7 +259,28 @@ export function TreeSelect({
     if (!open) return
     pushOverlay(overlayId)
 
+    const update = () => {
+      setLayerIndex(getOverlayIndex(overlayId))
+      const anchor = triggerRef.current?.getBoundingClientRect()
+      const panel = panelRef.current?.getBoundingClientRect()
+      if (!anchor) return
+      setAnchorWidth(Math.max(200, Math.round(anchor.width)))
+      setPos(
+        computeFloatingPosition(
+          anchor,
+          { width: Math.max(anchor.width, panel?.width || 220), height: panel?.height || 240 },
+          { width: window.innerWidth, height: window.innerHeight },
+          { preferredSide: 'bottom', align: 'start', sideOffset: 4, padding: 8 },
+        ),
+      )
+    }
+
+    const raf = requestAnimationFrame(update)
+    window.addEventListener('scroll', update, true)
+    window.addEventListener('resize', update)
+
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.isComposing || event.keyCode === 229 || composingRef.current) return
       if (event.key === 'Escape' && isTopOverlay(overlayId)) {
         event.preventDefault()
         event.stopPropagation()
@@ -256,7 +292,7 @@ export function TreeSelect({
     const onPointerDown = (event: globalThis.PointerEvent) => {
       if (!isTopOverlay(overlayId)) return
       const target = event.target as Node | null
-      if (target && rootRef.current?.contains(target)) return
+      if (target && (rootRef.current?.contains(target) || panelRef.current?.contains(target))) return
       setOpen(false)
       setQuery('')
     }
@@ -264,13 +300,36 @@ export function TreeSelect({
     document.addEventListener('keydown', onKeyDown, true)
     document.addEventListener('pointerdown', onPointerDown, true)
     return () => {
+      cancelAnimationFrame(raf)
+      window.removeEventListener('scroll', update, true)
+      window.removeEventListener('resize', update)
       document.removeEventListener('keydown', onKeyDown, true)
       document.removeEventListener('pointerdown', onPointerDown, true)
       popOverlay(overlayId)
     }
   }, [open, overlayId])
 
+  // Ensure keyboard-highlighted option stays scrolled into view
+  useEffect(() => {
+    if (!open || !activeItem || !listRef.current) return
+    const optEl = document.getElementById(`${listboxId}-${activeItem.id}`)
+    if (!optEl) return
+    const list = listRef.current
+    const optTop = optEl.offsetTop
+    const optBottom = optTop + optEl.offsetHeight
+    if (optTop < list.scrollTop) {
+      list.scrollTop = optTop
+    } else if (optBottom > list.scrollTop + list.clientHeight) {
+      list.scrollTop = optBottom - list.clientHeight
+    }
+    optEl.scrollIntoView?.({ block: 'nearest' })
+  }, [open, activeItem, listboxId])
+
   const handleNavKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    // Protect IME composition (e.g. Chinese/Japanese/Korean input confirmation Enter)
+    if (composingRef.current || event.nativeEvent.isComposing || event.keyCode === 229) {
+      return
+    }
     if (event.key === 'ArrowDown') {
       event.preventDefault()
       if (!open) {
@@ -288,10 +347,9 @@ export function TreeSelect({
     } else if (event.key === 'End' && open && visible.length > 0) {
       event.preventDefault()
       setActiveIndex(visible.length - 1)
-    } else if (event.key === 'Enter' && open && safeActive >= 0) {
+    } else if (event.key === 'Enter' && open && activeItem) {
       event.preventDefault()
-      const item = visible[safeActive]
-      if (item) select(item.id)
+      select(activeItem.id)
     } else if (event.key === 'Tab' && open) {
       close(false)
     }
@@ -306,7 +364,7 @@ export function TreeSelect({
         aria-label={ariaLabel}
         aria-expanded={open}
         aria-controls={listboxId}
-        aria-activedescendant={open && safeActive >= 0 ? `${listboxId}-${visible[safeActive]!.id}` : undefined}
+        aria-activedescendant={open && activeItem ? `${listboxId}-${activeItem.id}` : undefined}
         className="wii-select-trigger"
         onClick={() => {
           setOpen(v => !v)
@@ -318,38 +376,59 @@ export function TreeSelect({
         <span aria-hidden="true">▾</span>
       </button>
       {open && (
-        <div className="wii-tree-select-panel">
-          <input
-            type="search"
-            aria-label={`筛选 ${ariaLabel}`}
-            placeholder="筛选节点..."
-            value={query}
-            className="wii-input"
-            onChange={e => {
-              setQuery(e.target.value)
-              setActiveIndex(0)
+        <UIPortal>
+          <div
+            ref={panelRef}
+            className="wii-tree-select-panel"
+            data-side={pos.side}
+            style={{
+              position: 'fixed',
+              top: `${pos.top}px`,
+              left: `${pos.left}px`,
+              minWidth: `${anchorWidth}px`,
+              maxHeight: `${pos.maxHeight}px`,
+              transformOrigin: pos.transformOrigin,
+              zIndex: 118 + layerIndex * 10,
             }}
-            onKeyDown={handleNavKeyDown}
-          />
-          <ul id={listboxId} role="listbox" className="wii-tree-select-list">
-            {visible.map((item, idx) => (
-              <li
-                key={item.id}
-                id={`${listboxId}-${item.id}`}
-                role="option"
-                aria-selected={item.id === value}
-                data-active={idx === safeActive ? '' : undefined}
-                className="wii-tree-select-option"
-                style={{ paddingLeft: `${10 + item.depth * 14}px` }}
-                onMouseEnter={() => setActiveIndex(idx)}
-                onClick={() => select(item.id)}
-              >
-                {item.label}
-              </li>
-            ))}
-            {visible.length === 0 && <li className="wii-combobox-empty">无匹配节点</li>}
-          </ul>
-        </div>
+          >
+            <input
+              type="search"
+              aria-label={`筛选 ${ariaLabel}`}
+              placeholder="筛选节点..."
+              value={query}
+              className="wii-input"
+              onCompositionStart={() => {
+                composingRef.current = true
+              }}
+              onCompositionEnd={() => {
+                composingRef.current = false
+              }}
+              onChange={e => {
+                setQuery(e.target.value)
+                setActiveIndex(0)
+              }}
+              onKeyDown={handleNavKeyDown}
+            />
+            <ul ref={listRef} id={listboxId} role="listbox" className="wii-tree-select-list">
+              {visible.map((item, idx) => (
+                <li
+                  key={item.id}
+                  id={`${listboxId}-${item.id}`}
+                  role="option"
+                  aria-selected={item.id === value}
+                  data-active={idx === safeActive ? '' : undefined}
+                  className="wii-tree-select-option"
+                  style={{ paddingLeft: `${10 + item.depth * 14}px` }}
+                  onMouseEnter={() => setActiveIndex(idx)}
+                  onClick={() => select(item.id)}
+                >
+                  {item.label}
+                </li>
+              ))}
+              {visible.length === 0 && <li className="wii-combobox-empty">无匹配节点</li>}
+            </ul>
+          </div>
+        </UIPortal>
       )}
     </div>
   )

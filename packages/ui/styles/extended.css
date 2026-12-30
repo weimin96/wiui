@@ -276,8 +276,13 @@
 }
 
 .wii-tree-select-option:hover,
-.wii-tree-select-option[aria-selected="true"] {
+.wii-tree-select-option[data-active] {
   background: color-mix(in srgb, var(--wii-primary, #1d4ed8) 12%, transparent);
+}
+
+.wii-tree-select-option[aria-selected="true"] {
+  font-weight: 600;
+  color: var(--wii-primary, #1d4ed8);
 }
 
 /* ---------- R9 Data & Developer Tools ---------- */
@@ -845,7 +850,7 @@
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: wii-text-shimmer 2.2s linear infinite;
+  animation: wii-text-shimmer calc(2200ms * var(--wii-motion-scale, 1)) linear infinite;
 }
 
 [data-wii-motion="reduced"] .wii-morph-card,
@@ -862,4 +867,22 @@
   animation: none;
   color: var(--wii-text, #18181b);
   background-image: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wii-morph-card,
+  .wii-morph-card-collapse {
+    transition-duration: 0ms;
+  }
+
+  .wii-spotlight {
+    background-image: none;
+  }
+
+  .wii-text-effect[data-variant="reveal"],
+  .wii-text-effect[data-variant="shimmer"] {
+    animation: none;
+    color: var(--wii-text, #18181b);
+    background-image: none;
+  }
 }

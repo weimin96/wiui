@@ -90,6 +90,7 @@ function ToastCard({
   const dragStartRef = useRef<{ pointerId: number; startX: number; startedAt: number } | null>(null)
 
   const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    if ((event.button !== undefined && event.button !== 0) || (event.pointerType === 'touch' && event.isPrimary === false)) return
     const target = event.target as HTMLElement | null
     if (target?.closest('button, a, input')) return
     dragStartRef.current = { pointerId: event.pointerId, startX: event.clientX, startedAt: Date.now() }
@@ -240,11 +241,23 @@ function ToastProvider({
     }
   }, [])
 
-  const isPaused = useCallback((id: string) => {
-    if (hiddenRef.current) return true
-    const reasons = pauseReasonsRef.current.get(id)
-    return Boolean(reasons && reasons.size > 0)
-  }, [])
+  const isVisibleItem = useCallback(
+    (id: string) => {
+      const visibleSlice = itemsRef.current.slice(-maxVisible)
+      return visibleSlice.some(t => t.id === id)
+    },
+    [maxVisible],
+  )
+
+  const isPaused = useCallback(
+    (id: string) => {
+      if (hiddenRef.current) return true
+      if (!isVisibleItem(id)) return true
+      const reasons = pauseReasonsRef.current.get(id)
+      return Boolean(reasons && reasons.size > 0)
+    },
+    [isVisibleItem],
+  )
 
   const dismiss = useCallback(
     (idOrTaskId: string) => {
@@ -341,6 +354,20 @@ function ToastProvider({
     document.addEventListener('visibilitychange', onVisibilityChange)
     return () => document.removeEventListener('visibilitychange', onVisibilityChange)
   }, [pauseItem, resumeItem])
+
+  // Sync visibility-based timers: pause off-screen queued items, resume items entering visible window
+  useEffect(() => {
+    const visibleSet = new Set(items.slice(-maxVisible).map(t => t.id))
+    for (const item of items) {
+      if (visibleSet.has(item.id)) {
+        if (!timersRef.current.has(item.id)) {
+          resumeItem(item.id)
+        }
+      } else if (timersRef.current.has(item.id)) {
+        pauseItem(item.id)
+      }
+    }
+  }, [items, maxVisible, pauseItem, resumeItem])
 
   useEffect(() => {
     const timers = timersRef.current

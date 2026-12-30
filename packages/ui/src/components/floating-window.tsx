@@ -306,6 +306,8 @@ export function FloatingWindow({
     event: PointerEvent<HTMLDivElement>,
     edge?: ResizeEdge,
   ) => {
+    // Only activate drag/resize for primary button/pointer so right-click/middle-click never hijack host gestures
+    if ((event.button !== undefined && event.button !== 0) || (event.pointerType === 'touch' && event.isPrimary === false)) return
     event.preventDefault()
     try {
       event.currentTarget.setPointerCapture?.(event.pointerId)

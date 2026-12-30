@@ -119,6 +119,7 @@ function DemoContent({
   const [model, setModel] = useState('gemini-3-pro')
   const [temperature, setTemperature] = useState(65)
   const [dockedSide, setDockedSide] = useState<FloatingDockSide | null>(null)
+  const [layerNote, setLayerNote] = useState('保留草稿：边缘吸附 8px')
   const [narrowToolbar, setNarrowToolbar] = useState(false)
 
   // AI view state
@@ -534,34 +535,85 @@ function DemoContent({
                 </SplitPanel.Pane>
                 <SplitPanel.Handle before="layers" after="stage" aria-label="调整工作台分栏" />
                 <SplitPanel.Pane id="stage" label="主画布" defaultSize={66} minSize={40}>
-                  <div ref={stageRef} className="demo-canvas-stage">
-                    <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--wii-muted)' }}>
-                      拖动浮窗靠近左/右/下边缘触发停靠预览，按 Esc 取消移动或缩放，点击任意浮窗自动置顶。
-                    </p>
-                    {!dockedSide && (
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexDirection:
+                        dockedSide === 'bottom'
+                          ? 'column'
+                          : dockedSide === 'left'
+                            ? 'row-reverse'
+                            : 'row',
+                      gap: '10px',
+                      minHeight: '320px',
+                    }}
+                  >
+                    <div ref={stageRef} className="demo-canvas-stage" style={{ flex: 1, minWidth: 0 }}>
+                      <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--wii-muted)' }}>
+                        拖动浮窗靠近左/右/下边缘触发停靠预览，按 Esc 取消移动或缩放，点击任意浮窗自动置顶。
+                      </p>
+                      {!dockedSide && (
+                        <FloatingWindow
+                          id="demo-win-layers"
+                          title="属性浮窗"
+                          boundsRef={stageRef}
+                          defaultRect={{ x: 20, y: 56, width: 230, height: 170 }}
+                          onDock={side => {
+                            setDockedSide(side)
+                            setLastEvent(`属性浮窗已停靠至 ${side}`)
+                          }}
+                        >
+                          <Stack gap="xs">
+                            <p style={{ margin: 0, fontSize: '0.8125rem' }}>
+                              支持八方向缩放、磁吸辅助线与停靠状态保留。
+                            </p>
+                            <Input
+                              aria-label="属性面板备注"
+                              size="sm"
+                              value={layerNote}
+                              onChange={e => setLayerNote(e.target.value)}
+                            />
+                          </Stack>
+                        </FloatingWindow>
+                      )}
                       <FloatingWindow
-                        id="demo-win-layers"
-                        title="属性浮窗"
+                        id="demo-win-log"
+                        title="实时监控"
                         boundsRef={stageRef}
-                        defaultRect={{ x: 20, y: 56, width: 230, height: 150 }}
-                        onDock={side => {
-                          setDockedSide(side)
-                          setLastEvent(`属性浮窗已停靠至 ${side}`)
+                        defaultRect={{ x: 160, y: 88, width: 230, height: 150 }}
+                      >
+                        <p style={{ margin: 0, fontSize: '0.8125rem' }}>当前模型：{model}</p>
+                      </FloatingWindow>
+                    </div>
+                    {dockedSide && (
+                      <aside
+                        aria-label="已停靠属性面板"
+                        data-docked-side={dockedSide}
+                        style={{
+                          flex: dockedSide === 'bottom' ? '0 0 auto' : '0 0 220px',
+                          border: '1px solid var(--wii-border)',
+                          borderRadius: '10px',
+                          background: 'var(--wii-surface)',
+                          padding: '10px',
+                          display: 'grid',
+                          gap: '8px',
+                          alignContent: 'start',
                         }}
                       >
-                        <p style={{ margin: 0, fontSize: '0.8125rem' }}>
-                          支持八方向缩放与磁吸辅助线。
-                        </p>
-                      </FloatingWindow>
+                        <div className="demo-row-between">
+                          <strong style={{ fontSize: '0.875rem' }}>属性面板（已停靠：{dockedSide}）</strong>
+                          <Button size="xs" variant="outline" onClick={() => setDockedSide(null)}>
+                            恢复浮窗
+                          </Button>
+                        </div>
+                        <Input
+                          aria-label="属性面板备注"
+                          size="sm"
+                          value={layerNote}
+                          onChange={e => setLayerNote(e.target.value)}
+                        />
+                      </aside>
                     )}
-                    <FloatingWindow
-                      id="demo-win-log"
-                      title="实时监控"
-                      boundsRef={stageRef}
-                      defaultRect={{ x: 160, y: 88, width: 230, height: 150 }}
-                    >
-                      <p style={{ margin: 0, fontSize: '0.8125rem' }}>当前模型：{model}</p>
-                    </FloatingWindow>
                   </div>
                 </SplitPanel.Pane>
               </SplitPanel.Group>

@@ -7,8 +7,10 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react'
+import { computeFloatingPosition, type FloatingPositionResult } from '@wii/interaction'
 import { cn } from './cn.js'
-import { isTopOverlay, popOverlay, pushOverlay } from './overlay-stack.js'
+import { getOverlayIndex, isTopOverlay, popOverlay, pushOverlay } from './overlay-stack.js'
+import { UIPortal } from './provider.js'
 
 /* ---------- Statistic ---------- */
 export type StatisticProps = ComponentPropsWithRef<'div'> & {
@@ -259,8 +261,17 @@ export function HoverCard({
   const [open, setOpen] = useState(false)
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const wrapRef = useRef<HTMLSpanElement | null>(null)
+  const cardRef = useRef<HTMLDivElement | null>(null)
   const cardId = useId()
   const overlayId = useId()
+  const [layerIndex, setLayerIndex] = useState(0)
+  const [pos, setPos] = useState<FloatingPositionResult>({
+    top: 8,
+    left: 8,
+    side: 'bottom',
+    maxHeight: 320,
+    transformOrigin: 'top left',
+  })
 
   const schedule = (next: boolean, delay: number) => {
     if (timerRef.current) {
@@ -280,6 +291,26 @@ export function HoverCard({
   useEffect(() => {
     if (!open) return
     pushOverlay(overlayId)
+
+    const update = () => {
+      setLayerIndex(getOverlayIndex(overlayId))
+      const anchor = wrapRef.current?.getBoundingClientRect()
+      const card = cardRef.current?.getBoundingClientRect()
+      if (!anchor) return
+      setPos(
+        computeFloatingPosition(
+          anchor,
+          { width: card?.width || 240, height: card?.height || 100 },
+          { width: window.innerWidth, height: window.innerHeight },
+          { preferredSide: 'bottom', align: 'start', sideOffset: 6, padding: 8 },
+        ),
+      )
+    }
+
+    const raf = requestAnimationFrame(update)
+    window.addEventListener('scroll', update, true)
+    window.addEventListener('resize', update)
+
     const onKeyDown = (e: globalThis.KeyboardEvent) => {
       if (e.key === 'Escape' && isTopOverlay(overlayId)) {
         e.preventDefault()
@@ -294,12 +325,15 @@ export function HoverCard({
     const onPointerDown = (e: globalThis.PointerEvent) => {
       if (!isTopOverlay(overlayId)) return
       const target = e.target as Node | null
-      if (target && wrapRef.current?.contains(target)) return
+      if (target && (wrapRef.current?.contains(target) || cardRef.current?.contains(target))) return
       setOpen(false)
     }
     document.addEventListener('keydown', onKeyDown, true)
     document.addEventListener('pointerdown', onPointerDown, true)
     return () => {
+      cancelAnimationFrame(raf)
+      window.removeEventListener('scroll', update, true)
+      window.removeEventListener('resize', update)
       document.removeEventListener('keydown', onKeyDown, true)
       document.removeEventListener('pointerdown', onPointerDown, true)
       popOverlay(overlayId)
@@ -315,16 +349,36 @@ export function HoverCard({
       onPointerLeave={() => schedule(false, closeDelay)}
       onFocusCapture={() => schedule(true, 0)}
       onBlurCapture={e => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+        const next = e.relatedTarget as Node | null
+        if (!e.currentTarget.contains(next) && !cardRef.current?.contains(next)) {
           schedule(false, 0)
         }
       }}
     >
       <span aria-describedby={open ? cardId : undefined}>{trigger}</span>
       {open && (
-        <div id={cardId} role="dialog" className="wii-hover-card-content">
-          {content}
-        </div>
+        <UIPortal>
+          <div
+            ref={cardRef}
+            id={cardId}
+            role="dialog"
+            data-side={pos.side}
+            className="wii-hover-card-content"
+            style={{
+              position: 'fixed',
+              top: `${pos.top}px`,
+              left: `${pos.left}px`,
+              maxHeight: `${pos.maxHeight}px`,
+              overflowY: 'auto',
+              transformOrigin: pos.transformOrigin,
+              zIndex: 118 + layerIndex * 10,
+            }}
+            onPointerEnter={() => schedule(true, 0)}
+            onPointerLeave={() => schedule(false, closeDelay)}
+          >
+            {content}
+          </div>
+        </UIPortal>
       )}
     </span>
   )

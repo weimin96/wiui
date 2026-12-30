@@ -128,63 +128,6 @@ export type AIEvent =
       seq: number
     }
 
-const BUCKET_COUNT = 256
-
-function hashKey(key: string): number {
-  let h = 2166136261
-  for (let i = 0; i < key.length; i += 1) {
-    h ^= key.charCodeAt(i)
-    h = Math.imul(h, 16777619)
-  }
-  return (h >>> 0) & (BUCKET_COUNT - 1)
-}
-
-/**
- * Persistent immutable Set-like structure backed by 256 copy-on-write buckets.
- * Preserves pure reducer semantics (React StrictMode / replay safe) while keeping
- * deduplication O(1) amortized for thousands of streaming events.
- */
-class PersistentStringSet extends Set<string> {
-  private readonly buckets: readonly (readonly string[] | undefined)[]
-  private readonly count: number
-
-  constructor(
-    buckets: readonly (readonly string[] | undefined)[] = new Array<readonly string[] | undefined>(
-      BUCKET_COUNT,
-    ),
-    count = 0,
-  ) {
-    super()
-    this.buckets = buckets
-    this.count = count
-  }
-
-  override get size(): number {
-    return this.count
-  }
-
-  override has(value: string): boolean {
-    const bucket = this.buckets[hashKey(value)]
-    return bucket ? bucket.includes(value) : false
-  }
-
-  with(value: string): PersistentStringSet {
-    const idx = hashKey(value)
-    const bucket = this.buckets[idx]
-    if (bucket && bucket.includes(value)) return this
-    const nextBuckets = this.buckets.slice()
-    nextBuckets[idx] = bucket ? [...bucket, value] : [value]
-    return new PersistentStringSet(nextBuckets, this.count + 1)
-  }
-
-  override *[Symbol.iterator](): SetIterator<string> {
-    for (const bucket of this.buckets) {
-      if (!bucket) continue
-      for (const item of bucket) yield item
-    }
-  }
-}
-
 export function createAIStore(initialSessionId: string): AIStoreState {
   return {
     activeSessionId: initialSessionId,
@@ -195,7 +138,7 @@ export function createAIStore(initialSessionId: string): AIStoreState {
         messages: [],
       },
     },
-    seenEvents: new PersistentStringSet(),
+    seenEvents: new Set<string>(),
   }
 }
 
@@ -233,10 +176,8 @@ function upsertMessage(messages: AIMessage[], next: AIMessage): AIMessage[] {
 }
 
 function addSeenEvent(seen: Set<string>, key: string): Set<string> {
-  if (seen instanceof PersistentStringSet) {
-    return seen.with(key)
-  }
-  const next = new Set(seen)
+  // Always return a real native Set<string> so values(), Array.from(), and structuredClone() work identically.
+  const next = new Set<string>(seen)
   next.add(key)
   return next
 }

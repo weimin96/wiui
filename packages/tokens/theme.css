@@ -11,7 +11,7 @@
   --wii-success: light-dark(#166534, #86efac);
   --wii-warning: light-dark(#854d0e, #fde68a);
   --wii-radius: 6px;
-  --wii-duration: 180ms;
+  --wii-motion-scale: 1;
   --wii-motion-instant: 0ms;
   --wii-motion-press: 100ms;
   --wii-motion-micro: 120ms;
@@ -19,6 +19,11 @@
   --wii-motion-normal: 180ms;
   --wii-motion-smooth: 240ms;
   --wii-motion-spatial: 320ms;
+  --wii-duration: calc(var(--wii-motion-normal) * var(--wii-motion-scale));
+  --wii-duration-fast: calc(var(--wii-motion-fast) * var(--wii-motion-scale));
+  --wii-duration-normal: calc(var(--wii-motion-normal) * var(--wii-motion-scale));
+  --wii-duration-smooth: calc(var(--wii-motion-smooth) * var(--wii-motion-scale));
+  --wii-duration-spatial: calc(var(--wii-motion-spatial) * var(--wii-motion-scale));
   --wii-ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
   --wii-ease-exit: cubic-bezier(0.4, 0, 1, 1);
 }
@@ -48,7 +53,12 @@
   --wii-gap: 1.5rem;
 }
 [data-wii-motion="reduced"] {
+  --wii-motion-scale: 0;
   --wii-duration: 0ms;
+  --wii-duration-fast: 0ms;
+  --wii-duration-normal: 0ms;
+  --wii-duration-smooth: 0ms;
+  --wii-duration-spatial: 0ms;
   --wii-motion-press: 0ms;
   --wii-motion-micro: 0ms;
   --wii-motion-fast: 0ms;
@@ -58,7 +68,12 @@
 }
 @media (prefers-reduced-motion: reduce) {
   [data-wii] {
+    --wii-motion-scale: 0;
     --wii-duration: 0ms;
+    --wii-duration-fast: 0ms;
+    --wii-duration-normal: 0ms;
+    --wii-duration-smooth: 0ms;
+    --wii-duration-spatial: 0ms;
     --wii-motion-press: 0ms;
     --wii-motion-micro: 0ms;
     --wii-motion-fast: 0ms;

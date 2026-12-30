@@ -84,5 +84,19 @@ test.describe('R6 quality gates: overlay leak, global theme/density, and accessi
     const shimmerAnim = await page.getByTestId('r16-text-shimmer').evaluate(el => getComputedStyle(el).animationName)
     expect(revealAnim).not.toBe('none')
     expect(shimmerAnim).not.toBe('none')
+
+    // R17.6: 0.25x slow-motion scales shimmer duration via --wii-motion-scale: 4 (2.2s -> 8.8s)
+    await page.getByRole('button', { name: '切换慢放 (0.25x)' }).click()
+    const slowShimmerDur = await page
+      .getByTestId('r16-text-shimmer')
+      .evaluate(el => getComputedStyle(el).animationDuration)
+    expect(slowShimmerDur).toBe('8.8s')
+
+    // R17.6: System prefers-reduced-motion: reduce disables TextEffect animations and MorphCard transitions
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    const reducedShimmerAnim = await page
+      .getByTestId('r16-text-shimmer')
+      .evaluate(el => getComputedStyle(el).animationName)
+    expect(reducedShimmerAnim).toBe('none')
   })
 })

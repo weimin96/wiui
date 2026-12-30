@@ -149,6 +149,22 @@ export function Combobox({
   const safeActiveIndex = filtered.length === 0 ? -1 : Math.min(activeIndex, filtered.length - 1)
   const activeOpt = safeActiveIndex >= 0 ? filtered[safeActiveIndex] : undefined
 
+  // Ensure keyboard-highlighted aria-activedescendant option stays scrolled into view
+  useEffect(() => {
+    if (!open || !activeOpt || !listRef.current) return
+    const optEl = document.getElementById(`${listId}-${activeOpt.value}`)
+    if (!optEl) return
+    const list = listRef.current
+    const optTop = optEl.offsetTop
+    const optBottom = optTop + optEl.offsetHeight
+    if (optTop < list.scrollTop) {
+      list.scrollTop = optTop
+    } else if (optBottom > list.scrollTop + list.clientHeight) {
+      list.scrollTop = optBottom - list.clientHeight
+    }
+    optEl.scrollIntoView?.({ block: 'nearest' })
+  }, [open, activeOpt, listId])
+
   const handleKeyDown = (event: ReactKeyboardEvent<HTMLInputElement>) => {
     const isComposing =
       composingRef.current || event.nativeEvent.isComposing || event.keyCode === 229

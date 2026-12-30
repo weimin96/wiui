@@ -137,6 +137,7 @@
 
 .wii-workspace {
   display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   gap: 10px;
   min-width: 0;
 }
