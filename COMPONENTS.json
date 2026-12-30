@@ -87,7 +87,7 @@
       "name": "SplitPanel",
       "phase": "P2",
       "family": "workspace",
-      "status": "experimental",
+      "status": "preview",
       "use": "可调整工作区，窄屏切换辅助区域",
       "spec": "docs/pilots.md"
     },

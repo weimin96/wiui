@@ -245,8 +245,13 @@ function SplitPanelHandle({
     const drag = dragRef.current
     if (!drag || drag.pointerId !== event.pointerId) return
     const currentPos = orientation === 'horizontal' ? event.clientX : event.clientY
-    const delta = currentPos - drag.lastPos
-    if (delta === 0) return
+    const rawDelta = currentPos - drag.lastPos
+    if (rawDelta === 0) return
+    const isRtl =
+      orientation === 'horizontal' &&
+      typeof window !== 'undefined' &&
+      getComputedStyle(event.currentTarget).direction === 'rtl'
+    const delta = isRtl ? -rawDelta : rawDelta
     drag.lastPos = currentPos
     drag.moved = true
     resizePair(before, after, delta, false)
@@ -270,8 +275,12 @@ function SplitPanelHandle({
   }
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    const decKey = orientation === 'horizontal' ? 'ArrowLeft' : 'ArrowUp'
-    const incKey = orientation === 'horizontal' ? 'ArrowRight' : 'ArrowDown'
+    const isRtl =
+      orientation === 'horizontal' &&
+      typeof window !== 'undefined' &&
+      getComputedStyle(event.currentTarget).direction === 'rtl'
+    const decKey = orientation === 'horizontal' ? (isRtl ? 'ArrowRight' : 'ArrowLeft') : 'ArrowUp'
+    const incKey = orientation === 'horizontal' ? (isRtl ? 'ArrowLeft' : 'ArrowRight') : 'ArrowDown'
     const stepPx = event.shiftKey ? 48 : 24
 
     if (event.key === decKey) {
@@ -554,9 +563,39 @@ function SplitPanelResetButton({
   )
 }
 
+function SplitPanelCollapseButton({
+  paneId,
+  collapseLabel = '折叠侧栏',
+  expandLabel = '展开侧栏',
+  className,
+  ...props
+}: ComponentPropsWithRef<'button'> & {
+  paneId: string
+  collapseLabel?: string
+  expandLabel?: string
+}) {
+  const { collapsed, toggleCollapse } = useSplitContext('SplitPanel.CollapseButton')
+  const isCollapsed = Boolean(collapsed[paneId])
+  return (
+    <button
+      {...props}
+      type="button"
+      aria-expanded={!isCollapsed}
+      aria-controls={`wii-pane-${paneId}`}
+      className={cn('wii-button', className)}
+      data-variant="outline"
+      data-size="sm"
+      onClick={() => toggleCollapse(paneId)}
+    >
+      {isCollapsed ? expandLabel : collapseLabel}
+    </button>
+  )
+}
+
 export const SplitPanel = {
   Group: SplitPanelGroup,
   Pane: SplitPanelPane,
   Handle: SplitPanelHandle,
   ResetButton: SplitPanelResetButton,
+  CollapseButton: SplitPanelCollapseButton,
 }

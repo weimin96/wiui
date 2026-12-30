@@ -99,4 +99,41 @@ describe('SplitPanel (experimental)', () => {
     expect(Number(handle.getAttribute('aria-valuenow'))).toBe(committedValue)
     expect(onCommit).toHaveBeenCalledTimes(1)
   })
+
+  it('collapses and expands pane remembering previous size and recovers from invalid storage', () => {
+    const key = 'wii-test-split-collapse'
+    window.localStorage.setItem(key, JSON.stringify({ schemaVersion: 99, layout: { left: 'bad' } }))
+
+    render(
+      <UIProvider>
+        <SplitPanel.Group storageKey={key}>
+          <SplitPanel.Pane id="left" label="列表" defaultSize={30} minSize={120} collapsible>
+            左侧
+          </SplitPanel.Pane>
+          <SplitPanel.Handle before="left" after="right" />
+          <SplitPanel.Pane id="right" label="详情" defaultSize={70} minSize={160}>
+            <SplitPanel.CollapseButton paneId="left" />
+            右侧
+          </SplitPanel.Pane>
+        </SplitPanel.Group>
+      </UIProvider>,
+    )
+
+    const handle = screen.getByRole('separator', { name: '调整分栏尺寸' })
+    expect(Number(handle.getAttribute('aria-valuenow'))).toBe(30)
+
+    handle.focus()
+    fireEvent.keyDown(handle, { key: 'ArrowRight' })
+    const adjusted = Number(handle.getAttribute('aria-valuenow'))
+    expect(adjusted).toBeGreaterThan(30)
+
+    const toggleBtn = screen.getByRole('button', { name: '折叠侧栏' })
+    fireEvent.click(toggleBtn)
+    expect(document.getElementById('wii-pane-left')).toHaveAttribute('hidden')
+
+    fireEvent.click(screen.getByRole('button', { name: '展开侧栏' }))
+    expect(document.getElementById('wii-pane-left')).not.toHaveAttribute('hidden')
+    expect(Number(handle.getAttribute('aria-valuenow'))).toBe(adjusted)
+    window.localStorage.removeItem(key)
+  })
 })
