@@ -13,9 +13,9 @@ pnpm dev
 
 打开终端显示的本地地址。左右两个预览区独立切换浅色、深色、系统和密度。输入筛选词可测试空结果与恢复。点击“查看参数”验证跨 DOM 挂载的原生弹窗。刷新回到初始对照状态。
 
-- `pnpm check` 依次执行文档校验、lint、类型检查、生产构建、Vitest 单元测试、Storybook 构建、Playwright 浏览器测试与空白消费端打包验证。
+- `pnpm check` 依次执行文档校验、lint、类型检查、生产构建、目录与公开类型比对、Registry 冲突校验、Vitest 单元测试、Storybook 构建、Playwright 浏览器测试、空白消费端打包验证及离线回退演练。
 - `pnpm check:docs` 独立验证文档与目录索引，也可直接运行 `node scripts/check-docs.mjs`。
-- 专项命令：`pnpm lint`、`pnpm typecheck`、`pnpm test`、`pnpm storybook`、`pnpm build:storybook`、`pnpm test:e2e`、`pnpm check:consumer`。
+- 专项命令：`pnpm lint`、`pnpm typecheck`、`pnpm check:catalog`、`pnpm check:registry`、`pnpm test`、`pnpm storybook`、`pnpm build:storybook`、`pnpm test:e2e`、`pnpm check:consumer`、`pnpm check:release`。
 - packages/tokens 提供主题变量，packages/ui 提供 UIProvider、UIPortal 及 @wii/ui/styles.css。开发服务经 wii-source 条件加载工作区源码，生产构建使用 dist。Portal 传递主题、密度和动效选项，自定义宿主 CSS 变量需另行设置。
 - apps/playground 使用原生控件和合成文件名。当前包均为私有，目录里的业务组件尚未实现。
 

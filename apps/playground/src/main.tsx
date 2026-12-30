@@ -4,6 +4,7 @@ import { Layers, Moon, Sun, Monitor, FileText, SlidersHorizontal, X, RotateCcw, 
 import { AgentTimeline, AlertDialog, ApprovalCard, BulkActions, Button, Card, ChatComposer, ChatMessage, ChatTranscript, Citation, CommandCenter, ContextMenu, DataTable, Dialog, Dock, Drawer, DropdownMenu, FileTree, FloatingWindow, IconButton, Input, OverflowTooltip, Popover, Sidebar, Sortable, SplitPanel, Tabs, Toast, ToolCall, Toolbar, Tooltip, UIProvider, UIPortal, createAIStore, reduceAIEvents, useToast, type AIEvent, type DataTableColumn, type SelectionState } from '@wii/ui'
 import '@wii/ui/styles.css'
 import './style.css'
+import catalogData from '../../../COMPONENTS.json'
 
 const themes = [
   ['light', '浅色', Sun], ['dark', '深色', Moon], ['system', '系统', Monitor],
@@ -909,6 +910,74 @@ function AIInteractionP4Lab() {
   )
 }
 
+function CatalogExplorerP5Lab() {
+  const [query, setQuery] = useState('')
+  const [statusFilter, setStatusFilter] = useState<'all' | 'preview' | 'planned'>('all')
+
+  const matches = catalogData.components.filter(c => {
+    if (statusFilter !== 'all' && c.status !== statusFilter) return false
+    const q = query.trim().toLowerCase()
+    if (!q) return true
+    return `${c.name} ${c.family} ${c.phase}`.toLowerCase().includes(q)
+  })
+
+  return (
+    <section aria-label="P5.3 组件目录只读检索" className="sample" style={{ marginTop: '24px' }}>
+      <div className="flex items-center justify-between flex-wrap gap-2">
+        <h2>组件目录检索（只读）</h2>
+        <div className="flex gap-1" role="group" aria-label="按成熟度筛选">
+          {([
+            ['all', '全部'],
+            ['preview', '已可用'],
+            ['planned', '规划中'],
+          ] as const).map(([key, label]) => (
+            <Button
+              key={key}
+              size="xs"
+              variant={statusFilter === key ? 'primary' : 'outline'}
+              onClick={() => setStatusFilter(key)}
+            >
+              {label}
+            </Button>
+          ))}
+        </div>
+      </div>
+
+      <Input
+        type="search"
+        aria-label="检索组件目录"
+        placeholder="输入组件名、阶段或分类（如 Button、P4、blocks）"
+        value={query}
+        onChange={e => setQuery(e.target.value)}
+      />
+
+      <p data-testid="p5-catalog-count">共匹配 {matches.length} 项</p>
+
+      <div className="grid gap-2 md:grid-cols-2" style={{ maxHeight: '260px', overflowY: 'auto' }}>
+        {matches.slice(0, 16).map(item => (
+          <Card.Root key={item.name}>
+            <Card.Header>
+              <Card.Title>{item.name}</Card.Title>
+              <span className="wii-status-pill" data-status={item.status === 'preview' ? 'completed' : 'pending'}>
+                {item.phase} · {item.status}
+              </span>
+            </Card.Header>
+            <Card.Content>
+              {item.status === 'planned' ? (
+                <span>规划中（暂无公开导出）</span>
+              ) : item.family === 'blocks' ? (
+                <code>registry/blocks/{item.name}.tsx</code>
+              ) : (
+                <code>{`import { ${item.name} } from '@wii/ui'`}</code>
+              )}
+            </Card.Content>
+          </Card.Root>
+        ))}
+      </div>
+    </section>
+  )
+}
+
 function App() {
   const [reduced, setReduced] = useState(false)
   return <UIProvider theme="light" motion={reduced ? 'reduced' : 'system'}>
@@ -934,6 +1003,7 @@ function App() {
         <CommandsSortableLab />
         <DataDenseP3Lab />
         <AIInteractionP4Lab />
+        <CatalogExplorerP5Lab />
       </main>
     </Toast.Provider>
   </UIProvider>

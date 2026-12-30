@@ -33,6 +33,8 @@ jobs:
         run: pnpm lint
       - name: Typecheck & Build
         run: pnpm build
+      - name: Catalog-vs-Types & Registry checks
+        run: pnpm check:catalog && pnpm check:registry
       - name: Unit tests (Vitest)
         run: pnpm test
       - name: Build Storybook
@@ -43,3 +45,5 @@ jobs:
         run: pnpm test:e2e
       - name: Consumer tarball verification
         run: pnpm check:consumer
+      - name: Offline release & rollback drill
+        run: pnpm check:release

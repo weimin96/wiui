@@ -17,10 +17,11 @@
     "check:consumer": "node scripts/verify-consumer.mjs",
     "check:release": "node scripts/verify-release-rollback.mjs",
     "check:registry": "node scripts/registry-preview.mjs",
+    "check:catalog": "node scripts/check-catalog-exports.mjs",
     "changeset": "changeset",
     "version-packages": "changeset version",
     "build": "pnpm typecheck && pnpm --filter @wii/playground build",
-    "check": "pnpm check:docs && pnpm lint && pnpm build && pnpm test && pnpm build:storybook && pnpm test:e2e && pnpm check:consumer"
+    "check": "pnpm check:docs && pnpm lint && pnpm build && pnpm check:catalog && pnpm check:registry && pnpm test && pnpm build:storybook && pnpm test:e2e && pnpm check:consumer && pnpm check:release"
   },
   "devDependencies": {
     "@changesets/cli": "^3.2.0",
