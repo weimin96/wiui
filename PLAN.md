@@ -20,12 +20,12 @@
 
 |任务|依赖|交付与验收|
 |---|---|---|
-|P1.1|P0|Button、IconButton、Input。连续保存只提交一次，IME 回车不误提交|
-|P1.2|P1.1|Tooltip、Card。标题截断可读，菜单与主入口独立，触屏可操作|
-|P1.3|P1.1|Toast。异步任务按 ID 更新，失败后能重试，隐藏标签页暂停计时|
-|P1.4|P1.1、P1.3|Dialog、AlertDialog。保存失败保留草稿，嵌套关闭顺序正确|
-|P1.5|P1.4|Drawer、Popover、DropdownMenu、Tabs。滚动与滑动不冲突，键盘按组件模式导航|
-|P1.6|P1.2、P1.4|SplitPanel 试验。完成窄屏切换、键盘调宽和尺寸恢复，反馈进入 P2|
+|✅ P1.1|P0|Button、IconButton、Input。连续保存只提交一次，IME 回车不误提交|
+|✅ P1.2|P1.1|Tooltip、Card。标题截断可读，菜单与主入口独立，触屏可操作|
+|✅ P1.3|P1.1|Toast。异步任务按 ID 更新，失败后能重试，隐藏标签页暂停计时|
+|✅ P1.4|P1.1、P1.3|Dialog、AlertDialog。保存失败保留草稿，嵌套关闭顺序正确|
+|✅ P1.5|P1.4|Drawer、Popover、DropdownMenu、Tabs。滚动与滑动不冲突，键盘按组件模式导航|
+|✅ P1.6|P1.2、P1.4|SplitPanel 试验。完成窄屏切换、键盘调宽和尺寸恢复，反馈进入 P2|
 
 先做单条完整流程，再补变体。使用 Agent Memory 的记忆编辑或 MCP Suite 的配置卡片作为候选场景。先在独立示例复现，获准接入后比较新旧操作步数、重复请求、焦点丢失及样式覆盖量。失败时保留旧入口。
 

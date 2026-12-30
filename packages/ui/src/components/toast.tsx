@@ -87,7 +87,11 @@ function ToastCard({
     const target = event.target as HTMLElement | null
     if (target?.closest('button, a, input')) return
     dragStartRef.current = { pointerId: event.pointerId, startX: event.clientX }
-    event.currentTarget.setPointerCapture?.(event.pointerId)
+    try {
+      event.currentTarget.setPointerCapture?.(event.pointerId)
+    } catch {
+      // Synthetic or inactive pointerId
+    }
   }
 
   const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {

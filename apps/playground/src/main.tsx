@@ -1,7 +1,7 @@
 import { StrictMode, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Layers, Moon, Sun, Monitor, FileText, SlidersHorizontal, X, RotateCcw, MoreVertical } from 'lucide-react'
-import { AlertDialog, Button, Card, Dialog, Drawer, DropdownMenu, IconButton, Input, OverflowTooltip, Popover, Tabs, Toast, Tooltip, UIProvider, UIPortal, useToast } from '@wii/ui'
+import { AlertDialog, Button, Card, Dialog, Drawer, DropdownMenu, IconButton, Input, OverflowTooltip, Popover, SplitPanel, Tabs, Toast, Tooltip, UIProvider, UIPortal, useToast } from '@wii/ui'
 import '@wii/ui/styles.css'
 import './style.css'
 
@@ -410,6 +410,124 @@ function OverlaysTabsLab() {
   )
 }
 
+function SplitPanelWorkspaceLab() {
+  const [items, setItems] = useState([
+    { id: 'mem-1', name: 'agent-memory/prod/user-preferences-long-title-2026.json', version: 1 },
+    { id: 'mem-2', name: 'mcp-suite/servers/knowledge-base-readonly-config.json', version: 2 },
+  ])
+  const [activeId, setActiveId] = useState('mem-1')
+  const [renameOpen, setRenameOpen] = useState(false)
+  const [draft, setDraft] = useState('')
+  const [error, setError] = useState('')
+  const toast = useToast()
+
+  const activeItem = items.find(i => i.id === activeId) ?? items[0]!
+
+  const openRename = (item: typeof activeItem) => {
+    setActiveId(item.id)
+    setDraft(item.name)
+    setError('')
+    setRenameOpen(true)
+  }
+
+  return (
+    <section aria-label="P1.6 SplitPanel 工作台" className="sample" style={{ marginTop: '24px' }}>
+      <h2>SplitPanel 试验与跨组件验收</h2>
+      <SplitPanel.Group storageKey="wii-playground-split-v1" narrowBreakpoint={520}>
+        <SplitPanel.Pane id="list" label="记忆列表" defaultSize={38} minSize={180}>
+          <div style={{ display: 'grid', gap: '8px' }}>
+            {items.map(item => (
+              <Card.Root key={item.id} interactive selected={item.id === activeId}>
+                <Card.Header>
+                  <Card.Title>
+                    <Card.PrimaryAction onClick={() => setActiveId(item.id)}>
+                      <OverflowTooltip text={item.name} />
+                    </Card.PrimaryAction>
+                  </Card.Title>
+                  <Card.Actions>
+                    <DropdownMenu.Root>
+                      <DropdownMenu.Trigger>
+                        <IconButton aria-label={`操作 ${item.id}`}>
+                          <MoreVertical aria-hidden="true" />
+                        </IconButton>
+                      </DropdownMenu.Trigger>
+                      <DropdownMenu.Content>
+                        <DropdownMenu.Item onSelect={() => openRename(item)}>
+                          重命名
+                        </DropdownMenu.Item>
+                      </DropdownMenu.Content>
+                    </DropdownMenu.Root>
+                  </Card.Actions>
+                </Card.Header>
+                <Card.Content>版本 v{item.version}</Card.Content>
+              </Card.Root>
+            ))}
+          </div>
+        </SplitPanel.Pane>
+        <SplitPanel.Handle before="list" after="detail" aria-label="调整工作区分栏" />
+        <SplitPanel.Pane id="detail" label="对象详情" defaultSize={62} minSize={200}>
+          <div style={{ display: 'grid', gap: '12px' }}>
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <strong data-testid="p1-6-active-name">{activeItem.name}</strong>
+              <SplitPanel.ResetButton />
+            </div>
+            <p>当前版本：v{activeItem.version}</p>
+            <div>
+              <Button variant="primary" onClick={() => openRename(activeItem)}>
+                重命名当前项
+              </Button>
+            </div>
+          </div>
+        </SplitPanel.Pane>
+      </SplitPanel.Group>
+
+      <Dialog.Root open={renameOpen} onOpenChange={next => setRenameOpen(next)}>
+        <Dialog.Content>
+          <Dialog.Header>
+            <Dialog.Title>重命名记忆条目</Dialog.Title>
+          </Dialog.Header>
+          <Dialog.Body>
+            <Input
+              aria-label="记忆名称"
+              value={draft}
+              invalid={Boolean(error)}
+              onChange={e => setDraft(e.target.value)}
+            />
+            {error && (
+              <p role="alert" style={{ color: 'var(--wii-danger)', marginTop: '8px' }}>
+                {error}
+              </p>
+            )}
+          </Dialog.Body>
+          <Dialog.Footer>
+            <Dialog.Close>
+              <Button>取消</Button>
+            </Dialog.Close>
+            <Button
+              variant="primary"
+              onClick={() => {
+                if (draft.includes('冲突')) {
+                  setError('版本冲突，修改已保留。请重试。')
+                  return
+                }
+                setItems(prev =>
+                  prev.map(i =>
+                    i.id === activeItem.id ? { ...i, name: draft, version: i.version + 1 } : i,
+                  ),
+                )
+                setRenameOpen(false)
+                toast.show({ title: '记忆条目已更新', variant: 'success' })
+              }}
+            >
+              保存重命名
+            </Button>
+          </Dialog.Footer>
+        </Dialog.Content>
+      </Dialog.Root>
+    </section>
+  )
+}
+
 function App() {
   const [reduced, setReduced] = useState(false)
   return <UIProvider theme="light" motion={reduced ? 'reduced' : 'system'}>
@@ -430,6 +548,7 @@ function App() {
         <ToastLab />
         <DialogLab />
         <OverlaysTabsLab />
+        <SplitPanelWorkspaceLab />
       </main>
     </Toast.Provider>
   </UIProvider>

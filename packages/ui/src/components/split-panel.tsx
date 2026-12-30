@@ -1,0 +1,562 @@
+import {
+  Children,
+  createContext,
+  isValidElement,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentPropsWithRef,
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
+} from 'react'
+import { cn } from './cn.js'
+
+export type SplitLayout = Record<string, number>
+
+type PaneConfig = {
+  id: string
+  label: string
+  defaultSize: number
+  minSize: number
+  maxSize?: number
+  collapsible: boolean
+}
+
+type PersistedSplitState = {
+  schemaVersion: 1
+  layout: SplitLayout
+  collapsed: Record<string, boolean>
+}
+
+function readPersisted(storageKey?: string): PersistedSplitState | null {
+  if (!storageKey || typeof window === 'undefined') return null
+  try {
+    const raw = window.localStorage.getItem(storageKey)
+    if (!raw) return null
+    const parsed = JSON.parse(raw) as Partial<PersistedSplitState>
+    if (parsed.schemaVersion !== 1 || !parsed.layout || typeof parsed.layout !== 'object') {
+      return null
+    }
+    const cleanLayout: SplitLayout = {}
+    for (const [k, v] of Object.entries(parsed.layout)) {
+      if (typeof v === 'number' && Number.isFinite(v) && v > 0 && v < 100) {
+        cleanLayout[k] = v
+      }
+    }
+    return {
+      schemaVersion: 1,
+      layout: cleanLayout,
+      collapsed: parsed.collapsed && typeof parsed.collapsed === 'object' ? parsed.collapsed : {},
+    }
+  } catch {
+    return null
+  }
+}
+
+function writePersisted(storageKey: string | undefined, state: PersistedSplitState): void {
+  if (!storageKey || typeof window === 'undefined') return
+  try {
+    window.localStorage.setItem(storageKey, JSON.stringify(state))
+  } catch {
+    // Graceful degradation when storage is blocked or full
+  }
+}
+
+function normalizeLayout(panes: PaneConfig[], candidate?: SplitLayout): SplitLayout {
+  const result: SplitLayout = {}
+  let total = 0
+  for (const pane of panes) {
+    const val = candidate?.[pane.id]
+    const valid = typeof val === 'number' && Number.isFinite(val) && val > 0 ? val : pane.defaultSize
+    result[pane.id] = valid
+    total += valid
+  }
+  if (total <= 0) {
+    const equal = 100 / Math.max(1, panes.length)
+    for (const pane of panes) result[pane.id] = equal
+    return result
+  }
+  for (const pane of panes) {
+    result[pane.id] = Number(((result[pane.id]! / total) * 100).toFixed(2))
+  }
+  return result
+}
+
+type SplitContextValue = {
+  orientation: 'horizontal' | 'vertical'
+  isNarrow: boolean
+  activeNarrowPane: string
+  setActiveNarrowPane: (id: string) => void
+  panes: PaneConfig[]
+  layout: SplitLayout
+  collapsed: Record<string, boolean>
+  containerRef: React.RefObject<HTMLDivElement | null>
+  resizePair: (leftId: string, rightId: string, deltaPx: number, commit: boolean) => void
+  commitCurrentLayout: () => void
+  restoreLayoutSnapshot: (snapshot: SplitLayout) => void
+  resetLayout: () => void
+  toggleCollapse: (id: string) => void
+  jumpToBoundary: (leftId: string, rightId: string, edge: 'min' | 'max') => void
+}
+
+const SplitContext = createContext<SplitContextValue | null>(null)
+
+function useSplitContext(name: string) {
+  const ctx = useContext(SplitContext)
+  if (!ctx) throw new Error(`${name} must be used inside SplitPanel.Group`)
+  return ctx
+}
+
+export type SplitPanelPaneProps = ComponentPropsWithRef<'div'> & {
+  id: string
+  label?: string
+  defaultSize?: number
+  minSize?: number
+  maxSize?: number
+  collapsible?: boolean
+}
+
+function SplitPanelPane({
+  id,
+  className,
+  style,
+  children,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  label: _label,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  defaultSize: _defaultSize,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  minSize: _minSize,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  maxSize: _maxSize,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  collapsible: _collapsible,
+  ...props
+}: SplitPanelPaneProps) {
+  const { isNarrow, activeNarrowPane, layout, collapsed } = useSplitContext('SplitPanel.Pane')
+
+  if (isNarrow) {
+    if (activeNarrowPane !== id) return null
+    return (
+      <div
+        {...props}
+        id={`wii-pane-${id}`}
+        data-wii-split-pane=""
+        data-pane-id={id}
+        className={cn('wii-split-pane', className)}
+        style={{ flex: '1 1 auto', ...style }}
+      >
+        {children}
+      </div>
+    )
+  }
+
+  const isCollapsed = Boolean(collapsed[id])
+  const sizePct = isCollapsed ? 0 : (layout[id] ?? 50)
+
+  return (
+    <div
+      {...props}
+      id={`wii-pane-${id}`}
+      data-wii-split-pane=""
+      data-pane-id={id}
+      data-collapsed={isCollapsed ? '' : undefined}
+      hidden={isCollapsed}
+      className={cn('wii-split-pane', className)}
+      style={{
+        flexGrow: sizePct,
+        flexShrink: 1,
+        flexBasis: '0%',
+        ...style,
+      }}
+    >
+      {children}
+    </div>
+  )
+}
+
+export type SplitPanelHandleProps = ComponentPropsWithRef<'div'> & {
+  before: string
+  after: string
+  'aria-label'?: string
+}
+
+function SplitPanelHandle({
+  before,
+  after,
+  'aria-label': ariaLabel = '调整分栏尺寸',
+  className,
+  ...props
+}: SplitPanelHandleProps) {
+  const {
+    orientation,
+    isNarrow,
+    layout,
+    resizePair,
+    commitCurrentLayout,
+    restoreLayoutSnapshot,
+    resetLayout,
+    jumpToBoundary,
+  } = useSplitContext('SplitPanel.Handle')
+
+  const dragRef = useRef<{
+    pointerId: number
+    lastPos: number
+    snapshot: SplitLayout
+    moved: boolean
+  } | null>(null)
+
+  useEffect(() => {
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key === 'Escape' && dragRef.current) {
+        const snapshot = dragRef.current.snapshot
+        dragRef.current = null
+        restoreLayoutSnapshot(snapshot)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [restoreLayoutSnapshot])
+
+  if (isNarrow) return null
+
+  const valueNow = Math.round(layout[before] ?? 50)
+
+  const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    event.preventDefault()
+    try {
+      event.currentTarget.setPointerCapture?.(event.pointerId)
+    } catch {
+      // Synthetic or inactive pointerId
+    }
+    dragRef.current = {
+      pointerId: event.pointerId,
+      lastPos: orientation === 'horizontal' ? event.clientX : event.clientY,
+      snapshot: { ...layout },
+      moved: false,
+    }
+  }
+
+  const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current
+    if (!drag || drag.pointerId !== event.pointerId) return
+    const currentPos = orientation === 'horizontal' ? event.clientX : event.clientY
+    const delta = currentPos - drag.lastPos
+    if (delta === 0) return
+    drag.lastPos = currentPos
+    drag.moved = true
+    resizePair(before, after, delta, false)
+  }
+
+  const handlePointerUp = (event: PointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current
+    if (!drag || drag.pointerId !== event.pointerId) return
+    const moved = drag.moved
+    dragRef.current = null
+    if (moved) {
+      commitCurrentLayout()
+    }
+  }
+
+  const handlePointerCancel = () => {
+    if (!dragRef.current) return
+    const snapshot = dragRef.current.snapshot
+    dragRef.current = null
+    restoreLayoutSnapshot(snapshot)
+  }
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const decKey = orientation === 'horizontal' ? 'ArrowLeft' : 'ArrowUp'
+    const incKey = orientation === 'horizontal' ? 'ArrowRight' : 'ArrowDown'
+    const stepPx = event.shiftKey ? 48 : 24
+
+    if (event.key === decKey) {
+      event.preventDefault()
+      resizePair(before, after, -stepPx, true)
+    } else if (event.key === incKey) {
+      event.preventDefault()
+      resizePair(before, after, stepPx, true)
+    } else if (event.key === 'Home') {
+      event.preventDefault()
+      jumpToBoundary(before, after, 'min')
+    } else if (event.key === 'End') {
+      event.preventDefault()
+      jumpToBoundary(before, after, 'max')
+    } else if (event.key === 'Enter') {
+      event.preventDefault()
+      resetLayout()
+    }
+  }
+
+  return (
+    <div
+      {...props}
+      role="separator"
+      tabIndex={0}
+      aria-label={ariaLabel}
+      aria-orientation={orientation === 'horizontal' ? 'vertical' : 'horizontal'}
+      aria-controls={`wii-pane-${before} wii-pane-${after}`}
+      aria-valuemin={10}
+      aria-valuemax={90}
+      aria-valuenow={valueNow}
+      data-wii-split-handle=""
+      data-orientation={orientation}
+      className={cn('wii-split-handle', className)}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerUp}
+      onPointerCancel={handlePointerCancel}
+      onDoubleClick={() => resetLayout()}
+      onKeyDown={handleKeyDown}
+    />
+  )
+}
+
+export type SplitPanelGroupProps = ComponentPropsWithRef<'div'> & {
+  orientation?: 'horizontal' | 'vertical'
+  storageKey?: string
+  narrowBreakpoint?: number
+  onLayoutCommit?: (layout: SplitLayout) => void
+  children: ReactNode
+}
+
+function SplitPanelGroup({
+  orientation = 'horizontal',
+  storageKey,
+  narrowBreakpoint = 560,
+  onLayoutCommit,
+  className,
+  children,
+  ...props
+}: SplitPanelGroupProps) {
+  const panes = useMemo<PaneConfig[]>(() => {
+    const list: PaneConfig[] = []
+    Children.forEach(children, child => {
+      if (isValidElement(child) && child.type === SplitPanelPane) {
+        const p = child.props as SplitPanelPaneProps
+        list.push({
+          id: p.id,
+          label: p.label ?? p.id,
+          defaultSize: p.defaultSize ?? 50,
+          minSize: p.minSize ?? 140,
+          maxSize: p.maxSize,
+          collapsible: Boolean(p.collapsible),
+        })
+      }
+    })
+    return list
+  }, [children])
+
+  const defaultLayout = useMemo(() => normalizeLayout(panes), [panes])
+
+  const [layout, setLayout] = useState<SplitLayout>(() => {
+    const saved = readPersisted(storageKey)
+    return normalizeLayout(panes, saved?.layout)
+  })
+  const [collapsed, setCollapsed] = useState<Record<string, boolean>>(() => {
+    const saved = readPersisted(storageKey)
+    return saved?.collapsed ?? {}
+  })
+  const [isNarrow, setIsNarrow] = useState(false)
+  const [activeNarrowPane, setActiveNarrowPane] = useState(() => panes[0]?.id ?? '')
+
+  const containerRef = useRef<HTMLDivElement | null>(null)
+  const layoutRef = useRef<SplitLayout>(layout)
+  const collapsedRef = useRef<Record<string, boolean>>(collapsed)
+
+  useEffect(() => {
+    layoutRef.current = layout
+  }, [layout])
+
+  useEffect(() => {
+    collapsedRef.current = collapsed
+  }, [collapsed])
+
+  useEffect(() => {
+    const el = containerRef.current
+    if (!el || typeof ResizeObserver === 'undefined') return
+    const check = () => {
+      const rect = el.getBoundingClientRect()
+      if (rect.width > 0) {
+        setIsNarrow(rect.width < narrowBreakpoint)
+      }
+    }
+    check()
+    const observer = new ResizeObserver(check)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [narrowBreakpoint])
+
+  const getAvailablePx = useCallback(() => {
+    const el = containerRef.current
+    const rect = el?.getBoundingClientRect()
+    const total = orientation === 'horizontal' ? (rect?.width || 800) : (rect?.height || 500)
+    const handleCount = Math.max(0, panes.length - 1)
+    return Math.max(200, total - handleCount * 8)
+  }, [orientation, panes.length])
+
+  const commitLayout = useCallback(
+    (nextLayout: SplitLayout, nextCollapsed = collapsedRef.current) => {
+      layoutRef.current = nextLayout
+      collapsedRef.current = nextCollapsed
+      setLayout(nextLayout)
+      setCollapsed(nextCollapsed)
+      writePersisted(storageKey, {
+        schemaVersion: 1,
+        layout: nextLayout,
+        collapsed: nextCollapsed,
+      })
+      onLayoutCommit?.(nextLayout)
+    },
+    [storageKey, onLayoutCommit],
+  )
+
+  const resizePair = useCallback(
+    (leftId: string, rightId: string, deltaPx: number, commit: boolean) => {
+      const leftPane = panes.find(p => p.id === leftId)
+      const rightPane = panes.find(p => p.id === rightId)
+      if (!leftPane || !rightPane) return
+
+      const available = getAvailablePx()
+      const current = layoutRef.current
+      const leftPct = current[leftId] ?? leftPane.defaultSize
+      const rightPct = current[rightId] ?? rightPane.defaultSize
+      const combinedPct = leftPct + rightPct
+      const combinedPx = (combinedPct / 100) * available
+
+      const leftMin = Math.min(leftPane.minSize, combinedPx * 0.8)
+      const rightMin = Math.min(rightPane.minSize, combinedPx * 0.8)
+      const leftMax = leftPane.maxSize ? Math.min(leftPane.maxSize, combinedPx - rightMin) : combinedPx - rightMin
+
+      const currentLeftPx = (leftPct / 100) * available
+      const nextLeftPx = Math.max(leftMin, Math.min(leftMax, currentLeftPx + deltaPx))
+      const nextLeftPct = Number(((nextLeftPx / available) * 100).toFixed(2))
+      const nextRightPct = Number((combinedPct - nextLeftPct).toFixed(2))
+
+      const nextLayout: SplitLayout = {
+        ...current,
+        [leftId]: nextLeftPct,
+        [rightId]: nextRightPct,
+      }
+
+      if (commit) {
+        commitLayout(nextLayout)
+      } else {
+        layoutRef.current = nextLayout
+        setLayout(nextLayout)
+      }
+    },
+    [panes, getAvailablePx, commitLayout],
+  )
+
+  const commitCurrentLayout = useCallback(() => {
+    commitLayout(layoutRef.current)
+  }, [commitLayout])
+
+  const restoreLayoutSnapshot = useCallback((snapshot: SplitLayout) => {
+    layoutRef.current = snapshot
+    setLayout(snapshot)
+  }, [])
+
+  const resetLayout = useCallback(() => {
+    commitLayout(defaultLayout, {})
+  }, [defaultLayout, commitLayout])
+
+  const toggleCollapse = useCallback(
+    (id: string) => {
+      const nextCollapsed = { ...collapsedRef.current, [id]: !collapsedRef.current[id] }
+      commitLayout(layoutRef.current, nextCollapsed)
+    },
+    [commitLayout],
+  )
+
+  const jumpToBoundary = useCallback(
+    (leftId: string, rightId: string, edge: 'min' | 'max') => {
+      const delta = edge === 'min' ? -10000 : 10000
+      resizePair(leftId, rightId, delta, true)
+    },
+    [resizePair],
+  )
+
+  return (
+    <SplitContext.Provider
+      value={{
+        orientation,
+        isNarrow,
+        activeNarrowPane,
+        setActiveNarrowPane,
+        panes,
+        layout,
+        collapsed,
+        containerRef,
+        resizePair,
+        commitCurrentLayout,
+        restoreLayoutSnapshot,
+        resetLayout,
+        toggleCollapse,
+        jumpToBoundary,
+      }}
+    >
+      <div
+        {...props}
+        ref={containerRef}
+        data-wii-split-group=""
+        data-orientation={orientation}
+        data-narrow={isNarrow ? '' : undefined}
+        className={cn('wii-split-group', className)}
+      >
+        {isNarrow && panes.length > 1 && (
+          <div className="wii-split-narrow-tabs" role="tablist" aria-label="切换工作区面板">
+            {panes.map(pane => (
+              <button
+                key={pane.id}
+                type="button"
+                role="tab"
+                aria-selected={activeNarrowPane === pane.id}
+                className="wii-tabs-trigger"
+                data-state={activeNarrowPane === pane.id ? 'active' : 'inactive'}
+                onClick={() => setActiveNarrowPane(pane.id)}
+              >
+                {pane.label}
+              </button>
+            ))}
+          </div>
+        )}
+        <div className="wii-split-panes" data-orientation={orientation}>
+          {children}
+        </div>
+      </div>
+    </SplitContext.Provider>
+  )
+}
+
+function SplitPanelResetButton({
+  children = '复位分栏',
+  className,
+  ...props
+}: ComponentPropsWithRef<'button'>) {
+  const { resetLayout } = useSplitContext('SplitPanel.ResetButton')
+  return (
+    <button
+      {...props}
+      type="button"
+      className={cn('wii-button', className)}
+      data-variant="outline"
+      data-size="sm"
+      onClick={() => resetLayout()}
+    >
+      {children}
+    </button>
+  )
+}
+
+export const SplitPanel = {
+  Group: SplitPanelGroup,
+  Pane: SplitPanelPane,
+  Handle: SplitPanelHandle,
+  ResetButton: SplitPanelResetButton,
+}

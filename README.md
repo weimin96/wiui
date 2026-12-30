@@ -23,7 +23,7 @@ pnpm dev
 
 ## 从哪里开始
 
-1. 开发者从 [计划](PLAN.md) 的 P1.1 开始。AI 先读 [协作约定](AGENTS.md) 和 [检索入口](llms.txt)。
+1. 开发者从 [计划](PLAN.md) 的 P2.1 开始。AI 先读 [协作约定](AGENTS.md) 和 [检索入口](llms.txt)。
 2. 选择组件时查 [组件地图](COMPONENTS.md) 和 [机器目录](COMPONENTS.json)。查看 [首批交互规格](docs/pilots.md) 后再拟定 API。
 3. 设计评审使用 [视觉](DESIGN.md)、[密度](docs/density.md)、[交互](INTERACTION.md)、[动效](MOTION.md)、[无障碍](docs/accessibility.md) 和 [拖拽与吸附](docs/spatial.md)。
 4. 工程实现遵循 [架构](docs/architecture.md)、[编码及 API](docs/component-api.md) 与 [贡献流程](CONTRIBUTING.md)。

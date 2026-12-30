@@ -94,3 +94,11 @@ export {
   type TabsTriggerProps,
   type TabsContentProps,
 } from './components/tabs.js'
+
+export {
+  SplitPanel,
+  type SplitLayout,
+  type SplitPanelGroupProps,
+  type SplitPanelPaneProps,
+  type SplitPanelHandleProps,
+} from './components/split-panel.js'

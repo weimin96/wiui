@@ -701,3 +701,75 @@
   min-width: 0;
   outline: none;
 }
+
+/* ---------- SplitPanel ---------- */
+.wii-split-group {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--wii-border, #e4e4e7);
+  border-radius: 10px;
+  background: var(--wii-surface, #fff);
+  overflow: hidden;
+}
+
+.wii-split-narrow-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 6px;
+  border-bottom: 1px solid var(--wii-border, #e4e4e7);
+  background: var(--wii-canvas, #f7f8fa);
+}
+
+.wii-split-panes {
+  display: flex;
+  min-width: 0;
+  min-height: 220px;
+  flex: 1 1 auto;
+}
+
+.wii-split-panes[data-orientation="vertical"] {
+  flex-direction: column;
+}
+
+.wii-split-pane {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--wii-gap, 1rem);
+}
+
+.wii-split-handle {
+  position: relative;
+  flex: 0 0 8px;
+  background: var(--wii-canvas, #f7f8fa);
+  border-inline: 1px solid var(--wii-border, #e4e4e7);
+  cursor: col-resize;
+  touch-action: none;
+  display: grid;
+  place-items: center;
+}
+
+.wii-split-handle[data-orientation="vertical"] {
+  cursor: row-resize;
+  border-inline: 0;
+  border-block: 1px solid var(--wii-border, #e4e4e7);
+}
+
+.wii-split-handle::after {
+  content: "";
+  width: 2px;
+  height: 24px;
+  border-radius: 9999px;
+  background: var(--wii-control-border, #71717a);
+}
+
+.wii-split-handle[data-orientation="vertical"]::after {
+  width: 24px;
+  height: 2px;
+}
+
+.wii-split-handle:focus-visible {
+  outline: 2px solid var(--wii-primary, #1d4ed8);
+  outline-offset: -2px;
+}
