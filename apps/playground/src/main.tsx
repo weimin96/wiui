@@ -1,7 +1,7 @@
 import { StrictMode, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Layers, Moon, Sun, Monitor, FileText, SlidersHorizontal, X, RotateCcw, MoreVertical } from 'lucide-react'
-import { AgentTimeline, AlertDialog, ApprovalCard, Badge, BulkActions, Button, Card, ChatComposer, ChatMessage, ChatTranscript, Citation, Combobox, CommandCenter, ContextMenu, DataTable, Dialog, Dock, Drawer, DropdownMenu, FileTree, FloatingWindow, IconButton, Input, Inspector, OverflowTooltip, Popover, Sidebar, Slider, Sortable, SplitPanel, StatusBar, Tabs, Toast, ToolCall, Toolbar, Tooltip, UIProvider, UIPortal, Workspace, createAIStore, reduceAIEvents, resolveEffectiveSelection, useToast, type AIEvent, type DataTableColumn, type SelectionState } from '@wii/ui'
+import { AgentTimeline, AlertDialog, ApprovalCard, AsyncButton, Badge, BulkActions, Button, Card, ChatComposer, ChatMessage, ChatTranscript, Citation, Combobox, CommandCenter, ContextMenu, DataTable, Dialog, Dock, Drawer, DropdownMenu, FileTree, FloatingWindow, IconButton, Input, Inspector, OverflowTooltip, Popover, Sidebar, Slider, Sortable, SplitPanel, StatusBar, Tabs, Toast, ToolCall, Toolbar, Tooltip, UIProvider, UIPortal, Workspace, createAIStore, reduceAIEvents, resolveEffectiveSelection, useToast, type AIEvent, type DataTableColumn, type FloatingDockSide, type SelectionState } from '@wii/ui'
 import '@wii/ui/styles.css'
 import './style.css'
 import catalogData from '../../../COMPONENTS.json'
@@ -1012,12 +1012,32 @@ function WorkbenchR5Lab() {
   const [model, setModel] = useState('gemini-3')
   const [opacity, setOpacity] = useState(80)
   const [lastCmd, setLastCmd] = useState('就绪')
+  const [dockedSide, setDockedSide] = useState<FloatingDockSide | null>(null)
+  const [failOnce, setFailOnce] = useState(true)
+  const multiStageRef = useRef<HTMLDivElement | null>(null)
 
   return (
     <section aria-label="R5 高密度工作台验收" className="sample" style={{ marginTop: '24px' }}>
       <div className="flex items-center justify-between flex-wrap gap-3">
-        <h2>高密度工作台（Workspace / Toolbar.Adaptive / Inspector / Combobox / Slider / StatusBar）</h2>
+        <h2>高密度工作台（Workspace / Toolbar.Adaptive / Inspector / AsyncButton / Multi-Window）</h2>
         <div className="flex items-center gap-2">
+          <AsyncButton
+            size="sm"
+            pendingLabel="同步中"
+            successLabel="已同步"
+            retryLabel="重试同步"
+            action={async () => {
+              await new Promise(res => setTimeout(res, 140))
+              if (failOnce) {
+                setFailOnce(false)
+                setLastCmd('同步失败，等待重试')
+                throw new Error('transient')
+              }
+              setLastCmd('异步同步成功')
+            }}
+          >
+            异步同步
+          </AsyncButton>
           <Button size="sm" variant="outline" onClick={() => setNarrowToolbar(v => !v)}>
             {narrowToolbar ? '恢复宽工具栏' : '收窄工具栏'}
           </Button>
@@ -1085,11 +1105,42 @@ function WorkbenchR5Lab() {
             </StatusBar.Root>
           }
         >
-          <div style={{ padding: '16px', minHeight: '140px' }}>
+          <div
+            ref={multiStageRef}
+            style={{ position: 'relative', padding: '16px', minHeight: '220px', overflow: 'hidden' }}
+          >
             <strong>主画布工作区</strong>
             <p className="wii-muted" style={{ marginTop: '6px' }}>
-              收窄工具栏时主操作「保存」始终保留，次要操作自动收纳至「更多」菜单。
+              收窄工具栏时主操作「保存」始终保留；支持多浮窗置顶切换与靠边停靠。
+              {dockedSide ? `（浮窗已停靠至 ${dockedSide}）` : ''}
             </p>
+            {dockedSide && (
+              <Button size="xs" variant="outline" onClick={() => setDockedSide(null)} style={{ marginTop: '8px' }}>
+                恢复浮窗
+              </Button>
+            )}
+            {!dockedSide && (
+              <FloatingWindow
+                id="r5-win-1"
+                title="图层浮窗"
+                boundsRef={multiStageRef}
+                defaultRect={{ x: 16, y: 64, width: 220, height: 140 }}
+                onDock={side => {
+                  setDockedSide(side)
+                  setLastCmd(`浮窗已停靠：${side}`)
+                }}
+              >
+                <p style={{ margin: 0, fontSize: '0.8125rem' }}>点击「停靠」或拖向边缘停靠。</p>
+              </FloatingWindow>
+            )}
+            <FloatingWindow
+              id="r5-win-2"
+              title="历史浮窗"
+              boundsRef={multiStageRef}
+              defaultRect={{ x: 120, y: 76, width: 220, height: 140 }}
+            >
+              <p style={{ margin: 0, fontSize: '0.8125rem' }}>点击任意浮窗自动置顶。</p>
+            </FloatingWindow>
           </div>
         </Workspace>
       </div>

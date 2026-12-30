@@ -15,6 +15,12 @@ export {
 } from './components/button.js'
 
 export {
+  AsyncButton,
+  type AsyncButtonProps,
+  type AsyncButtonState,
+} from './components/async-button.js'
+
+export {
   IconButton,
   type IconButtonProps,
 } from './components/icon-button.js'
@@ -105,6 +111,7 @@ export {
 
 export {
   FloatingWindow,
+  type FloatingDockSide,
   type FloatingWindowProps,
 } from './components/floating-window.js'
 

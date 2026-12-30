@@ -39,4 +39,24 @@ test('R5 high-density workbench: Toolbar.Adaptive overflow, Inspector sections, 
   await expect(section.getByText('只读快照')).toHaveCount(0)
   await section.getByRole('button', { name: /高级选项/ }).click()
   await expect(section.getByText('只读快照')).toBeVisible()
+
+  // R5.3 AsyncButton fail -> retry -> success
+  const asyncBtn = section.getByRole('button', { name: '异步同步' })
+  await asyncBtn.click()
+  await expect(section.getByRole('button', { name: '重试同步' })).toBeVisible()
+  await section.getByRole('button', { name: '重试同步' }).click()
+  await expect(section.getByRole('button', { name: '已同步' })).toBeVisible()
+  await expect(statusBar).toContainText('异步同步成功')
+
+  // R5.3 Multi-window z-order activation & click-equivalent docking
+  const win1 = section.getByRole('region', { name: '图层浮窗', exact: true })
+  const win2 = section.getByRole('region', { name: '历史浮窗', exact: true })
+  await expect(win2).toHaveAttribute('data-active', 'true')
+  await win1.click({ position: { x: 24, y: 20 } })
+  await expect(win1).toHaveAttribute('data-active', 'true')
+  await expect(win2).toHaveAttribute('data-active', 'false')
+
+  await win1.getByRole('button', { name: '停靠' }).click()
+  await expect(win1).toHaveCount(0)
+  await expect(statusBar).toContainText('浮窗已停靠：right')
 })

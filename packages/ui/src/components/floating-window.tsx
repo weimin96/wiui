@@ -24,6 +24,8 @@ import {
 } from '@wii/interaction'
 import { cn } from './cn.js'
 
+export type FloatingDockSide = 'left' | 'right' | 'bottom'
+
 export type FloatingWindowProps = {
   id: string
   title: string
@@ -35,8 +37,43 @@ export type FloatingWindowProps = {
   boundsRef?: React.RefObject<HTMLElement | null>
   storageKey?: string
   onLayoutCommit?: (rect: Rect) => void
+  onDock?: (side: FloatingDockSide) => void
+  dockThreshold?: number
   className?: string
   children: ReactNode
+}
+
+// Multi-window z-order manager
+const windowOrder: string[] = []
+const windowListeners = new Set<() => void>()
+
+function registerWindow(id: string) {
+  if (!windowOrder.includes(id)) {
+    windowOrder.push(id)
+    windowListeners.forEach(fn => fn())
+  }
+}
+
+function unregisterWindow(id: string) {
+  const idx = windowOrder.indexOf(id)
+  if (idx !== -1) {
+    windowOrder.splice(idx, 1)
+    windowListeners.forEach(fn => fn())
+  }
+}
+
+function bringWindowToFront(id: string) {
+  const idx = windowOrder.indexOf(id)
+  if (idx !== -1 && idx === windowOrder.length - 1) return
+  if (idx !== -1) windowOrder.splice(idx, 1)
+  windowOrder.push(id)
+  windowListeners.forEach(fn => fn())
+}
+
+function getWindowStackRank(id: string): { rank: number; isTop: boolean } {
+  const idx = windowOrder.indexOf(id)
+  if (idx === -1) return { rank: 0, isTop: true }
+  return { rank: idx, isTop: idx === windowOrder.length - 1 }
 }
 
 function validateRect(raw: unknown): Rect | null {
@@ -91,6 +128,8 @@ export function FloatingWindow({
   boundsRef,
   storageKey,
   onLayoutCommit,
+  onDock,
+  dockThreshold = 28,
   className,
   children,
 }: FloatingWindowProps) {
@@ -113,10 +152,25 @@ export function FloatingWindow({
     return saved ?? defaultRect
   })
   const [guides, setGuides] = useState<SnapGuide[]>([])
+  const [dockPreview, setDockPreview] = useState<FloatingDockSide | null>(null)
+  const dockPreviewRef = useRef<FloatingDockSide | null>(null)
+  const [stackRank, setStackRank] = useState(() => getWindowStackRank(id))
   const rectRef = useRef<Rect>(rect)
   useEffect(() => {
     rectRef.current = rect
   }, [rect])
+
+  useEffect(() => {
+    if (!open) return
+    registerWindow(id)
+    const sync = () => setStackRank(getWindowStackRank(id))
+    sync()
+    windowListeners.add(sync)
+    return () => {
+      windowListeners.delete(sync)
+      unregisterWindow(id)
+    }
+  }, [id, open])
 
   // Unified gesture lifecycle shared by move and all 8 resize handles
   const gestureRef = useRef<ActiveGesture | null>(null)
@@ -138,6 +192,8 @@ export function FloatingWindow({
     const cancelled = cancelDragSession(active.session)
     gestureRef.current = null
     setGuides([])
+    dockPreviewRef.current = null
+    setDockPreview(null)
     rectRef.current = cancelled.rect
     setRect(cancelled.rect)
   }, [])
@@ -235,6 +291,19 @@ export function FloatingWindow({
       setGuides(snapped.guides)
       rectRef.current = snapped.rect
       setRect(snapped.rect)
+
+      if (onDock && !event.altKey) {
+        const bounds = getBounds()
+        let side: FloatingDockSide | null = null
+        if (snapped.rect.x <= dockThreshold) side = 'left'
+        else if (bounds.width - (snapped.rect.x + snapped.rect.width) <= dockThreshold) side = 'right'
+        else if (bounds.height - (snapped.rect.y + snapped.rect.height) <= dockThreshold) side = 'bottom'
+        dockPreviewRef.current = side
+        setDockPreview(side)
+      } else if (dockPreviewRef.current !== null) {
+        dockPreviewRef.current = null
+        setDockPreview(null)
+      }
     } else if (g.edge) {
       if (dx !== 0 || dy !== 0) g.activated = true
       const next = computeResizeRect(
@@ -253,10 +322,17 @@ export function FloatingWindow({
   const finishGesture = (event: PointerEvent<HTMLDivElement>) => {
     const g = gestureRef.current
     if (!g || g.pointerId !== event.pointerId) return
-    const { activated, session } = g
+    const { activated, session, kind } = g
+    const pendingDock = dockPreviewRef.current
     const committed = commitDragSession(session)
     gestureRef.current = null
     setGuides([])
+    dockPreviewRef.current = null
+    setDockPreview(null)
+    if (activated && kind === 'move' && pendingDock && onDock) {
+      onDock(pendingDock)
+      return
+    }
     if (activated) {
       commitRect(committed.rect)
     }
@@ -303,17 +379,28 @@ export function FloatingWindow({
           }
         />
       ))}
+      {dockPreview && (
+        <div
+          aria-hidden="true"
+          data-wii-dock-preview={dockPreview}
+          className={cn('wii-dock-preview', `wii-dock-preview-${dockPreview}`)}
+        />
+      )}
       <section
         aria-label={title}
         data-wii-floating-window=""
         data-window-id={id}
+        data-active={stackRank.isTop ? 'true' : 'false'}
         className={cn('wii-floating-window', className)}
         style={{
           left: `${rect.x}px`,
           top: `${rect.y}px`,
           width: `${rect.width}px`,
           height: `${rect.height}px`,
+          zIndex: 20 + stackRank.rank,
         }}
+        onPointerDownCapture={() => bringWindowToFront(id)}
+        onFocusCapture={() => bringWindowToFront(id)}
       >
         <div
           className="wii-floating-header"
@@ -329,6 +416,17 @@ export function FloatingWindow({
         >
           <strong className="wii-floating-title">{title}</strong>
           <div className="wii-floating-actions">
+            {onDock && (
+              <button
+                type="button"
+                className="wii-button"
+                data-variant="ghost"
+                data-size="xs"
+                onClick={() => onDock('right')}
+              >
+                停靠
+              </button>
+            )}
             <button
               type="button"
               className="wii-button"

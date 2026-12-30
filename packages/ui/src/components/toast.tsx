@@ -69,24 +69,31 @@ export type ToastProviderProps = {
   maxVisible?: number
   defaultDuration?: number
   dedupeWindowMs?: number
+  stacked?: boolean
 }
 
 function ToastCard({
   item,
+  stackIndex,
+  stackedCollapsed,
   onDismiss,
   onPauseChange,
 }: {
   item: ToastItem
+  stackIndex: number
+  stackedCollapsed: boolean
   onDismiss: (id: string) => void
   onPauseChange: (id: string, reason: 'hover' | 'focus', active: boolean) => void
 }) {
   const [dragX, setDragX] = useState(0)
-  const dragStartRef = useRef<{ pointerId: number; startX: number } | null>(null)
+  const [swiping, setSwiping] = useState(false)
+  const dragStartRef = useRef<{ pointerId: number; startX: number; startedAt: number } | null>(null)
 
   const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
     const target = event.target as HTMLElement | null
     if (target?.closest('button, a, input')) return
-    dragStartRef.current = { pointerId: event.pointerId, startX: event.clientX }
+    dragStartRef.current = { pointerId: event.pointerId, startX: event.clientX, startedAt: Date.now() }
+    setSwiping(true)
     try {
       event.currentTarget.setPointerCapture?.(event.pointerId)
     } catch {
@@ -105,8 +112,11 @@ function ToastCard({
     const start = dragStartRef.current
     if (!start || start.pointerId !== event.pointerId) return
     const delta = Math.max(0, event.clientX - start.startX)
+    const elapsed = Math.max(1, Date.now() - start.startedAt)
+    const velocity = delta / elapsed // px/ms
     dragStartRef.current = null
-    if (delta >= 80) {
+    setSwiping(false)
+    if (delta >= 80 || (delta >= 32 && velocity >= 0.45)) {
       onDismiss(item.id)
     } else {
       setDragX(0)
@@ -115,10 +125,18 @@ function ToastCard({
 
   const handlePointerCancel = () => {
     dragStartRef.current = null
+    setSwiping(false)
     setDragX(0)
   }
 
   const isAlert = item.variant === 'danger'
+  const stackOffset = stackedCollapsed ? stackIndex * -10 : 0
+  const stackScale = stackedCollapsed ? Math.max(0.88, 1 - stackIndex * 0.05) : 1
+  const transformParts: string[] = []
+  if (dragX > 0) transformParts.push(`translateX(${dragX}px)`)
+  if (stackedCollapsed && stackIndex > 0) {
+    transformParts.push(`translateY(${stackOffset}px) scale(${stackScale})`)
+  }
 
   return (
     <div
@@ -128,10 +146,17 @@ function ToastCard({
       data-wii-toast=""
       data-variant={item.variant}
       data-toast-id={item.id}
+      data-swiping={swiping ? '' : undefined}
+      data-stack-index={stackIndex}
       className={cn('wii-toast')}
       style={{
-        transform: dragX > 0 ? `translateX(${dragX}px)` : undefined,
-        opacity: dragX > 0 ? Math.max(0.35, 1 - dragX / 160) : undefined,
+        transform: transformParts.length > 0 ? transformParts.join(' ') : undefined,
+        opacity:
+          dragX > 0
+            ? Math.max(0.35, 1 - dragX / 160)
+            : stackedCollapsed && stackIndex > 0
+              ? Math.max(0.6, 1 - stackIndex * 0.18)
+              : undefined,
       }}
       onPointerEnter={() => onPauseChange(item.id, 'hover', true)}
       onPointerLeave={() => onPauseChange(item.id, 'hover', false)}
@@ -189,8 +214,10 @@ function ToastProvider({
   maxVisible = 3,
   defaultDuration = 5000,
   dedupeWindowMs = 2000,
+  stacked = false,
 }: ToastProviderProps) {
   const [items, setItems] = useState<ToastItem[]>([])
+  const [stackExpanded, setStackExpanded] = useState(false)
   const seqRef = useRef(0)
   const dismissedRef = useRef<Set<string>>(new Set())
   const pauseReasonsRef = useRef<Map<string, Set<'hover' | 'focus'>>>(new Map())
@@ -435,17 +462,34 @@ function ToastProvider({
   )
 
   const visibleItems = items.slice(-maxVisible)
+  const isStackedCollapsed = stacked && !stackExpanded && visibleItems.length > 1
 
   return (
     <ToastContext.Provider value={controller}>
       {children}
       {visibleItems.length > 0 && (
         <UIPortal>
-          <div className="wii-toast-viewport" data-wii-toast-viewport="" aria-label="通知列表">
-            {visibleItems.map(item => (
+          <div
+            className="wii-toast-viewport"
+            data-wii-toast-viewport=""
+            data-stacked={stacked ? '' : undefined}
+            data-expanded={!isStackedCollapsed ? 'true' : 'false'}
+            aria-label="通知列表"
+            onPointerEnter={() => stacked && setStackExpanded(true)}
+            onPointerLeave={() => stacked && setStackExpanded(false)}
+            onFocusCapture={() => stacked && setStackExpanded(true)}
+            onBlurCapture={event => {
+              if (stacked && !event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                setStackExpanded(false)
+              }
+            }}
+          >
+            {visibleItems.map((item, idx) => (
               <ToastCard
                 key={item.id}
                 item={item}
+                stackIndex={visibleItems.length - 1 - idx}
+                stackedCollapsed={isStackedCollapsed}
                 onDismiss={dismiss}
                 onPauseChange={handlePauseChange}
               />

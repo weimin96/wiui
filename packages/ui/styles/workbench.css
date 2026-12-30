@@ -161,3 +161,63 @@
   flex-wrap: nowrap;
   overflow: hidden;
 }
+
+/* ---------- R5.3 AsyncButton, Toast Stacking & FloatingWindow Dock Preview ---------- */
+.wii-async-button[data-async-state="success"] {
+  background: var(--wii-success, #15803d);
+  border-color: var(--wii-success, #15803d);
+  color: #fff;
+}
+
+.wii-toast {
+  transition:
+    transform var(--wii-duration-smooth, 240ms) var(--wii-ease-spring, cubic-bezier(0.22, 1.2, 0.36, 1)),
+    opacity var(--wii-duration-normal, 180ms) var(--wii-ease-standard, ease);
+}
+
+.wii-toast[data-swiping] {
+  transition: none;
+}
+
+.wii-toast-viewport[data-stacked][data-expanded="false"] {
+  gap: 0;
+}
+
+.wii-toast-viewport[data-stacked][data-expanded="false"] .wii-toast + .wii-toast {
+  margin-top: -42px;
+}
+
+.wii-floating-window[data-active="true"] {
+  border-color: var(--wii-primary, #1d4ed8);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.22);
+}
+
+.wii-dock-preview {
+  position: absolute;
+  z-index: 15;
+  pointer-events: none;
+  border: 2px dashed var(--wii-primary, #1d4ed8);
+  background: color-mix(in srgb, var(--wii-primary, #1d4ed8) 12%, transparent);
+  border-radius: 8px;
+}
+
+.wii-dock-preview-left {
+  top: 6px;
+  bottom: 6px;
+  left: 6px;
+  width: 34%;
+}
+
+.wii-dock-preview-right {
+  top: 6px;
+  bottom: 6px;
+  right: 6px;
+  width: 34%;
+}
+
+.wii-dock-preview-bottom {
+  left: 6px;
+  right: 6px;
+  bottom: 6px;
+  height: 36%;
+}
