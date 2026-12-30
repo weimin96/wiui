@@ -35,6 +35,7 @@ export type AIMessage = {
   sessionId: string
   role: AIRole
   status: 'streaming' | 'stopped' | 'completed' | 'failed'
+  lastSeq: number
   chunks: AIMessageChunk[]
   content: string
   citations: AICitation[]
@@ -53,7 +54,7 @@ export type AISessionState = {
 export type AIStoreState = {
   activeSessionId: string
   sessions: Record<string, AISessionState>
-  seenEvents: Record<string, true>
+  seenEvents: Set<string>
 }
 
 export type AIEvent =
@@ -137,7 +138,7 @@ export function createAIStore(initialSessionId: string): AIStoreState {
         messages: [],
       },
     },
-    seenEvents: {},
+    seenEvents: new Set<string>(),
   }
 }
 
@@ -151,18 +152,13 @@ function ensureSession(state: AIStoreState, sessionId: string): AISessionState {
   )
 }
 
-function ensureMessage(
-  session: AISessionState,
-  messageId: string,
-  role: AIRole = 'assistant',
-): AIMessage {
-  const existing = session.messages.find(m => m.id === messageId)
-  if (existing) return existing
+function createEmptyMessage(sessionId: string, messageId: string, role: AIRole): AIMessage {
   return {
     id: messageId,
-    sessionId: session.id,
+    sessionId,
     role,
     status: 'streaming',
+    lastSeq: -Infinity,
     chunks: [],
     content: '',
     citations: [],
@@ -172,24 +168,25 @@ function ensureMessage(
 }
 
 function upsertMessage(messages: AIMessage[], next: AIMessage): AIMessage[] {
-  const exists = messages.some(m => m.id === next.id)
-  if (!exists) return [...messages, next]
-  return messages.map(m => (m.id === next.id ? next : m))
+  const idx = messages.findIndex(m => m.id === next.id)
+  if (idx === -1) return [...messages, next]
+  const copy = messages.slice()
+  copy[idx] = next
+  return copy
 }
 
 export function reduceAIEvent(state: AIStoreState, event: AIEvent): AIStoreState {
   const dedupeKey = `${event.sessionId}:${event.eventId}`
-  if (state.seenEvents[dedupeKey]) {
+  if (state.seenEvents.has(dedupeKey)) {
     return state
   }
+  state.seenEvents.add(dedupeKey)
 
-  const nextSeen: Record<string, true> = { ...state.seenEvents, [dedupeKey]: true }
   const session = ensureSession(state, event.sessionId)
 
   if (event.type === 'connection.state') {
     return {
       ...state,
-      seenEvents: nextSeen,
       sessions: {
         ...state.sessions,
         [event.sessionId]: { ...session, connection: event.status },
@@ -197,11 +194,14 @@ export function reduceAIEvent(state: AIStoreState, event: AIEvent): AIStoreState
     }
   }
 
-  const currentMsg = ensureMessage(
-    session,
-    event.messageId,
-    event.type === 'message.start' ? event.role : 'assistant',
-  )
+  const existingMsg = session.messages.find(m => m.id === event.messageId)
+  const currentMsg =
+    existingMsg ??
+    createEmptyMessage(
+      session.id,
+      event.messageId,
+      event.type === 'message.start' ? event.role : 'assistant',
+    )
   let nextMsg: AIMessage = currentMsg
 
   if (event.type === 'message.start') {
@@ -213,25 +213,41 @@ export function reduceAIEvent(state: AIStoreState, event: AIEvent): AIStoreState
       currentMsg.status === 'completed' ||
       event.visibility === 'private_reasoning'
     ) {
-      return { ...state, seenEvents: nextSeen }
+      return state
     }
-    const mergedChunks = [...currentMsg.chunks, { seq: event.seq, text: event.chunk }].sort(
-      (a, b) => a.seq - b.seq,
-    )
-    nextMsg = {
-      ...currentMsg,
-      chunks: mergedChunks,
-      content: mergedChunks.map(c => c.text).join(''),
+
+    // O(1) in-order fast path: directly append chunk without sorting or copying all chunks
+    if (event.seq > currentMsg.lastSeq) {
+      currentMsg.chunks.push({ seq: event.seq, text: event.chunk })
+      nextMsg = {
+        ...currentMsg,
+        lastSeq: event.seq,
+        content: currentMsg.content + event.chunk,
+      }
+    } else {
+      // Out-of-order fallback: insert sorted and rebuild content
+      const sorted = [...currentMsg.chunks, { seq: event.seq, text: event.chunk }].sort(
+        (a, b) => a.seq - b.seq,
+      )
+      nextMsg = {
+        ...currentMsg,
+        lastSeq: sorted[sorted.length - 1]!.seq,
+        chunks: sorted,
+        content: sorted.map(c => c.text).join(''),
+      }
     }
   } else if (event.type === 'message.stop') {
-    nextMsg = { ...currentMsg, status: 'stopped' }
+    // Compact temporary chunk buffer on stop
+    nextMsg = { ...currentMsg, status: 'stopped', chunks: [] }
   } else if (event.type === 'message.done') {
     if (currentMsg.status === 'stopped') {
-      return { ...state, seenEvents: nextSeen }
+      return state
     }
+    // Compact temporary chunk buffer on finalize
     nextMsg = {
       ...currentMsg,
       status: 'completed',
+      chunks: [],
       content: event.finalText !== undefined ? event.finalText : currentMsg.content,
     }
   } else if (event.type === 'tool.update') {
@@ -269,7 +285,6 @@ export function reduceAIEvent(state: AIStoreState, event: AIEvent): AIStoreState
 
   return {
     ...state,
-    seenEvents: nextSeen,
     sessions: {
       ...state.sessions,
       [event.sessionId]: {
@@ -281,5 +296,9 @@ export function reduceAIEvent(state: AIStoreState, event: AIEvent): AIStoreState
 }
 
 export function reduceAIEvents(state: AIStoreState, events: AIEvent[]): AIStoreState {
-  return events.reduce(reduceAIEvent, state)
+  let acc = state
+  for (let i = 0; i < events.length; i += 1) {
+    acc = reduceAIEvent(acc, events[i]!)
+  }
+  return acc
 }

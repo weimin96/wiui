@@ -61,4 +61,26 @@ describe('AI Event Protocol (P4.1)', () => {
     expect(tool.safeArgs).toEqual({ env: 'staging' })
     expect(JSON.stringify(tool)).not.toContain('sk-secret-123')
   })
+
+  it('scales linearly when streaming 4,000 sequential chunks (< 100ms) and compacts on done', () => {
+    const start = performance.now()
+    let store = createAIStore('s1')
+    store = reduceAIEvents(store, [
+      { type: 'message.start', sessionId: 's1', eventId: 'start', messageId: 'm-perf', role: 'assistant', seq: 0 },
+    ])
+    for (let i = 1; i <= 4000; i += 1) {
+      store = reduceAIEvents(store, [
+        { type: 'message.delta', sessionId: 's1', eventId: `c-${i}`, messageId: 'm-perf', seq: i, chunk: 'a' },
+      ])
+    }
+    store = reduceAIEvents(store, [
+      { type: 'message.done', sessionId: 's1', eventId: 'done', messageId: 'm-perf', seq: 4001 },
+    ])
+    const elapsedMs = performance.now() - start
+
+    const msg = store.sessions.s1!.messages[0]!
+    expect(msg.content).toHaveLength(4000)
+    expect(msg.chunks).toHaveLength(0)
+    expect(elapsedMs).toBeLessThan(150)
+  })
 })

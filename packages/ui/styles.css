@@ -1683,3 +1683,34 @@
 .wii-timeline-step[data-status="running"] {
   border-left-color: var(--wii-primary, #1d4ed8);
 }
+
+/* ---------- Semantic Motion Enter Animations ---------- */
+@keyframes wii-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes wii-dialog-in {
+  from { opacity: 0; transform: scale(0.98) translateY(4px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes wii-popover-in {
+  from { opacity: 0; transform: scale(0.97); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.wii-dialog-backdrop,
+.wii-drawer-backdrop {
+  animation: wii-fade-in var(--wii-motion-fast, 140ms) var(--wii-ease-enter, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.wii-dialog,
+.wii-command {
+  animation: wii-dialog-in var(--wii-motion-smooth, 240ms) var(--wii-ease-enter, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.wii-popover,
+.wii-menu {
+  animation: wii-popover-in var(--wii-motion-normal, 180ms) var(--wii-ease-enter, cubic-bezier(0.16, 1, 0.3, 1));
+}

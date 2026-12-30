@@ -65,10 +65,17 @@ function CardPrimaryAction({
   ...props
 }: CardPrimaryActionProps) {
   const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
-    const selection = typeof window !== 'undefined' ? window.getSelection()?.toString() : ''
-    if (selection && selection.length > 0) {
-      event.preventDefault()
-      return
+    const selection = typeof window !== 'undefined' ? window.getSelection() : null
+    if (selection && selection.toString().length > 0) {
+      const cardEl = event.currentTarget.closest('[data-wii-card]')
+      const insideCard =
+        cardEl &&
+        ((selection.anchorNode && cardEl.contains(selection.anchorNode)) ||
+          (selection.focusNode && cardEl.contains(selection.focusNode)))
+      if (insideCard) {
+        event.preventDefault()
+        return
+      }
     }
     onClick?.(event)
   }

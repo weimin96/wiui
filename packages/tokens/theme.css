@@ -12,6 +12,15 @@
   --wii-warning: light-dark(#854d0e, #fde68a);
   --wii-radius: 6px;
   --wii-duration: 180ms;
+  --wii-motion-instant: 0ms;
+  --wii-motion-press: 100ms;
+  --wii-motion-micro: 120ms;
+  --wii-motion-fast: 140ms;
+  --wii-motion-normal: 180ms;
+  --wii-motion-smooth: 240ms;
+  --wii-motion-spatial: 320ms;
+  --wii-ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --wii-ease-exit: cubic-bezier(0.4, 0, 1, 1);
 }
 [data-wii-theme="light"] { color-scheme: light }
 [data-wii-theme="dark"] { color-scheme: dark }
@@ -38,7 +47,23 @@
   --wii-icon: 1.125rem;
   --wii-gap: 1.5rem;
 }
-[data-wii-motion="reduced"] { --wii-duration: 0ms }
+[data-wii-motion="reduced"] {
+  --wii-duration: 0ms;
+  --wii-motion-press: 0ms;
+  --wii-motion-micro: 0ms;
+  --wii-motion-fast: 0ms;
+  --wii-motion-normal: 0ms;
+  --wii-motion-smooth: 0ms;
+  --wii-motion-spatial: 0ms;
+}
 @media (prefers-reduced-motion: reduce) {
-  [data-wii] { --wii-duration: 0ms }
+  [data-wii] {
+    --wii-duration: 0ms;
+    --wii-motion-press: 0ms;
+    --wii-motion-micro: 0ms;
+    --wii-motion-fast: 0ms;
+    --wii-motion-normal: 0ms;
+    --wii-motion-smooth: 0ms;
+    --wii-motion-spatial: 0ms;
+  }
 }
