@@ -1512,3 +1512,165 @@
   margin-inline-start: auto;
   color: var(--wii-muted, #52525b);
 }
+
+/* ---------- ToolCall, Citation, ApprovalCard & AgentTimeline ---------- */
+.wii-tool-call,
+.wii-approval-card {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--wii-border, #e4e4e7);
+  background: var(--wii-canvas, #f7f8fa);
+  font-size: 0.8125rem;
+}
+
+.wii-tool-call[data-status="failed"],
+.wii-tool-call[data-status="denied"],
+.wii-approval-card[data-status="denied"] {
+  border-color: var(--wii-danger, #b91c1c);
+}
+
+.wii-tool-call[data-status="partial"],
+.wii-approval-card[data-status="pending"] {
+  border-color: var(--wii-warning, #854d0e);
+}
+
+.wii-tool-call-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.wii-tool-name {
+  font-family: ui-monospace, monospace;
+  font-weight: 600;
+}
+
+.wii-status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  border: 1px solid var(--wii-border, #e4e4e7);
+  background: var(--wii-surface, #fff);
+  font-size: 0.75rem;
+}
+
+.wii-status-pill[data-status="completed"] {
+  color: var(--wii-success, #166534);
+  border-color: var(--wii-success, #166534);
+}
+
+.wii-status-pill[data-status="failed"],
+.wii-status-pill[data-status="denied"] {
+  color: var(--wii-danger, #b91c1c);
+  border-color: var(--wii-danger, #b91c1c);
+}
+
+.wii-status-pill[data-status="partial"],
+.wii-status-pill[data-status="pending"] {
+  color: var(--wii-warning, #854d0e);
+  border-color: var(--wii-warning, #854d0e);
+}
+
+.wii-tool-args {
+  margin: 0;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.wii-tool-arg-pair {
+  display: inline-flex;
+  gap: 4px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--wii-surface, #fff);
+  border: 1px solid var(--wii-border, #e4e4e7);
+}
+
+.wii-tool-arg-pair dt {
+  color: var(--wii-muted, #52525b);
+}
+
+.wii-tool-arg-pair dd {
+  margin: 0;
+  font-family: ui-monospace, monospace;
+}
+
+.wii-tool-summary,
+.wii-approval-line {
+  margin: 0;
+  color: var(--wii-muted, #52525b);
+}
+
+.wii-tool-error {
+  margin: 0;
+  color: var(--wii-danger, #b91c1c);
+}
+
+.wii-citations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.wii-citation-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--wii-border, #e4e4e7);
+  background: var(--wii-canvas, #f7f8fa);
+  color: inherit;
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.wii-citation-index {
+  color: var(--wii-primary, #1d4ed8);
+  font-weight: 600;
+}
+
+.wii-citation-source {
+  color: var(--wii-muted, #52525b);
+}
+
+.wii-approval-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.wii-agent-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.wii-timeline-step {
+  padding: 8px 10px;
+  border-left: 3px solid var(--wii-border, #e4e4e7);
+  border-radius: 4px;
+  background: var(--wii-surface, #fff);
+  font-size: 0.8125rem;
+}
+
+.wii-timeline-step[data-status="completed"] {
+  border-left-color: var(--wii-success, #166534);
+}
+
+.wii-timeline-step[data-status="failed"],
+.wii-timeline-step[data-status="denied"] {
+  border-left-color: var(--wii-danger, #b91c1c);
+}
+
+.wii-timeline-step[data-status="running"] {
+  border-left-color: var(--wii-primary, #1d4ed8);
+}

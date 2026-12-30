@@ -473,7 +473,7 @@
       "name": "ToolCall",
       "phase": "P4",
       "family": "ai",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "ToolResult",
@@ -485,7 +485,7 @@
       "name": "AgentTimeline",
       "phase": "P4",
       "family": "ai",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "TaskProgress",
@@ -497,7 +497,7 @@
       "name": "Citation",
       "phase": "P4",
       "family": "ai",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "SourcePreview",
@@ -521,7 +521,7 @@
       "name": "ApprovalCard",
       "phase": "P4",
       "family": "ai",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "CodeBlock",

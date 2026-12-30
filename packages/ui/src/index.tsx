@@ -212,3 +212,15 @@ export {
   type ChatAttachmentItem,
   type ChatTranscriptProps,
 } from './components/chat.js'
+
+export {
+  ToolCall,
+  Citation,
+  ApprovalCard,
+  AgentTimeline,
+  type ToolCallProps,
+  type CitationProps,
+  type ApprovalCardProps,
+  type AgentTimelineStep,
+  type AgentTimelineProps,
+} from './components/agent-blocks.js'

@@ -1,0 +1,165 @@
+import { Button } from './button.js'
+import { cn } from './cn.js'
+import type {
+  AIApprovalRecord,
+  AICitation,
+  AIToolCallRecord,
+  AIToolStatus,
+} from './ai-protocol.js'
+
+const STATUS_LABEL: Record<AIToolStatus, string> = {
+  pending: '等待中',
+  running: '执行中',
+  partial: '部分完成',
+  completed: '已完成',
+  denied: '已拒绝',
+  failed: '失败',
+}
+
+export type ToolCallProps = {
+  tool: AIToolCallRecord
+  className?: string
+}
+
+export function ToolCall({ tool, className }: ToolCallProps) {
+  const safeEntries = tool.safeArgs ? Object.entries(tool.safeArgs) : []
+  return (
+    <div
+      data-wii-tool-call=""
+      data-status={tool.status}
+      className={cn('wii-tool-call', className)}
+    >
+      <div className="wii-tool-call-head">
+        <code className="wii-tool-name">{tool.name}</code>
+        <span className="wii-status-pill" data-status={tool.status}>
+          {STATUS_LABEL[tool.status]}
+        </span>
+      </div>
+      {safeEntries.length > 0 && (
+        <dl className="wii-tool-args">
+          {safeEntries.map(([k, v]) => (
+            <div key={k} className="wii-tool-arg-pair">
+              <dt>{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {tool.summary && <p className="wii-tool-summary">{tool.summary}</p>}
+      {tool.error && (
+        <p role="alert" className="wii-tool-error">
+          {tool.error}
+        </p>
+      )}
+    </div>
+  )
+}
+
+export type CitationProps = {
+  citations: AICitation[]
+  onSelect?: (citation: AICitation) => void
+  className?: string
+}
+
+export function Citation({ citations, onSelect, className }: CitationProps) {
+  if (citations.length === 0) return null
+  return (
+    <div className={cn('wii-citations', className)} data-wii-citations="" aria-label="引用来源">
+      {citations.map((c, idx) => (
+        <button
+          key={c.id}
+          type="button"
+          className="wii-citation-chip"
+          onClick={() => onSelect?.(c)}
+        >
+          <span className="wii-citation-index">[{idx + 1}]</span>
+          <span>{c.title}</span>
+          <span className="wii-citation-source">{c.source}</span>
+        </button>
+      ))}
+    </div>
+  )
+}
+
+export type ApprovalCardProps = {
+  approval: AIApprovalRecord
+  onApprove: (id: string) => void
+  onDeny: (id: string) => void
+  className?: string
+}
+
+export function ApprovalCard({
+  approval,
+  onApprove,
+  onDeny,
+  className,
+}: ApprovalCardProps) {
+  const isPending = approval.status === 'pending'
+  return (
+    <section
+      aria-label={`审批请求：${approval.target}`}
+      data-wii-approval-card=""
+      data-status={approval.status}
+      className={cn('wii-approval-card', className)}
+    >
+      <div className="wii-tool-call-head">
+        <strong>待授权操作</strong>
+        <span className="wii-status-pill" data-status={approval.status === 'approved' ? 'completed' : approval.status}>
+          {approval.status === 'pending'
+            ? '等待审批'
+            : approval.status === 'approved'
+              ? '已批准'
+              : '已拒绝'}
+        </span>
+      </div>
+      <p className="wii-approval-line">
+        <strong>对象：</strong>
+        {approval.target}
+      </p>
+      <p className="wii-approval-line">
+        <strong>影响：</strong>
+        {approval.impact}
+      </p>
+      {isPending && (
+        <div className="wii-approval-actions">
+          <Button size="sm" variant="outline" onClick={() => onDeny(approval.id)}>
+            拒绝
+          </Button>
+          <Button size="sm" variant="primary" onClick={() => onApprove(approval.id)}>
+            批准执行
+          </Button>
+        </div>
+      )}
+    </section>
+  )
+}
+
+export type AgentTimelineStep = {
+  id: string
+  title: string
+  status: AIToolStatus
+  detail?: string
+}
+
+export type AgentTimelineProps = {
+  steps: AgentTimelineStep[]
+  className?: string
+}
+
+export function AgentTimeline({ steps, className }: AgentTimelineProps) {
+  return (
+    <ol className={cn('wii-agent-timeline', className)} data-wii-agent-timeline="" aria-label="执行时间线">
+      {steps.map(step => (
+        <li key={step.id} className="wii-timeline-step" data-status={step.status}>
+          <div className="wii-tool-call-head">
+            <span>{step.title}</span>
+            <span className="wii-status-pill" data-status={step.status}>
+              {STATUS_LABEL[step.status]}
+            </span>
+          </div>
+          {step.detail && <p className="wii-tool-summary">{step.detail}</p>}
+        </li>
+      ))}
+    </ol>
+  )
+}
