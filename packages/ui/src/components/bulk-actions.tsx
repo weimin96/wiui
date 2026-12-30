@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Button } from './button.js'
 import { cn } from './cn.js'
 
@@ -16,6 +16,15 @@ export type BulkActionDef = {
   onExecute: (ids: string[]) => Promise<BulkActionOutcome[]>
 }
 
+export type BatchRun = {
+  id: string
+  action: BulkActionDef
+  targetIds: readonly string[]
+  status: 'running' | 'completed' | 'failed'
+  outcomes: BulkActionOutcome[]
+  error?: string
+}
+
 export type BulkActionsProps = {
   selectedIds: string[]
   actions: BulkActionDef[]
@@ -29,32 +38,66 @@ export function BulkActions({
   onClearSelection,
   className,
 }: BulkActionsProps) {
-  const [busy, setBusy] = useState(false)
-  const [lastAction, setLastAction] = useState<BulkActionDef | null>(null)
-  const [outcomes, setOutcomes] = useState<BulkActionOutcome[]>([])
+  const [activeRun, setActiveRun] = useState<BatchRun | null>(null)
+  const seqRef = useRef(0)
 
-  const run = async (action: BulkActionDef, ids: string[], mergePrevious = false) => {
+  const busy = activeRun?.status === 'running'
+
+  const executeRun = async (
+    action: BulkActionDef,
+    ids: readonly string[],
+    previousOutcomes?: BulkActionOutcome[],
+  ) => {
     if (ids.length === 0 || busy) return
-    setBusy(true)
-    setLastAction(action)
+    const runId = `batch-${++seqRef.current}`
+    const targetIds = [...ids]
+    setActiveRun({
+      id: runId,
+      action,
+      targetIds,
+      status: 'running',
+      outcomes: previousOutcomes ?? [],
+    })
+
     try {
-      const result = await action.onExecute(ids)
-      setOutcomes(prev => {
-        if (!mergePrevious) return result
-        const map = new Map(prev.map(o => [o.id, o]))
-        for (const item of result) map.set(item.id, item)
-        return Array.from(map.values())
+      const result = await action.onExecute(targetIds)
+      setActiveRun(prev => {
+        if (!prev || prev.id !== runId) return prev
+        const merged = previousOutcomes
+          ? (() => {
+              const map = new Map(previousOutcomes.map(o => [o.id, o]))
+              for (const item of result) map.set(item.id, item)
+              return Array.from(map.values())
+            })()
+          : result
+        return {
+          ...prev,
+          status: 'completed',
+          outcomes: merged,
+          error: undefined,
+        }
       })
-    } finally {
-      setBusy(false)
+    } catch (err) {
+      const message = err instanceof Error ? err.message : '批量执行异常'
+      setActiveRun(prev => {
+        if (!prev || prev.id !== runId) return prev
+        return {
+          ...prev,
+          status: 'failed',
+          outcomes: previousOutcomes ?? [],
+          error: message,
+        }
+      })
     }
   }
 
-  const failed = outcomes.filter(o => o.status === 'failed')
-  const succeeded = outcomes.filter(o => o.status === 'success').length
-  const skipped = outcomes.filter(o => o.status === 'skipped').length
+  const failedOutcomes = activeRun?.status === 'completed'
+    ? activeRun.outcomes.filter(o => o.status === 'failed')
+    : []
+  const succeeded = activeRun?.outcomes.filter(o => o.status === 'success').length ?? 0
+  const skipped = activeRun?.outcomes.filter(o => o.status === 'skipped').length ?? 0
 
-  if (selectedIds.length === 0 && outcomes.length === 0) return null
+  if (selectedIds.length === 0 && !activeRun) return null
 
   return (
     <div className={cn('wii-bulk-actions', className)} data-wii-bulk-actions="">
@@ -67,8 +110,8 @@ export function BulkActions({
                 key={action.id}
                 size="sm"
                 variant={action.variant ?? 'outline'}
-                loading={busy && lastAction?.id === action.id}
-                onClick={() => void run(action, selectedIds, false)}
+                loading={busy && activeRun?.action.id === action.id}
+                onClick={() => void executeRun(action, selectedIds)}
               >
                 {action.label}
               </Button>
@@ -82,31 +125,49 @@ export function BulkActions({
         </div>
       )}
 
-      {outcomes.length > 0 && (
+      {activeRun && activeRun.status === 'failed' && (
+        <div className="wii-bulk-report" role="alert" data-testid="bulk-error">
+          <div className="wii-bulk-report-head">
+            <span>
+              「{activeRun.action.label}」执行失败：{activeRun.error ?? '请求异常'}
+            </span>
+            <Button
+              size="xs"
+              variant="primary"
+              loading={busy}
+              onClick={() => void executeRun(activeRun.action, activeRun.targetIds)}
+            >
+              重试「{activeRun.action.label}」({activeRun.targetIds.length})
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {activeRun && activeRun.outcomes.length > 0 && activeRun.status !== 'failed' && (
         <div className="wii-bulk-report" role="status" aria-live="polite">
           <div className="wii-bulk-report-head">
             <span data-testid="bulk-summary">
-              批量结果（共 {outcomes.length} 项）：成功 {succeeded}，跳过 {skipped}，失败 {failed.length}
+              批量结果（共 {activeRun.outcomes.length} 项）：成功 {succeeded}，跳过 {skipped}，失败 {failedOutcomes.length}
             </span>
-            {failed.length > 0 && lastAction && (
+            {failedOutcomes.length > 0 && (
               <Button
                 size="xs"
                 variant="primary"
                 loading={busy}
                 onClick={() =>
-                  void run(
-                    lastAction,
-                    failed.map(f => f.id),
-                    true,
+                  void executeRun(
+                    activeRun.action,
+                    failedOutcomes.map(f => f.id),
+                    activeRun.outcomes,
                   )
                 }
               >
-                仅重试失败项 ({failed.length})
+                仅重试失败项 ({failedOutcomes.length})
               </Button>
             )}
           </div>
           <ul className="wii-upload-list">
-            {outcomes.map(o => (
+            {activeRun.outcomes.map(o => (
               <li key={o.id} className="wii-upload-item" data-status={o.status}>
                 <span>{o.label ?? o.id}</span>
                 <span className="wii-upload-item-meta">

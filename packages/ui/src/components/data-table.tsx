@@ -55,6 +55,25 @@ export function clampValidPage(page: number, totalItems: number, pageSize: numbe
   return Math.max(1, Math.min(totalPages, page))
 }
 
+export function resolveEffectiveSelection<T>(
+  rows: T[],
+  getRowKey: (row: T) => string,
+  selectedKeys: readonly string[],
+  filterQuery = '',
+  filterPredicate?: (row: T, query: string) => boolean,
+): { visibleSelectedKeys: string[]; hiddenSelectedKeys: string[] } {
+  const q = filterQuery.trim()
+  const visibleRows = q && filterPredicate ? rows.filter(r => filterPredicate(r, q)) : rows
+  const visibleSet = new Set(visibleRows.map(getRowKey))
+  const visibleSelectedKeys: string[] = []
+  const hiddenSelectedKeys: string[] = []
+  for (const key of selectedKeys) {
+    if (visibleSet.has(key)) visibleSelectedKeys.push(key)
+    else hiddenSelectedKeys.push(key)
+  }
+  return { visibleSelectedKeys, hiddenSelectedKeys }
+}
+
 export function DataTable<T>({
   rows,
   columns,
@@ -144,10 +163,9 @@ export function DataTable<T>({
   }, [sortedRows, currentPage, pageSize])
 
   // Intersect selected keys with current filtered set so filtering NEVER implicitly expands scope
-  const filteredKeySet = useMemo(() => new Set(sortedRows.map(getRowKey)), [sortedRows, getRowKey])
-  const effectiveSelectedKeys = useMemo(
-    () => selection.selectedKeys.filter(k => filteredKeySet.has(k)),
-    [selection.selectedKeys, filteredKeySet],
+  const { visibleSelectedKeys: effectiveSelectedKeys, hiddenSelectedKeys } = useMemo(
+    () => resolveEffectiveSelection(rows, getRowKey, selection.selectedKeys, filterQuery, filterPredicate),
+    [rows, getRowKey, selection.selectedKeys, filterQuery, filterPredicate],
   )
   const selectedSet = useMemo(() => new Set(effectiveSelectedKeys), [effectiveSelectedKeys])
 
@@ -194,6 +212,10 @@ export function DataTable<T>({
     setSelection({ scope: 'page', selectedKeys: [] })
   }
 
+  const clearHiddenSelection = () => {
+    setSelection({ scope: selection.scope, selectedKeys: effectiveSelectedKeys })
+  }
+
   const widenColumn = (colId: string, defaultWidth = 160) => {
     const next = { ...widths, [colId]: (widths[colId] ?? defaultWidth) + 24 }
     if (controlledWidths === undefined) setUncontrolledWidths(next)
@@ -202,13 +224,25 @@ export function DataTable<T>({
 
   return (
     <div className={cn('wii-datatable', className)} data-wii-datatable="">
-      {effectiveSelectedKeys.length > 0 && (
+      {(effectiveSelectedKeys.length > 0 || hiddenSelectedKeys.length > 0) && (
         <div className="wii-datatable-selection-bar" role="status" aria-live="polite">
           <span data-testid="datatable-selection-summary">
             已选择 {effectiveSelectedKeys.length} 项（范围：
             {selection.scope === 'all' ? '当前筛选全量' : '当前页'}）
+            {hiddenSelectedKeys.length > 0 && ` · 另有 ${hiddenSelectedKeys.length} 项被筛选隐藏`}
           </span>
           <div className="wii-datatable-selection-actions">
+            {hiddenSelectedKeys.length > 0 && (
+              <button
+                type="button"
+                className="wii-button"
+                data-variant="outline"
+                data-size="xs"
+                onClick={clearHiddenSelection}
+              >
+                清除隐藏选中 ({hiddenSelectedKeys.length})
+              </button>
+            )}
             {allPageSelected &&
               selection.scope !== 'all' &&
               sortedRows.length > pageKeys.length && (

@@ -19,6 +19,7 @@ import {
   type Bounds,
   type DragSession,
   type Rect,
+  type ResizeEdge,
   type SnapGuide,
 } from '@wii/interaction'
 import { cn } from './cn.js'
@@ -58,6 +59,27 @@ function validateRect(raw: unknown): Rect | null {
 
 const DEFAULT_RECT: Rect = { x: 24, y: 24, width: 320, height: 220 }
 
+const RESIZE_EDGES: Array<{ edge: ResizeEdge; label: string }> = [
+  { edge: 'n', label: '上边' },
+  { edge: 's', label: '下边' },
+  { edge: 'e', label: '右边' },
+  { edge: 'w', label: '左边' },
+  { edge: 'ne', label: '右上角' },
+  { edge: 'nw', label: '左上角' },
+  { edge: 'se', label: '右下角' },
+  { edge: 'sw', label: '左下角' },
+]
+
+type ActiveGesture = {
+  kind: 'move' | 'resize'
+  edge?: ResizeEdge
+  pointerId: number
+  startX: number
+  startY: number
+  activated: boolean
+  session: DragSession
+}
+
 export function FloatingWindow({
   id,
   title,
@@ -96,20 +118,8 @@ export function FloatingWindow({
     rectRef.current = rect
   }, [rect])
 
-  const dragRef = useRef<{
-    pointerId: number
-    startX: number
-    startY: number
-    activated: boolean
-    session: DragSession
-  } | null>(null)
-
-  const resizeRef = useRef<{
-    pointerId: number
-    startX: number
-    startY: number
-    origin: Rect
-  } | null>(null)
+  // Unified gesture lifecycle shared by move and all 8 resize handles
+  const gestureRef = useRef<ActiveGesture | null>(null)
 
   const commitRect = useCallback(
     (next: Rect) => {
@@ -121,6 +131,16 @@ export function FloatingWindow({
     },
     [getBounds, minWidth, minHeight, storageKey, onLayoutCommit],
   )
+
+  const cancelGesture = useCallback(() => {
+    const active = gestureRef.current
+    if (!active) return
+    const cancelled = cancelDragSession(active.session)
+    gestureRef.current = null
+    setGuides([])
+    rectRef.current = cancelled.rect
+    setRect(cancelled.rect)
+  }, [])
 
   // Re-clamp on container/viewport resize (e.g. external monitor removal or window shrink)
   useEffect(() => {
@@ -151,90 +171,103 @@ export function FloatingWindow({
     }
   }, [boundsRef, getBounds, minWidth, minHeight])
 
-  // Escape cancels in-progress drag without writing persistence
+  // Escape cancels ANY in-progress gesture (move OR resize) without persisting
   useEffect(() => {
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
-      if (event.key === 'Escape' && dragRef.current) {
-        const { rect: restored } = cancelDragSession(dragRef.current.session)
-        dragRef.current = null
-        setGuides([])
-        rectRef.current = restored
-        setRect(restored)
+      if (event.key === 'Escape' && gestureRef.current) {
+        event.preventDefault()
+        cancelGesture()
       }
     }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [])
+    window.addEventListener('keydown', onKeyDown, true)
+    return () => {
+      window.removeEventListener('keydown', onKeyDown, true)
+      cancelGesture()
+    }
+  }, [cancelGesture])
 
   if (!open) return null
 
-  const handleHeaderPointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    const target = event.target as HTMLElement | null
-    if (target?.closest('button, a, input, select, textarea')) return
-    const sel = typeof window !== 'undefined' ? window.getSelection()?.toString() : ''
-    if (sel && sel.length > 0) return
-
+  const startGesture = (
+    kind: 'move' | 'resize',
+    event: PointerEvent<HTMLDivElement>,
+    edge?: ResizeEdge,
+  ) => {
     event.preventDefault()
     try {
       event.currentTarget.setPointerCapture?.(event.pointerId)
     } catch {
       // Synthetic pointer
     }
-    dragRef.current = {
+    gestureRef.current = {
+      kind,
+      edge,
       pointerId: event.pointerId,
       startX: event.clientX,
       startY: event.clientY,
-      activated: false,
+      activated: kind === 'resize',
       session: startDragSession(rectRef.current),
     }
   }
 
-  const handleHeaderPointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    const drag = dragRef.current
-    if (!drag || drag.pointerId !== event.pointerId) return
-    const dx = event.clientX - drag.startX
-    const dy = event.clientY - drag.startY
-    if (!drag.activated && Math.hypot(dx, dy) < 4) return
-    drag.activated = true
+  const moveGesture = (event: PointerEvent<HTMLDivElement>) => {
+    const g = gestureRef.current
+    if (!g || g.pointerId !== event.pointerId) return
+    const dx = event.clientX - g.startX
+    const dy = event.clientY - g.startY
 
-    const raw: Rect = {
-      ...drag.session.origin,
-      x: drag.session.origin.x + dx,
-      y: drag.session.origin.y + dy,
+    if (g.kind === 'move') {
+      if (!g.activated && Math.hypot(dx, dy) < 4) return
+      g.activated = true
+      const raw: Rect = {
+        ...g.session.origin,
+        x: g.session.origin.x + dx,
+        y: g.session.origin.y + dy,
+      }
+      const snapped = computeSnap(raw, {
+        bounds: getBounds(),
+        lockState: g.session.lock,
+        altKey: event.altKey,
+        constraints: { minWidth, minHeight },
+      })
+      g.session.preview = snapped.rect
+      g.session.lock = snapped.lock
+      setGuides(snapped.guides)
+      rectRef.current = snapped.rect
+      setRect(snapped.rect)
+    } else if (g.edge) {
+      if (dx !== 0 || dy !== 0) g.activated = true
+      const next = computeResizeRect(
+        g.session.origin,
+        g.edge,
+        { dx, dy },
+        getBounds(),
+        { minWidth, minHeight },
+      )
+      g.session.preview = next
+      rectRef.current = next
+      setRect(next)
     }
-    const snapped = computeSnap(raw, {
-      bounds: getBounds(),
-      lockState: drag.session.lock,
-      altKey: event.altKey,
-      constraints: { minWidth, minHeight },
-    })
-    drag.session.preview = snapped.rect
-    drag.session.lock = snapped.lock
-    setGuides(snapped.guides)
-    rectRef.current = snapped.rect
-    setRect(snapped.rect)
   }
 
-  const handleHeaderPointerUp = (event: PointerEvent<HTMLDivElement>) => {
-    const drag = dragRef.current
-    if (!drag || drag.pointerId !== event.pointerId) return
-    const { activated, session } = drag
-    dragRef.current = null
+  const finishGesture = (event: PointerEvent<HTMLDivElement>) => {
+    const g = gestureRef.current
+    if (!g || g.pointerId !== event.pointerId) return
+    const { activated, session } = g
+    const committed = commitDragSession(session)
+    gestureRef.current = null
     setGuides([])
     if (activated) {
-      const committed = commitDragSession(session)
       commitRect(committed.rect)
     }
   }
 
-  const handleHeaderPointerCancel = () => {
-    const drag = dragRef.current
-    if (!drag) return
-    const cancelled = cancelDragSession(drag.session)
-    dragRef.current = null
-    setGuides([])
-    rectRef.current = cancelled.rect
-    setRect(cancelled.rect)
+  const handleHeaderPointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    const target = event.target as HTMLElement | null
+    if (target?.closest('button, a, input, select, textarea')) return
+    const sel = typeof window !== 'undefined' ? window.getSelection()?.toString() : ''
+    if (sel && sel.length > 0) return
+    startGesture('move', event)
   }
 
   const handleHeaderKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -252,42 +285,6 @@ export function FloatingWindow({
       event.preventDefault()
       commitRect({ ...rectRef.current, y: rectRef.current.y + step })
     }
-  }
-
-  const handleResizePointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    event.preventDefault()
-    try {
-      event.currentTarget.setPointerCapture?.(event.pointerId)
-    } catch {
-      // Synthetic pointer
-    }
-    resizeRef.current = {
-      pointerId: event.pointerId,
-      startX: event.clientX,
-      startY: event.clientY,
-      origin: { ...rectRef.current },
-    }
-  }
-
-  const handleResizePointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    const resize = resizeRef.current
-    if (!resize || resize.pointerId !== event.pointerId) return
-    const next = computeResizeRect(
-      resize.origin,
-      'se',
-      { dx: event.clientX - resize.startX, dy: event.clientY - resize.startY },
-      getBounds(),
-      { minWidth, minHeight },
-    )
-    rectRef.current = next
-    setRect(next)
-  }
-
-  const handleResizePointerUp = (event: PointerEvent<HTMLDivElement>) => {
-    const resize = resizeRef.current
-    if (!resize || resize.pointerId !== event.pointerId) return
-    resizeRef.current = null
-    commitRect(rectRef.current)
   }
 
   return (
@@ -324,9 +321,10 @@ export function FloatingWindow({
           role="region"
           aria-label={`${title} 标题栏（方向键移动）`}
           onPointerDown={handleHeaderPointerDown}
-          onPointerMove={handleHeaderPointerMove}
-          onPointerUp={handleHeaderPointerUp}
-          onPointerCancel={handleHeaderPointerCancel}
+          onPointerMove={moveGesture}
+          onPointerUp={finishGesture}
+          onPointerCancel={cancelGesture}
+          onLostPointerCapture={cancelGesture}
           onKeyDown={handleHeaderKeyDown}
         >
           <strong className="wii-floating-title">{title}</strong>
@@ -355,31 +353,41 @@ export function FloatingWindow({
           </div>
         </div>
         <div className="wii-floating-body">{children}</div>
-        <div
-          role="separator"
-          tabIndex={0}
-          aria-label={`调整 ${title} 尺寸`}
-          className="wii-floating-resizer"
-          onPointerDown={handleResizePointerDown}
-          onPointerMove={handleResizePointerMove}
-          onPointerUp={handleResizePointerUp}
-          onKeyDown={e => {
-            const step = 20
-            if (e.key === 'ArrowRight') {
-              e.preventDefault()
-              commitRect(computeResizeRect(rectRef.current, 'se', { dx: step, dy: 0 }, getBounds(), { minWidth, minHeight }))
-            } else if (e.key === 'ArrowLeft') {
-              e.preventDefault()
-              commitRect(computeResizeRect(rectRef.current, 'se', { dx: -step, dy: 0 }, getBounds(), { minWidth, minHeight }))
-            } else if (e.key === 'ArrowDown') {
-              e.preventDefault()
-              commitRect(computeResizeRect(rectRef.current, 'se', { dx: 0, dy: step }, getBounds(), { minWidth, minHeight }))
-            } else if (e.key === 'ArrowUp') {
-              e.preventDefault()
-              commitRect(computeResizeRect(rectRef.current, 'se', { dx: 0, dy: -step }, getBounds(), { minWidth, minHeight }))
+        {RESIZE_EDGES.map(({ edge, label }) => (
+          <div
+            key={edge}
+            role={edge === 'se' ? 'separator' : undefined}
+            tabIndex={edge === 'se' ? 0 : undefined}
+            aria-label={edge === 'se' ? `调整 ${title} 尺寸` : `拖动${label}调整 ${title} 尺寸`}
+            data-wii-resizer={edge}
+            className={cn('wii-floating-resizer', `wii-floating-resizer-${edge}`)}
+            onPointerDown={e => startGesture('resize', e, edge)}
+            onPointerMove={moveGesture}
+            onPointerUp={finishGesture}
+            onPointerCancel={cancelGesture}
+            onLostPointerCapture={cancelGesture}
+            onKeyDown={
+              edge === 'se'
+                ? e => {
+                    const step = 20
+                    if (e.key === 'ArrowRight') {
+                      e.preventDefault()
+                      commitRect(computeResizeRect(rectRef.current, 'se', { dx: step, dy: 0 }, getBounds(), { minWidth, minHeight }))
+                    } else if (e.key === 'ArrowLeft') {
+                      e.preventDefault()
+                      commitRect(computeResizeRect(rectRef.current, 'se', { dx: -step, dy: 0 }, getBounds(), { minWidth, minHeight }))
+                    } else if (e.key === 'ArrowDown') {
+                      e.preventDefault()
+                      commitRect(computeResizeRect(rectRef.current, 'se', { dx: 0, dy: step }, getBounds(), { minWidth, minHeight }))
+                    } else if (e.key === 'ArrowUp') {
+                      e.preventDefault()
+                      commitRect(computeResizeRect(rectRef.current, 'se', { dx: 0, dy: -step }, getBounds(), { minWidth, minHeight }))
+                    }
+                  }
+                : undefined
             }
-          }}
-        />
+          />
+        ))}
       </section>
     </>
   )

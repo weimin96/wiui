@@ -75,6 +75,16 @@ export function BaseDialogRoot({
   const descriptionId = useId()
   const triggerRef = useRef<HTMLElement | null>(null)
   const cancelRef = useRef<HTMLElement | null>(null)
+  const openRef = useRef(open)
+  const onOpenChangeRef = useRef(onOpenChange)
+
+  useEffect(() => {
+    openRef.current = open
+  }, [open])
+
+  useEffect(() => {
+    onOpenChangeRef.current = onOpenChange
+  }, [onOpenChange])
 
   const setTriggerEl = useCallback((el: HTMLElement | null) => {
     triggerRef.current = el
@@ -86,13 +96,13 @@ export function BaseDialogRoot({
 
   const requestOpenChange = useCallback(
     (next: boolean, reason: OpenChangeReason) => {
-      if (next === open) return
+      if (next === openRef.current) return
       if (!isControlled) {
         setUncontrolledOpen(next)
       }
-      onOpenChange?.(next, { reason })
+      onOpenChangeRef.current?.(next, { reason })
     },
-    [open, isControlled, onOpenChange],
+    [isControlled],
   )
 
   return (

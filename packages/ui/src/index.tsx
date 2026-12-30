@@ -144,6 +144,7 @@ export {
 export {
   DataTable,
   clampValidPage,
+  resolveEffectiveSelection,
   type DataTableProps,
   type DataTableColumn,
   type SortDirection,
@@ -183,6 +184,7 @@ export {
   type BulkActionsProps,
   type BulkActionDef,
   type BulkActionOutcome,
+  type BatchRun,
 } from './components/bulk-actions.js'
 
 export {

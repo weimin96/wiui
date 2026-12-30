@@ -1,7 +1,7 @@
 import { StrictMode, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Layers, Moon, Sun, Monitor, FileText, SlidersHorizontal, X, RotateCcw, MoreVertical } from 'lucide-react'
-import { AgentTimeline, AlertDialog, ApprovalCard, BulkActions, Button, Card, ChatComposer, ChatMessage, ChatTranscript, Citation, CommandCenter, ContextMenu, DataTable, Dialog, Dock, Drawer, DropdownMenu, FileTree, FloatingWindow, IconButton, Input, OverflowTooltip, Popover, Sidebar, Sortable, SplitPanel, Tabs, Toast, ToolCall, Toolbar, Tooltip, UIProvider, UIPortal, createAIStore, reduceAIEvents, useToast, type AIEvent, type DataTableColumn, type SelectionState } from '@wii/ui'
+import { AgentTimeline, AlertDialog, ApprovalCard, BulkActions, Button, Card, ChatComposer, ChatMessage, ChatTranscript, Citation, CommandCenter, ContextMenu, DataTable, Dialog, Dock, Drawer, DropdownMenu, FileTree, FloatingWindow, IconButton, Input, OverflowTooltip, Popover, Sidebar, Sortable, SplitPanel, Tabs, Toast, ToolCall, Toolbar, Tooltip, UIProvider, UIPortal, createAIStore, reduceAIEvents, resolveEffectiveSelection, useToast, type AIEvent, type DataTableColumn, type SelectionState } from '@wii/ui'
 import '@wii/ui/styles.css'
 import './style.css'
 import catalogData from '../../../COMPONENTS.json'
@@ -705,6 +705,14 @@ function DataDenseP3Lab() {
     },
   ]
 
+  const { visibleSelectedKeys } = resolveEffectiveSelection(
+    rows,
+    r => r.id,
+    selection.selectedKeys,
+    query,
+    (r, q) => r.name.includes(q),
+  )
+
   return (
     <section aria-label="P3 数据密集工作台" className="sample" style={{ marginTop: '24px' }}>
       <h2>企业知识库目录与 MCP Suite 数据源</h2>
@@ -731,7 +739,7 @@ function DataDenseP3Lab() {
             onChange={e => setQuery(e.target.value)}
           />
           <BulkActions
-            selectedIds={selection.selectedKeys}
+            selectedIds={visibleSelectedKeys}
             onClearSelection={() => setSelection({ scope: 'page', selectedKeys: [] })}
             actions={[
               {

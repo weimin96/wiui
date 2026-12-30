@@ -62,18 +62,28 @@ export function CommandCenter({
   const inputRef = useRef<HTMLInputElement | null>(null)
   const prevFocusRef = useRef<HTMLElement | null>(null)
   const docComposingRef = useRef(false)
+  const openRef = useRef(open)
+  const onOpenChangeRef = useRef(onOpenChange)
+
+  useEffect(() => {
+    openRef.current = open
+  }, [open])
+
+  useEffect(() => {
+    onOpenChangeRef.current = onOpenChange
+  }, [onOpenChange])
 
   const setOpen = useCallback(
     (next: boolean) => {
-      if (next === open) return
+      if (next === openRef.current) return
       if (!isControlled) setUncontrolledOpen(next)
-      onOpenChange?.(next)
+      onOpenChangeRef.current?.(next)
       if (next) {
         setQuery('')
         setActiveIndex(0)
       }
     },
-    [open, isControlled, onOpenChange],
+    [isControlled],
   )
 
   // Track global IME composition so Cmd/Ctrl+K is NEVER hijacked while composing Chinese text
