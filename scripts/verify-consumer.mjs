@@ -1,0 +1,321 @@
+/* global document, getComputedStyle */
+import assert from 'node:assert/strict'
+import { execFileSync, spawn } from 'node:child_process'
+import { mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { gzipSync } from 'node:zlib'
+import { chromium } from '@playwright/test'
+
+const root = fileURLToPath(new URL('../', import.meta.url))
+
+function run(cmd, args, cwd) {
+  return execFileSync(cmd, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
+}
+
+function measureAssets(distDir) {
+  const assetsDir = join(distDir, 'assets')
+  const files = readdirSync(assetsDir)
+  let jsRaw = 0
+  let jsGzip = 0
+  let cssRaw = 0
+  let cssGzip = 0
+  for (const file of files) {
+    const buf = readFileSync(join(assetsDir, file))
+    const gz = gzipSync(buf).length
+    if (file.endsWith('.js')) {
+      jsRaw += buf.length
+      jsGzip += gz
+    } else if (file.endsWith('.css')) {
+      cssRaw += buf.length
+      cssGzip += gz
+    }
+  }
+  return { jsRaw, jsGzip, cssRaw, cssGzip }
+}
+
+async function waitForServer(url, timeoutMs = 15000) {
+  const deadline = Date.now() + timeoutMs
+  while (Date.now() < deadline) {
+    try {
+      const res = await fetch(url)
+      if (res.ok) return
+    } catch {
+      // retry until server is ready
+    }
+    await new Promise(r => setTimeout(r, 150))
+  }
+  throw new Error(`Timed out waiting for ${url}`)
+}
+
+const tempRoot = mkdtempSync(join(tmpdir(), 'wii-consumer-'))
+const tarballsDir = join(tempRoot, 'tarballs')
+const appDir = join(tempRoot, 'app')
+mkdirSync(tarballsDir, { recursive: true })
+mkdirSync(join(appDir, 'src'), { recursive: true })
+
+try {
+  run('pnpm', ['--filter', '@wii/ui', 'build'], root)
+  run('pnpm', ['--filter', '@wii/tokens', 'pack', '--pack-destination', tarballsDir], root)
+  run('pnpm', ['--filter', '@wii/ui', 'pack', '--pack-destination', tarballsDir], root)
+
+  const tarballs = readdirSync(tarballsDir)
+  const tokensTgz = tarballs.find(f => f.startsWith('wii-tokens-') && f.endsWith('.tgz'))
+  const uiTgz = tarballs.find(f => f.startsWith('wii-ui-') && f.endsWith('.tgz'))
+  assert(tokensTgz && uiTgz, `Missing packed tarballs: ${tarballs.join(', ')}`)
+
+  const uiTarList = run('tar', ['-tzf', join(tarballsDir, uiTgz)], tempRoot).trim().split('\n')
+  assert(!uiTarList.some(entry => entry.includes('/src/')), `Tarball leaked src/: ${uiTarList.join(', ')}`)
+  assert(uiTarList.some(entry => entry.endsWith('/dist/index.js')), 'Tarball missing dist/index.js')
+  assert(uiTarList.some(entry => entry.endsWith('/dist/index.d.ts')), 'Tarball missing dist/index.d.ts')
+  assert(uiTarList.some(entry => entry.endsWith('/styles.css')), 'Tarball missing styles.css')
+
+  const tokensTgzPath = join(tarballsDir, tokensTgz)
+  const uiTgzPath = join(tarballsDir, uiTgz)
+
+  writeFileSync(
+    join(appDir, 'package.json'),
+    JSON.stringify(
+      {
+        name: 'wii-blank-consumer',
+        version: '0.0.0',
+        private: true,
+        type: 'module',
+        scripts: {
+          typecheck: 'tsc --noEmit',
+          build: 'vite build',
+          preview: 'vite preview --host 127.0.0.1 --port 4174 --strictPort',
+        },
+        dependencies: {
+          '@wii/tokens': `file:${tokensTgzPath}`,
+          '@wii/ui': `file:${uiTgzPath}`,
+          react: '^19.3.1',
+          'react-dom': '^19.3.1',
+        },
+        devDependencies: {
+          '@types/react': '^19.3.4',
+          '@types/react-dom': '^19.3.0',
+          '@vitejs/plugin-react': '^5.2.0',
+          typescript: '^5.9.3',
+          vite: '^7.3.8',
+        },
+      },
+      null,
+      2,
+    ),
+  )
+
+  writeFileSync(
+    join(appDir, 'pnpm-workspace.yaml'),
+    `overrides:\n  "@wii/tokens": ${JSON.stringify(`file:${tokensTgzPath}`)}\nallowBuilds:\n  esbuild: true\n`,
+  )
+
+  writeFileSync(
+    join(appDir, 'vite.config.ts'),
+    `import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+
+export default defineConfig({
+  plugins: [react()],
+})
+`,
+  )
+
+  writeFileSync(
+    join(appDir, 'tsconfig.json'),
+    JSON.stringify(
+      {
+        compilerOptions: {
+          target: 'ES2022',
+          module: 'ESNext',
+          moduleResolution: 'Bundler',
+          jsx: 'react-jsx',
+          strict: true,
+          noEmit: true,
+          skipLibCheck: true,
+        },
+        include: ['src'],
+      },
+      null,
+      2,
+    ),
+  )
+
+  writeFileSync(
+    join(appDir, 'index.html'),
+    `<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Blank Consumer</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+`,
+  )
+
+  // Step 1: Install dependencies in blank consumer
+  run('pnpm', ['install', '--prefer-offline'], appDir)
+
+  // Step 2: Verify single React & React DOM instance (no duplicate React)
+  const reactCheck = run(
+    'node',
+    [
+      '-e',
+      `
+      import { createRequire } from 'node:module'
+      const fromApp = createRequire(${JSON.stringify(join(appDir, 'package.json'))})
+      const fromUi = createRequire(${JSON.stringify(join(appDir, 'node_modules/@wii/ui/package.json'))})
+      const appReact = fromApp.resolve('react')
+      const uiReact = fromUi.resolve('react')
+      const appReactDom = fromApp.resolve('react-dom')
+      const uiReactDom = fromUi.resolve('react-dom')
+      console.log(JSON.stringify({ appReact, uiReact, appReactDom, uiReactDom }))
+      `,
+    ],
+    appDir,
+  )
+  const resolved = JSON.parse(reactCheck)
+  assert.equal(resolved.appReact, resolved.uiReact, 'Duplicate react resolved')
+  assert.equal(resolved.appReactDom, resolved.uiReactDom, 'Duplicate react-dom resolved')
+
+  // Step 3: Measure blank React 19 baseline build (without @wii/ui)
+  writeFileSync(
+    join(appDir, 'src/main.tsx'),
+    `import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <main>
+      <h1 id="host-heading">宿主标题</h1>
+    </main>
+  </StrictMode>,
+)
+`,
+  )
+  run('pnpm', ['build'], appDir)
+  const baseline = measureAssets(join(appDir, 'dist'))
+
+  // Step 4: Build & typecheck consumer using @wii/ui and @wii/ui/styles.css
+  writeFileSync(
+    join(appDir, 'src/main.tsx'),
+    `import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import { UIPortal, UIProvider } from '@wii/ui'
+import '@wii/ui/styles.css'
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <main>
+      <h1 id="host-heading">宿主标题</h1>
+      <UIProvider theme="dark" density="compact" motion="reduced">
+        <section id="wii-region">
+          <span>消费端区域</span>
+          <UIPortal target={document.body}>
+            <div id="wii-portal">跨 DOM 浮层</div>
+          </UIPortal>
+        </section>
+      </UIProvider>
+    </main>
+  </StrictMode>,
+)
+`,
+  )
+
+  run('pnpm', ['typecheck'], appDir)
+  run('pnpm', ['build'], appDir)
+  const withWii = measureAssets(join(appDir, 'dist'))
+
+  // Verify no global CSS reset in built CSS
+  const builtCssFile = readdirSync(join(appDir, 'dist/assets')).find(f => f.endsWith('.css'))
+  assert(builtCssFile, 'Consumer build missing CSS asset')
+  const builtCss = readFileSync(join(appDir, 'dist/assets', builtCssFile), 'utf8')
+  assert(!/(^|[},])\s*(\*|html|body|h1|button)\s*\{/i.test(builtCss), `Unexpected global CSS reset in ${builtCssFile}`)
+
+  // Step 5: Verify runtime behavior & no global reset in Chromium
+  const server = spawn('pnpm', ['preview'], { cwd: appDir, stdio: 'ignore' })
+  try {
+    await waitForServer('http://127.0.0.1:4174')
+    const browser = await chromium.launch()
+    try {
+      const page = await browser.newPage()
+      const errors = []
+      page.on('pageerror', err => errors.push(err.message))
+      page.on('console', msg => {
+        if (msg.type() === 'error') errors.push(msg.text())
+      })
+
+      await page.goto('http://127.0.0.1:4174')
+
+      const runtime = await page.evaluate(() => {
+        const heading = document.getElementById('host-heading')
+        const region = document.getElementById('wii-region')?.closest('[data-wii]')
+        const portal = document.getElementById('wii-portal')?.closest('[data-wii]')
+        const headingStyle = heading ? getComputedStyle(heading) : null
+        const regionStyle = region ? getComputedStyle(region) : null
+        return {
+          headingMarginTop: headingStyle ? parseFloat(headingStyle.marginTop) : 0,
+          headingFontSize: headingStyle ? parseFloat(headingStyle.fontSize) : 0,
+          regionTheme: region?.getAttribute('data-wii-theme'),
+          regionDensity: region?.getAttribute('data-wii-density'),
+          regionControl: regionStyle?.getPropertyValue('--wii-control').trim(),
+          regionDuration: regionStyle?.getPropertyValue('--wii-duration').trim(),
+          regionColorScheme: regionStyle?.colorScheme,
+          portalTheme: portal?.getAttribute('data-wii-theme'),
+          portalDensity: portal?.getAttribute('data-wii-density'),
+          portalMotion: portal?.getAttribute('data-wii-motion'),
+        }
+      })
+
+      assert.equal(errors.length, 0, `Runtime errors: ${errors.join('; ')}`)
+      assert(runtime.headingMarginTop > 0, `Global reset detected: h1 marginTop=${runtime.headingMarginTop}`)
+      assert(runtime.headingFontSize >= 24, `Global reset detected: h1 fontSize=${runtime.headingFontSize}`)
+      assert.equal(runtime.regionTheme, 'dark')
+      assert.equal(runtime.regionDensity, 'compact')
+      assert.equal(runtime.regionControl, '1.75rem')
+      assert.equal(runtime.regionDuration, '0ms')
+      assert.equal(runtime.regionColorScheme, 'dark')
+      assert.equal(runtime.portalTheme, 'dark')
+      assert.equal(runtime.portalDensity, 'compact')
+      assert.equal(runtime.portalMotion, 'reduced')
+    } finally {
+      await browser.close()
+    }
+  } finally {
+    server.kill('SIGTERM')
+  }
+
+  const deltaJsRaw = withWii.jsRaw - baseline.jsRaw
+  const deltaJsGzip = withWii.jsGzip - baseline.jsGzip
+  const deltaCssRaw = withWii.cssRaw - baseline.cssRaw
+  const deltaCssGzip = withWii.cssGzip - baseline.cssGzip
+
+  console.log('Consumer tarball verification PASSED:')
+  console.log(
+    JSON.stringify(
+      {
+        tarballs: { tokens: tokensTgz, ui: uiTgz },
+        singleReact: true,
+        noGlobalReset: true,
+        baseline,
+        withWii,
+        delta: {
+          jsRaw: deltaJsRaw,
+          jsGzip: deltaJsGzip,
+          cssRaw: deltaCssRaw,
+          cssGzip: deltaCssGzip,
+        },
+      },
+      null,
+      2,
+    ),
+  )
+} finally {
+  rmSync(resolve(tempRoot), { recursive: true, force: true })
+}

@@ -41,3 +41,5 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium
       - name: Browser tests (Playwright)
         run: pnpm test:e2e
+      - name: Consumer tarball verification
+        run: pnpm check:consumer

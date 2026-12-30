@@ -14,8 +14,9 @@
     "storybook": "pnpm build:ui && storybook dev -p 6006",
     "build:storybook": "pnpm build:ui && storybook build",
     "test:e2e": "playwright test",
+    "check:consumer": "node scripts/verify-consumer.mjs",
     "build": "pnpm typecheck && pnpm --filter @wii/playground build",
-    "check": "pnpm check:docs && pnpm lint && pnpm build && pnpm test && pnpm build:storybook && pnpm test:e2e"
+    "check": "pnpm check:docs && pnpm lint && pnpm build && pnpm test && pnpm build:storybook && pnpm test:e2e && pnpm check:consumer"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
