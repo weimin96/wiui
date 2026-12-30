@@ -1,7 +1,7 @@
 import { StrictMode, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { Layers, Moon, Sun, Monitor, FileText, SlidersHorizontal, X, RotateCcw } from 'lucide-react'
-import { Button, IconButton, Input, UIProvider, UIPortal } from '@wii/ui'
+import { Layers, Moon, Sun, Monitor, FileText, SlidersHorizontal, X, RotateCcw, MoreVertical } from 'lucide-react'
+import { Button, Card, IconButton, Input, OverflowTooltip, Tooltip, UIProvider, UIPortal } from '@wii/ui'
 import '@wii/ui/styles.css'
 import './style.css'
 
@@ -134,6 +134,59 @@ function ControlsLab() {
   )
 }
 
+function TooltipCardLab() {
+  const [narrow, setNarrow] = useState(true)
+  const [selected, setSelected] = useState(false)
+  const [lastAction, setLastAction] = useState('无')
+  const longPath = 'mcp-suite/production/servers/filesystem-readonly-config-v2.json'
+
+  return (
+    <section aria-label="P1.2 Tooltip 与 Card" className="sample" style={{ marginTop: '24px' }}>
+      <div className="flex items-center justify-between flex-wrap gap-3">
+        <h2>Tooltip 与 Card：截断感知与独立菜单</h2>
+        <Button size="sm" variant="outline" onClick={() => setNarrow(v => !v)}>
+          {narrow ? '拉宽容器' : '收窄容器'}
+        </Button>
+      </div>
+      <div style={{ maxWidth: narrow ? '260px' : '100%' }}>
+        <Card.Root interactive selected={selected}>
+          <Card.Header>
+            <Card.Title>
+              <Card.PrimaryAction onClick={() => setLastAction('进入详情')}>
+                <OverflowTooltip text={longPath} />
+              </Card.PrimaryAction>
+            </Card.Title>
+            <Card.Actions>
+              <input
+                type="checkbox"
+                aria-label="选择配置卡片"
+                checked={selected}
+                onChange={e => {
+                  setSelected(e.target.checked)
+                  setLastAction(e.target.checked ? '已勾选' : '取消勾选')
+                }}
+              />
+              <Tooltip.Root>
+                <Tooltip.Trigger>
+                  <IconButton
+                    aria-label="卡片菜单"
+                    onClick={() => setLastAction('打开菜单')}
+                  >
+                    <MoreVertical aria-hidden="true" />
+                  </IconButton>
+                </Tooltip.Trigger>
+                <Tooltip.Content>更多配置操作</Tooltip.Content>
+              </Tooltip.Root>
+            </Card.Actions>
+          </Card.Header>
+          <Card.Content>只读文件系统配置 · 最近同步成功</Card.Content>
+        </Card.Root>
+      </div>
+      <p aria-live="polite" data-testid="p1-2-status">最近动作：{lastAction}</p>
+    </section>
+  )
+}
+
 function App() {
   const [reduced, setReduced] = useState(false)
   return <UIProvider theme="light" motion={reduced ? 'reduced' : 'system'}>
@@ -149,6 +202,7 @@ function App() {
         <Sample name="预览 B" initial="dark" />
       </div>
       <ControlsLab />
+      <TooltipCardLab />
     </main>
   </UIProvider>
 }

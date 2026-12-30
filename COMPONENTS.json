@@ -25,7 +25,7 @@
       "name": "Tooltip",
       "phase": "P1",
       "family": "ui",
-      "status": "planned",
+      "status": "preview",
       "use": "截断文本或图标名，关键限制直接展示",
       "spec": "docs/pilots.md"
     },
@@ -33,7 +33,7 @@
       "name": "Card",
       "phase": "P1",
       "family": "ui",
-      "status": "planned",
+      "status": "preview",
       "use": "摘要对象与次级操作，等构数据优先列表",
       "spec": "docs/pilots.md"
     },

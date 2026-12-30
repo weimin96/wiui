@@ -1,0 +1,95 @@
+import {
+  type ComponentPropsWithRef,
+  type MouseEvent,
+} from 'react'
+import { cn } from './cn.js'
+
+export type CardRootProps = ComponentPropsWithRef<'article'> & {
+  interactive?: boolean
+  selected?: boolean
+  status?: 'default' | 'loading' | 'error'
+}
+
+function CardRoot({
+  interactive = false,
+  selected = false,
+  status = 'default',
+  className,
+  ...props
+}: CardRootProps) {
+  return (
+    <article
+      {...props}
+      data-wii-card=""
+      data-interactive={interactive ? '' : undefined}
+      data-selected={selected ? '' : undefined}
+      data-status={status}
+      className={cn('wii-card', className)}
+    />
+  )
+}
+
+function CardHeader({ className, ...props }: ComponentPropsWithRef<'div'>) {
+  return <div {...props} data-wii-card-header="" className={cn('wii-card-header', className)} />
+}
+
+function CardTitle({ className, ...props }: ComponentPropsWithRef<'h3'>) {
+  return <h3 {...props} data-wii-card-title="" className={cn('wii-card-title', className)} />
+}
+
+function CardActions({ className, ...props }: ComponentPropsWithRef<'div'>) {
+  return (
+    <div
+      {...props}
+      data-wii-card-actions=""
+      data-card-interactive-exclude=""
+      className={cn('wii-card-actions', className)}
+    />
+  )
+}
+
+function CardContent({ className, ...props }: ComponentPropsWithRef<'div'>) {
+  return <div {...props} data-wii-card-content="" className={cn('wii-card-content', className)} />
+}
+
+function CardFooter({ className, ...props }: ComponentPropsWithRef<'div'>) {
+  return <div {...props} data-wii-card-footer="" className={cn('wii-card-footer', className)} />
+}
+
+export type CardPrimaryActionProps = ComponentPropsWithRef<'button'>
+
+function CardPrimaryAction({
+  type = 'button',
+  className,
+  onClick,
+  ...props
+}: CardPrimaryActionProps) {
+  const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
+    const selection = typeof window !== 'undefined' ? window.getSelection()?.toString() : ''
+    if (selection && selection.length > 0) {
+      event.preventDefault()
+      return
+    }
+    onClick?.(event)
+  }
+
+  return (
+    <button
+      {...props}
+      type={type}
+      data-wii-card-primary=""
+      className={cn('wii-card-primary', className)}
+      onClick={handleClick}
+    />
+  )
+}
+
+export const Card = {
+  Root: CardRoot,
+  Header: CardHeader,
+  Title: CardTitle,
+  Actions: CardActions,
+  Content: CardContent,
+  Footer: CardFooter,
+  PrimaryAction: CardPrimaryAction,
+}

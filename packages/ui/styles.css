@@ -245,3 +245,128 @@
     min-width: 44px;
   }
 }
+
+/* ---------- Tooltip ---------- */
+.wii-tooltip {
+  z-index: 60;
+  max-width: min(320px, calc(100vw - 16px));
+  padding: 6px 10px;
+  border-radius: var(--wii-radius, 6px);
+  border: 1px solid var(--wii-border, #e4e4e7);
+  background: var(--wii-text, #18181b);
+  color: var(--wii-surface, #fff);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
+  word-break: break-word;
+}
+
+.wii-truncate {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wii-line-clamp {
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* ---------- Card ---------- */
+.wii-card {
+  position: relative;
+  display: grid;
+  gap: calc(var(--wii-gap, 1rem) * 0.75);
+  min-width: 0;
+  padding: var(--wii-gap, 1rem);
+  border-radius: 8px;
+  border: 1px solid var(--wii-border, #e4e4e7);
+  background: var(--wii-surface, #fff);
+  color: var(--wii-text, #18181b);
+  transition: border-color var(--wii-duration, 180ms), background-color var(--wii-duration, 180ms);
+}
+
+.wii-card[data-interactive]:hover {
+  border-color: var(--wii-control-border, #71717a);
+}
+
+.wii-card[data-selected] {
+  border-color: var(--wii-primary, #1d4ed8);
+  background: color-mix(in srgb, var(--wii-primary, #1d4ed8) 6%, var(--wii-surface, #fff));
+}
+
+.wii-card[data-status="error"] {
+  border-color: var(--wii-danger, #b91c1c);
+}
+
+.wii-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.wii-card-title {
+  margin: 0;
+  min-width: 0;
+  flex: 1 1 auto;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.wii-card-actions {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.wii-card-content {
+  min-width: 0;
+  color: var(--wii-muted, #52525b);
+  word-break: break-word;
+}
+
+.wii-card-footer {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.wii-card-primary {
+  position: static;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.wii-card-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+
+.wii-card-primary:focus-visible {
+  outline: 2px solid var(--wii-primary, #1d4ed8);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
