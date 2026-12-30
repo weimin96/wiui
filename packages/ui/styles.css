@@ -1,4 +1,5 @@
 @import "@wii/tokens/theme.css";
+@import "./styles/form-controls.css";
 
 [data-wii] {
   color: var(--wii-text);

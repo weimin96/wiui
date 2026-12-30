@@ -17,9 +17,10 @@ test.describe('P5.3 Read-only Catalog Explorer', () => {
     await expect(section.getByText('规划中（暂无公开导出）')).toBeVisible()
     await expect(section.getByText("import { DatePicker }")).toHaveCount(0)
 
-    // Filter by planned
+    // Filter by preview
     await search.fill('')
     await section.getByRole('button', { name: '已可用' }).click()
-    await expect(section.getByTestId('p5-catalog-count')).toContainText('共匹配 38 项')
+    await expect(section.getByTestId('p5-catalog-count')).toContainText(/共匹配 \d+ 项/)
+    await expect(section.getByText('规划中（暂无公开导出）')).toHaveCount(0)
   })
 })

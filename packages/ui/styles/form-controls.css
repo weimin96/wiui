@@ -1,0 +1,215 @@
+/* ---------- Textarea, Checkbox, Radio, Switch & Select ---------- */
+.wii-textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 76px;
+  padding: 8px 10px;
+  border: 1px solid var(--wii-control-border, #71717a);
+  border-radius: var(--wii-radius, 6px);
+  background: var(--wii-surface, #fff);
+  color: var(--wii-text, #18181b);
+  font-family: inherit;
+  font-size: var(--wii-font, 0.875rem);
+  line-height: 1.5;
+  resize: vertical;
+  transition: border-color var(--wii-duration, 180ms);
+}
+
+.wii-textarea:focus-visible {
+  outline: 2px solid var(--wii-primary, #1d4ed8);
+  outline-offset: 2px;
+}
+
+.wii-textarea[data-invalid] {
+  border-color: var(--wii-danger, #b91c1c);
+}
+
+.wii-textarea[data-disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.wii-checkbox-label,
+.wii-radio-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: max(var(--wii-control, 2rem), var(--wii-touch-target, 0px));
+  cursor: pointer;
+  user-select: none;
+}
+
+.wii-checkbox-label[data-disabled],
+.wii-radio-label[data-disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.wii-checkbox-input,
+.wii-radio-input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--wii-primary, #1d4ed8);
+  cursor: inherit;
+}
+
+.wii-radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.wii-radio-group[data-orientation="horizontal"] {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.wii-switch-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: max(var(--wii-control, 2rem), var(--wii-touch-target, 0px));
+}
+
+.wii-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 38px;
+  height: 22px;
+  padding: 2px;
+  border: 1px solid var(--wii-control-border, #71717a);
+  border-radius: 9999px;
+  background: var(--wii-canvas, #f7f8fa);
+  cursor: pointer;
+  transition: background-color var(--wii-motion-micro, 120ms), border-color var(--wii-motion-micro, 120ms);
+}
+
+.wii-switch[data-state="checked"] {
+  background: var(--wii-primary, #1d4ed8);
+  border-color: var(--wii-primary, #1d4ed8);
+}
+
+.wii-switch:focus-visible {
+  outline: 2px solid var(--wii-primary, #1d4ed8);
+  outline-offset: 2px;
+}
+
+.wii-switch:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.wii-switch-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: var(--wii-surface, #fff);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  transform: translateX(0);
+  transition: transform var(--wii-motion-micro, 120ms) var(--wii-ease-enter, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.wii-switch[data-state="checked"] .wii-switch-thumb {
+  transform: translateX(16px);
+}
+
+.wii-switch-label {
+  cursor: pointer;
+  user-select: none;
+}
+
+.wii-select-trigger {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  min-height: max(var(--wii-control, 2rem), var(--wii-touch-target, 0px));
+  padding: 0 10px;
+  border: 1px solid var(--wii-control-border, #71717a);
+  border-radius: var(--wii-radius, 6px);
+  background: var(--wii-surface, #fff);
+  color: var(--wii-text, #18181b);
+  font: inherit;
+  cursor: pointer;
+  text-align: start;
+}
+
+.wii-select-trigger:focus-visible {
+  outline: 2px solid var(--wii-primary, #1d4ed8);
+  outline-offset: 2px;
+}
+
+.wii-select-trigger[data-invalid] {
+  border-color: var(--wii-danger, #b91c1c);
+}
+
+.wii-select-trigger:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.wii-select-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wii-select-placeholder,
+.wii-select-caret {
+  color: var(--wii-muted, #52525b);
+}
+
+.wii-select-list {
+  list-style: none;
+  margin: 0;
+  padding: 4px;
+  border-radius: 8px;
+  border: 1px solid var(--wii-border, #e4e4e7);
+  background: var(--wii-surface, #fff);
+  color: var(--wii-text, #18181b);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
+  overflow-y: auto;
+  animation: wii-popover-in var(--wii-motion-normal, 180ms) var(--wii-ease-enter, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.wii-select-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: max(var(--wii-control, 2rem), var(--wii-touch-target, 0px));
+  padding: 0 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.wii-select-option[data-active] {
+  background: var(--wii-canvas, #f7f8fa);
+}
+
+.wii-select-option[data-selected] {
+  color: var(--wii-primary, #1d4ed8);
+  font-weight: 600;
+}
+
+.wii-select-option[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (pointer: coarse) {
+  .wii-checkbox-label,
+  .wii-radio-label,
+  .wii-switch-wrap,
+  .wii-select-trigger,
+  .wii-select-option {
+    --wii-touch-target: 44px;
+  }
+}

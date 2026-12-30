@@ -215,31 +215,31 @@
       "name": "Textarea",
       "phase": "P3",
       "family": "ui",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "Select",
       "phase": "P3",
       "family": "ui",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "Checkbox",
       "phase": "P3",
       "family": "ui",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "Radio",
       "phase": "P3",
       "family": "ui",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "Switch",
       "phase": "P3",
       "family": "ui",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "Slider",
