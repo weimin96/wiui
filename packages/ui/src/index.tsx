@@ -164,3 +164,23 @@ export {
   type TreeProps,
   type FileTreeProps,
 } from './components/tree.js'
+
+export {
+  Form,
+  type FormRootProps,
+  type FormFieldProps,
+} from './components/form.js'
+
+export {
+  FileUpload,
+  type FileUploadProps,
+  type UploadOutcome,
+  type UploadEntry,
+} from './components/file-upload.js'
+
+export {
+  BulkActions,
+  type BulkActionsProps,
+  type BulkActionDef,
+  type BulkActionOutcome,
+} from './components/bulk-actions.js'

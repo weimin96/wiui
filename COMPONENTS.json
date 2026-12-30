@@ -413,7 +413,7 @@
       "name": "FileUpload",
       "phase": "P3",
       "family": "data",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "FilePreview",
@@ -431,7 +431,7 @@
       "name": "Form",
       "phase": "P3",
       "family": "data",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "FilterBar",
@@ -443,7 +443,7 @@
       "name": "BulkActions",
       "phase": "P3",
       "family": "data",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "ChatComposer",
