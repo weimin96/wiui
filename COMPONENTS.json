@@ -119,19 +119,19 @@
       "name": "CommandCenter",
       "phase": "P2",
       "family": "workspace",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "ContextMenu",
       "phase": "P2",
       "family": "workspace",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "Sortable",
       "phase": "P2",
       "family": "workspace",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "Draggable",

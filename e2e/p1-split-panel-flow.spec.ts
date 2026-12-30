@@ -41,7 +41,7 @@ test.describe('P1.6 SplitPanel & Cross-Component Flow', () => {
     await expect(reloadedSection.getByTestId('p1-6-active-name')).toHaveText(
       'agent-memory/prod/user-preferences-v2.json',
     )
-    await expect(page.getByRole('status')).toContainText('记忆条目已更新')
+    await expect(page.locator('[data-wii-toast-viewport]').getByRole('status')).toContainText('记忆条目已更新')
 
     // Reset split layout back to default
     await reloadedSection.getByRole('button', { name: '复位分栏' }).click()

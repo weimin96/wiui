@@ -1,7 +1,7 @@
 import { StrictMode, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Layers, Moon, Sun, Monitor, FileText, SlidersHorizontal, X, RotateCcw, MoreVertical } from 'lucide-react'
-import { AlertDialog, Button, Card, Dialog, Dock, Drawer, DropdownMenu, FloatingWindow, IconButton, Input, OverflowTooltip, Popover, Sidebar, SplitPanel, Tabs, Toast, Toolbar, Tooltip, UIProvider, UIPortal, useToast } from '@wii/ui'
+import { AlertDialog, Button, Card, CommandCenter, ContextMenu, Dialog, Dock, Drawer, DropdownMenu, FloatingWindow, IconButton, Input, OverflowTooltip, Popover, Sidebar, Sortable, SplitPanel, Tabs, Toast, Toolbar, Tooltip, UIProvider, UIPortal, useToast } from '@wii/ui'
 import '@wii/ui/styles.css'
 import './style.css'
 
@@ -598,6 +598,65 @@ function WorkspaceP2Lab() {
   )
 }
 
+function CommandsSortableLab() {
+  const [cmdOpen, setCmdOpen] = useState(false)
+  const [lastCmd, setLastCmd] = useState('无')
+  const [ctxResult, setCtxResult] = useState('无')
+  const [steps, setSteps] = useState([
+    { id: 'step-1', title: '1. 读取索引' },
+    { id: 'step-2', title: '2. 校验规则' },
+    { id: 'step-3', title: '3. 发布预览' },
+  ])
+
+  return (
+    <section aria-label="P2.4 排序、命令中心与右键菜单" className="sample" style={{ marginTop: '24px' }}>
+      <div className="flex items-center justify-between flex-wrap gap-3">
+        <h2>Sortable、CommandCenter 与 ContextMenu</h2>
+        <Button variant="primary" size="sm" onClick={() => setCmdOpen(true)}>
+          打开命令中心 (⌘K)
+        </Button>
+      </div>
+
+      <CommandCenter
+        open={cmdOpen}
+        onOpenChange={setCmdOpen}
+        items={[
+          { id: 'sync', label: '立即同步配置', shortcut: '⌘S', onSelect: () => setLastCmd('立即同步配置') },
+          { id: 'clean', label: '清理缓存', onSelect: () => setLastCmd('清理缓存') },
+        ]}
+      />
+      <p data-testid="p2-4-cmd">最近命令：{lastCmd}</p>
+
+      <Sortable
+        items={steps}
+        onReorder={setSteps}
+        getLabel={item => item.title}
+        renderItem={item => <span>{item.title}</span>}
+      />
+
+      <ContextMenu.Root>
+        <ContextMenu.Trigger>
+          <div
+            tabIndex={0}
+            data-testid="p2-4-ctx-zone"
+            style={{
+              padding: '12px',
+              border: '1px dashed var(--wii-border)',
+              borderRadius: '8px',
+            }}
+          >
+            在此右键或按 Shift+F10 打开上下文菜单（最近：{ctxResult}）
+          </div>
+        </ContextMenu.Trigger>
+        <ContextMenu.Content>
+          <ContextMenu.Item onSelect={() => setCtxResult('复制节点')}>复制节点</ContextMenu.Item>
+          <ContextMenu.Item onSelect={() => setCtxResult('锁定位置')}>锁定位置</ContextMenu.Item>
+        </ContextMenu.Content>
+      </ContextMenu.Root>
+    </section>
+  )
+}
+
 function App() {
   const [reduced, setReduced] = useState(false)
   return <UIProvider theme="light" motion={reduced ? 'reduced' : 'system'}>
@@ -620,6 +679,7 @@ function App() {
         <OverlaysTabsLab />
         <SplitPanelWorkspaceLab />
         <WorkspaceP2Lab />
+        <CommandsSortableLab />
       </main>
     </Toast.Provider>
   </UIProvider>

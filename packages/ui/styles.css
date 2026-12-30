@@ -964,3 +964,123 @@
   background: color-mix(in srgb, var(--wii-primary, #1d4ed8) 10%, transparent);
   font-weight: 600;
 }
+
+/* ---------- Sortable ---------- */
+.wii-sortable {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.wii-sortable-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.wii-sortable-live {
+  color: var(--wii-muted, #52525b);
+  font-size: 0.8125rem;
+}
+
+.wii-sortable-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.wii-sortable-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--wii-border, #e4e4e7);
+  border-radius: 8px;
+  background: var(--wii-surface, #fff);
+  min-width: 0;
+}
+
+.wii-sortable-item[data-grabbed] {
+  border-color: var(--wii-primary, #1d4ed8);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--wii-primary, #1d4ed8) 20%, transparent);
+}
+
+.wii-sortable-handle {
+  cursor: grab;
+  flex-shrink: 0;
+}
+
+.wii-sortable-content {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.wii-sortable-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+/* ---------- CommandCenter ---------- */
+.wii-command {
+  width: min(520px, calc(100vw - 32px));
+  max-height: min(72dvh, 480px);
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  border: 1px solid var(--wii-border, #e4e4e7);
+  background: var(--wii-surface, #fff);
+  color: var(--wii-text, #18181b);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.24);
+  overflow: hidden;
+}
+
+.wii-command-input-wrap {
+  padding: 12px;
+  border-bottom: 1px solid var(--wii-border, #e4e4e7);
+}
+
+.wii-command-list {
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  display: grid;
+  gap: 2px;
+}
+
+.wii-command-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: var(--wii-control, 2rem);
+  padding: 0 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.wii-command-item[data-active] {
+  background: color-mix(in srgb, var(--wii-primary, #1d4ed8) 12%, transparent);
+  color: var(--wii-primary, #1d4ed8);
+}
+
+.wii-command-empty {
+  padding: 16px;
+  text-align: center;
+  color: var(--wii-muted, #52525b);
+}
+
+.wii-kbd {
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--wii-border, #e4e4e7);
+  background: var(--wii-canvas, #f7f8fa);
+  font-family: ui-monospace, monospace;
+  font-size: 0.75rem;
+}

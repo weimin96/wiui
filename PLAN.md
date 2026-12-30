@@ -34,7 +34,7 @@
 - [x] P2.1 基于分栏试验确定尺寸、存储版本、容器变化和方向策略。交付 SplitPanel 与复位入口。
 - [x] P2.2 在 packages/interaction 提取纯几何逻辑，用固定输入轨迹验证吸附、解除、取消、缩放与冲突优先级。
 - [x] P2.3 FloatingWindow、Dock、Toolbar、Sidebar 共用边界和布局恢复。使用 Modra 属性面板与 DevBridge 任务详情验证，150% 缩放下主操作始终可达。
-- [ ] P2.4 补充 Sortable、CommandCenter、ContextMenu。键盘可完成排序和撤销，中文输入中不抢快捷键。
+- [x] P2.4 补充 Sortable、CommandCenter、ContextMenu。键盘可完成排序和撤销，中文输入中不抢快捷键。
 
 出口为相同布局在宽屏、窄屏、窗口重开及外屏移除后都能恢复。记录拖动性能与内存曲线。
 
