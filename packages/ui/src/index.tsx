@@ -200,3 +200,15 @@ export {
   type AISessionState,
   type AIStoreState,
 } from './components/ai-protocol.js'
+
+export {
+  StreamingText,
+  ChatMessage,
+  ChatComposer,
+  ChatTranscript,
+  type StreamingTextProps,
+  type ChatMessageProps,
+  type ChatComposerProps,
+  type ChatAttachmentItem,
+  type ChatTranscriptProps,
+} from './components/chat.js'

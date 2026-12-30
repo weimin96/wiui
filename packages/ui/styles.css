@@ -1378,3 +1378,137 @@
 .wii-upload-item-meta {
   color: var(--wii-muted, #52525b);
 }
+
+/* ---------- ChatComposer, ChatMessage & StreamingText ---------- */
+.wii-chat-transcript-wrap {
+  position: relative;
+  min-width: 0;
+}
+
+.wii-chat-transcript {
+  overflow-y: auto;
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  padding: 12px;
+  border: 1px solid var(--wii-border, #e4e4e7);
+  border-radius: 10px;
+  background: var(--wii-canvas, #f7f8fa);
+}
+
+.wii-chat-jump-bottom {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+}
+
+.wii-chat-message {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--wii-border, #e4e4e7);
+  background: var(--wii-surface, #fff);
+}
+
+.wii-chat-message[data-role="user"] {
+  border-color: color-mix(in srgb, var(--wii-primary, #1d4ed8) 35%, var(--wii-border, #e4e4e7));
+}
+
+.wii-chat-role {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--wii-muted, #52525b);
+}
+
+.wii-streaming-text {
+  white-space: pre-wrap;
+  word-break: break-word;
+  line-height: 1.55;
+}
+
+.wii-streaming-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-inline-start: 2px;
+  vertical-align: -2px;
+  background: var(--wii-primary, #1d4ed8);
+  animation: wii-blink 1s steps(2) infinite;
+}
+
+@keyframes wii-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+[data-wii-motion="reduced"] .wii-streaming-cursor {
+  animation: none;
+}
+
+.wii-streaming-stopped {
+  margin-inline-start: 6px;
+  font-size: 0.75rem;
+  color: var(--wii-muted, #52525b);
+}
+
+.wii-chat-composer {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--wii-control-border, #71717a);
+  border-radius: 10px;
+  background: var(--wii-surface, #fff);
+}
+
+.wii-chat-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 0;
+  resize: vertical;
+  background: transparent;
+  color: var(--wii-text, #18181b);
+  font: inherit;
+  outline: none;
+}
+
+.wii-chat-composer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.wii-chat-composer-actions {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.wii-chat-attachments {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.wii-chat-attachment {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--wii-border, #e4e4e7);
+  font-size: 0.8125rem;
+}
+
+.wii-chat-attachment[data-status="failed"] {
+  border-color: var(--wii-danger, #b91c1c);
+}
+
+.wii-chat-attachment-status {
+  margin-inline-start: auto;
+  color: var(--wii-muted, #52525b);
+}

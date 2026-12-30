@@ -449,19 +449,19 @@
       "name": "ChatComposer",
       "phase": "P4",
       "family": "ai",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "ChatMessage",
       "phase": "P4",
       "family": "ai",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "StreamingText",
       "phase": "P4",
       "family": "ai",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "ReasoningPanel",

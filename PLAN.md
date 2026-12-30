@@ -48,7 +48,7 @@
 ## P4 AI 交互（约 3–5 周）
 
 - [x] P4.1 定义与模型无关的会话、消息、片段和工具事件模型。按会话与事件 ID 去重，处理乱序、停止、重连和最终确认。
-- [ ] P4.2 ChatComposer、ChatMessage、StreamingText 支持组合输入、附件失败恢复、增量渲染。用户向上阅读时冻结跟随，回到底部再恢复。
+- [x] P4.2 ChatComposer、ChatMessage、StreamingText 支持组合输入、附件失败恢复、增量渲染。用户向上阅读时冻结跟随，回到底部再恢复。
 - [ ] P4.3 ToolCall、Citation、ApprovalCard 和 AgentTimeline 分开呈现等待、执行、部分完成、拒绝与失败。审批展示对象及影响，执行由宿主授权。
 - [ ] P4.4 使用合成事件回放长会话、跨会话迟到消息和断线重连。停止后不追加旧片段，不展示私密推理或原始敏感参数。
 
