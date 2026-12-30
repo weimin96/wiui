@@ -142,14 +142,37 @@
 }
 
 .wii-workspace-body {
-  display: grid;
+  display: flex;
   gap: 10px;
-  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  min-width: 0;
+  align-items: stretch;
+}
+
+.wii-workspace-sidebar {
+  flex: 0 0 210px;
   min-width: 0;
 }
 
 .wii-workspace-main {
+  flex: 1 1 0%;
   min-width: 0;
+}
+
+.wii-workspace-inspector {
+  flex: 0 0 260px;
+  min-width: 0;
+}
+
+@media (max-width: 899px) {
+  .wii-workspace-body {
+    flex-direction: column;
+  }
+
+  .wii-workspace-sidebar,
+  .wii-workspace-inspector {
+    flex: none;
+    width: 100%;
+  }
 }
 
 .wii-adaptive-toolbar-wrap {

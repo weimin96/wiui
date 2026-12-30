@@ -514,7 +514,7 @@ function DemoContent({
                   </Button>
                 )}
               </div>
-              <SplitPanel.Group storageKey="wii-demo-split">
+              <SplitPanel.Group storageKey="wii-demo-split" narrowBreakpoint={520}>
                 <SplitPanel.Pane id="layers" label="图层列表" defaultSize={34} minSize={20}>
                   <Stack gap="sm">
                     <Card.Root>
