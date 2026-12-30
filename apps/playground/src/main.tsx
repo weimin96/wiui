@@ -5,6 +5,7 @@ import { AgentTimeline, AlertDialog, ApprovalCard, BulkActions, Button, Card, Ch
 import '@wii/ui/styles.css'
 import './style.css'
 import catalogData from '../../../COMPONENTS.json'
+import { SettingsPage } from '../../../registry/blocks/SettingsPage.js'
 
 const themes = [
   ['light', '浅色', Sun], ['dark', '深色', Moon], ['system', '系统', Monitor],
@@ -997,6 +998,15 @@ function CatalogExplorerP5Lab() {
   )
 }
 
+function SettingsPageR4Lab() {
+  return (
+    <section aria-label="R4 完整设置页验收" className="sample" style={{ marginTop: '24px' }}>
+      <h2>完整设置页验收（Select / Switch / Checkbox / Radio / Textarea / SplitButton）</h2>
+      <SettingsPage initialWorkspaceName="Wii 生产工作区" />
+    </section>
+  )
+}
+
 function App() {
   const [reduced, setReduced] = useState(false)
   return <UIProvider theme="light" motion={reduced ? 'reduced' : 'system'}>
@@ -1022,6 +1032,7 @@ function App() {
         <CommandsSortableLab />
         <DataDenseP3Lab />
         <AIInteractionP4Lab />
+        <SettingsPageR4Lab />
         <CatalogExplorerP5Lab />
       </main>
     </Toast.Provider>

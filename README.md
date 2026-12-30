@@ -17,7 +17,7 @@ pnpm dev
 - `pnpm check:docs` 独立验证文档与目录索引，也可直接运行 `node scripts/check-docs.mjs`。
 - 专项命令：`pnpm lint`、`pnpm typecheck`、`pnpm check:catalog`、`pnpm check:registry`、`pnpm test`、`pnpm storybook`、`pnpm build:storybook`、`pnpm test:e2e`、`pnpm check:consumer`、`pnpm check:release`。
 - `packages/tokens` 提供语义颜色、密度与动效变量；`packages/interaction` 提供零 React 依赖的几何吸附、缩放、浮层定位与持久化算法；`packages/ui` 提供基础、工作台、数据与 AI 组件及 `@wii/ui/styles.css`；`registry/` 提供自建 shadcn Registry Blocks。开发服务经 `wii-source` 条件加载工作区源码，生产构建使用 `dist`。
-- `apps/playground` 为交互验证与目录只读检索站。当前所有包均为私有 `0.0.0`，已验证的 38 项组件/Blocks 处于 `preview` 阶段，其余 58 项为 `planned`。
+- `apps/playground` 为交互验证与目录只读检索站。当前所有包均为私有 `0.0.0`，已验证的 59 项组件/Blocks 处于 `preview` 阶段，其余 37 项为 `planned`。
 
 本轮基线为 React 与 React DOM 19.3.1、TypeScript 5.9.3、Vite 7.3.8、Tailwind CSS 4.3.5。主题依赖浏览器支持 `light-dark()`。实际版本以锁文件为准。空白 Vite 消费端安装本地 tarball 实测：纯 `UIProvider` 引入 JS 增量 `+382 B` gzip，引入 `Button` + `Dialog` + `DataTable` 组合的实时测量由 `pnpm check:consumer` 输出。
 

@@ -1,0 +1,106 @@
+/* ---------- Link, ButtonGroup, SplitButton, Stack, Grid, Separator & ScrollArea ---------- */
+.wii-link {
+  color: var(--wii-primary, #1d4ed8);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.wii-link[data-underline="always"],
+.wii-link[data-underline="hover"]:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.wii-link:focus-visible {
+  outline: 2px solid var(--wii-primary, #1d4ed8);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.wii-button-group {
+  display: inline-flex;
+  align-items: stretch;
+}
+
+.wii-button-group[data-orientation="vertical"] {
+  flex-direction: column;
+}
+
+.wii-button-group[data-orientation="horizontal"] > .wii-button:not(:first-child) {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+  margin-inline-start: -1px;
+}
+
+.wii-button-group[data-orientation="horizontal"] > .wii-button:not(:last-child) {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.wii-split-button-caret {
+  padding-inline: 8px;
+  border-inline-start: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+}
+
+.wii-stack {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.wii-stack[data-direction="horizontal"] {
+  flex-direction: row;
+}
+
+.wii-grid {
+  display: grid;
+  min-width: 0;
+}
+
+.wii-stack[data-gap="xs"],
+.wii-grid[data-gap="xs"] { gap: 4px; }
+
+.wii-stack[data-gap="sm"],
+.wii-grid[data-gap="sm"] { gap: 8px; }
+
+.wii-stack[data-gap="md"],
+.wii-grid[data-gap="md"] { gap: var(--wii-gap, 1rem); }
+
+.wii-stack[data-gap="lg"],
+.wii-grid[data-gap="lg"] { gap: calc(var(--wii-gap, 1rem) * 1.5); }
+
+.wii-separator {
+  background: var(--wii-border, #e4e4e7);
+  flex-shrink: 0;
+}
+
+.wii-separator[data-orientation="horizontal"] {
+  height: 1px;
+  width: 100%;
+}
+
+.wii-separator[data-orientation="vertical"] {
+  width: 1px;
+  align-self: stretch;
+}
+
+.wii-scroll-area {
+  overflow-y: auto;
+  min-width: 0;
+  border-radius: 8px;
+  transition: box-shadow var(--wii-motion-fast, 140ms);
+}
+
+.wii-scroll-area[data-scroll-top] {
+  box-shadow: inset 0 8px 8px -8px rgba(0, 0, 0, 0.16);
+}
+
+.wii-scroll-area[data-scroll-bottom] {
+  box-shadow: inset 0 -8px 8px -8px rgba(0, 0, 0, 0.16);
+}
+
+.wii-scroll-area[data-scroll-top][data-scroll-bottom] {
+  box-shadow:
+    inset 0 8px 8px -8px rgba(0, 0, 0, 0.16),
+    inset 0 -8px 8px -8px rgba(0, 0, 0, 0.16);
+}

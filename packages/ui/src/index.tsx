@@ -282,3 +282,25 @@ export {
   Pagination,
   type PaginationProps,
 } from './components/pagination.js'
+
+export {
+  Link,
+  ButtonGroup,
+  SplitButton,
+  type LinkProps,
+  type ButtonGroupProps,
+  type SplitButtonProps,
+  type SplitButtonItem,
+} from './components/actions.js'
+
+export {
+  Stack,
+  Grid,
+  Separator,
+  ScrollArea,
+  type SpaceScale,
+  type StackProps,
+  type GridProps,
+  type SeparatorProps,
+  type ScrollAreaProps,
+} from './components/layout.js'

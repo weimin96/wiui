@@ -167,19 +167,19 @@
       "name": "ButtonGroup",
       "phase": "P3",
       "family": "ui",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "SplitButton",
       "phase": "P3",
       "family": "ui",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "Link",
       "phase": "P3",
       "family": "ui",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "Badge",
@@ -341,25 +341,25 @@
       "name": "Stack",
       "phase": "P3",
       "family": "ui",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "Grid",
       "phase": "P3",
       "family": "ui",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "ScrollArea",
       "phase": "P3",
       "family": "ui",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "Separator",
       "phase": "P3",
       "family": "ui",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "Table",
