@@ -62,6 +62,11 @@
 - [x] P5.5 精品化 AsyncButton、Toast、Dialog、DropdownMenu、Tabs、MorphCard，沉淀五个特色组合组件；Playground 默认提供独立组件浏览站，工程验证区独立保留。
 - [x] P5.6 借鉴 Liquid Glass、Motion、Number Flow、dnd-kit、Animate UI、React Bits 与 bezier-easing，实现 GlassSurface、逐位数字滚轮、磁吸包装、复制三态、指针排序及动效数学。
 - [x] P5.7 优化 Playground 构建：组件示例按分组懒加载并在悬停预取，工程验证区独立分包，消除超大单 chunk 构建告警。
+- [x] P5.8 实现 WorkspaceTabs、DynamicIsland、OTPInput、InlineEdit、SetupChecklist、ProgressRing，按功能归入导航、表单与反馈分类。
+- [x] P5.9 从 Detail 借鉴微交互：Table 顶部镜像滚动条、RevealValue 按住查看原始值、ShortcutHints 按住显示快捷键、ScrollMinimap 长内容刻度导航。
+- [x] P5.10 从 React Bits 精选复刻 ClickSpark、GlareHover、TiltCard、ScrollReveal、LogoLoop、Stepper、MagnifyDock、HoldButton，并为 TextEffect 增加 blur/scramble 变体。
+- [x] P5.11 按行业功能分类重组组件目录与浏览站侧栏：基础组件、表单组件、导航组件、反馈组件、浮层组件、数据展示、布局与容器、工作台组件、AI 交互、动效与交互、页面模板。
+- [x] P5.12 参考 Unsloth Studio 的视觉语言刷新 Soft Mint 设计 Token 与核心组件样式：温暖纸白、薄荷主色、胶囊控件、发丝线卡片与 24px 浮层。
 
 ## 排期与决策
 

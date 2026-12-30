@@ -14,6 +14,10 @@ React 组件系统的本地设计仓库。先查状态再引用。planned 仅代
 - [动画](MOTION.md)
 - [公共接口](docs/component-api.md)
 - [精品组件与特色组合](docs/flagship.md)
+- [界面模式借鉴：Collect UI](docs/collect-ui.md)
+- [微交互借鉴：Detail](docs/detail-design.md)
+- [动效与交互借鉴：React Bits](docs/reactbits.md)
+- [视觉语言对比与 Soft Mint 刷新](docs/visual-language.md)
 - [组件浏览站与工程验证区](docs/playground.md)
 - [验证](docs/quality.md)
 

@@ -9,10 +9,12 @@
 @import "./styles/collect.css";
 @import "./styles/detail.css";
 @import "./styles/reactbits.css";
+@import "./styles/soft.css";
 
 [data-wii] {
   color: var(--wii-text);
   font-size: var(--wii-font);
+  font-family: var(--wii-font-sans, ui-sans-serif, system-ui, sans-serif);
 }
 
 /* ---------- Button & IconButton ---------- */

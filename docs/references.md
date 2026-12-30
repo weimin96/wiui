@@ -4,7 +4,9 @@
 
 |主题|源码或说明|研究任务|
 |---|---|---|
+|视觉语言|[Unsloth](https://github.com/unslothai/unsloth)、[Studio 前端](https://github.com/unslothai/unsloth/tree/main/studio/frontend)、[Unsloth Docs](https://docs.unsloth.ai/)|温暖纸白表面、薄荷主色、胶囊控件、发丝线卡片与 24px 弹窗圆角；Soft Mint 在此基础上校正了主色对比度并适配既有 Token|
 |组件系统|[coss ui](https://github.com/cosscom/ui)、[Radix Themes](https://github.com/radix-ui/themes)、[shadcn](https://ui.shadcn.com/docs/registry)|样式组合、密度、源码与包的边界|
+|灵感索引|[Collect UI](https://collectui.com/)、[分类索引](https://collectui.com/categories)、[Detail](https://detail.design/)、[interface-details](https://github.com/detaildotdesign/skill)、[React Bits](https://reactbits.dev/)、[DavidHDev/react-bits](https://github.com/DavidHDev/react-bits)|工作区标签、灵动状态胶囊、表格顶部滚动条、按住显示底层值/快捷键、长内容小地图，以及点击火花、指针高光/倾斜、揭示、循环、步进器、放大底座与按住确认等模式提炼|
 |交互基座|[Base UI Dialog](https://base-ui.com/react/components/dialog)、[Drawer](https://base-ui.com/react/components/drawer)、[React Aria](https://github.com/adobe/react-spectrum)|嵌套焦点、吸附点、键盘拖放|
 |动效|[Animate UI](https://github.com/imskyleen/animate-ui)、[Motion](https://github.com/motiondivision/motion)、[Motion Primitives](https://github.com/ibelick/motion-primitives)、[Number Flow](https://github.com/barvian/number-flow)、[React Bits](https://github.com/DavidHDev/react-bits)、[bezier-easing](https://github.com/gre/bezier-easing)、[Magic UI](https://github.com/magicuidesign/magicui)|中断过渡、弹簧曲线、数字变化、特效降级|
 |材质|[Liquid Glass React](https://github.com/rdev/liquid-glass-react)、[Glass UI 讨论](https://developer.apple.com/design/human-interface-guidelines/materials)|边缘折射、镜面高光、透明度与减少动效降级|
