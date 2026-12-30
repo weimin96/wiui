@@ -2,6 +2,7 @@ export {
   UIProvider,
   UIPortal,
   useUIOptions,
+  type UIPreset,
   type UIOptions,
   type UIProviderProps,
   type UIPortalProps,

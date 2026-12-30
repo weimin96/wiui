@@ -1,16 +1,20 @@
 import { createContext, useContext, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 
+export type UIPreset = 'clean' | 'studio' | 'expressive'
+
 export type UIOptions = {
   theme: 'system' | 'light' | 'dark'
   density: 'default' | 'compact' | 'comfortable'
   motion: 'system' | 'reduced'
+  preset: UIPreset
 }
 
 const Scope = createContext<UIOptions>({
   theme: 'system',
   density: 'default',
   motion: 'system',
+  preset: 'clean',
 })
 
 export function useUIOptions(): UIOptions {
@@ -27,15 +31,17 @@ export function UIProvider({ children, ...options }: UIProviderProps) {
     theme = parent.theme,
     density = parent.density,
     motion = parent.motion,
+    preset = parent.preset,
   } = options
 
   return (
-    <Scope.Provider value={{ theme, density, motion }}>
+    <Scope.Provider value={{ theme, density, motion, preset }}>
       <div
         data-wii=""
         data-wii-theme={theme}
         data-wii-density={density}
         data-wii-motion={motion}
+        data-wii-preset={preset}
       >
         {children}
       </div>

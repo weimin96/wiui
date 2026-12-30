@@ -32,7 +32,7 @@ test.describe('Playground P0 baseline', () => {
       getComputedStyle(el).getPropertyValue('--wii-control').trim(),
     )
     expect(controlCompact).toBe('1.75rem')
-    expect(controlDefault).toBe('2rem')
+    expect(controlDefault).toBe('2.25rem')
   })
 
   test('handles empty filter state and recovery', async ({ page }) => {

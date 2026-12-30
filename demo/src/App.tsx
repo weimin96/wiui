@@ -1,6 +1,9 @@
 import { useMemo, useRef, useState } from 'react'
 import {
+  BookOpen,
   Bot,
+  Boxes,
+  Braces,
   Database,
   Layers,
   LayoutGrid,
@@ -9,10 +12,11 @@ import {
   Plus,
   Search,
   Settings,
+  ShieldCheck,
   Sun,
+  X,
 } from 'lucide-react'
 import {
-  Alert,
   AlertDialog,
   ApprovalCard,
   AsyncButton,
@@ -56,6 +60,7 @@ import {
   type DataTableColumn,
   type FloatingDockSide,
   type SelectionState,
+  type UIPreset,
 } from '@wii/ui'
 
 type NavView = 'kb' | 'canvas' | 'ai' | 'settings'
@@ -75,6 +80,17 @@ const INITIAL_KB: KnowledgeBaseRow[] = [
   { id: 'kb-4', name: '空间交互算法说明', owner: '工作台组', docs: 64, status: '异常' },
 ]
 
+const KB_VISUAL: Record<string, { Icon: typeof BookOpen; tone: string }> = {
+  'kb-1': { Icon: BookOpen, tone: 'violet' },
+  'kb-2': { Icon: Braces, tone: 'blue' },
+  'kb-3': { Icon: ShieldCheck, tone: 'green' },
+  'kb-4': { Icon: Boxes, tone: 'amber' },
+}
+
+function kbVisual(id: string) {
+  return KB_VISUAL[id] ?? { Icon: BookOpen, tone: 'green' }
+}
+
 const MODEL_OPTIONS = [
   { value: 'gemini-3-pro', label: 'Gemini 3 Pro' },
   { value: 'claude-4-sonnet', label: 'Claude 4 Sonnet' },
@@ -90,13 +106,17 @@ function filterKbRow(row: KnowledgeBaseRow, query: string): boolean {
 function DemoContent({
   theme,
   density,
+  preset,
   onThemeChange,
   onDensityChange,
+  onPresetChange,
 }: {
   theme: 'light' | 'dark'
   density: 'compact' | 'default' | 'comfortable'
+  preset: UIPreset
   onThemeChange: (next: 'light' | 'dark') => void
   onDensityChange: (next: 'compact' | 'default' | 'comfortable') => void
+  onPresetChange: (next: UIPreset) => void
 }) {
   const toast = useToast()
   const [view, setView] = useState<NavView>('kb')
@@ -204,12 +224,34 @@ function DemoContent({
 
   const columns: DataTableColumn<KnowledgeBaseRow>[] = useMemo(
     () => [
-      { id: 'name', header: '知识库名称', sortable: true, sortValue: r => r.name, cell: r => r.name },
+      {
+        id: 'name',
+        header: '知识库名称',
+        sortable: true,
+        sortValue: r => r.name,
+        cell: r => {
+          const { Icon, tone } = kbVisual(r.id)
+          return (
+            <span className="demo-kb-name">
+              <span className="demo-kb-icon" data-tone={tone} aria-hidden="true">
+                <Icon size={16} />
+              </span>
+              <span className="demo-kb-label">{r.name}</span>
+            </span>
+          )
+        },
+      },
       { id: 'owner', header: '负责团队', sortable: true, sortValue: r => r.owner, cell: r => r.owner },
-      { id: 'docs', header: '文档数', sortable: true, sortValue: r => r.docs, cell: r => r.docs },
+      {
+        id: 'docs',
+        header: '文档数',
+        sortable: true,
+        sortValue: r => r.docs,
+        cell: r => <span className="demo-kb-docs">{r.docs}</span>,
+      },
       {
         id: 'status',
-        header: '状态',
+        header: '同步状态',
         cell: r => (
           <Badge
             tone={r.status === '已同步' ? 'success' : r.status === '待更新' ? 'warning' : 'danger'}
@@ -311,24 +353,55 @@ function DemoContent({
         <div className="demo-brand">
           <Button
             size="xs"
-            variant="outline"
+            variant="ghost"
             className="demo-mobile-nav-btn"
             aria-label="打开导航菜单"
             onClick={() => setMobileNavOpen(true)}
           >
             <MenuIcon size={14} /> 菜单
           </Button>
-          <Layers size={18} />
-          <span>Wii Studio</span>
-          <Badge tone="primary" className="demo-dev-only">Demo 接入示例</Badge>
+          <span className="demo-brand-mark" aria-hidden="true">
+            <Layers size={17} />
+          </span>
+          <span className="demo-brand-name">Wii Studio</span>
         </div>
 
         <div className="demo-toolbar-group">
-          <Button size="sm" variant="outline" onClick={() => setCmdOpen(true)}>
-            <Search size={14} /> 命令面板
+          <Button
+            size="sm"
+            variant="ghost"
+            aria-label="命令面板"
+            title="命令面板"
+            onClick={() => setCmdOpen(true)}
+          >
+            <Search size={16} />
+          </Button>
+          <div className="demo-density" role="group" aria-label="密度切换">
+            {([['compact', '紧凑'], ['default', '标准'], ['comfortable', '宽松']] as const).map(
+              ([d, label]) => (
+                <Button
+                  key={d}
+                  size="xs"
+                  variant={density === d ? 'secondary' : 'ghost'}
+                  aria-pressed={density === d}
+                  onClick={() => onDensityChange(d)}
+                >
+                  {label}
+                </Button>
+              ),
+            )}
+          </div>
+          <Button
+            size="sm"
+            variant="ghost"
+            className="demo-dev-only demo-dev-toggle"
+            onClick={() => setNarrowToolbar(v => !v)}
+          >
+            {narrowToolbar ? '收起窄工具栏' : '测试窄工具栏'}
           </Button>
           <AsyncButton
             size="sm"
+            variant="outline"
             pendingLabel="发布中"
             successLabel="已发布"
             retryLabel="重试发布"
@@ -345,28 +418,13 @@ function DemoContent({
           >
             发布配置
           </AsyncButton>
-          <div className="demo-inline" role="group" aria-label="密度切换">
-            {([['compact', '紧凑'], ['default', '标准'], ['comfortable', '宽松']] as const).map(
-              ([d, label]) => (
-                <Button
-                  key={d}
-                  size="xs"
-                  variant={density === d ? 'primary' : 'outline'}
-                  aria-pressed={density === d}
-                  onClick={() => onDensityChange(d)}
-                >
-                  {label}
-                </Button>
-              ),
-            )}
-          </div>
           <Button
-            size="xs"
-            variant="outline"
+            size="sm"
+            variant="ghost"
             aria-label={theme === 'light' ? '切换深色主题' : '切换浅色主题'}
             onClick={() => onThemeChange(theme === 'light' ? 'dark' : 'light')}
           >
-            {theme === 'light' ? <Moon size={14} /> : <Sun size={14} />}
+            {theme === 'light' ? <Moon size={16} /> : <Sun size={16} />}
           </Button>
         </div>
       </header>
@@ -374,8 +432,9 @@ function DemoContent({
       <Workspace
         className="demo-workspace"
         header={
-          <div style={{ padding: '8px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
-            <div style={{ width: narrowToolbar ? '220px' : '100%', maxWidth: '640px' }}>
+          narrowToolbar ? (
+            <div className="demo-workspace-header">
+              <div className="demo-narrow-toolbar">
               <Toolbar.Adaptive
                 aria-label="工作区自适应工具栏"
                 actions={[
@@ -393,11 +452,9 @@ function DemoContent({
                   { id: 'reset', label: '重置视图', onSelect: () => setLastEvent('已重置视图') },
                 ]}
               />
+              </div>
             </div>
-            <Button size="xs" variant="ghost" className="demo-dev-only" onClick={() => setNarrowToolbar(v => !v)}>
-              {narrowToolbar ? '展开工具栏' : '测试窄工具栏'}
-            </Button>
-          </div>
+          ) : undefined
         }
         sidebar={
           <Sidebar.Root aria-label="主导航">
@@ -415,7 +472,7 @@ function DemoContent({
             </Sidebar.Item>
           </Sidebar.Root>
         }
-        inspector={
+        inspector={view === 'canvas' ? (
           <Inspector.Root title="工作区检查器">
             <Inspector.Section title="模型与采样" defaultOpen>
               <Inspector.Row label="默认模型">
@@ -447,7 +504,7 @@ function DemoContent({
               </Inspector.Row>
             </Inspector.Section>
           </Inspector.Root>
-        }
+        ) : undefined}
         statusBar={
           <StatusBar.Root data-testid="demo-status-bar">
             <StatusBar.Section>
@@ -464,25 +521,26 @@ function DemoContent({
         <div className="demo-main-pane">
           {view === 'kb' && (
             <>
-              <div className="demo-row-between">
-                <div>
-                  <h1 style={{ margin: 0, fontSize: '1.125rem' }}>企业知识库管理</h1>
-                  <p style={{ margin: '4px 0 0', fontSize: '0.875rem', color: 'var(--wii-muted)' }}>
-                    演示 DataTable 稳定行键、筛选有效选择范围、BulkActions 失败重试与 Dialog 脏草稿保护。
-                  </p>
-                </div>
-                <Button variant="primary" size="sm" onClick={() => setCreateOpen(true)}>
-                  <Plus size={14} /> 新建知识库
+              <div className="demo-page-head">
+                <h1 className="demo-page-title">企业知识库管理</h1>
+                <Button variant="primary" onClick={() => setCreateOpen(true)}>
+                  <Plus size={16} /> 新建知识库
                 </Button>
               </div>
 
-              <Input
-                type="search"
-                aria-label="搜索知识库"
-                placeholder="按知识库名称或负责团队筛选..."
-                value={query}
-                onChange={e => setQuery(e.target.value)}
-              />
+              <div className="demo-kb-toolbar">
+                <div className="demo-search">
+                  <Search size={16} aria-hidden="true" />
+                  <Input
+                    type="search"
+                    aria-label="搜索知识库"
+                    placeholder="搜索知识库或负责团队"
+                    value={query}
+                    onChange={e => setQuery(e.target.value)}
+                  />
+                </div>
+                <span className="demo-kb-summary">共 {rows.length} 个知识库</span>
+              </div>
 
               <BulkActions
                 selectedIds={visibleSelectedKeys}
@@ -518,11 +576,11 @@ function DemoContent({
           )}
 
           {view === 'canvas' && (
-            <>
-              <div className="demo-row-between">
-                <h1 style={{ margin: 0, fontSize: '1.125rem' }}>空间工作台（SplitPanel + FloatingWindow）</h1>
+            <UIProvider preset="studio">
+              <div className="demo-page-head">
+                <h1 className="demo-page-title">空间工作台</h1>
                 {dockedSide && (
-                  <Button size="xs" variant="outline" onClick={() => setDockedSide(null)}>
+                  <Button size="sm" variant="outline" onClick={() => setDockedSide(null)}>
                     恢复已停靠浮窗（{dockedSide}）
                   </Button>
                 )}
@@ -631,12 +689,14 @@ function DemoContent({
                   </div>
                 </SplitPanel.Pane>
               </SplitPanel.Group>
-            </>
+            </UIProvider>
           )}
 
           {view === 'ai' && session && (
             <>
-              <h1 style={{ margin: 0, fontSize: '1.125rem' }}>AI 助手与高风险审批</h1>
+              <div className="demo-page-head">
+                <h1 className="demo-page-title">AI 助手与高风险审批</h1>
+              </div>
               <ChatTranscript dependency={session.messages.length}>
                 {session.messages.map(msg => (
                   <ChatMessage
@@ -674,11 +734,10 @@ function DemoContent({
           )}
 
           {view === 'settings' && (
-            <Stack gap="md">
-              <h1 style={{ margin: 0, fontSize: '1.125rem' }}>系统设置</h1>
-              <Alert variant="info" title="独立消费边界说明">
-                本示例位于 demo/ 目录，仅引用 @wii/ui 与 @wii/ui/styles.css，不依赖 Tailwind 或内部源码。
-              </Alert>
+            <>
+              <div className="demo-page-head">
+                <h1 className="demo-page-title">系统设置</h1>
+              </div>
               <Card.Root>
                 <Card.Header>
                   <Card.Title>工作区偏好</Card.Title>
@@ -705,6 +764,16 @@ function DemoContent({
                       checked={auditLog}
                       onChange={e => setAuditLog(e.target.checked)}
                     />
+                    <Radio.Group
+                      aria-label="视觉预设"
+                      orientation="horizontal"
+                      value={preset}
+                      onValueChange={v => onPresetChange(v as UIPreset)}
+                    >
+                      <Radio.Item value="clean" label="Clean（现代应用）" />
+                      <Radio.Item value="studio" label="Studio（专业工作台）" />
+                      <Radio.Item value="expressive" label="Expressive（精品动效）" />
+                    </Radio.Group>
                     <Radio.Group
                       aria-label="更新通道"
                       value={releaseChannel}
@@ -747,7 +816,7 @@ function DemoContent({
                   </Stack>
                 </Card.Content>
               </Card.Root>
-            </Stack>
+            </>
           )}
         </div>
       </Workspace>
@@ -758,26 +827,39 @@ function DemoContent({
           <Dialog.Header>
             <Dialog.Title>新建知识库</Dialog.Title>
             <Dialog.Close>
-              <Button variant="ghost" size="xs" aria-label="关闭弹窗">
-                ×
+              <Button variant="ghost" size="sm" className="demo-dialog-close" aria-label="关闭弹窗">
+                <X size={18} />
               </Button>
             </Dialog.Close>
           </Dialog.Header>
           <Dialog.Body>
-            <Stack gap="sm">
-              <Input
-                aria-label="知识库名称"
-                placeholder="例如：移动端接入指南"
-                value={draftName}
-                onChange={e => setDraftName(e.target.value)}
-              />
-              <Input
-                aria-label="负责团队"
-                placeholder="例如：平台研发"
-                value={draftOwner}
-                onChange={e => setDraftOwner(e.target.value)}
-              />
-            </Stack>
+            <div className="demo-form-stack">
+              <div className="demo-field">
+                <label className="demo-field-label" htmlFor="kb-create-name">
+                  知识库名称
+                </label>
+                <Input
+                  id="kb-create-name"
+                  aria-label="知识库名称"
+                  placeholder="例如：移动端接入指南"
+                  value={draftName}
+                  onChange={e => setDraftName(e.target.value)}
+                  autoFocus
+                />
+              </div>
+              <div className="demo-field">
+                <label className="demo-field-label" htmlFor="kb-create-owner">
+                  负责团队
+                </label>
+                <Input
+                  id="kb-create-owner"
+                  aria-label="负责团队"
+                  placeholder="例如：平台研发"
+                  value={draftOwner}
+                  onChange={e => setDraftOwner(e.target.value)}
+                />
+              </div>
+            </div>
           </Dialog.Body>
           <Dialog.Footer>
             <Button variant="outline" onClick={() => handleCreateDialogOpenChange(false)}>
@@ -823,7 +905,9 @@ function DemoContent({
           <Drawer.Header>
             <Drawer.Title>Wii Studio 导航</Drawer.Title>
             <Drawer.Close>
-              <Button variant="ghost" size="xs" aria-label="关闭导航菜单">×</Button>
+              <Button variant="ghost" size="sm" aria-label="关闭导航菜单">
+                <X size={18} />
+              </Button>
             </Drawer.Close>
           </Drawer.Header>
           <Drawer.Body>
@@ -862,16 +946,19 @@ function DemoContent({
 
 export function App() {
   const [theme, setTheme] = useState<'light' | 'dark'>('light')
-  const [density, setDensity] = useState<'compact' | 'default' | 'comfortable'>('compact')
+  const [density, setDensity] = useState<'compact' | 'default' | 'comfortable'>('default')
+  const [preset, setPreset] = useState<UIPreset>('clean')
 
   return (
-    <UIProvider theme={theme} density={density}>
+    <UIProvider theme={theme} density={density} preset={preset}>
       <Toast.Provider stacked>
         <DemoContent
           theme={theme}
           density={density}
+          preset={preset}
           onThemeChange={setTheme}
           onDensityChange={setDensity}
+          onPresetChange={setPreset}
         />
       </Toast.Provider>
     </UIProvider>

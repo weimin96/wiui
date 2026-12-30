@@ -178,11 +178,12 @@
   left: 0;
   z-index: 60;
   min-width: 220px;
-  padding: 12px;
-  border-radius: 10px;
-  border: 1px solid var(--wii-border, #e4e4e7);
-  background: var(--wii-surface, #fff);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.14);
+  padding: 12px 14px;
+  border-radius: var(--wii-radius-overlay, 16px);
+  border: 1px solid var(--wii-border, #e2e8e5);
+  background: var(--wii-surface-raised, #fff);
+  color: var(--wii-text, #16211d);
+  box-shadow: var(--wii-shadow-menu);
 }
 
 .wii-picker-field {
@@ -254,10 +255,11 @@
   display: grid;
   gap: 6px;
   padding: 8px;
-  border-radius: 8px;
-  border: 1px solid var(--wii-border, #e4e4e7);
-  background: var(--wii-surface, #fff);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
+  border-radius: var(--wii-radius-container, 12px);
+  border: 1px solid var(--wii-border, #e2e8e5);
+  background: var(--wii-surface-raised, #fff);
+  color: var(--wii-text, #16211d);
+  box-shadow: var(--wii-shadow-menu);
 }
 
 .wii-tree-select-list {
@@ -270,19 +272,20 @@
 
 .wii-tree-select-option {
   padding: 6px 10px;
-  border-radius: 6px;
+  border-radius: var(--wii-radius-control, 8px);
   cursor: pointer;
   font-size: 0.875rem;
+  transition: background-color var(--wii-duration-fast, 140ms) var(--wii-ease-standard, ease);
 }
 
 .wii-tree-select-option:hover,
 .wii-tree-select-option[data-active] {
-  background: color-mix(in srgb, var(--wii-primary, #1d4ed8) 12%, transparent);
+  background: var(--wii-surface-hover, #f2f6f4);
 }
 
 .wii-tree-select-option[aria-selected="true"] {
   font-weight: 600;
-  color: var(--wii-primary, #1d4ed8);
+  color: var(--wii-primary, #09765d);
 }
 
 /* ---------- R9 Data & Developer Tools ---------- */

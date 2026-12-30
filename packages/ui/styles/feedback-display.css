@@ -3,45 +3,56 @@
 .wii-tag {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 2px 8px;
+  gap: 0.375rem;
+  padding: 0.1875rem 0.5rem;
   border-radius: 9999px;
-  border: 1px solid var(--wii-border, #e4e4e7);
-  background: var(--wii-canvas, #f7f8fa);
-  color: var(--wii-text, #18181b);
-  font-size: 0.75rem;
-  font-weight: 500;
+  border: 1px solid transparent;
+  background: var(--wii-surface-sunken, #eef2f0);
+  color: var(--wii-muted, #5b6b64);
+  font-size: var(--wii-type-caption, 0.75rem);
+  font-weight: 550;
   line-height: 1.4;
   white-space: nowrap;
 }
 
 .wii-tag {
-  border-radius: var(--wii-radius, 6px);
+  border-radius: 6px;
 }
 
 .wii-badge[data-tone="primary"],
 .wii-tag[data-tone="primary"] {
-  border-color: color-mix(in srgb, var(--wii-primary, #1d4ed8) 40%, transparent);
-  background: color-mix(in srgb, var(--wii-primary, #1d4ed8) 12%, transparent);
-  color: var(--wii-primary, #1d4ed8);
+  background: color-mix(in srgb, var(--wii-primary, #09765d) 12%, transparent);
+  color: var(--wii-primary, #09765d);
 }
 
 .wii-badge[data-tone="success"],
 .wii-tag[data-tone="success"] {
-  border-color: color-mix(in srgb, var(--wii-success, #166534) 40%, transparent);
-  color: var(--wii-success, #166534);
+  background: color-mix(in srgb, var(--wii-success, #157a4c) 13%, transparent);
+  color: var(--wii-success, #157a4c);
 }
 
 .wii-badge[data-tone="warning"],
 .wii-tag[data-tone="warning"] {
-  border-color: color-mix(in srgb, var(--wii-warning, #854d0e) 40%, transparent);
-  color: var(--wii-warning, #854d0e);
+  background: color-mix(in srgb, var(--wii-warning, #9a5d08) 13%, transparent);
+  color: var(--wii-warning, #9a5d08);
 }
 
 .wii-badge[data-tone="danger"],
 .wii-tag[data-tone="danger"] {
-  border-color: color-mix(in srgb, var(--wii-danger, #b91c1c) 40%, transparent);
-  color: var(--wii-danger, #b91c1c);
+  background: color-mix(in srgb, var(--wii-danger, #bb3a2f) 13%, transparent);
+  color: var(--wii-danger, #bb3a2f);
+}
+
+.wii-badge[data-tone="primary"]::before,
+.wii-badge[data-tone="success"]::before,
+.wii-badge[data-tone="warning"]::before,
+.wii-badge[data-tone="danger"]::before {
+  content: "";
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 9999px;
+  background: currentColor;
+  flex-shrink: 0;
 }
 
 .wii-tag-remove {
@@ -82,17 +93,18 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
-  padding: 12px 14px;
-  border-radius: 8px;
-  border: 1px solid var(--wii-border, #e4e4e7);
-  background: var(--wii-canvas, #f7f8fa);
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--wii-radius-container, 12px);
+  border: 1px solid var(--wii-border, #e2e8e5);
+  background: var(--wii-surface-sunken, #eef2f0);
+  color: var(--wii-text, #16211d);
   font-size: var(--wii-font, 0.875rem);
 }
 
-.wii-alert[data-variant="danger"] { border-color: var(--wii-danger, #b91c1c); }
-.wii-alert[data-variant="success"] { border-color: var(--wii-success, #166534); }
-.wii-alert[data-variant="warning"] { border-color: var(--wii-warning, #854d0e); }
+.wii-alert[data-variant="danger"] { border-color: color-mix(in srgb, var(--wii-danger) 32%, transparent); background: color-mix(in srgb, var(--wii-danger) 8%, var(--wii-surface)); }
+.wii-alert[data-variant="success"] { border-color: color-mix(in srgb, var(--wii-success) 32%, transparent); background: color-mix(in srgb, var(--wii-success) 8%, var(--wii-surface)); }
+.wii-alert[data-variant="warning"] { border-color: color-mix(in srgb, var(--wii-warning) 32%, transparent); background: color-mix(in srgb, var(--wii-warning) 8%, var(--wii-surface)); }
 
 .wii-alert-body {
   display: grid;
@@ -116,8 +128,8 @@
   flex: 1 1 auto;
   height: 8px;
   border-radius: 9999px;
-  background: var(--wii-canvas, #f7f8fa);
-  border: 1px solid var(--wii-border, #e4e4e7);
+  background: var(--wii-surface-sunken, #eef2f0);
+  border: 0;
   overflow: hidden;
 }
 

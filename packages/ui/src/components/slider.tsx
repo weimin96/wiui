@@ -1,4 +1,4 @@
-import { useId, useState, type ComponentPropsWithRef } from 'react'
+import { useId, useState, type ComponentPropsWithRef, type CSSProperties } from 'react'
 import { cn } from './cn.js'
 
 export type SliderProps = Omit<ComponentPropsWithRef<'input'>, 'type' | 'value' | 'defaultValue' | 'onChange'> & {
@@ -26,6 +26,7 @@ export function Slider({
   disabled = false,
   onValueChange,
   className,
+  style,
   ...props
 }: SliderProps) {
   const autoId = useId()
@@ -33,6 +34,8 @@ export function Slider({
   const [uncontrolled, setUncontrolled] = useState(defaultValue)
   const isControlled = controlledValue !== undefined
   const value = isControlled ? controlledValue : uncontrolled
+  const range = max - min
+  const progress = range > 0 ? Math.min(100, Math.max(0, ((value - min) / range) * 100)) : 0
 
   return (
     <div className={cn('wii-slider', className)} data-wii-slider="" data-disabled={disabled ? '' : undefined}>
@@ -61,6 +64,7 @@ export function Slider({
         value={value}
         disabled={disabled}
         className="wii-slider-input"
+        style={{ '--wii-slider-progress': `${progress}%`, ...style } as CSSProperties}
         onChange={e => {
           const next = Number(e.target.value)
           if (!isControlled) setUncontrolled(next)

@@ -28,26 +28,48 @@ function Sample({ name, initial }: { name: string; initial: 'light' | 'dark' }) 
         <h2>{name}</h2>
         <div className="flex gap-1" role="group" aria-label="主题">
           {themes.map(([key, label, Icon]) =>
-            <button key={key} aria-label={label} aria-pressed={theme === key}
-              onClick={() => setTheme(key)}><Icon size={16} /></button>)}
+            <IconButton
+              key={key}
+              size="sm"
+              variant={theme === key ? 'secondary' : 'ghost'}
+              aria-label={label}
+              aria-pressed={theme === key}
+              onClick={() => setTheme(key)}
+            >
+              <Icon size={16} />
+            </IconButton>)}
         </div>
       </div>
       <div className="density flex" role="group" aria-label="信息密度">
         {densities.map(([key, label]) =>
-          <button key={key} aria-pressed={density === key}
-            onClick={() => setDensity(key)}>{label}</button>)}
+          <Button
+            key={key}
+            size="sm"
+            variant={density === key ? 'secondary' : 'ghost'}
+            aria-pressed={density === key}
+            onClick={() => setDensity(key)}
+          >
+            {label}
+          </Button>)}
       </div>
       <div className="sheet">
         <div className="flex gap-2 flex-wrap">
-          <input type="search" aria-label="筛选文件" placeholder="筛选文件" value={query}
-            onChange={event => setQuery(event.target.value)} />
-          <button className="primary" onClick={() => dialog.current?.showModal()}>
-            <SlidersHorizontal />查看参数
-          </button>
+          <div style={{ flex: '1 1 160px', minWidth: 0 }}>
+            <Input
+              type="search"
+              aria-label="筛选文件"
+              placeholder="筛选文件"
+              value={query}
+              onChange={event => setQuery(event.target.value)}
+            />
+          </div>
+          <Button variant="primary" onClick={() => dialog.current?.showModal()}>
+            <SlidersHorizontal size={15} />查看参数
+          </Button>
         </div>
         <ul aria-live="polite">
           {matches.map(file => <li key={file}><FileText />{file}</li>)}
-          {!matches.length && <li>没有匹配项<button onClick={() => setQuery('')}>清除筛选</button></li>}
+          {!matches.length && <li>没有匹配项<Button size="xs" variant="outline" onClick={() => setQuery('')}>清除筛选</Button></li>}
         </ul>
       </div>
       <div className="flex gap-2" aria-label="语义色">

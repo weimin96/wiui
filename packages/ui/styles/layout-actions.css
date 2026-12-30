@@ -1,6 +1,6 @@
 /* ---------- Link, ButtonGroup, SplitButton, Stack, Grid, Separator & ScrollArea ---------- */
 .wii-link {
-  color: var(--wii-primary, #1d4ed8);
+  color: var(--wii-primary, #09765d);
   text-decoration: none;
   cursor: pointer;
 }
@@ -12,7 +12,7 @@
 }
 
 .wii-link:focus-visible {
-  outline: 2px solid var(--wii-primary, #1d4ed8);
+  outline: 2px solid var(--wii-focus-outline, var(--wii-primary, #09765d));
   outline-offset: 2px;
   border-radius: 4px;
 }
@@ -70,7 +70,7 @@
 .wii-grid[data-gap="lg"] { gap: calc(var(--wii-gap, 1rem) * 1.5); }
 
 .wii-separator {
-  background: var(--wii-border, #e4e4e7);
+  background: var(--wii-border-subtle, #edf1ef);
   flex-shrink: 0;
 }
 

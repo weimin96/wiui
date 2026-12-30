@@ -55,6 +55,37 @@ export type ToastController = {
   dismissAll: () => void
 }
 
+function ToastIcon({ variant }: { variant: ToastVariant }) {
+  const line = {
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.7,
+    strokeLinecap: 'round' as const,
+    strokeLinejoin: 'round' as const,
+  }
+  return (
+    <span className="wii-toast-icon" aria-hidden="true">
+      {variant === 'success' && (
+        <svg viewBox="0 0 16 16" {...line}><path d="m3.6 8.3 2.9 2.9 5.9-6.2" /></svg>
+      )}
+      {variant === 'danger' && (
+        <svg viewBox="0 0 16 16" {...line}><path d="M8 4.1v4.5" /><path d="M8 11.3h.01" /></svg>
+      )}
+      {variant === 'warning' && (
+        <svg viewBox="0 0 16 16" {...line}><path d="M8 2.9 14 12.6H2L8 2.9Z" /><path d="M8 6.5v2.8" /><path d="M8 11.3h.01" /></svg>
+      )}
+      {variant === 'loading' && (
+        <svg viewBox="0 0 16 16" {...line} className="wii-toast-icon-spin">
+          <circle cx="8" cy="8" r="5" strokeOpacity="0.25" /><path d="M13 8a5 5 0 0 0-5-5" />
+        </svg>
+      )}
+      {variant === 'info' && (
+        <svg viewBox="0 0 16 16" {...line}><circle cx="8" cy="8" r="5.4" /><path d="M8 7.4v3.3" /><path d="M8 4.9h.01" /></svg>
+      )}
+    </span>
+  )
+}
+
 const ToastContext = createContext<ToastController | null>(null)
 
 export function useToast(): ToastController {
@@ -194,6 +225,7 @@ function ToastCard({
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerCancel}
     >
+      <ToastIcon variant={item.variant} />
       <div className="wii-toast-body">
         <div className="wii-toast-title-row">
           <span className="wii-toast-title">{item.title}</span>
@@ -225,7 +257,9 @@ function ToastCard({
           aria-label="关闭通知"
           onClick={() => onDismiss(item.id)}
         >
-          ×
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
+            <path d="M4 4l8 8M12 4l-8 8" />
+          </svg>
         </button>
       </div>
     </div>

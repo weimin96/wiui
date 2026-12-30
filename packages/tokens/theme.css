@@ -1,27 +1,93 @@
+/*
+ * Wii UI design tokens.
+ * Raw palette values live here only; components consume the semantic variables below.
+ * Every visual component reads surface, geometry, elevation and motion from this file.
+ */
 [data-wii] {
-  --wii-canvas: light-dark(#f7f8fa, #101114);
-  --wii-surface: light-dark(#fff, #191b20);
-  --wii-surface-raised: light-dark(#ffffff, #20232a);
-  --wii-surface-sunken: light-dark(#f1f3f6, #13151a);
-  --wii-text: light-dark(#18181b, #f4f4f5);
-  --wii-muted: light-dark(#52525b, #b4b4be);
-  --wii-border: light-dark(#e4e4e7, #373941);
-  --wii-border-subtle: light-dark(#eceef2, #2a2d35);
-  --wii-border-strong: light-dark(#d4d4d8, #4b4f5a);
-  --wii-control-border: light-dark(#71717a, #92929d);
-  --wii-primary: light-dark(#1d4ed8, #93c5fd);
-  --wii-on-primary: light-dark(#fff, #101114);
-  --wii-danger: light-dark(#b91c1c, #fca5a5);
-  --wii-success: light-dark(#166534, #86efac);
-  --wii-warning: light-dark(#854d0e, #fde68a);
-  --wii-radius: 6px;
-  --wii-radius-control: 6px;
-  --wii-radius-container: 10px;
-  --wii-radius-overlay: 12px;
-  --wii-shadow-menu: 0 8px 24px rgba(0, 0, 0, 0.12);
-  --wii-shadow-dialog: 0 20px 50px rgba(0, 0, 0, 0.22);
-  --wii-shadow-floating: 0 14px 36px rgba(0, 0, 0, 0.16);
-  --wii-shadow-dragging: 0 22px 48px rgba(0, 0, 0, 0.24);
+  /* Surfaces */
+  --wii-canvas: light-dark(#f3f6f4, #0e1211);
+  --wii-surface: light-dark(#ffffff, #161b19);
+  --wii-surface-raised: light-dark(#ffffff, #1c2320);
+  --wii-surface-sunken: light-dark(#eef2f0, #111614);
+  --wii-surface-hover: light-dark(#f2f6f4, #202724);
+  --wii-surface-active: light-dark(#e8efec, #27312d);
+  --wii-surface-selected: color-mix(in srgb, var(--wii-primary) 10%, var(--wii-surface));
+  --wii-backdrop: light-dark(rgb(14 30 25 / 0.34), rgb(0 0 0 / 0.62));
+
+  /* Text */
+  --wii-text: light-dark(#16211d, #edf3f0);
+  --wii-muted: light-dark(#5b6b64, #9eb0a8);
+  --wii-subtle: light-dark(#7b8b84, #7f9089);
+  --wii-on-solid: light-dark(#ffffff, #0b1310);
+
+  /* Borders */
+  --wii-border: light-dark(#e2e8e5, #29322e);
+  --wii-border-subtle: light-dark(#edf1ef, #212926);
+  --wii-border-strong: light-dark(#ccd7d2, #3a4641);
+  --wii-control-border: light-dark(#86978f, #5f736b);
+  --wii-control-border-hover: light-dark(#61746c, #7f948b);
+
+  /* Accent */
+  --wii-primary: light-dark(#09765d, #47d7a7);
+  --wii-primary-hover: light-dark(#08664f, #67e3ba);
+  --wii-primary-active: light-dark(#075642, #30c596);
+  --wii-on-primary: light-dark(#ffffff, #03241c);
+  --wii-primary-soft: color-mix(in srgb, var(--wii-primary) 10%, transparent);
+  --wii-primary-soft-strong: color-mix(in srgb, var(--wii-primary) 18%, transparent);
+  --wii-focus-ring: color-mix(in srgb, var(--wii-primary) 26%, transparent);
+  --wii-focus-outline: var(--wii-primary);
+
+  /* Status */
+  --wii-danger: light-dark(#bb3a2f, #ff948a);
+  --wii-danger-hover: light-dark(#a32f26, #ffaaa3);
+  --wii-on-danger: light-dark(#ffffff, #2d0b07);
+  --wii-success: light-dark(#157a4c, #5fdb9e);
+  --wii-warning: light-dark(#9a5d08, #f3c15a);
+  --wii-info: light-dark(#2c64ad, #8fb9f2);
+
+  --wii-switch-track: light-dark(#cdd8d3, #3b4843);
+  --wii-switch-thumb-on: light-dark(#ffffff, #03241c);
+  --wii-switch-thumb-off: light-dark(#ffffff, #e9f3ee);
+
+  /* Geometry */
+  --wii-radius: 8px;
+  --wii-radius-xs: 4px;
+  --wii-radius-control: 8px;
+  --wii-radius-container: 12px;
+  --wii-radius-overlay: 16px;
+  --wii-radius-pill: 9999px;
+
+  /* Elevation */
+  --wii-shadow-xs: light-dark(0 1px 2px rgb(16 38 30 / 0.06), 0 1px 2px rgb(0 0 0 / 0.36));
+  --wii-shadow-control:
+    light-dark(0 1px 2px rgb(16 38 30 / 0.08), 0 1px 2px rgb(0 0 0 / 0.4)),
+    light-dark(inset 0 1px 0 rgb(255 255 255 / 0.7), inset 0 1px 0 rgb(255 255 255 / 0.04));
+  --wii-shadow-primary:
+    light-dark(0 1px 2px rgb(12 90 72 / 0.28), 0 1px 2px rgb(0 0 0 / 0.4)),
+    inset 0 1px 0 rgb(255 255 255 / 0.18);
+  --wii-shadow-menu:
+    light-dark(0 12px 32px -8px rgb(15 38 30 / 0.18), 0 16px 40px -8px rgb(0 0 0 / 0.55)),
+    light-dark(0 2px 6px rgb(15 38 30 / 0.06), 0 2px 6px rgb(0 0 0 / 0.32));
+  --wii-shadow-dialog:
+    light-dark(0 28px 70px -18px rgb(10 30 24 / 0.36), 0 28px 70px -14px rgb(0 0 0 / 0.68)),
+    light-dark(0 4px 14px rgb(10 30 24 / 0.08), 0 4px 14px rgb(0 0 0 / 0.34));
+  --wii-shadow-floating:
+    light-dark(0 18px 44px -12px rgb(10 30 24 / 0.24), 0 20px 48px -12px rgb(0 0 0 / 0.6)),
+    light-dark(0 2px 8px rgb(10 30 24 / 0.06), 0 2px 8px rgb(0 0 0 / 0.3));
+  --wii-shadow-toast:
+    light-dark(0 16px 40px -10px rgb(10 30 24 / 0.22), 0 18px 44px -10px rgb(0 0 0 / 0.6)),
+    light-dark(0 2px 8px rgb(10 30 24 / 0.06), 0 2px 8px rgb(0 0 0 / 0.3));
+  --wii-shadow-dragging:
+    light-dark(0 30px 64px -16px rgb(10 30 24 / 0.34), 0 32px 64px -12px rgb(0 0 0 / 0.7));
+
+  /* Typography scale */
+  --wii-type-display: 1.625rem;
+  --wii-type-title: 1.125rem;
+  --wii-type-body: var(--wii-font, 0.875rem);
+  --wii-type-label: 0.8125rem;
+  --wii-type-caption: 0.75rem;
+
+  /* Motion */
   --wii-motion-scale: 1;
   --wii-motion-instant: 0ms;
   --wii-motion-press: 100ms;
@@ -35,34 +101,74 @@
   --wii-duration-normal: calc(var(--wii-motion-normal) * var(--wii-motion-scale));
   --wii-duration-smooth: calc(var(--wii-motion-smooth) * var(--wii-motion-scale));
   --wii-duration-spatial: calc(var(--wii-motion-spatial) * var(--wii-motion-scale));
+  --wii-ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --wii-ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
   --wii-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --wii-ease-spring: cubic-bezier(0.22, 1.2, 0.36, 1);
 }
+
 [data-wii-theme="light"] { color-scheme: light }
 [data-wii-theme="dark"] { color-scheme: dark }
 [data-wii-theme="system"] { color-scheme: light dark }
 
+/* Visual presets: Clean (modern app), Studio (dense workbench), Expressive (refined motion) */
+[data-wii-preset="clean"] {
+  --wii-radius-control: 8px;
+  --wii-radius-container: 12px;
+  --wii-radius-overlay: 16px;
+}
+
+[data-wii-preset="studio"] {
+  --wii-radius: 6px;
+  --wii-radius-control: 6px;
+  --wii-radius-container: 8px;
+  --wii-radius-overlay: 10px;
+  --wii-shadow-xs: light-dark(0 1px 1px rgb(16 38 30 / 0.04), 0 1px 1px rgb(0 0 0 / 0.3));
+  --wii-shadow-control: light-dark(0 1px 1px rgb(16 38 30 / 0.05), 0 1px 1px rgb(0 0 0 / 0.32));
+  --wii-shadow-floating:
+    light-dark(0 12px 28px -8px rgb(10 30 24 / 0.2), 0 14px 32px -8px rgb(0 0 0 / 0.54)),
+    light-dark(0 1px 4px rgb(10 30 24 / 0.06), 0 1px 4px rgb(0 0 0 / 0.28));
+}
+
+[data-wii-preset="expressive"] {
+  --wii-radius: 10px;
+  --wii-radius-control: 10px;
+  --wii-radius-container: 16px;
+  --wii-radius-overlay: 20px;
+  --wii-ease-enter: var(--wii-ease-spring);
+  --wii-shadow-primary:
+    light-dark(0 2px 6px rgb(9 118 93 / 0.32), 0 2px 6px rgb(0 0 0 / 0.45)),
+    inset 0 1px 0 rgb(255 255 255 / 0.24);
+  --wii-shadow-dialog:
+    light-dark(0 32px 80px -16px rgb(10 30 24 / 0.4), 0 32px 80px -14px rgb(0 0 0 / 0.72)),
+    light-dark(0 6px 18px rgb(10 30 24 / 0.09), 0 6px 18px rgb(0 0 0 / 0.36));
+}
+
 [data-wii-density="default"] {
-  --wii-control: 2rem;
-  --wii-row: 2.5rem;
-  --wii-font: .875rem;
+  --wii-control: 2.25rem;
+  --wii-row: 3rem;
+  --wii-font: 0.875rem;
   --wii-icon: 1rem;
   --wii-gap: 1rem;
+  --wii-card-pad: 1.25rem;
 }
 [data-wii-density="compact"] {
   --wii-control: 1.75rem;
-  --wii-row: 2rem;
-  --wii-font: .8125rem;
-  --wii-icon: .875rem;
-  --wii-gap: .75rem;
+  --wii-row: 2.25rem;
+  --wii-font: 0.8125rem;
+  --wii-icon: 0.875rem;
+  --wii-gap: 0.75rem;
+  --wii-card-pad: 0.75rem;
 }
 [data-wii-density="comfortable"] {
-  --wii-control: 2.5rem;
-  --wii-row: 3rem;
-  --wii-font: .9375rem;
+  --wii-control: 2.75rem;
+  --wii-row: 3.75rem;
+  --wii-font: 0.9375rem;
   --wii-icon: 1.125rem;
   --wii-gap: 1.5rem;
+  --wii-card-pad: 1.5rem;
 }
+
 [data-wii-motion="reduced"] {
   --wii-motion-scale: 0;
   --wii-duration: 0ms;
