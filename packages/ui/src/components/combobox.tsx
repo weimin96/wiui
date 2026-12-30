@@ -9,6 +9,7 @@ import {
 } from 'react'
 import { computeFloatingPosition, type FloatingPositionResult } from '@wii/interaction'
 import { cn } from './cn.js'
+import { isImeComposing, scrollOptionIntoView } from './interaction-helpers.js'
 import {
   getOverlayIndex,
   isTopOverlay,
@@ -151,24 +152,12 @@ export function Combobox({
 
   // Ensure keyboard-highlighted aria-activedescendant option stays scrolled into view
   useEffect(() => {
-    if (!open || !activeOpt || !listRef.current) return
-    const optEl = document.getElementById(`${listId}-${activeOpt.value}`)
-    if (!optEl) return
-    const list = listRef.current
-    const optTop = optEl.offsetTop
-    const optBottom = optTop + optEl.offsetHeight
-    if (optTop < list.scrollTop) {
-      list.scrollTop = optTop
-    } else if (optBottom > list.scrollTop + list.clientHeight) {
-      list.scrollTop = optBottom - list.clientHeight
-    }
-    optEl.scrollIntoView?.({ block: 'nearest' })
+    if (!open || !activeOpt) return
+    scrollOptionIntoView(listRef.current, document.getElementById(`${listId}-${activeOpt.value}`))
   }, [open, activeOpt, listId])
 
   const handleKeyDown = (event: ReactKeyboardEvent<HTMLInputElement>) => {
-    const isComposing =
-      composingRef.current || event.nativeEvent.isComposing || event.keyCode === 229
-    if (isComposing) return
+    if (composingRef.current || isImeComposing(event)) return
 
     if (event.key === 'Escape' && open) {
       event.preventDefault()

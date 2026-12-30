@@ -25,6 +25,7 @@ import {
   type SnapGuide,
 } from '@wii/interaction'
 import { cn } from './cn.js'
+import { isPrimaryPointerDown } from './interaction-helpers.js'
 
 export type FloatingDockSide = 'left' | 'right' | 'bottom'
 
@@ -307,7 +308,7 @@ export function FloatingWindow({
     edge?: ResizeEdge,
   ) => {
     // Only activate drag/resize for primary button/pointer so right-click/middle-click never hijack host gestures
-    if ((event.button !== undefined && event.button !== 0) || (event.pointerType === 'touch' && event.isPrimary === false)) return
+    if (!isPrimaryPointerDown(event)) return
     event.preventDefault()
     try {
       event.currentTarget.setPointerCapture?.(event.pointerId)

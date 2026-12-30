@@ -625,8 +625,14 @@
         "Separator",
         "Adaptive"
       ],
-      "propsType": null,
-      "props": []
+      "propsType": "Toolbar.Root props",
+      "props": [
+        {
+          "name": "...props",
+          "type": "ToolbarRootProps",
+          "required": false
+        }
+      ]
     },
     {
       "name": "Sidebar",
@@ -719,8 +725,14 @@
         "Item",
         "Separator"
       ],
-      "propsType": null,
-      "props": []
+      "propsType": "ContextMenu.Root props",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true
+        }
+      ]
     },
     {
       "name": "Sortable",
@@ -952,8 +964,14 @@
         "Section",
         "Item"
       ],
-      "propsType": null,
-      "props": []
+      "propsType": "StatusBar.Root props",
+      "props": [
+        {
+          "name": "...props",
+          "type": "DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement>",
+          "required": false
+        }
+      ]
     },
     {
       "name": "ButtonGroup",
@@ -2055,8 +2073,14 @@
         "Head",
         "Cell"
       ],
-      "propsType": null,
-      "props": []
+      "propsType": "Table.Root props",
+      "props": [
+        {
+          "name": "...props",
+          "type": "DetailedHTMLProps<TableHTMLAttributes<HTMLTableElement>, HTMLTableElement>",
+          "required": false
+        }
+      ]
     },
     {
       "name": "DataTable",
@@ -3355,8 +3379,14 @@
       "status": "preview",
       "importSnippet": "import { Spotlight } from '@wii/ui'",
       "compoundMembers": [],
-      "propsType": null,
-      "props": []
+      "propsType": "SpotlightProps",
+      "props": [
+        {
+          "name": "...props",
+          "type": "SpotlightProps",
+          "required": false
+        }
+      ]
     },
     {
       "name": "TextEffect",

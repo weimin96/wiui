@@ -91,11 +91,24 @@ test.describe('Demo consumer app (demo/) real-browser E2E', () => {
     await expect(page.locator('[data-wii-theme]').first()).toHaveAttribute('data-wii-theme', 'dark')
   })
 
-  test('renders cleanly on 390px mobile viewport without horizontal overflow', async ({ page }) => {
+  test('renders cleanly on 390px mobile viewport without horizontal overflow and opens mobile nav Drawer', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto('/')
 
-    await expect(page.getByRole('heading', { name: '企业知识库管理' })).toBeVisible()
+    const heading = page.getByRole('heading', { name: '企业知识库管理' })
+    await expect(heading).toBeVisible()
+    // Primary content starts well above the fold (< 160px) instead of buried below desktop chrome
+    const box = await heading.boundingBox()
+    expect(box).not.toBeNull()
+    expect(box!.y).toBeLessThan(160)
+
+    // Open mobile nav Drawer and switch to AI view
+    await page.getByRole('button', { name: '打开导航菜单' }).click()
+    const drawer = page.getByRole('dialog', { name: 'Wii Studio 导航' })
+    await expect(drawer).toBeVisible()
+    await drawer.getByRole('button', { name: /AI 助手与审批/ }).click()
+    await expect(page.getByRole('heading', { name: 'AI 助手与高风险审批' })).toBeVisible()
+
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     )

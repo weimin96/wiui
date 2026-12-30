@@ -23,6 +23,7 @@ const moduleSymbol = checker.getSymbolAtLocation(sourceFile)
 assert(moduleSymbol, `Missing module symbol for ${dtsPath}`)
 
 const runtimeMap = new Map()
+const runtimeSymMap = new Map()
 const typeMap = new Map()
 
 for (const sym of checker.getExportsOfModule(moduleSymbol)) {
@@ -35,8 +36,40 @@ for (const sym of checker.getExportsOfModule(moduleSymbol)) {
       .map(p => p.getName())
       .filter(n => /^[A-Z]/.test(n))
     runtimeMap.set(name, members)
+    runtimeSymMap.set(name, resolved)
   } else {
     typeMap.set(name, resolved)
+  }
+}
+
+function extractPropsFromType(type, typeName) {
+  const props = []
+  for (const prop of checker.getPropertiesOfType(type)) {
+    const decl = prop.valueDeclaration ?? prop.declarations?.[0]
+    if (!decl) continue
+    const declFile = decl.getSourceFile().fileName
+    if (!declFile.includes('/packages/ui/')) continue
+    const propType = checker.getTypeOfSymbolAtLocation(prop, decl)
+    const typeStr = checker.typeToString(propType)
+    const required = !(prop.flags & ts.SymbolFlags.Optional)
+    props.push({ name: prop.getName(), type: typeStr, required })
+  }
+  return { propsType: typeName, props: props.slice(0, 24) }
+}
+
+function extractPropsFromCallable(sym, fallbackName) {
+  const t = checker.getTypeOfSymbolAtLocation(sym, sourceFile)
+  const sig = t.getCallSignatures()[0]
+  if (!sig) return null
+  const firstParam = sig.getParameters()[0]
+  if (!firstParam) return null
+  const paramType = checker.getTypeOfSymbolAtLocation(firstParam, sourceFile)
+  const extracted = extractPropsFromType(paramType, fallbackName)
+  if (extracted.props.length > 0) return extracted
+  // Fallback: include standard intrinsic props summary if component wraps an HTML element
+  return {
+    propsType: fallbackName,
+    props: [{ name: '...props', type: checker.typeToString(paramType).slice(0, 120), required: false }],
   }
 }
 
@@ -51,19 +84,20 @@ function extractPropsFor(componentName) {
     const sym = typeMap.get(typeName)
     if (!sym) continue
     const type = checker.getDeclaredTypeOfSymbol(sym)
-    const props = []
-    for (const prop of checker.getPropertiesOfType(type)) {
-      const decl = prop.valueDeclaration ?? prop.declarations?.[0]
-      if (!decl) continue
-      const declFile = decl.getSourceFile().fileName
-      // Only include props declared inside our @wii/ui package, skipping huge React HTMLAttributes lists
-      if (!declFile.includes('/packages/ui/')) continue
-      const propType = checker.getTypeOfSymbolAtLocation(prop, decl)
-      const typeStr = checker.typeToString(propType)
-      const required = !(prop.flags & ts.SymbolFlags.Optional)
-      props.push({ name: prop.getName(), type: typeStr, required })
+    const extracted = extractPropsFromType(type, typeName)
+    if (extracted.props.length > 0) return extracted
+  }
+  // Inspect runtime function / compound Root signature directly (covers Toolbar, ContextMenu, StatusBar, Table, Spotlight)
+  const runtimeSym = runtimeSymMap.get(componentName)
+  if (runtimeSym) {
+    const direct = extractPropsFromCallable(runtimeSym, `${componentName}Props`)
+    if (direct) return direct
+    const rtType = checker.getTypeOfSymbolAtLocation(runtimeSym, sourceFile)
+    const rootProp = rtType.getProperty('Root')
+    if (rootProp) {
+      const fromRoot = extractPropsFromCallable(rootProp, `${componentName}.Root props`)
+      if (fromRoot) return fromRoot
     }
-    if (props.length > 0) return { propsType: typeName, props: props.slice(0, 24) }
   }
   return { propsType: null, props: [] }
 }

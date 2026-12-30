@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from 'react'
 import { cn } from './cn.js'
+import { isPrimaryPointerDown } from './interaction-helpers.js'
 import { UIPortal } from './provider.js'
 
 export type ToastVariant = 'info' | 'success' | 'warning' | 'danger' | 'loading'
@@ -76,21 +77,40 @@ function ToastCard({
   item,
   stackIndex,
   stackedCollapsed,
+  measuredOverlapPx,
+  onHeightChange,
   onDismiss,
   onPauseChange,
 }: {
   item: ToastItem
   stackIndex: number
   stackedCollapsed: boolean
+  measuredOverlapPx: number
+  onHeightChange: (id: string, height: number) => void
   onDismiss: (id: string) => void
   onPauseChange: (id: string, reason: 'hover' | 'focus', active: boolean) => void
 }) {
+  const cardRef = useRef<HTMLDivElement | null>(null)
   const [dragX, setDragX] = useState(0)
   const [swiping, setSwiping] = useState(false)
   const dragStartRef = useRef<{ pointerId: number; startX: number; startedAt: number } | null>(null)
 
+  useEffect(() => {
+    const el = cardRef.current
+    if (!el) return
+    const report = () => {
+      const h = el.offsetHeight || Math.round(el.getBoundingClientRect().height)
+      if (h > 0) onHeightChange(item.id, h)
+    }
+    report()
+    if (typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(report)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [item.id, item.title, item.description, onHeightChange])
+
   const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    if ((event.button !== undefined && event.button !== 0) || (event.pointerType === 'touch' && event.isPrimary === false)) return
+    if (!isPrimaryPointerDown(event)) return
     const target = event.target as HTMLElement | null
     if (target?.closest('button, a, input')) return
     dragStartRef.current = { pointerId: event.pointerId, startX: event.clientX, startedAt: Date.now() }
@@ -141,6 +161,7 @@ function ToastCard({
 
   return (
     <div
+      ref={cardRef}
       role={isAlert ? 'alert' : 'status'}
       aria-live={isAlert ? 'assertive' : 'polite'}
       aria-atomic="true"
@@ -151,6 +172,7 @@ function ToastCard({
       data-stack-index={stackIndex}
       className={cn('wii-toast')}
       style={{
+        marginTop: stackedCollapsed && measuredOverlapPx > 0 ? `-${measuredOverlapPx}px` : undefined,
         transform: transformParts.length > 0 ? transformParts.join(' ') : undefined,
         opacity:
           dragX > 0
@@ -219,6 +241,10 @@ function ToastProvider({
 }: ToastProviderProps) {
   const [items, setItems] = useState<ToastItem[]>([])
   const [stackExpanded, setStackExpanded] = useState(false)
+  const [heights, setHeights] = useState<Record<string, number>>({})
+  const handleHeightChange = useCallback((id: string, height: number) => {
+    setHeights(prev => (prev[id] === height ? prev : { ...prev, [id]: height }))
+  }, [])
   const seqRef = useRef(0)
   const dismissedRef = useRef<Set<string>>(new Set())
   const pauseReasonsRef = useRef<Map<string, Set<'hover' | 'focus'>>>(new Map())
@@ -511,16 +537,23 @@ function ToastProvider({
               }
             }}
           >
-            {visibleItems.map((item, idx) => (
-              <ToastCard
-                key={item.id}
-                item={item}
-                stackIndex={visibleItems.length - 1 - idx}
-                stackedCollapsed={isStackedCollapsed}
-                onDismiss={dismiss}
-                onPauseChange={handlePauseChange}
-              />
-            ))}
+            {visibleItems.map((item, idx) => {
+              const prevItem = idx > 0 ? visibleItems[idx - 1] : undefined
+              const prevHeight = prevItem ? (heights[prevItem.id] ?? 64) : 0
+              const measuredOverlapPx = prevItem ? Math.max(0, prevHeight - 12) : 0
+              return (
+                <ToastCard
+                  key={item.id}
+                  item={item}
+                  stackIndex={visibleItems.length - 1 - idx}
+                  stackedCollapsed={isStackedCollapsed}
+                  measuredOverlapPx={measuredOverlapPx}
+                  onHeightChange={handleHeightChange}
+                  onDismiss={dismiss}
+                  onPauseChange={handlePauseChange}
+                />
+              )
+            })}
           </div>
         </UIPortal>
       )}

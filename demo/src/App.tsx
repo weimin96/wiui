@@ -4,6 +4,7 @@ import {
   Database,
   Layers,
   LayoutGrid,
+  Menu as MenuIcon,
   Moon,
   Plus,
   Search,
@@ -27,6 +28,7 @@ import {
   CommandCenter,
   DataTable,
   Dialog,
+  Drawer,
   FloatingWindow,
   Input,
   Inspector,
@@ -98,6 +100,7 @@ function DemoContent({
 }) {
   const toast = useToast()
   const [view, setView] = useState<NavView>('kb')
+  const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const [cmdOpen, setCmdOpen] = useState(false)
   const [lastEvent, setLastEvent] = useState('就绪')
 
@@ -306,9 +309,18 @@ function DemoContent({
     <div className="demo-shell">
       <header className="demo-topbar">
         <div className="demo-brand">
+          <Button
+            size="xs"
+            variant="outline"
+            className="demo-mobile-nav-btn"
+            aria-label="打开导航菜单"
+            onClick={() => setMobileNavOpen(true)}
+          >
+            <MenuIcon size={14} /> 菜单
+          </Button>
           <Layers size={18} />
           <span>Wii Studio</span>
-          <Badge tone="primary">Demo 接入示例</Badge>
+          <Badge tone="primary" className="demo-dev-only">Demo 接入示例</Badge>
         </div>
 
         <div className="demo-toolbar-group">
@@ -382,7 +394,7 @@ function DemoContent({
                 ]}
               />
             </div>
-            <Button size="xs" variant="ghost" onClick={() => setNarrowToolbar(v => !v)}>
+            <Button size="xs" variant="ghost" className="demo-dev-only" onClick={() => setNarrowToolbar(v => !v)}>
               {narrowToolbar ? '展开工具栏' : '测试窄工具栏'}
             </Button>
           </div>
@@ -803,6 +815,33 @@ function DemoContent({
           </AlertDialog.Footer>
         </AlertDialog.Content>
       </AlertDialog.Root>
+
+      <Drawer.Root open={mobileNavOpen} onOpenChange={next => setMobileNavOpen(next)} side="left">
+        <Drawer.Content>
+          <Drawer.Header>
+            <Drawer.Title>Wii Studio 导航</Drawer.Title>
+            <Drawer.Close>
+              <Button variant="ghost" size="xs" aria-label="关闭导航菜单">×</Button>
+            </Drawer.Close>
+          </Drawer.Header>
+          <Drawer.Body>
+            <Sidebar.Root aria-label="移动端主导航">
+              <Sidebar.Item active={view === 'kb'} onClick={() => { setView('kb'); setMobileNavOpen(false) }}>
+                <Database size={15} /> 知识库管理
+              </Sidebar.Item>
+              <Sidebar.Item active={view === 'canvas'} onClick={() => { setView('canvas'); setMobileNavOpen(false) }}>
+                <LayoutGrid size={15} /> 空间工作台
+              </Sidebar.Item>
+              <Sidebar.Item active={view === 'ai'} onClick={() => { setView('ai'); setMobileNavOpen(false) }}>
+                <Bot size={15} /> AI 助手与审批
+              </Sidebar.Item>
+              <Sidebar.Item active={view === 'settings'} onClick={() => { setView('settings'); setMobileNavOpen(false) }}>
+                <Settings size={15} /> 系统设置
+              </Sidebar.Item>
+            </Sidebar.Root>
+          </Drawer.Body>
+        </Drawer.Content>
+      </Drawer.Root>
 
       <CommandCenter
         open={cmdOpen}

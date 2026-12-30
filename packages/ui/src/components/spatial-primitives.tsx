@@ -10,6 +10,7 @@ import {
 } from 'react'
 import { clampRectToBounds, computeResizeRect, type Bounds, type Rect, type ResizeEdge } from '@wii/interaction'
 import { cn } from './cn.js'
+import { isPrimaryPointerDown } from './interaction-helpers.js'
 
 export type DraggablePosition = { x: number; y: number }
 
@@ -103,7 +104,7 @@ export function Draggable({
 
   const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (disabled) return
-    if ((event.button !== undefined && event.button !== 0) || (event.pointerType === 'touch' && event.isPrimary === false)) return
+    if (!isPrimaryPointerDown(event)) return
     const target = event.target as HTMLElement | null
     if (target?.closest('button, a, input, select, textarea')) return
     event.preventDefault()
@@ -275,7 +276,7 @@ export function Resizable({
           data-wii-resizer={edge}
           className={cn('wii-floating-resizer', `wii-floating-resizer-${edge}`)}
           onPointerDown={e => {
-            if ((e.button !== undefined && e.button !== 0) || (e.pointerType === 'touch' && e.isPrimary === false)) return
+            if (!isPrimaryPointerDown(e)) return
             e.preventDefault()
             try {
               e.currentTarget.setPointerCapture?.(e.pointerId)

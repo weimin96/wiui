@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type ComponentPropsWithRef, type KeyboardEvent } from 'react'
 import { computeFloatingPosition, type FloatingPositionResult } from '@wii/interaction'
 import { cn } from './cn.js'
+import { isImeComposing, scrollOptionIntoView } from './interaction-helpers.js'
 import { getOverlayIndex, isTopOverlay, popOverlay, pushOverlay } from './overlay-stack.js'
 import { UIPortal } from './provider.js'
 import type { TreeNode } from './tree.js'
@@ -280,7 +281,7 @@ export function TreeSelect({
     window.addEventListener('resize', update)
 
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
-      if (event.isComposing || event.keyCode === 229 || composingRef.current) return
+      if (composingRef.current || isImeComposing(event)) return
       if (event.key === 'Escape' && isTopOverlay(overlayId)) {
         event.preventDefault()
         event.stopPropagation()
@@ -311,23 +312,13 @@ export function TreeSelect({
 
   // Ensure keyboard-highlighted option stays scrolled into view
   useEffect(() => {
-    if (!open || !activeItem || !listRef.current) return
-    const optEl = document.getElementById(`${listboxId}-${activeItem.id}`)
-    if (!optEl) return
-    const list = listRef.current
-    const optTop = optEl.offsetTop
-    const optBottom = optTop + optEl.offsetHeight
-    if (optTop < list.scrollTop) {
-      list.scrollTop = optTop
-    } else if (optBottom > list.scrollTop + list.clientHeight) {
-      list.scrollTop = optBottom - list.clientHeight
-    }
-    optEl.scrollIntoView?.({ block: 'nearest' })
+    if (!open || !activeItem) return
+    scrollOptionIntoView(listRef.current, document.getElementById(`${listboxId}-${activeItem.id}`))
   }, [open, activeItem, listboxId])
 
   const handleNavKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     // Protect IME composition (e.g. Chinese/Japanese/Korean input confirmation Enter)
-    if (composingRef.current || event.nativeEvent.isComposing || event.keyCode === 229) {
+    if (composingRef.current || isImeComposing(event)) {
       return
     }
     if (event.key === 'ArrowDown') {
