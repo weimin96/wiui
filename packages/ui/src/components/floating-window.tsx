@@ -8,6 +8,8 @@ import {
   type ReactNode,
 } from 'react'
 import {
+  buildContainerSnapCandidates,
+  buildElementSnapCandidates,
   cancelDragSession,
   clampRectToBounds,
   commitDragSession,
@@ -43,9 +45,10 @@ export type FloatingWindowProps = {
   children: ReactNode
 }
 
-// Multi-window z-order manager
+// Multi-window z-order & peer-snap registry
 const windowOrder: string[] = []
 const windowListeners = new Set<() => void>()
+const windowRects = new Map<string, { boundsEl: HTMLElement | null; rect: Rect }>()
 
 function registerWindow(id: string) {
   if (!windowOrder.includes(id)) {
@@ -55,11 +58,23 @@ function registerWindow(id: string) {
 }
 
 function unregisterWindow(id: string) {
+  windowRects.delete(id)
   const idx = windowOrder.indexOf(id)
   if (idx !== -1) {
     windowOrder.splice(idx, 1)
     windowListeners.forEach(fn => fn())
   }
+}
+
+function getPeerRects(selfId: string, boundsEl: HTMLElement | null): Array<{ id: string; rect: Rect }> {
+  const peers: Array<{ id: string; rect: Rect }> = []
+  for (const [peerId, entry] of windowRects.entries()) {
+    if (peerId === selfId) continue
+    if (entry.boundsEl === boundsEl) {
+      peers.push({ id: peerId, rect: entry.rect })
+    }
+  }
+  return peers
 }
 
 function bringWindowToFront(id: string) {
@@ -158,7 +173,10 @@ export function FloatingWindow({
   const rectRef = useRef<Rect>(rect)
   useEffect(() => {
     rectRef.current = rect
-  }, [rect])
+    if (open) {
+      windowRects.set(id, { boundsEl: boundsRef?.current ?? null, rect })
+    }
+  }, [id, open, boundsRef, rect])
 
   useEffect(() => {
     if (!open) return
@@ -280,8 +298,15 @@ export function FloatingWindow({
         x: g.session.origin.x + dx,
         y: g.session.origin.y + dy,
       }
+      const bounds = getBounds()
+      const peers = getPeerRects(id, boundsRef?.current ?? null)
+      const candidates = [
+        ...buildContainerSnapCandidates(bounds),
+        ...buildElementSnapCandidates(peers),
+      ]
       const snapped = computeSnap(raw, {
-        bounds: getBounds(),
+        bounds,
+        candidates,
         lockState: g.session.lock,
         altKey: event.altKey,
         constraints: { minWidth, minHeight },

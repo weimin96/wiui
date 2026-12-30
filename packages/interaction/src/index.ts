@@ -185,6 +185,35 @@ export function buildContainerSnapCandidates(bounds: Bounds): SnapCandidate[] {
   ]
 }
 
+export function buildElementSnapCandidates(
+  peers: Array<{ id: string; rect: Rect }>,
+): SnapCandidate[] {
+  const out: SnapCandidate[] = []
+  for (const { id, rect } of peers) {
+    const right = rect.x + rect.width
+    const bottom = rect.y + rect.height
+    const cx = rect.x + rect.width / 2
+    const cy = rect.y + rect.height / 2
+    // X-axis: edge alignment + side-by-side adjacency + center
+    out.push(
+      { id: `el:${id}:left-align`, kind: 'element', axis: 'x', position: rect.x, anchor: 'start', rect },
+      { id: `el:${id}:right-align`, kind: 'element', axis: 'x', position: right, anchor: 'end', rect },
+      { id: `el:${id}:snap-right`, kind: 'element', axis: 'x', position: right, anchor: 'start', rect },
+      { id: `el:${id}:snap-left`, kind: 'element', axis: 'x', position: rect.x, anchor: 'end', rect },
+      { id: `el:${id}:center-x`, kind: 'element', axis: 'x', position: cx, anchor: 'center', rect },
+    )
+    // Y-axis: edge alignment + top/bottom adjacency + center
+    out.push(
+      { id: `el:${id}:top-align`, kind: 'element', axis: 'y', position: rect.y, anchor: 'start', rect },
+      { id: `el:${id}:bottom-align`, kind: 'element', axis: 'y', position: bottom, anchor: 'end', rect },
+      { id: `el:${id}:snap-bottom`, kind: 'element', axis: 'y', position: bottom, anchor: 'start', rect },
+      { id: `el:${id}:snap-top`, kind: 'element', axis: 'y', position: rect.y, anchor: 'end', rect },
+      { id: `el:${id}:center-y`, kind: 'element', axis: 'y', position: cy, anchor: 'center', rect },
+    )
+  }
+  return out
+}
+
 export function computeSnap(
   rawRect: Rect,
   options: {

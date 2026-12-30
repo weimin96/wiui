@@ -221,3 +221,107 @@
   bottom: 6px;
   height: 36%;
 }
+
+/* ---------- R7 Interruptible Overlay Transitions & Tabs Sliding Indicator ---------- */
+.wii-dialog-backdrop {
+  transition: opacity var(--wii-duration-normal, 180ms) var(--wii-ease-standard, ease);
+}
+
+.wii-dialog-backdrop[data-state="closed"] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.wii-dialog {
+  transition:
+    opacity var(--wii-duration-smooth, 240ms) var(--wii-ease-standard, ease),
+    transform var(--wii-duration-smooth, 240ms) var(--wii-ease-standard, ease);
+}
+
+.wii-dialog[data-state="closed"] {
+  opacity: 0;
+  transform: translateY(6px) scale(0.97);
+  pointer-events: none;
+}
+
+.wii-drawer-backdrop {
+  transition: opacity var(--wii-duration-normal, 180ms) var(--wii-ease-standard, ease);
+}
+
+.wii-drawer-backdrop[data-state="closed"] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.wii-drawer {
+  transition:
+    transform var(--wii-duration-smooth, 240ms) var(--wii-ease-standard, ease),
+    opacity var(--wii-duration-normal, 180ms) var(--wii-ease-standard, ease);
+}
+
+.wii-drawer[data-side="right"][data-state="closed"] {
+  transform: translateX(24px);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.wii-drawer[data-side="left"][data-state="closed"] {
+  transform: translateX(-24px);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.wii-drawer[data-side="bottom"][data-state="closed"] {
+  transform: translateY(24px);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.wii-popover {
+  transition:
+    opacity var(--wii-duration-fast, 140ms) var(--wii-ease-standard, ease),
+    transform var(--wii-duration-fast, 140ms) var(--wii-ease-standard, ease);
+}
+
+.wii-popover[data-state="closed"] {
+  opacity: 0;
+  transform: scale(0.96);
+  pointer-events: none;
+}
+
+.wii-tabs-list {
+  position: relative;
+}
+
+.wii-tabs-indicator {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  border-radius: 9999px;
+  background: var(--wii-primary, #1d4ed8);
+  pointer-events: none;
+  transition:
+    transform var(--wii-duration-normal, 180ms) var(--wii-ease-standard, ease),
+    width var(--wii-duration-normal, 180ms) var(--wii-ease-standard, ease);
+}
+
+[data-orientation="vertical"] > .wii-tabs-list > .wii-tabs-indicator {
+  top: 0;
+  bottom: auto;
+  right: -1px;
+  left: auto;
+  width: 2px;
+  transition:
+    transform var(--wii-duration-normal, 180ms) var(--wii-ease-standard, ease),
+    height var(--wii-duration-normal, 180ms) var(--wii-ease-standard, ease);
+}
+
+[data-wii-motion="reduced"] .wii-dialog-backdrop,
+[data-wii-motion="reduced"] .wii-dialog,
+[data-wii-motion="reduced"] .wii-drawer-backdrop,
+[data-wii-motion="reduced"] .wii-drawer,
+[data-wii-motion="reduced"] .wii-popover,
+[data-wii-motion="reduced"] .wii-tabs-indicator {
+  transition-duration: 0ms;
+}

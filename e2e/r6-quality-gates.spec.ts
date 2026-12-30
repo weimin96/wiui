@@ -49,4 +49,30 @@ test.describe('R6 quality gates: overlay leak, global theme/density, and accessi
     )
     expect(overflow).toBeLessThanOrEqual(1)
   })
+
+  test('R7: Dialog has non-zero transition-duration (0s in reduced motion) and Tabs indicator slides on tab switch', async ({
+    page,
+  }) => {
+    await page.goto('/')
+
+    // Verify Dialog transition-duration is non-zero in normal motion
+    const dialogSection = page.getByRole('region', { name: 'P1.4 Dialog 与 AlertDialog' })
+    await dialogSection.getByRole('button', { name: '编辑配置名称' }).click()
+    const dialog = page.getByRole('dialog', { name: '重命名配置' })
+    await expect(dialog).toBeVisible()
+    const normalDuration = await dialog.evaluate(el => getComputedStyle(el).transitionDuration)
+    expect(normalDuration).not.toBe('0s')
+    await page.keyboard.press('Escape')
+    await expect(dialog).toHaveCount(0)
+
+    // Verify Tabs sliding indicator moves when switching active tab
+    const tabsSection = page.getByRole('region', { name: 'P1.5 浮层与标签页' })
+    const indicator = tabsSection.locator('[data-wii-tabs-indicator]')
+    await expect(indicator).toBeVisible()
+    const beforeTransform = await indicator.evaluate(el => el.style.transform)
+    await tabsSection.getByRole('tab', { name: '历史' }).click()
+    await expect
+      .poll(() => indicator.evaluate(el => el.style.transform))
+      .not.toBe(beforeTransform)
+  })
 })

@@ -3,6 +3,7 @@ import {
   useCallback,
   useContext,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type ComponentPropsWithRef,
@@ -76,8 +77,37 @@ function TabsRoot({
   )
 }
 
-function TabsList({ className, ...props }: ComponentPropsWithRef<'div'>) {
-  const { orientation, listRef } = useTabsContext('Tabs.List')
+function TabsList({ className, children, ...props }: ComponentPropsWithRef<'div'>) {
+  const { value, orientation, listRef } = useTabsContext('Tabs.List')
+  const [indicator, setIndicator] = useState<{ left: number; top: number; width: number; height: number } | null>(
+    null,
+  )
+
+  useLayoutEffect(() => {
+    const listEl = listRef.current
+    if (!listEl) return
+    const measure = () => {
+      const active = listEl.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')
+      if (!active) {
+        setIndicator(null)
+        return
+      }
+      if (active.offsetWidth > 0 || active.offsetHeight > 0) {
+        setIndicator({
+          left: active.offsetLeft,
+          top: active.offsetTop,
+          width: active.offsetWidth,
+          height: active.offsetHeight,
+        })
+      }
+    }
+    measure()
+    if (typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(measure)
+    observer.observe(listEl)
+    return () => observer.disconnect()
+  }, [value, orientation, listRef])
+
   return (
     <div
       {...props}
@@ -86,7 +116,27 @@ function TabsList({ className, ...props }: ComponentPropsWithRef<'div'>) {
       aria-orientation={orientation}
       data-wii-tabs-list=""
       className={cn('wii-tabs-list', className)}
-    />
+    >
+      {children}
+      {indicator && (
+        <span
+          aria-hidden="true"
+          data-wii-tabs-indicator=""
+          className="wii-tabs-indicator"
+          style={
+            orientation === 'horizontal'
+              ? {
+                  transform: `translateX(${indicator.left}px)`,
+                  width: `${indicator.width}px`,
+                }
+              : {
+                  transform: `translateY(${indicator.top}px)`,
+                  height: `${indicator.height}px`,
+                }
+          }
+        />
+      )}
+    </div>
   )
 }
 

@@ -15,6 +15,7 @@ import {
   type ReactNode,
 } from 'react'
 import { assignRef, cn } from './cn.js'
+import { usePresence } from './presence.js'
 import {
   getFocusableElements,
   getOverlayIndex,
@@ -173,6 +174,7 @@ function DialogContent({
   const ctx = useDialogContext('Dialog.Content')
   const { open, overlayId, role, triggerRef, cancelRef, requestOpenChange } = ctx
   const contentRef = useRef<HTMLDivElement | null>(null)
+  const presence = usePresence(open, contentRef)
   const previousFocusRef = useRef<HTMLElement | null>(null)
   const backdropDownRef = useRef(false)
   const [layerIndex, setLayerIndex] = useState(0)
@@ -243,7 +245,7 @@ function DialogContent({
     }
   }, [open, overlayId, role, triggerRef, cancelRef, requestOpenChange, initialFocusRef])
 
-  if (!ctx.open) return null
+  if (!presence.mounted) return null
 
   const handleBackdropPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     backdropDownRef.current = event.target === event.currentTarget
@@ -269,6 +271,7 @@ function DialogContent({
       <div
         className="wii-dialog-backdrop"
         data-wii-dialog-backdrop=""
+        data-state={presence.state}
         style={{ zIndex }}
         onPointerDown={handleBackdropPointerDown}
         onPointerUp={handleBackdropPointerUp}
@@ -282,7 +285,7 @@ function DialogContent({
           aria-describedby={ctx.descriptionId}
           tabIndex={-1}
           data-wii-dialog=""
-          data-state="open"
+          data-state={presence.state}
           className={cn('wii-dialog', className)}
           style={style}
         >

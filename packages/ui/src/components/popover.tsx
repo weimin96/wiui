@@ -15,6 +15,7 @@ import {
 } from 'react'
 import { computeFloatingPosition, type FloatingPositionResult } from '@wii/interaction'
 import { assignRef, cn } from './cn.js'
+import { usePresence } from './presence.js'
 import {
   getOverlayIndex,
   isTopOverlay,
@@ -133,6 +134,7 @@ function PopoverContent({
   const { open, overlayId, contentId, triggerRef, requestOpenChange } =
     usePopoverContext('Popover.Content')
   const contentRef = useRef<HTMLDivElement | null>(null)
+  const presence = usePresence(open, contentRef)
   const [pos, setPos] = useState<FloatingPositionResult>({
     top: 8,
     left: 8,
@@ -200,7 +202,7 @@ function PopoverContent({
     }
   }, [open, overlayId, triggerRef, sideOffset, requestOpenChange])
 
-  if (!open) return null
+  if (!presence.mounted) return null
 
   return (
     <UIPortal>
@@ -211,7 +213,7 @@ function PopoverContent({
         role="dialog"
         data-wii-popover=""
         data-side={pos.side}
-        data-state="open"
+        data-state={presence.state}
         className={cn('wii-popover', className)}
         style={{
           position: 'fixed',

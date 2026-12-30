@@ -15,6 +15,7 @@ import {
   type ReactNode,
 } from 'react'
 import { assignRef, cn } from './cn.js'
+import { usePresence } from './presence.js'
 import {
   getFocusableElements,
   getOverlayIndex,
@@ -131,6 +132,7 @@ function DrawerContent({ className, style, children, ...props }: ComponentPropsW
   const { open, side, overlayId, titleId, triggerRef, requestOpenChange } =
     useDrawerContext('Drawer.Content')
   const contentRef = useRef<HTMLDivElement | null>(null)
+  const presence = usePresence(open, contentRef)
   const previousFocusRef = useRef<HTMLElement | null>(null)
   const backdropDownRef = useRef(false)
   const dragStartYRef = useRef<{ pointerId: number; startY: number } | null>(null)
@@ -189,7 +191,7 @@ function DrawerContent({ className, style, children, ...props }: ComponentPropsW
     }
   }, [open, overlayId, triggerRef, requestOpenChange])
 
-  if (!open) return null
+  if (!presence.mounted) return null
 
   const handleContentPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (side !== 'bottom') return
@@ -227,6 +229,7 @@ function DrawerContent({ className, style, children, ...props }: ComponentPropsW
         className="wii-drawer-backdrop"
         data-wii-drawer-backdrop=""
         data-side={side}
+        data-state={presence.state}
         style={{ zIndex }}
         onPointerDown={e => {
           backdropDownRef.current = e.target === e.currentTarget
@@ -248,7 +251,7 @@ function DrawerContent({ className, style, children, ...props }: ComponentPropsW
           tabIndex={-1}
           data-wii-drawer=""
           data-side={side}
-          data-state="open"
+          data-state={presence.state}
           className={cn('wii-drawer', className)}
           style={{
             transform: dragOffsetY > 0 ? `translateY(${dragOffsetY}px)` : undefined,
