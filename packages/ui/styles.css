@@ -773,3 +773,194 @@
   outline: 2px solid var(--wii-primary, #1d4ed8);
   outline-offset: -2px;
 }
+
+/* ---------- FloatingWindow, Dock, Toolbar, Sidebar ---------- */
+.wii-snap-guide {
+  position: absolute;
+  z-index: 45;
+  pointer-events: none;
+  background: var(--wii-primary, #1d4ed8);
+  opacity: 0.45;
+}
+
+.wii-snap-guide[data-state="locked"] {
+  opacity: 0.95;
+}
+
+.wii-floating-window {
+  position: absolute;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 10px;
+  border: 1px solid var(--wii-border, #e4e4e7);
+  background: var(--wii-surface, #fff);
+  color: var(--wii-text, #18181b);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.16);
+  overflow: hidden;
+}
+
+.wii-floating-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--wii-border, #e4e4e7);
+  background: var(--wii-canvas, #f7f8fa);
+  cursor: move;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.wii-floating-header:focus-visible {
+  outline: 2px solid var(--wii-primary, #1d4ed8);
+  outline-offset: -2px;
+}
+
+.wii-floating-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wii-floating-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.wii-floating-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 12px;
+}
+
+.wii-floating-resizer {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 16px;
+  height: 16px;
+  cursor: nwse-resize;
+  touch-action: none;
+}
+
+.wii-floating-resizer::after {
+  content: "";
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid var(--wii-control-border, #71717a);
+  border-bottom: 2px solid var(--wii-control-border, #71717a);
+}
+
+.wii-dock {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--wii-border, #e4e4e7);
+  border-radius: 8px;
+  background: var(--wii-surface, #fff);
+  overflow: hidden;
+}
+
+.wii-dock-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--wii-border, #e4e4e7);
+  background: var(--wii-canvas, #f7f8fa);
+  font-size: 0.875rem;
+}
+
+.wii-dock[data-collapsed] .wii-dock-header {
+  border-bottom: 0;
+}
+
+.wii-dock-body {
+  padding: 12px;
+  overflow: auto;
+  flex: 1 1 auto;
+}
+
+.wii-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 6px 8px;
+  border: 1px solid var(--wii-border, #e4e4e7);
+  border-radius: 8px;
+  background: var(--wii-surface, #fff);
+}
+
+.wii-toolbar-sep {
+  width: 1px;
+  height: 18px;
+  background: var(--wii-border, #e4e4e7);
+  margin-inline: 2px;
+}
+
+.wii-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--wii-border, #e4e4e7);
+  border-radius: 8px;
+  background: var(--wii-surface, #fff);
+}
+
+.wii-sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.wii-sidebar-nav {
+  display: grid;
+  gap: 4px;
+}
+
+.wii-sidebar[data-collapsed] .wii-sidebar-nav {
+  display: none;
+}
+
+.wii-sidebar-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: var(--wii-control, 2rem);
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.wii-sidebar-item:hover {
+  background: var(--wii-canvas, #f7f8fa);
+}
+
+.wii-sidebar-item[data-active] {
+  color: var(--wii-primary, #1d4ed8);
+  background: color-mix(in srgb, var(--wii-primary, #1d4ed8) 10%, transparent);
+  font-weight: 600;
+}

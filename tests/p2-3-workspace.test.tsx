@@ -1,0 +1,105 @@
+import { fireEvent, render, screen } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
+import { Dock, FloatingWindow, Sidebar, Toolbar, UIProvider } from '@wii/ui'
+
+describe('P2.3 Workspace components', () => {
+  it('moves FloatingWindow with keyboard, persists rect across remount, and resets', () => {
+    const key = 'wii-test-fw'
+    window.localStorage.removeItem(key)
+    const onCommit = vi.fn()
+
+    const { unmount } = render(
+      <UIProvider>
+        <FloatingWindow
+          id="inspector"
+          title="Modra 属性面板"
+          storageKey={key}
+          defaultRect={{ x: 20, y: 20, width: 280, height: 180 }}
+          onLayoutCommit={onCommit}
+        >
+          属性内容
+        </FloatingWindow>
+      </UIProvider>,
+    )
+
+    const header = screen.getByRole('region', { name: 'Modra 属性面板 标题栏（方向键移动）' })
+    header.focus()
+    fireEvent.keyDown(header, { key: 'ArrowRight' })
+    fireEvent.keyDown(header, { key: 'ArrowDown' })
+
+    expect(onCommit).toHaveBeenCalledTimes(2)
+    const win = screen.getByRole('region', { name: 'Modra 属性面板' })
+    expect(win.style.left).toBe('36px')
+    expect(win.style.top).toBe('36px')
+
+    // Remount restores persisted rect
+    unmount()
+    render(
+      <UIProvider>
+        <FloatingWindow
+          id="inspector"
+          title="Modra 属性面板"
+          storageKey={key}
+          defaultRect={{ x: 20, y: 20, width: 280, height: 180 }}
+        >
+          属性内容
+        </FloatingWindow>
+      </UIProvider>,
+    )
+    const restored = screen.getByRole('region', { name: 'Modra 属性面板' })
+    expect(restored.style.left).toBe('36px')
+    expect(restored.style.top).toBe('36px')
+
+    // Reset button restores default
+    fireEvent.click(screen.getByRole('button', { name: '复位' }))
+    expect(restored.style.left).toBe('20px')
+    window.localStorage.removeItem(key)
+  })
+
+  it('supports Toolbar arrow navigation, Dock collapse persistence, and Sidebar toggle', () => {
+    const dockKey = 'wii-test-dock'
+    window.localStorage.removeItem(dockKey)
+
+    render(
+      <UIProvider>
+        <Toolbar.Root aria-label="画布工具条">
+          <Toolbar.Button>选择</Toolbar.Button>
+          <Toolbar.Button>对齐</Toolbar.Button>
+          <Toolbar.Separator />
+          <Toolbar.Button>导出</Toolbar.Button>
+        </Toolbar.Root>
+
+        <Dock title="DevBridge 任务详情" storageKey={dockKey}>
+          任务日志
+        </Dock>
+
+        <Sidebar.Root>
+          <Sidebar.Header>
+            <strong>项目</strong>
+            <Sidebar.Toggle />
+          </Sidebar.Header>
+          <Sidebar.Nav>
+            <Sidebar.Item active>总览</Sidebar.Item>
+            <Sidebar.Item>构建</Sidebar.Item>
+          </Sidebar.Nav>
+        </Sidebar.Root>
+      </UIProvider>,
+    )
+
+    const selectBtn = screen.getByRole('button', { name: '选择' })
+    const alignBtn = screen.getByRole('button', { name: '对齐' })
+    selectBtn.focus()
+    fireEvent.keyDown(selectBtn, { key: 'ArrowRight' })
+    expect(alignBtn).toHaveFocus()
+
+    // Dock collapse hides body
+    expect(screen.getByText('任务日志')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: '收起' }))
+    expect(screen.queryByText('任务日志')).toBeNull()
+
+    // Sidebar toggle
+    fireEvent.click(screen.getByRole('button', { name: '收起导航' }))
+    expect(screen.getByRole('button', { name: '展开导航' })).toBeInTheDocument()
+    window.localStorage.removeItem(dockKey)
+  })
+})

@@ -1,7 +1,7 @@
 import { StrictMode, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Layers, Moon, Sun, Monitor, FileText, SlidersHorizontal, X, RotateCcw, MoreVertical } from 'lucide-react'
-import { AlertDialog, Button, Card, Dialog, Drawer, DropdownMenu, IconButton, Input, OverflowTooltip, Popover, SplitPanel, Tabs, Toast, Tooltip, UIProvider, UIPortal, useToast } from '@wii/ui'
+import { AlertDialog, Button, Card, Dialog, Dock, Drawer, DropdownMenu, FloatingWindow, IconButton, Input, OverflowTooltip, Popover, Sidebar, SplitPanel, Tabs, Toast, Toolbar, Tooltip, UIProvider, UIPortal, useToast } from '@wii/ui'
 import '@wii/ui/styles.css'
 import './style.css'
 
@@ -528,6 +528,76 @@ function SplitPanelWorkspaceLab() {
   )
 }
 
+function WorkspaceP2Lab() {
+  const stageRef = useRef<HTMLDivElement | null>(null)
+  const [narrowStage, setNarrowStage] = useState(false)
+  const [activeNav, setActiveNav] = useState('inspector')
+  const [lastRun, setLastRun] = useState('待命')
+
+  return (
+    <section aria-label="P2.3 空间工作台" className="sample" style={{ marginTop: '24px' }}>
+      <h2>FloatingWindow、Dock、Toolbar 与 Sidebar</h2>
+      <Toolbar.Root aria-label="工作台主操作">
+        <Toolbar.Button variant="primary" onClick={() => setLastRun('已执行同步')}>
+          执行任务
+        </Toolbar.Button>
+        <Toolbar.Button variant="outline" onClick={() => setNarrowStage(v => !v)}>
+          {narrowStage ? '恢复宽舞台' : '模拟外屏移除/缩窄'}
+        </Toolbar.Button>
+        <Toolbar.Separator />
+        <span data-testid="p2-3-status">状态：{lastRun}</span>
+      </Toolbar.Root>
+
+      <div className="grid gap-3 md:grid-cols-[180px_minmax(0,1fr)_220px]">
+        <Sidebar.Root storageKey="wii-pg-sidebar-v1">
+          <Sidebar.Header>
+            <strong>导航</strong>
+            <Sidebar.Toggle />
+          </Sidebar.Header>
+          <Sidebar.Nav>
+            <Sidebar.Item active={activeNav === 'inspector'} onClick={() => setActiveNav('inspector')}>
+              Modra 属性
+            </Sidebar.Item>
+            <Sidebar.Item active={activeNav === 'tasks'} onClick={() => setActiveNav('tasks')}>
+              DevBridge 任务
+            </Sidebar.Item>
+          </Sidebar.Nav>
+        </Sidebar.Root>
+
+        <div
+          ref={stageRef}
+          data-testid="p2-3-stage"
+          style={{
+            position: 'relative',
+            minHeight: '240px',
+            width: narrowStage ? '260px' : '100%',
+            maxWidth: '100%',
+            border: '1px dashed var(--wii-border)',
+            borderRadius: '8px',
+            overflow: 'hidden',
+          }}
+        >
+          <FloatingWindow
+            id="modra-props"
+            title="Modra 属性面板"
+            boundsRef={stageRef}
+            storageKey="wii-pg-fw-v1"
+            defaultRect={{ x: 16, y: 16, width: 220, height: 150 }}
+            minWidth={180}
+            minHeight={120}
+          >
+            <p style={{ margin: 0 }}>支持方向键移动、拖拽磁吸与边界裁剪。</p>
+          </FloatingWindow>
+        </div>
+
+        <Dock title="DevBridge 任务详情" storageKey="wii-pg-dock-v1">
+          <p style={{ margin: 0 }}>任务 #108 · 当前视图：{activeNav}</p>
+        </Dock>
+      </div>
+    </section>
+  )
+}
+
 function App() {
   const [reduced, setReduced] = useState(false)
   return <UIProvider theme="light" motion={reduced ? 'reduced' : 'system'}>
@@ -549,6 +619,7 @@ function App() {
         <DialogLab />
         <OverlaysTabsLab />
         <SplitPanelWorkspaceLab />
+        <WorkspaceP2Lab />
       </main>
     </Toast.Provider>
   </UIProvider>

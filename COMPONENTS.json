@@ -95,25 +95,25 @@
       "name": "FloatingWindow",
       "phase": "P2",
       "family": "workspace",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "Dock",
       "phase": "P2",
       "family": "workspace",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "Toolbar",
       "phase": "P2",
       "family": "workspace",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "Sidebar",
       "phase": "P2",
       "family": "workspace",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "CommandCenter",

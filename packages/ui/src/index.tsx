@@ -102,3 +102,25 @@ export {
   type SplitPanelPaneProps,
   type SplitPanelHandleProps,
 } from './components/split-panel.js'
+
+export {
+  FloatingWindow,
+  type FloatingWindowProps,
+} from './components/floating-window.js'
+
+export {
+  Dock,
+  type DockProps,
+  type DockSide,
+} from './components/dock.js'
+
+export {
+  Toolbar,
+  type ToolbarRootProps,
+} from './components/toolbar.js'
+
+export {
+  Sidebar,
+  type SidebarRootProps,
+  type SidebarItemProps,
+} from './components/sidebar.js'
