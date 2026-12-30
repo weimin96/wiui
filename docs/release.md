@@ -15,3 +15,13 @@
 ## 自动化接口
 
 目录可支持 search_components、get_component、get_examples、get_design_tokens 与 get_guidelines。check_updates 输出兼容差异，audit_ui 输出位置、规则与证据。后续 install_component 必须限定项目根、展示文件差异并遵守宿主授权，不能通过检索直接执行安装。
+
+## 兼容矩阵（实测基线）
+
+|维度|已验证版本|说明|
+|---|---|---|
+|Node / pnpm|Node 24.22.3 / pnpm 11.22.0|根目录与离线 tarball 消费端实测通过|
+|React / React DOM|19.3.1|作为 peerDependencies 外置，消费端单实例验证|
+|TypeScript|5.9.3（strict）|消费端无需源码别名直接解析 `.d.ts`|
+|Vite / Tailwind CSS|Vite 7.3.8 / Tailwind 4.3.5|消费端不强制 Tailwind，`@wii/ui/styles.css` 独立交付|
+|离线安装与回退|`pnpm check:release`|已验证 `0.0.0 → 0.1.0 → 0.0.0` 断网安装、升级、锁文件恢复与构建|
