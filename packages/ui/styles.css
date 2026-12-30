@@ -1084,3 +1084,115 @@
   font-family: ui-monospace, monospace;
   font-size: 0.75rem;
 }
+
+/* ---------- DataTable ---------- */
+.wii-datatable {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.wii-datatable-selection-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--wii-primary, #1d4ed8);
+  background: color-mix(in srgb, var(--wii-primary, #1d4ed8) 8%, var(--wii-surface, #fff));
+  font-size: 0.8125rem;
+}
+
+.wii-datatable-selection-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.wii-datatable-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--wii-border, #e4e4e7);
+  border-radius: 8px;
+  background: var(--wii-surface, #fff);
+}
+
+.wii-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--wii-font, 0.875rem);
+  font-variant-numeric: tabular-nums;
+}
+
+.wii-table th,
+.wii-table td {
+  padding: 0 10px;
+  min-height: var(--wii-row, 2.5rem);
+  height: var(--wii-row, 2.5rem);
+  text-align: start;
+  border-bottom: 1px solid var(--wii-border, #e4e4e7);
+  white-space: nowrap;
+}
+
+.wii-table th {
+  background: var(--wii-canvas, #f7f8fa);
+  font-weight: 600;
+}
+
+.wii-table tbody tr[data-selected] {
+  background: color-mix(in srgb, var(--wii-primary, #1d4ed8) 8%, transparent);
+}
+
+.wii-table-check-col {
+  width: 36px;
+}
+
+.wii-table-th-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.wii-table-sort-btn,
+.wii-table-resize-btn {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+
+.wii-table-resize-btn {
+  opacity: 0.45;
+  font-size: 0.75rem;
+}
+
+.wii-table-resize-btn:hover,
+.wii-table-resize-btn:focus-visible {
+  opacity: 1;
+}
+
+.wii-table-empty {
+  text-align: center;
+  color: var(--wii-muted, #52525b);
+  padding: 20px;
+}
+
+.wii-datatable-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.8125rem;
+  color: var(--wii-muted, #52525b);
+}
+
+.wii-datatable-pager {
+  display: inline-flex;
+  gap: 6px;
+}

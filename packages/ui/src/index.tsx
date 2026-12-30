@@ -140,3 +140,14 @@ export {
 export {
   ContextMenu,
 } from './components/context-menu.js'
+
+export {
+  DataTable,
+  clampValidPage,
+  type DataTableProps,
+  type DataTableColumn,
+  type SortDirection,
+  type SortState,
+  type SelectionScope,
+  type SelectionState,
+} from './components/data-table.js'
