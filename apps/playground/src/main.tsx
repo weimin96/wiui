@@ -1,7 +1,7 @@
 import { StrictMode, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Layers, Moon, Sun, Monitor, FileText, SlidersHorizontal, X, RotateCcw, MoreVertical } from 'lucide-react'
-import { AlertDialog, Button, Card, CommandCenter, ContextMenu, Dialog, Dock, Drawer, DropdownMenu, FloatingWindow, IconButton, Input, OverflowTooltip, Popover, Sidebar, Sortable, SplitPanel, Tabs, Toast, Toolbar, Tooltip, UIProvider, UIPortal, useToast } from '@wii/ui'
+import { AlertDialog, BulkActions, Button, Card, CommandCenter, ContextMenu, DataTable, Dialog, Dock, Drawer, DropdownMenu, FileTree, FloatingWindow, IconButton, Input, OverflowTooltip, Popover, Sidebar, Sortable, SplitPanel, Tabs, Toast, Toolbar, Tooltip, UIProvider, UIPortal, useToast, type DataTableColumn, type SelectionState } from '@wii/ui'
 import '@wii/ui/styles.css'
 import './style.css'
 
@@ -657,6 +657,109 @@ function CommandsSortableLab() {
   )
 }
 
+type McpSourceRow = { id: string; name: string; status: string; docs: number }
+
+function DataDenseP3Lab() {
+  const [query, setQuery] = useState('')
+  const [page, setPage] = useState(1)
+  const [widths, setWidths] = useState<Record<string, number>>({ name: 160 })
+  const [selection, setSelection] = useState<SelectionState>({ scope: 'page', selectedKeys: [] })
+  const [rows, setRows] = useState<McpSourceRow[]>([
+    { id: 'ds-1', name: 'MCP-研发知识库', status: '就绪', docs: 120 },
+    { id: 'ds-2', name: 'MCP-安全审计库', status: '就绪', docs: 48 },
+    { id: 'ds-3', name: 'MCP-产品设计库', status: '待同步', docs: 86 },
+  ])
+
+  const columns: DataTableColumn<McpSourceRow>[] = [
+    { id: 'name', header: '数据源名称', width: 160, sortable: true, sortValue: r => r.name, cell: r => r.name },
+    { id: 'status', header: '状态', cell: r => r.status },
+    { id: 'docs', header: '文档数', sortable: true, sortValue: r => r.docs, cell: r => r.docs },
+    {
+      id: 'ops',
+      header: '操作',
+      cell: r => (
+        <div className="flex gap-1">
+          <Button
+            size="xs"
+            variant="outline"
+            onClick={() =>
+              setRows(prev =>
+                prev.map(item =>
+                  item.id === r.id ? { ...item, status: '已更新', docs: item.docs + 1 } : item,
+                ),
+              )
+            }
+          >
+            更新 {r.id}
+          </Button>
+          <Button
+            size="xs"
+            variant="ghost"
+            onClick={() => setRows(prev => prev.filter(item => item.id !== r.id))}
+          >
+            删除 {r.id}
+          </Button>
+        </div>
+      ),
+    },
+  ]
+
+  return (
+    <section aria-label="P3 数据密集工作台" className="sample" style={{ marginTop: '24px' }}>
+      <h2>企业知识库目录与 MCP Suite 数据源</h2>
+      <div className="grid gap-3 md:grid-cols-[200px_minmax(0,1fr)]">
+        <FileTree
+          height={210}
+          nodes={[
+            {
+              id: 'kb-dir',
+              label: '企业知识库',
+              kind: 'folder',
+              children: [
+                { id: 'kb-arch', label: '架构决策.md', kind: 'file' },
+                { id: 'kb-sec', label: '权限矩阵.md', kind: 'file' },
+              ],
+            },
+          ]}
+        />
+        <div style={{ display: 'grid', gap: '8px', minWidth: 0 }}>
+          <Input
+            aria-label="筛选 MCP 数据源"
+            placeholder="筛选 MCP 数据源…"
+            value={query}
+            onChange={e => setQuery(e.target.value)}
+          />
+          <BulkActions
+            selectedIds={selection.selectedKeys}
+            onClearSelection={() => setSelection({ scope: 'page', selectedKeys: [] })}
+            actions={[
+              {
+                id: 'sync-ds',
+                label: '批量同步',
+                onExecute: async ids => ids.map(id => ({ id, status: 'success' as const })),
+              },
+            ]}
+          />
+          <DataTable
+            rows={rows}
+            columns={columns}
+            getRowKey={r => r.id}
+            page={page}
+            onPageChange={setPage}
+            pageSize={2}
+            filterQuery={query}
+            filterPredicate={(r, q) => r.name.includes(q)}
+            selection={selection}
+            onSelectionChange={setSelection}
+            columnWidths={widths}
+            onColumnWidthsChange={setWidths}
+          />
+        </div>
+      </div>
+    </section>
+  )
+}
+
 function App() {
   const [reduced, setReduced] = useState(false)
   return <UIProvider theme="light" motion={reduced ? 'reduced' : 'system'}>
@@ -680,6 +783,7 @@ function App() {
         <SplitPanelWorkspaceLab />
         <WorkspaceP2Lab />
         <CommandsSortableLab />
+        <DataDenseP3Lab />
       </main>
     </Toast.Provider>
   </UIProvider>
