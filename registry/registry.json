@@ -1,0 +1,85 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "schemaVersion": 1,
+  "name": "@wii/registry",
+  "version": "0.0.0",
+  "homepage": "./",
+  "items": [
+    {
+      "name": "file-manager",
+      "componentName": "FileManager",
+      "type": "registry:block",
+      "version": "0.0.0",
+      "description": "文件与知识库管理工作区：结合分栏、目录树、受控数据表与批量操作。",
+      "dependencies": ["@wii/ui"],
+      "styleImports": ["@wii/ui/styles.css"],
+      "aliases": {
+        "ui": "@wii/ui"
+      },
+      "migration": "升级前先预览差异；保留宿主在 onSync / onSelect 中的业务逻辑。",
+      "files": [
+        {
+          "source": "registry/blocks/FileManager.tsx",
+          "target": "src/blocks/FileManager.tsx"
+        }
+      ]
+    },
+    {
+      "name": "chat-workspace",
+      "componentName": "ChatWorkspace",
+      "type": "registry:block",
+      "version": "0.0.0",
+      "description": "模型无关 AI 对话工作台：包含时间线、流式消息、工具调用、引用与审批卡片。",
+      "dependencies": ["@wii/ui"],
+      "styleImports": ["@wii/ui/styles.css"],
+      "aliases": {
+        "ui": "@wii/ui"
+      },
+      "migration": "保留宿主事件适配层，通过 AIEvent 接入而非绑定具体模型 SDK。",
+      "files": [
+        {
+          "source": "registry/blocks/ChatWorkspace.tsx",
+          "target": "src/blocks/ChatWorkspace.tsx"
+        }
+      ]
+    },
+    {
+      "name": "settings-page",
+      "componentName": "SettingsPage",
+      "type": "registry:block",
+      "version": "0.0.0",
+      "description": "分组设置页：结合 Tabs、Form 与内联失败保留。",
+      "dependencies": ["@wii/ui"],
+      "styleImports": ["@wii/ui/styles.css"],
+      "aliases": {
+        "ui": "@wii/ui"
+      },
+      "migration": "表单提交逻辑由宿主 onSave 回调提供，升级块模板不覆盖宿主校验。",
+      "files": [
+        {
+          "source": "registry/blocks/SettingsPage.tsx",
+          "target": "src/blocks/SettingsPage.tsx"
+        }
+      ]
+    },
+    {
+      "name": "dashboard",
+      "componentName": "Dashboard",
+      "type": "registry:block",
+      "version": "0.0.0",
+      "description": "高密度工作台概览：结合 Toolbar、摘要 Card、DataTable 与可收起 Dock。",
+      "dependencies": ["@wii/ui"],
+      "styleImports": ["@wii/ui/styles.css"],
+      "aliases": {
+        "ui": "@wii/ui"
+      },
+      "migration": "指标数据与列表数据源由宿主 props 传入，组件不包含网络请求。",
+      "files": [
+        {
+          "source": "registry/blocks/Dashboard.tsx",
+          "target": "src/blocks/Dashboard.tsx"
+        }
+      ]
+    }
+  ]
+}

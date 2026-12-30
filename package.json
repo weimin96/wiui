@@ -16,6 +16,7 @@
     "test:e2e": "playwright test",
     "check:consumer": "node scripts/verify-consumer.mjs",
     "check:release": "node scripts/verify-release-rollback.mjs",
+    "check:registry": "node scripts/registry-preview.mjs",
     "changeset": "changeset",
     "version-packages": "changeset version",
     "build": "pnpm typecheck && pnpm --filter @wii/playground build",

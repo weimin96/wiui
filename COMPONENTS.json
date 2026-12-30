@@ -545,25 +545,25 @@
       "name": "FileManager",
       "phase": "P5",
       "family": "blocks",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "ChatWorkspace",
       "phase": "P5",
       "family": "blocks",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "SettingsPage",
       "phase": "P5",
       "family": "blocks",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "Dashboard",
       "phase": "P5",
       "family": "blocks",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "MorphCard",
