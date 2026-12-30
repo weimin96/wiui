@@ -34,14 +34,15 @@ describe('R11 motion & showcase components (4 components)', () => {
     )
 
     const trigger = screen.getByRole('button', { name: /空间卡片/ })
-    expect(screen.queryByText('完整配置详情')).not.toBeInTheDocument()
+    expect(trigger).toHaveAttribute('aria-expanded', 'false')
 
     await user.click(trigger)
-    expect(screen.getByText('完整配置详情')).toBeInTheDocument()
+    expect(trigger).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByText('完整配置详情')).toBeVisible()
 
     screen.getByRole('button', { name: '内部操作' }).focus()
     await user.keyboard('{Escape}')
-    expect(screen.queryByText('完整配置详情')).not.toBeInTheDocument()
+    expect(trigger).toHaveAttribute('aria-expanded', 'false')
     expect(trigger).toHaveFocus()
 
     expect(screen.getByText('1,280')).toBeInTheDocument()

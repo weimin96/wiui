@@ -1,19 +1,26 @@
 import { useEffect, useState, type RefObject } from 'react'
 
+function parseTimeListMs(raw: string): number[] {
+  if (!raw) return [0]
+  return raw.split(',').map(part => {
+    const s = part.trim()
+    if (s.endsWith('ms')) return parseFloat(s) || 0
+    if (s.endsWith('s')) return (parseFloat(s) || 0) * 1000
+    return 0
+  })
+}
+
 function getTransitionDurationMs(el: HTMLElement | null): number {
   if (!el || typeof window === 'undefined' || typeof window.getComputedStyle !== 'function') {
     return 0
   }
-  const raw = window.getComputedStyle(el).transitionDuration
-  if (!raw) return 0
+  const style = window.getComputedStyle(el)
+  const durations = parseTimeListMs(style.transitionDuration)
+  const delays = parseTimeListMs(style.transitionDelay)
   let maxMs = 0
-  for (const part of raw.split(',')) {
-    const s = part.trim()
-    if (s.endsWith('ms')) {
-      maxMs = Math.max(maxMs, parseFloat(s) || 0)
-    } else if (s.endsWith('s')) {
-      maxMs = Math.max(maxMs, (parseFloat(s) || 0) * 1000)
-    }
+  for (let i = 0; i < durations.length; i += 1) {
+    const total = (durations[i] ?? 0) + (delays[i % delays.length] ?? 0)
+    if (total > maxMs) maxMs = total
   }
   return Number.isFinite(maxMs) ? maxMs : 0
 }
@@ -50,20 +57,12 @@ export function usePresence(open: boolean, nodeRef: RefObject<HTMLElement | null
     }
 
     setEntered(false)
-    let finished = false
-    const finish = () => {
-      if (finished) return
-      finished = true
+    // Wait for the longest transition (duration + delay) so multi-property transitions
+    // (e.g. shorter opacity + longer transform) never unmount prematurely on the first transitionend.
+    const timer = setTimeout(() => {
       setPresent(false)
-    }
-
-    const onEnd = (event: TransitionEvent) => {
-      if (event.target === el) finish()
-    }
-    el?.addEventListener('transitionend', onEnd)
-    const timer = setTimeout(finish, durationMs + 48)
+    }, durationMs + 24)
     return () => {
-      el?.removeEventListener('transitionend', onEnd)
       clearTimeout(timer)
     }
   }, [open, present, nodeRef])

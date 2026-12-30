@@ -761,10 +761,28 @@
   color: var(--wii-muted, #52525b);
 }
 
+.wii-morph-card-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--wii-duration-spatial, 280ms) var(--wii-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1)),
+    opacity var(--wii-duration-normal, 180ms) var(--wii-ease-standard, ease);
+}
+
+.wii-morph-card-collapse[data-expanded="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.wii-morph-card-collapse-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
 .wii-morph-card-detail {
-  padding: 0 14px 14px;
+  padding: 10px 14px 14px;
   border-top: 1px solid var(--wii-border, #e4e4e7);
-  padding-top: 10px;
 }
 
 .wii-animated-number {
@@ -782,6 +800,33 @@
   );
 }
 
+@keyframes wii-text-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes wii-text-shimmer {
+  0% {
+    background-position: 200% 50%;
+  }
+  100% {
+    background-position: -200% 50%;
+  }
+}
+
+.wii-text-effect[data-variant="reveal"] {
+  display: inline-block;
+  animation: wii-text-reveal var(--wii-duration-smooth, 260ms) var(--wii-ease-standard, ease) both;
+}
+
 .wii-text-effect[data-variant="highlight"] {
   background: color-mix(in srgb, var(--wii-primary, #1d4ed8) 14%, transparent);
   padding: 0 4px;
@@ -789,13 +834,32 @@
 }
 
 .wii-text-effect[data-variant="shimmer"] {
-  color: var(--wii-primary, #1d4ed8);
+  display: inline-block;
+  background-image: linear-gradient(
+    90deg,
+    var(--wii-text, #18181b) 0%,
+    var(--wii-primary, #1d4ed8) 50%,
+    var(--wii-text, #18181b) 100%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: wii-text-shimmer 2.2s linear infinite;
 }
 
-[data-wii-motion="reduced"] .wii-morph-card {
+[data-wii-motion="reduced"] .wii-morph-card,
+[data-wii-motion="reduced"] .wii-morph-card-collapse {
   transition-duration: 0ms;
 }
 
 [data-wii-motion="reduced"] .wii-spotlight {
+  background-image: none;
+}
+
+[data-wii-motion="reduced"] .wii-text-effect[data-variant="reveal"],
+[data-wii-motion="reduced"] .wii-text-effect[data-variant="shimmer"] {
+  animation: none;
+  color: var(--wii-text, #18181b);
   background-image: none;
 }

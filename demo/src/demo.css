@@ -76,3 +76,20 @@ body,
   gap: 8px;
   flex-wrap: wrap;
 }
+
+/* Compact mobile layout so primary workspace content appears above the fold on 390px viewports */
+@media (max-width: 767px) {
+  .demo-topbar {
+    padding: 8px 12px;
+    gap: 8px;
+  }
+
+  .demo-topbar [role="group"][aria-label="密度切换"] {
+    display: none;
+  }
+
+  .demo-main-pane {
+    padding: 12px;
+    gap: 12px;
+  }
+}
