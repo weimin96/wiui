@@ -1,7 +1,7 @@
 import { StrictMode, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Layers, Moon, Sun, Monitor, FileText, SlidersHorizontal, X, RotateCcw, MoreVertical } from 'lucide-react'
-import { AgentTimeline, AlertDialog, ApprovalCard, BulkActions, Button, Card, ChatComposer, ChatMessage, ChatTranscript, Citation, CommandCenter, ContextMenu, DataTable, Dialog, Dock, Drawer, DropdownMenu, FileTree, FloatingWindow, IconButton, Input, OverflowTooltip, Popover, Sidebar, Sortable, SplitPanel, Tabs, Toast, ToolCall, Toolbar, Tooltip, UIProvider, UIPortal, createAIStore, reduceAIEvents, resolveEffectiveSelection, useToast, type AIEvent, type DataTableColumn, type SelectionState } from '@wii/ui'
+import { AgentTimeline, AlertDialog, ApprovalCard, Badge, BulkActions, Button, Card, ChatComposer, ChatMessage, ChatTranscript, Citation, Combobox, CommandCenter, ContextMenu, DataTable, Dialog, Dock, Drawer, DropdownMenu, FileTree, FloatingWindow, IconButton, Input, Inspector, OverflowTooltip, Popover, Sidebar, Slider, Sortable, SplitPanel, StatusBar, Tabs, Toast, ToolCall, Toolbar, Tooltip, UIProvider, UIPortal, Workspace, createAIStore, reduceAIEvents, resolveEffectiveSelection, useToast, type AIEvent, type DataTableColumn, type SelectionState } from '@wii/ui'
 import '@wii/ui/styles.css'
 import './style.css'
 import catalogData from '../../../COMPONENTS.json'
@@ -1007,6 +1007,96 @@ function SettingsPageR4Lab() {
   )
 }
 
+function WorkbenchR5Lab() {
+  const [narrowToolbar, setNarrowToolbar] = useState(false)
+  const [model, setModel] = useState('gemini-3')
+  const [opacity, setOpacity] = useState(80)
+  const [lastCmd, setLastCmd] = useState('就绪')
+
+  return (
+    <section aria-label="R5 高密度工作台验收" className="sample" style={{ marginTop: '24px' }}>
+      <div className="flex items-center justify-between flex-wrap gap-3">
+        <h2>高密度工作台（Workspace / Toolbar.Adaptive / Inspector / Combobox / Slider / StatusBar）</h2>
+        <div className="flex items-center gap-2">
+          <Button size="sm" variant="outline" onClick={() => setNarrowToolbar(v => !v)}>
+            {narrowToolbar ? '恢复宽工具栏' : '收窄工具栏'}
+          </Button>
+          <Badge tone="primary">{lastCmd}</Badge>
+        </div>
+      </div>
+      <div style={{ marginTop: '12px' }}>
+        <Workspace
+          header={
+            <div data-testid="adaptive-toolbar-box" style={{ width: narrowToolbar ? '220px' : '100%' }}>
+              <Toolbar.Adaptive
+                aria-label="R5 自适应操作栏"
+                actions={[
+                  { id: 'save', label: '保存', priority: 'primary', onSelect: () => setLastCmd('已执行：保存') },
+                  { id: 'export', label: '导出', onSelect: () => setLastCmd('已执行：导出') },
+                  { id: 'share', label: '分享', onSelect: () => setLastCmd('已执行：分享') },
+                  { id: 'copy', label: '复制', onSelect: () => setLastCmd('已执行：复制') },
+                  { id: 'delete', label: '删除', danger: true, onSelect: () => setLastCmd('已执行：删除') },
+                ]}
+              />
+            </div>
+          }
+          inspector={
+            <Inspector.Root title="R5 属性检查器">
+              <Inspector.Section title="推理配置" defaultOpen>
+                <Inspector.Row label="模型">
+                  <Combobox
+                    aria-label="推理模型"
+                    options={[
+                      { value: 'gemini-3', label: 'Gemini 3 Pro' },
+                      { value: 'claude-4', label: 'Claude 4 Sonnet' },
+                      { value: 'gpt-5', label: 'GPT-5 Mini' },
+                    ]}
+                    value={model}
+                    onValueChange={setModel}
+                  />
+                </Inspector.Row>
+                <Inspector.Row label="不透明度">
+                  <Slider
+                    aria-label="图层不透明度"
+                    min={0}
+                    max={100}
+                    value={opacity}
+                    onValueChange={setOpacity}
+                    showValue
+                  />
+                </Inspector.Row>
+              </Inspector.Section>
+              <Inspector.Section title="高级选项" defaultOpen={false}>
+                <Inspector.Row label="缓存策略">
+                  <span>只读快照</span>
+                </Inspector.Row>
+              </Inspector.Section>
+            </Inspector.Root>
+          }
+          statusBar={
+            <StatusBar.Root data-testid="r5-status-bar">
+              <StatusBar.Section>
+                <StatusBar.Item>当前模型: {model}</StatusBar.Item>
+                <StatusBar.Item>不透明度: {opacity}%</StatusBar.Item>
+              </StatusBar.Section>
+              <StatusBar.Section align="end">
+                <StatusBar.Item>{lastCmd}</StatusBar.Item>
+              </StatusBar.Section>
+            </StatusBar.Root>
+          }
+        >
+          <div style={{ padding: '16px', minHeight: '140px' }}>
+            <strong>主画布工作区</strong>
+            <p className="wii-muted" style={{ marginTop: '6px' }}>
+              收窄工具栏时主操作「保存」始终保留，次要操作自动收纳至「更多」菜单。
+            </p>
+          </div>
+        </Workspace>
+      </div>
+    </section>
+  )
+}
+
 function App() {
   const [reduced, setReduced] = useState(false)
   return <UIProvider theme="light" motion={reduced ? 'reduced' : 'system'}>
@@ -1033,6 +1123,7 @@ function App() {
         <DataDenseP3Lab />
         <AIInteractionP4Lab />
         <SettingsPageR4Lab />
+        <WorkbenchR5Lab />
         <CatalogExplorerP5Lab />
       </main>
     </Toast.Provider>

@@ -21,11 +21,11 @@ test.describe('P1.4 Dialog & AlertDialog', () => {
     await expect(dialog.getByRole('alert')).toContainText('保存失败，修改已保留。请重试。')
     await expect(input).toHaveValue('版本冲突草稿')
 
-    // First Escape opens AlertDialog; parent Dialog stays open
+    // First Escape opens AlertDialog; parent Dialog stays mounted in DOM (isolated behind AlertDialog via inert)
     await page.keyboard.press('Escape')
     const alertDialog = page.getByRole('alertdialog', { name: '放弃未保存的修改？' })
     await expect(alertDialog).toBeVisible()
-    await expect(dialog).toBeVisible()
+    await expect(page.locator('[role="dialog"]')).toBeVisible()
 
     // Second Escape closes ONLY AlertDialog
     await page.keyboard.press('Escape')

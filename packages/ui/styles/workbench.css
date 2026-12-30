@@ -37,3 +37,127 @@
     --wii-touch-target: 44px;
   }
 }
+
+.wii-inspector {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--wii-border, #e4e4e7);
+  border-radius: 8px;
+  background: var(--wii-surface, #fff);
+  overflow: hidden;
+}
+
+.wii-inspector-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--wii-border, #e4e4e7);
+  background: var(--wii-canvas, #f7f8fa);
+  font-size: 0.875rem;
+}
+
+.wii-inspector-body {
+  display: grid;
+  min-width: 0;
+}
+
+.wii-inspector-section + .wii-inspector-section {
+  border-top: 1px solid var(--wii-border, #e4e4e7);
+}
+
+.wii-inspector-section-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 8px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--wii-text, #18181b);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.wii-inspector-section-toggle:hover {
+  background: var(--wii-canvas, #f7f8fa);
+}
+
+.wii-inspector-section-body {
+  display: grid;
+  gap: 10px;
+  padding: 4px 12px 12px;
+}
+
+.wii-inspector-row {
+  display: grid;
+  grid-template-columns: minmax(72px, 96px) minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+}
+
+.wii-inspector-row-label {
+  padding-top: 6px;
+  font-size: 0.8125rem;
+  color: var(--wii-muted, #52525b);
+  word-break: break-word;
+}
+
+.wii-inspector-row-control {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.wii-status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 6px 12px;
+  border: 1px solid var(--wii-border, #e4e4e7);
+  border-radius: 8px;
+  background: var(--wii-canvas, #f7f8fa);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--wii-muted, #52525b);
+}
+
+.wii-status-bar-section {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.wii-workspace {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.wii-workspace-body {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  min-width: 0;
+}
+
+.wii-workspace-main {
+  min-width: 0;
+}
+
+.wii-adaptive-toolbar-wrap {
+  width: 100%;
+  min-width: 0;
+}
+
+.wii-adaptive-toolbar {
+  flex-wrap: nowrap;
+  overflow: hidden;
+}

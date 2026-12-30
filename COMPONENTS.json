@@ -149,19 +149,19 @@
       "name": "Inspector",
       "phase": "P2",
       "family": "workspace",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "Workspace",
       "phase": "P2",
       "family": "workspace",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "StatusBar",
       "phase": "P2",
       "family": "workspace",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "ButtonGroup",

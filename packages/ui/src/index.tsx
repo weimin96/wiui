@@ -117,6 +117,8 @@ export {
 export {
   Toolbar,
   type ToolbarRootProps,
+  type AdaptiveToolbarProps,
+  type AdaptiveToolbarAction,
 } from './components/toolbar.js'
 
 export {
@@ -315,3 +317,13 @@ export {
   Slider,
   type SliderProps,
 } from './components/slider.js'
+
+export {
+  Inspector,
+  StatusBar,
+  Workspace,
+  type InspectorRootProps,
+  type InspectorSectionProps,
+  type InspectorRowProps,
+  type WorkspaceProps,
+} from './components/workbench.js'
