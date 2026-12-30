@@ -1,0 +1,418 @@
+import { useId, useState, type ReactNode } from 'react'
+import { Button } from './button.js'
+import { cn } from './cn.js'
+import type { AICitation, AIToolStatus } from './ai-protocol.js'
+
+/* ---------- ReasoningPanel ---------- */
+export type ReasoningPanelProps = {
+  summary?: string
+  content: string
+  defaultOpen?: boolean
+  durationMs?: number
+  className?: string
+}
+
+export function ReasoningPanel({
+  summary = '思考过程',
+  content,
+  defaultOpen = false,
+  durationMs,
+  className,
+}: ReasoningPanelProps) {
+  const [open, setOpen] = useState(defaultOpen)
+  const panelId = useId()
+  return (
+    <section data-wii-reasoning-panel="" className={cn('wii-reasoning-panel', className)}>
+      <button
+        type="button"
+        className="wii-reasoning-toggle"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => setOpen(v => !v)}
+      >
+        <span>{summary}</span>
+        <span className="wii-reasoning-meta">
+          {durationMs !== undefined ? `${(durationMs / 1000).toFixed(1)}s ` : ''}
+          {open ? '▾' : '▸'}
+        </span>
+      </button>
+      {open && (
+        <div id={panelId} className="wii-reasoning-body">
+          {content}
+        </div>
+      )}
+    </section>
+  )
+}
+
+/* ---------- ToolResult ---------- */
+export type ToolResultProps = {
+  name: string
+  status: AIToolStatus
+  output?: string
+  error?: string
+  durationMs?: number
+  className?: string
+}
+
+export function ToolResult({
+  name,
+  status,
+  output,
+  error,
+  durationMs,
+  className,
+}: ToolResultProps) {
+  return (
+    <section
+      aria-label={`工具结果 ${name}`}
+      data-wii-tool-result=""
+      data-status={status}
+      className={cn('wii-tool-result', className)}
+    >
+      <div className="wii-tool-result-head">
+        <strong>{name}</strong>
+        <span className="wii-status-pill" data-status={status}>
+          {status}
+          {durationMs !== undefined ? ` · ${durationMs}ms` : ''}
+        </span>
+      </div>
+      {error && (
+        <p role="alert" className="wii-form-error">
+          {error}
+        </p>
+      )}
+      {output && <pre className="wii-tool-result-output">{output}</pre>}
+    </section>
+  )
+}
+
+/* ---------- TaskProgress ---------- */
+export type TaskProgressProps = {
+  title: string
+  completed: number
+  total: number
+  status?: 'running' | 'completed' | 'failed' | 'paused'
+  onCancel?: () => void
+  onRetry?: () => void
+  className?: string
+}
+
+export function TaskProgress({
+  title,
+  completed,
+  total,
+  status = 'running',
+  onCancel,
+  onRetry,
+  className,
+}: TaskProgressProps) {
+  const safeTotal = Math.max(1, total)
+  const pct = Math.max(0, Math.min(100, Math.round((completed / safeTotal) * 100)))
+  return (
+    <section aria-label={title} data-wii-task-progress="" data-status={status} className={cn('wii-task-progress', className)}>
+      <div className="wii-task-progress-head">
+        <strong>{title}</strong>
+        <span className="wii-task-progress-count">
+          {completed} / {total} ({pct}%)
+        </span>
+      </div>
+      <div
+        role="progressbar"
+        aria-label={title}
+        aria-valuenow={pct}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        className="wii-progress-track"
+      >
+        <div className="wii-progress-bar" style={{ width: `${pct}%` }} />
+      </div>
+      {(onCancel || onRetry) && (
+        <div className="wii-task-progress-actions">
+          {status === 'running' && onCancel && (
+            <Button size="xs" variant="outline" onClick={onCancel}>
+              取消任务
+            </Button>
+          )}
+          {status === 'failed' && onRetry && (
+            <Button size="xs" variant="primary" onClick={onRetry}>
+              重试任务
+            </Button>
+          )}
+        </div>
+      )}
+    </section>
+  )
+}
+
+/* ---------- SourcePreview ---------- */
+export type SourcePreviewProps = {
+  citation: AICitation
+  onOpen?: (citation: AICitation) => void
+  className?: string
+}
+
+export function SourcePreview({ citation, onOpen, className }: SourcePreviewProps) {
+  return (
+    <article data-wii-source-preview="" className={cn('wii-source-preview', className)}>
+      <div className="wii-source-preview-head">
+        <div>
+          <strong>{citation.title}</strong>
+          <div className="wii-source-preview-meta">{citation.source}</div>
+        </div>
+        {onOpen && (
+          <Button size="xs" variant="outline" onClick={() => onOpen(citation)}>
+            查看来源
+          </Button>
+        )}
+      </div>
+      {citation.excerpt && <blockquote className="wii-source-preview-excerpt">{citation.excerpt}</blockquote>}
+    </article>
+  )
+}
+
+/* ---------- FileAttachment ---------- */
+export type FileAttachmentProps = {
+  name: string
+  sizeLabel?: string
+  status?: 'uploading' | 'ready' | 'failed'
+  error?: string
+  onRemove?: () => void
+  onRetry?: () => void
+  className?: string
+}
+
+export function FileAttachment({
+  name,
+  sizeLabel,
+  status = 'ready',
+  error,
+  onRemove,
+  onRetry,
+  className,
+}: FileAttachmentProps) {
+  return (
+    <div data-wii-file-attachment="" data-status={status} className={cn('wii-file-attachment', className)}>
+      <div className="wii-file-attachment-info">
+        <span className="wii-file-attachment-name">{name}</span>
+        {sizeLabel && <span className="wii-file-attachment-size">{sizeLabel}</span>}
+        {error && <span className="wii-form-error">{error}</span>}
+      </div>
+      <div className="wii-file-attachment-actions">
+        {status === 'failed' && onRetry && (
+          <Button size="xs" variant="outline" onClick={onRetry}>
+            重试
+          </Button>
+        )}
+        {onRemove && (
+          <Button size="xs" variant="ghost" aria-label={`移除附件 ${name}`} onClick={onRemove}>
+            ×
+          </Button>
+        )}
+      </div>
+    </div>
+  )
+}
+
+/* ---------- TokenUsage ---------- */
+export type TokenUsageProps = {
+  promptTokens: number
+  completionTokens: number
+  limit?: number
+  className?: string
+}
+
+export function TokenUsage({
+  promptTokens,
+  completionTokens,
+  limit,
+  className,
+}: TokenUsageProps) {
+  const total = promptTokens + completionTokens
+  const pct = limit ? Math.min(100, Math.round((total / Math.max(1, limit)) * 100)) : undefined
+  return (
+    <div data-wii-token-usage="" className={cn('wii-token-usage', className)}>
+      <div className="wii-token-usage-row">
+        <span>输入: {promptTokens.toLocaleString()}</span>
+        <span>输出: {completionTokens.toLocaleString()}</span>
+        <strong>总计: {total.toLocaleString()}</strong>
+        {limit !== undefined && <span>/ {limit.toLocaleString()} ({pct}%)</span>}
+      </div>
+      {pct !== undefined && (
+        <div
+          role="progressbar"
+          aria-label="Token 配额使用率"
+          aria-valuenow={pct}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          className="wii-progress-track"
+        >
+          <div className="wii-progress-bar" style={{ width: `${pct}%` }} />
+        </div>
+      )}
+    </div>
+  )
+}
+
+/* ---------- CodeBlock ---------- */
+export type CodeBlockProps = {
+  code: string
+  language?: string
+  filename?: string
+  showLineNumbers?: boolean
+  onCopy?: (code: string) => void
+  className?: string
+}
+
+export function CodeBlock({
+  code,
+  language = 'text',
+  filename,
+  showLineNumbers = true,
+  onCopy,
+  className,
+}: CodeBlockProps) {
+  const [copied, setCopied] = useState(false)
+  const [wrap, setWrap] = useState(false)
+  const lines = code.split('\n')
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard?.writeText(code)
+    } catch {
+      // Clipboard may be unavailable in test environments
+    }
+    onCopy?.(code)
+    setCopied(true)
+    setTimeout(() => setCopied(false), 1200)
+  }
+
+  return (
+    <section
+      aria-label={filename ? `代码块 ${filename}` : `代码块 ${language}`}
+      data-wii-code-block=""
+      className={cn('wii-code-block', className)}
+    >
+      <div className="wii-code-header">
+        <span className="wii-code-meta">{filename ? `${filename} (${language})` : language}</span>
+        <div className="wii-code-actions">
+          <Button size="xs" variant="ghost" onClick={() => setWrap(v => !v)}>
+            {wrap ? '取消换行' : '自动换行'}
+          </Button>
+          <Button size="xs" variant="outline" onClick={handleCopy}>
+            {copied ? '已复制' : '复制代码'}
+          </Button>
+        </div>
+      </div>
+      <pre className={cn('wii-code-pre', wrap && 'wii-code-wrap')}>
+        <code>
+          {lines.map((line, i) => (
+            <span key={i} className="wii-code-line">
+              {showLineNumbers && (
+                <span className="wii-code-ln" aria-hidden="true">
+                  {i + 1}
+                </span>
+              )}
+              <span>{line || ' '}</span>
+            </span>
+          ))}
+        </code>
+      </pre>
+    </section>
+  )
+}
+
+/* ---------- ArtifactPanel ---------- */
+export type ArtifactPanelProps = {
+  title: string
+  typeLabel?: string
+  version?: string
+  actions?: ReactNode
+  children: ReactNode
+  className?: string
+}
+
+export function ArtifactPanel({
+  title,
+  typeLabel,
+  version,
+  actions,
+  children,
+  className,
+}: ArtifactPanelProps) {
+  return (
+    <section aria-label={title} data-wii-artifact-panel="" className={cn('wii-artifact-panel', className)}>
+      <div className="wii-artifact-header">
+        <div>
+          <strong>{title}</strong>
+          <div className="wii-artifact-meta">
+            {[typeLabel, version].filter(Boolean).join(' · ')}
+          </div>
+        </div>
+        {actions && <div className="wii-artifact-actions">{actions}</div>}
+      </div>
+      <div className="wii-artifact-body">{children}</div>
+    </section>
+  )
+}
+
+/* ---------- ConversationList ---------- */
+export type ConversationItem = {
+  id: string
+  title: string
+  updatedAt?: string
+  unreadCount?: number
+}
+
+export type ConversationListProps = {
+  items: ConversationItem[]
+  activeId?: string
+  onSelect: (id: string) => void
+  onDelete?: (id: string) => void
+  className?: string
+}
+
+export function ConversationList({
+  items,
+  activeId,
+  onSelect,
+  onDelete,
+  className,
+}: ConversationListProps) {
+  return (
+    <nav aria-label="会话列表" data-wii-conversation-list="" className={cn('wii-conversation-list', className)}>
+      {items.map(item => {
+        const active = item.id === activeId
+        return (
+          <div key={item.id} className="wii-conversation-row" data-active={active ? '' : undefined}>
+            <button
+              type="button"
+              className="wii-conversation-btn"
+              aria-current={active ? 'page' : undefined}
+              onClick={() => onSelect(item.id)}
+            >
+              <span className="wii-conversation-title">{item.title}</span>
+              {item.updatedAt && <span className="wii-conversation-time">{item.updatedAt}</span>}
+            </button>
+            {item.unreadCount !== undefined && item.unreadCount > 0 && (
+              <span className="wii-badge" data-tone="primary">
+                {item.unreadCount}
+              </span>
+            )}
+            {onDelete && (
+              <Button
+                size="xs"
+                variant="ghost"
+                aria-label={`删除会话 ${item.title}`}
+                onClick={() => onDelete(item.id)}
+              >
+                ×
+              </Button>
+            )}
+          </div>
+        )
+      })}
+      {items.length === 0 && <div className="wii-log-empty">暂无会话</div>}
+    </nav>
+  )
+}

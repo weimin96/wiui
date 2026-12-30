@@ -467,7 +467,7 @@
       "name": "ReasoningPanel",
       "phase": "P4",
       "family": "ai",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "ToolCall",
@@ -479,7 +479,7 @@
       "name": "ToolResult",
       "phase": "P4",
       "family": "ai",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "AgentTimeline",
@@ -491,7 +491,7 @@
       "name": "TaskProgress",
       "phase": "P4",
       "family": "ai",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "Citation",
@@ -503,19 +503,19 @@
       "name": "SourcePreview",
       "phase": "P4",
       "family": "ai",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "FileAttachment",
       "phase": "P4",
       "family": "ai",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "TokenUsage",
       "phase": "P4",
       "family": "ai",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "ApprovalCard",
@@ -527,19 +527,19 @@
       "name": "CodeBlock",
       "phase": "P4",
       "family": "ai",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "ArtifactPanel",
       "phase": "P4",
       "family": "ai",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "ConversationList",
       "phase": "P4",
       "family": "ai",
-      "status": "planned"
+      "status": "preview"
     },
     {
       "name": "FileManager",

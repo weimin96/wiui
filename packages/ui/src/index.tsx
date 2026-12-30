@@ -395,3 +395,25 @@ export {
   type FilterChip,
   type FilterBarProps,
 } from './components/data-tools.js'
+
+export {
+  ReasoningPanel,
+  ToolResult,
+  TaskProgress,
+  SourcePreview,
+  FileAttachment,
+  TokenUsage,
+  CodeBlock,
+  ArtifactPanel,
+  ConversationList,
+  type ReasoningPanelProps,
+  type ToolResultProps,
+  type TaskProgressProps,
+  type SourcePreviewProps,
+  type FileAttachmentProps,
+  type TokenUsageProps,
+  type CodeBlockProps,
+  type ArtifactPanelProps,
+  type ConversationItem,
+  type ConversationListProps,
+} from './components/ai-workbench.js'
