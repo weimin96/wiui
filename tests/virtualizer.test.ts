@@ -1,5 +1,35 @@
 import { expect, it } from 'vitest'
-import { virtualRange } from '../packages/ui/src/components/virtualizer.js'
+import {
+  buildItemOffsets,
+  clampScrollOffset,
+  findIndexAtOffset,
+  scrollOffsetToIndex,
+  virtualRange,
+} from '../packages/ui/src/components/virtualizer.js'
+
+it('builds gapped variable offsets, scrolls to index with all alignments and finds offset index', () => {
+  // 3 items heights 20, 40, 30 with gap 5 -> tops 0, 25, 70, bottom 100
+  const sizes = [20, 40, 30]
+  const offsets = buildItemOffsets(3, 20, i => sizes[i], 5)
+  expect(offsets).toEqual([0, 25, 70, 100])
+  expect(buildItemOffsets(0, 20)).toEqual([0])
+  expect(clampScrollOffset(500, 100, 40)).toBe(60)
+  expect(clampScrollOffset(Number.NaN, 100, 40)).toBe(0)
+
+  // Fixed height: item 5 (top 100, bottom 120) in viewport height 40
+  expect(scrollOffsetToIndex(5, 20, 40, 0, 'auto')).toBe(80)
+  expect(scrollOffsetToIndex(0, 20, 40, 200, 'auto')).toBe(0)
+  expect(scrollOffsetToIndex(5, 20, 40, 100, 'auto')).toBe(100) // already visible -> unchanged
+  expect(scrollOffsetToIndex(5, 20, 40, 0, 'center')).toBe(90)
+  expect(scrollOffsetToIndex(5, 20, 40, 0, 'start')).toBe(100)
+  expect(scrollOffsetToIndex(2, 20, 40, 100, 'end', offsets)).toBe(60)
+
+  expect(findIndexAtOffset(offsets, 0, 3)).toBe(0)
+  expect(findIndexAtOffset(offsets, 24.9, 3)).toBe(0)
+  expect(findIndexAtOffset(offsets, 25, 3)).toBe(1)
+  expect(findIndexAtOffset(offsets, 500, 3)).toBe(2)
+  expect(findIndexAtOffset([], 10, 0)).toBe(-1)
+})
 
 it('normalizes non-finite and degenerate window inputs to bounded finite indices', () => {
   const badInputs: Array<[number, number, number, number, number]> = [

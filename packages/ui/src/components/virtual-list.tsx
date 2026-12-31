@@ -1,4 +1,4 @@
-import { virtualRange } from './virtualizer.js'
+import { buildItemOffsets, virtualRange, scrollOffsetToIndex } from './virtualizer.js'
 import {
   useCallback,
   useEffect,
@@ -90,14 +90,10 @@ export function VirtualList<T>({
         totalHeight: items.length * safeRowH,
       }
     }
-    const offsets = new Array<number>(items.length + 1)
-    offsets[0] = 0
-    for (let i = 0; i < items.length; i += 1) {
+    const offsets = buildItemOffsets(items.length, safeRowH, i => {
       const key = getItemKey(items[i]!, i)
-      const size = measuredHeights.get(key) ?? estimateItemHeight?.(items[i]!, i) ?? safeRowH
-      const h = Number.isFinite(size) ? Math.max(1, size) : safeRowH
-      offsets[i + 1] = offsets[i]! + h
-    }
+      return measuredHeights.get(key) ?? estimateItemHeight?.(items[i]!, i)
+    })
     return { offsets, totalHeight: offsets[items.length] ?? 0 }
   }, [useVariable, items, safeRowH, getItemKey, measuredHeights, estimateItemHeight])
 
@@ -224,39 +220,27 @@ export function VirtualList<T>({
     }
   }, [range, onRangeChange])
 
-  const getRowSize = useCallback(
-    (index: number) => {
-      if (!layout.offsets) return safeRowH
-      const top = layout.offsets[index] ?? 0
-      return (layout.offsets[index + 1] ?? top + safeRowH) - top
-    },
-    [layout.offsets, safeRowH],
-  )
-
   const scrollToIndex = useCallback(
     (index: number, options?: { align?: VirtualListAlign }) => {
       const el = viewportRef.current
       if (!el || items.length === 0) return
       const safeIndex = Math.max(0, Math.min(items.length - 1, Math.floor(index)))
-      const rowTop = layout.offsets ? (layout.offsets[safeIndex] ?? 0) : safeIndex * safeRowH
-      const rowHeight = layout.offsets ? getRowSize(safeIndex) : safeRowH
       const align = options?.align ?? 'auto'
-      const current = el.scrollTop
-      let next = current
-      if (align === 'start') next = rowTop
-      else if (align === 'end') next = rowTop + rowHeight - height
-      else if (align === 'center') next = rowTop + rowHeight / 2 - height / 2
-      else if (rowTop < current) next = rowTop
-      else if (rowTop + rowHeight > current + height) next = rowTop + rowHeight - height
-      const maxScroll = Math.max(0, layout.totalHeight - height)
-      next = Math.max(0, Math.min(maxScroll, Math.round(next)))
+      const next = scrollOffsetToIndex(
+        safeIndex,
+        safeRowH,
+        height,
+        el.scrollTop,
+        align,
+        layout.offsets,
+      )
       if (next !== el.scrollTop) {
         el.scrollTop = next
         setScrollTop(next)
         captureAnchor(next)
       }
     },
-    [items.length, layout.offsets, layout.totalHeight, safeRowH, getRowSize, height, captureAnchor],
+    [items.length, layout.offsets, safeRowH, height, captureAnchor],
   )
 
   useImperativeHandle(
