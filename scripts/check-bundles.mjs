@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { gzipSync } from 'node:zlib'
 import { resolve, sep } from 'node:path'
-import { readFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { build } from 'vite'
 
@@ -45,8 +45,21 @@ for (const name of ['Button', 'Dialog', 'DataTable', 'Workspace', 'ChatComposer'
 console.table(sizes)
 console.log('Included JS modules', edges)
 
+const baselinePath = fileURLToPath(new URL('./bundle-baseline.json', import.meta.url))
+if (process.argv.includes('--update-baseline')) {
+  const prev = JSON.parse(readFileSync(baselinePath, 'utf8'))
+  console.warn('Updating bundle baseline after local measurement. Review deltas explicitly:')
+  for (const [name, bytes] of Object.entries(sizes)) {
+    const before = prev.sizes[name]
+    const deltaPct = before ? (((bytes - before) / before) * 100).toFixed(2) : 'n/a'
+    console.warn(`  ${name}: ${before ?? '(new)'} -> ${bytes} (${deltaPct}%)`)
+  }
+  writeFileSync(baselinePath, JSON.stringify({ sizes, edges }, null, 2) + '\n', 'utf8')
+  process.exit(0)
+}
+
 // Gzip bytes, React external. Review new dependencies explicitly even if total size falls.
-const baseline = JSON.parse(readFileSync(new URL('./bundle-baseline.json', import.meta.url)))
+const baseline = JSON.parse(readFileSync(baselinePath, 'utf8'))
 assert.deepEqual(Object.keys(sizes).sort(), Object.keys(baseline.sizes).sort())
 for (const [name, bytes] of Object.entries(sizes)) {
   const limit = Math.ceil(baseline.sizes[name] * 1.1)

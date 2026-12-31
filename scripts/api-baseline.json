@@ -6,12 +6,12 @@
       "propsType": "ButtonProps",
       "props": {
         "type": {
-          "type": "\"button\" | \"submit\" | \"reset\"",
+          "type": "\"reset\" | \"button\" | \"submit\"",
           "required": false,
           "enumOptions": [
             "button",
-            "submit",
-            "reset"
+            "reset",
+            "submit"
           ],
           "defaultValue": "button"
         },
@@ -19,12 +19,12 @@
           "type": "ButtonVariant",
           "required": false,
           "enumOptions": [
+            "danger",
+            "ghost",
+            "outline",
             "primary",
             "secondary",
-            "soft",
-            "outline",
-            "ghost",
-            "danger"
+            "soft"
           ],
           "defaultValue": "secondary"
         },
@@ -32,10 +32,10 @@
           "type": "ButtonSize",
           "required": false,
           "enumOptions": [
-            "xs",
-            "sm",
+            "lg",
             "md",
-            "lg"
+            "sm",
+            "xs"
           ],
           "defaultValue": "md"
         },
@@ -100,13 +100,17 @@
       "propTargetMember": null,
       "propsType": "AsyncButtonProps",
       "props": {
+        "loadingText": {
+          "type": "ReactNode",
+          "required": false
+        },
         "type": {
-          "type": "\"button\" | \"submit\" | \"reset\"",
+          "type": "\"reset\" | \"button\" | \"submit\"",
           "required": false,
           "enumOptions": [
             "button",
-            "submit",
-            "reset"
+            "reset",
+            "submit"
           ]
         },
         "onError": {
@@ -117,12 +121,12 @@
           "type": "ButtonVariant",
           "required": false,
           "enumOptions": [
+            "danger",
+            "ghost",
+            "outline",
             "primary",
             "secondary",
-            "soft",
-            "outline",
-            "ghost",
-            "danger"
+            "soft"
           ],
           "defaultValue": "primary"
         },
@@ -130,10 +134,10 @@
           "type": "ButtonSize",
           "required": false,
           "enumOptions": [
-            "xs",
-            "sm",
+            "lg",
             "md",
-            "lg"
+            "sm",
+            "xs"
           ]
         },
         "shape": {
@@ -155,10 +159,6 @@
           "required": false
         },
         "rightIcon": {
-          "type": "ReactNode",
-          "required": false
-        },
-        "loadingText": {
           "type": "ReactNode",
           "required": false
         },
@@ -236,30 +236,34 @@
       "propTargetMember": null,
       "propsType": "IconButtonProps",
       "props": {
-        "type": {
-          "type": "\"button\" | \"submit\" | \"reset\"",
-          "required": false,
-          "enumOptions": [
-            "button",
-            "submit",
-            "reset"
-          ]
-        },
         "loading": {
           "type": "boolean",
           "required": false,
           "defaultValue": "false"
         },
+        "loadingText": {
+          "type": "ReactNode",
+          "required": false
+        },
+        "type": {
+          "type": "\"reset\" | \"button\" | \"submit\"",
+          "required": false,
+          "enumOptions": [
+            "button",
+            "reset",
+            "submit"
+          ]
+        },
         "variant": {
           "type": "ButtonVariant",
           "required": false,
           "enumOptions": [
+            "danger",
+            "ghost",
+            "outline",
             "primary",
             "secondary",
-            "soft",
-            "outline",
-            "ghost",
-            "danger"
+            "soft"
           ],
           "defaultValue": "ghost"
         },
@@ -267,10 +271,10 @@
           "type": "ButtonSize",
           "required": false,
           "enumOptions": [
-            "xs",
-            "sm",
+            "lg",
             "md",
-            "lg"
+            "sm",
+            "xs"
           ]
         },
         "shape": {
@@ -292,10 +296,6 @@
           "required": false
         },
         "rightIcon": {
-          "type": "ReactNode",
-          "required": false
-        },
-        "loadingText": {
           "type": "ReactNode",
           "required": false
         },
@@ -350,9 +350,9 @@
           "type": "InputSize",
           "required": false,
           "enumOptions": [
-            "sm",
+            "lg",
             "md",
-            "lg"
+            "sm"
           ]
         },
         "invalid": {
@@ -482,9 +482,9 @@
           "type": "\"loading\" | \"default\" | \"error\"",
           "required": false,
           "enumOptions": [
-            "loading",
             "default",
-            "error"
+            "error",
+            "loading"
           ]
         }
       },
@@ -504,9 +504,9 @@
               "type": "\"loading\" | \"default\" | \"error\"",
               "required": false,
               "enumOptions": [
-                "loading",
                 "default",
-                "error"
+                "error",
+                "loading"
               ]
             }
           }
@@ -899,9 +899,9 @@
           "type": "DrawerSide",
           "required": false,
           "enumOptions": [
-            "right",
+            "bottom",
             "left",
-            "bottom"
+            "right"
           ]
         },
         "children": {
@@ -929,9 +929,9 @@
               "type": "DrawerSide",
               "required": false,
               "enumOptions": [
-                "right",
+                "bottom",
                 "left",
-                "bottom"
+                "right"
               ]
             },
             "children": {
@@ -1302,8 +1302,8 @@
               "type": "\"spring\" | \"smooth\"",
               "required": false,
               "enumOptions": [
-                "spring",
-                "smooth"
+                "smooth",
+                "spring"
               ]
             }
           }
@@ -1508,6 +1508,14 @@
           "type": "number",
           "required": false
         },
+        "minimizable": {
+          "type": "boolean",
+          "required": false
+        },
+        "maximizable": {
+          "type": "boolean",
+          "required": false
+        },
         "className": {
           "type": "string",
           "required": false
@@ -1527,9 +1535,9 @@
           "type": "DockSide",
           "required": false,
           "enumOptions": [
-            "right",
+            "bottom",
             "left",
-            "bottom"
+            "right"
           ]
         },
         "defaultSize": {
@@ -1555,6 +1563,14 @@
         "storageKey": {
           "type": "string",
           "required": false
+        },
+        "resizable": {
+          "type": "boolean",
+          "required": false
+        },
+        "onSizeChange": {
+          "type": "((size: number) => void)",
+          "required": false
         }
       },
       "parts": {}
@@ -1564,34 +1580,34 @@
       "propsType": "ButtonProps",
       "props": {
         "type": {
-          "type": "\"button\" | \"submit\" | \"reset\"",
+          "type": "\"reset\" | \"button\" | \"submit\"",
           "required": false,
           "enumOptions": [
             "button",
-            "submit",
-            "reset"
+            "reset",
+            "submit"
           ]
         },
         "variant": {
           "type": "ButtonVariant",
           "required": false,
           "enumOptions": [
+            "danger",
+            "ghost",
+            "outline",
             "primary",
             "secondary",
-            "soft",
-            "outline",
-            "ghost",
-            "danger"
+            "soft"
           ]
         },
         "size": {
           "type": "ButtonSize",
           "required": false,
           "enumOptions": [
-            "xs",
-            "sm",
+            "lg",
             "md",
-            "lg"
+            "sm",
+            "xs"
           ]
         },
         "shape": {
@@ -1660,34 +1676,34 @@
           "propsType": "ButtonProps",
           "props": {
             "type": {
-              "type": "\"button\" | \"submit\" | \"reset\"",
+              "type": "\"reset\" | \"button\" | \"submit\"",
               "required": false,
               "enumOptions": [
                 "button",
-                "submit",
-                "reset"
+                "reset",
+                "submit"
               ]
             },
             "variant": {
               "type": "ButtonVariant",
               "required": false,
               "enumOptions": [
+                "danger",
+                "ghost",
+                "outline",
                 "primary",
                 "secondary",
-                "soft",
-                "outline",
-                "ghost",
-                "danger"
+                "soft"
               ]
             },
             "size": {
               "type": "ButtonSize",
               "required": false,
               "enumOptions": [
-                "xs",
-                "sm",
+                "lg",
                 "md",
-                "lg"
+                "sm",
+                "xs"
               ]
             },
             "shape": {
@@ -1876,6 +1892,26 @@
         },
         "emptyText": {
           "type": "string",
+          "required": false
+        },
+        "trackRecent": {
+          "type": "boolean",
+          "required": false
+        },
+        "maxRecent": {
+          "type": "number",
+          "required": false
+        },
+        "recentItemIds": {
+          "type": "string[]",
+          "required": false
+        },
+        "onRecentItemIdsChange": {
+          "type": "((ids: string[]) => void)",
+          "required": false
+        },
+        "onQueryChange": {
+          "type": "((query: string) => void)",
           "required": false
         },
         "className": {
@@ -2166,8 +2202,8 @@
           "type": "\"start\" | \"end\"",
           "required": false,
           "enumOptions": [
-            "start",
-            "end"
+            "end",
+            "start"
           ]
         }
       },
@@ -2188,8 +2224,8 @@
               "type": "\"start\" | \"end\"",
               "required": false,
               "enumOptions": [
-                "start",
-                "end"
+                "end",
+                "start"
               ]
             }
           }
@@ -2225,22 +2261,22 @@
           "type": "ButtonVariant",
           "required": false,
           "enumOptions": [
+            "danger",
+            "ghost",
+            "outline",
             "primary",
             "secondary",
-            "soft",
-            "outline",
-            "ghost",
-            "danger"
+            "soft"
           ]
         },
         "size": {
           "type": "ButtonSize",
           "required": false,
           "enumOptions": [
-            "xs",
-            "sm",
+            "lg",
             "md",
-            "lg"
+            "sm",
+            "xs"
           ]
         },
         "disabled": {
@@ -2299,22 +2335,22 @@
           "type": "ButtonVariant",
           "required": false,
           "enumOptions": [
+            "danger",
+            "ghost",
+            "outline",
             "primary",
             "secondary",
-            "soft",
-            "outline",
-            "ghost",
-            "danger"
+            "soft"
           ]
         },
         "size": {
           "type": "ButtonSize",
           "required": false,
           "enumOptions": [
-            "xs",
-            "sm",
+            "lg",
             "md",
-            "lg"
+            "sm",
+            "xs"
           ]
         },
         "loading": {
@@ -2362,8 +2398,8 @@
           "type": "\"hover\" | \"always\" | \"none\"",
           "required": false,
           "enumOptions": [
-            "hover",
             "always",
+            "hover",
             "none"
           ]
         },
@@ -2392,13 +2428,17 @@
       "propTargetMember": null,
       "propsType": "CopyButtonProps",
       "props": {
+        "loadingText": {
+          "type": "ReactNode",
+          "required": false
+        },
         "type": {
-          "type": "\"button\" | \"submit\" | \"reset\"",
+          "type": "\"reset\" | \"button\" | \"submit\"",
           "required": false,
           "enumOptions": [
             "button",
-            "submit",
-            "reset"
+            "reset",
+            "submit"
           ]
         },
         "onError": {
@@ -2409,12 +2449,12 @@
           "type": "ButtonVariant",
           "required": false,
           "enumOptions": [
+            "danger",
+            "ghost",
+            "outline",
             "primary",
             "secondary",
-            "soft",
-            "outline",
-            "ghost",
-            "danger"
+            "soft"
           ],
           "defaultValue": "outline"
         },
@@ -2422,10 +2462,10 @@
           "type": "ButtonSize",
           "required": false,
           "enumOptions": [
-            "xs",
-            "sm",
+            "lg",
             "md",
-            "lg"
+            "sm",
+            "xs"
           ],
           "defaultValue": "sm"
         },
@@ -2448,10 +2488,6 @@
           "required": false
         },
         "rightIcon": {
-          "type": "ReactNode",
-          "required": false
-        },
-        "loadingText": {
           "type": "ReactNode",
           "required": false
         },
@@ -2519,10 +2555,10 @@
           "type": "SemanticTone",
           "required": false,
           "enumOptions": [
-            "success",
-            "primary",
             "danger",
             "neutral",
+            "primary",
+            "success",
             "warning"
           ]
         },
@@ -2531,8 +2567,8 @@
           "required": false,
           "enumOptions": [
             "outline",
-            "subtle",
-            "solid"
+            "solid",
+            "subtle"
           ],
           "defaultValue": "subtle"
         },
@@ -2540,8 +2576,8 @@
           "type": "\"sm\" | \"md\"",
           "required": false,
           "enumOptions": [
-            "sm",
-            "md"
+            "md",
+            "sm"
           ]
         },
         "dot": {
@@ -2559,10 +2595,10 @@
           "type": "SemanticTone",
           "required": false,
           "enumOptions": [
-            "success",
-            "primary",
             "danger",
             "neutral",
+            "primary",
+            "success",
             "warning"
           ]
         },
@@ -2614,9 +2650,9 @@
           "type": "\"sm\" | \"md\" | \"lg\"",
           "required": false,
           "enumOptions": [
-            "sm",
+            "lg",
             "md",
-            "lg"
+            "sm"
           ]
         },
         "shape": {
@@ -2631,10 +2667,10 @@
           "type": "AvatarStatus",
           "required": false,
           "enumOptions": [
-            "online",
-            "offline",
+            "away",
             "busy",
-            "away"
+            "offline",
+            "online"
           ]
         },
         "className": {
@@ -2664,9 +2700,9 @@
           "type": "\"neutral\" | \"positive\" | \"negative\"",
           "required": false,
           "enumOptions": [
+            "negative",
             "neutral",
-            "positive",
-            "negative"
+            "positive"
           ]
         },
         "hint": {
@@ -2884,8 +2920,8 @@
           "type": "\"default\" | \"card\"",
           "required": false,
           "enumOptions": [
-            "default",
-            "card"
+            "card",
+            "default"
           ],
           "defaultValue": "default"
         },
@@ -2951,8 +2987,8 @@
               "type": "\"default\" | \"card\"",
               "required": false,
               "enumOptions": [
-                "default",
-                "card"
+                "card",
+                "default"
               ],
               "defaultValue": "default"
             },
@@ -3107,9 +3143,9 @@
           "required": false,
           "enumOptions": [
             "date",
+            "datetime",
             "month",
-            "year",
-            "datetime"
+            "year"
           ]
         },
         "presets": {
@@ -3262,8 +3298,8 @@
           "type": "\"popover\" | \"inline\"",
           "required": false,
           "enumOptions": [
-            "popover",
-            "inline"
+            "inline",
+            "popover"
           ]
         },
         "showAlpha": {
@@ -3279,8 +3315,8 @@
           "required": false,
           "enumOptions": [
             "hex",
-            "rgb",
-            "hsl"
+            "hsl",
+            "rgb"
           ]
         },
         "swatches": {
@@ -3553,10 +3589,10 @@
           "type": "AlertVariant",
           "required": false,
           "enumOptions": [
-            "success",
             "danger",
-            "warning",
-            "info"
+            "info",
+            "success",
+            "warning"
           ],
           "defaultValue": "info"
         },
@@ -3599,9 +3635,9 @@
           "type": "ProgressTone",
           "required": false,
           "enumOptions": [
-            "success",
-            "primary",
             "danger",
+            "primary",
+            "success",
             "warning"
           ]
         },
@@ -3664,9 +3700,9 @@
           "type": "\"sm\" | \"md\" | \"lg\"",
           "required": false,
           "enumOptions": [
-            "sm",
+            "lg",
             "md",
-            "lg"
+            "sm"
           ]
         },
         "label": {
@@ -3697,8 +3733,8 @@
           "required": false,
           "enumOptions": [
             "error",
-            "initial",
-            "filtered"
+            "filtered",
+            "initial"
           ]
         },
         "action": {
@@ -3720,10 +3756,10 @@
           "type": "ResultStatus",
           "required": false,
           "enumOptions": [
-            "success",
             "error",
-            "warning",
-            "info"
+            "info",
+            "success",
+            "warning"
           ]
         },
         "description": {
@@ -3844,10 +3880,10 @@
           "type": "SpaceScale",
           "required": false,
           "enumOptions": [
-            "xs",
-            "sm",
+            "lg",
             "md",
-            "lg"
+            "sm",
+            "xs"
           ]
         },
         "align": {
@@ -3881,10 +3917,10 @@
           "type": "SpaceScale",
           "required": false,
           "enumOptions": [
-            "xs",
-            "sm",
+            "lg",
             "md",
-            "lg"
+            "sm",
+            "xs"
           ]
         }
       },
@@ -4088,6 +4124,34 @@
           "type": "((keys: string[]) => void)",
           "required": false
         },
+        "virtualized": {
+          "type": "boolean",
+          "required": false
+        },
+        "maxHeight": {
+          "type": "number",
+          "required": false
+        },
+        "rowHeight": {
+          "type": "number",
+          "required": false
+        },
+        "overscan": {
+          "type": "number",
+          "required": false
+        },
+        "onLoadMore": {
+          "type": "(() => void)",
+          "required": false
+        },
+        "hasMore": {
+          "type": "boolean",
+          "required": false
+        },
+        "loadingMore": {
+          "type": "boolean",
+          "required": false
+        },
         "loading": {
           "type": "boolean",
           "required": false,
@@ -4134,6 +4198,10 @@
         },
         "onLoadChildren": {
           "type": "((nodeId: string) => Promise<TreeNode[]>)",
+          "required": false
+        },
+        "onLoadError": {
+          "type": "((nodeId: string, error: unknown) => void)",
           "required": false
         },
         "onSearch": {
@@ -4206,12 +4274,20 @@
           "type": "((item: T, index: number) => void)",
           "required": false
         },
+        "onRangeChange": {
+          "type": "((range: VirtualListRange) => void)",
+          "required": false
+        },
         "ariaLabel": {
           "type": "string",
           "required": false
         },
         "className": {
           "type": "string",
+          "required": false
+        },
+        "ref": {
+          "type": "Ref<VirtualListHandle>",
           "required": false
         }
       },
@@ -4243,6 +4319,18 @@
         "className": {
           "type": "string",
           "required": false
+        },
+        "virtualized": {
+          "type": "boolean | \"auto\"",
+          "required": false
+        },
+        "itemHeight": {
+          "type": "number",
+          "required": false
+        },
+        "aria-label": {
+          "type": "string",
+          "required": false
         }
       },
       "parts": {}
@@ -4265,6 +4353,10 @@
         },
         "onLoadChildren": {
           "type": "((nodeId: string) => Promise<TreeNode[]>)",
+          "required": false
+        },
+        "onLoadError": {
+          "type": "((nodeId: string, error: unknown) => void)",
           "required": false
         },
         "onSearch": {
@@ -4458,18 +4550,18 @@
           "type": "FormValidationTrigger",
           "required": false,
           "enumOptions": [
-            "submit",
             "blur",
-            "change"
+            "change",
+            "submit"
           ]
         },
         "reValidateOn": {
           "type": "FormValidationTrigger",
           "required": false,
           "enumOptions": [
-            "submit",
             "blur",
-            "change"
+            "change",
+            "submit"
           ]
         },
         "onSubmit": {
@@ -4492,9 +4584,9 @@
           "type": "\"summary\" | \"none\" | \"first-field\"",
           "required": false,
           "enumOptions": [
-            "summary",
+            "first-field",
             "none",
-            "first-field"
+            "summary"
           ]
         },
         "showErrorSummary": {
@@ -4555,18 +4647,18 @@
               "type": "FormValidationTrigger",
               "required": false,
               "enumOptions": [
-                "submit",
                 "blur",
-                "change"
+                "change",
+                "submit"
               ]
             },
             "reValidateOn": {
               "type": "FormValidationTrigger",
               "required": false,
               "enumOptions": [
-                "submit",
                 "blur",
-                "change"
+                "change",
+                "submit"
               ]
             },
             "onSubmit": {
@@ -4589,9 +4681,9 @@
               "type": "\"summary\" | \"none\" | \"first-field\"",
               "required": false,
               "enumOptions": [
-                "summary",
+                "first-field",
                 "none",
-                "first-field"
+                "summary"
               ]
             },
             "showErrorSummary": {
@@ -4666,9 +4758,9 @@
               "type": "FormValidationTrigger",
               "required": false,
               "enumOptions": [
-                "submit",
                 "blur",
-                "change"
+                "change",
+                "submit"
               ]
             },
             "deps": {
@@ -4701,8 +4793,8 @@
               "type": "\"value\" | \"checked\"",
               "required": false,
               "enumOptions": [
-                "value",
-                "checked"
+                "checked",
+                "value"
               ]
             },
             "children": {
@@ -4774,9 +4866,9 @@
               "type": "\"start\" | \"end\" | \"between\"",
               "required": false,
               "enumOptions": [
-                "start",
+                "between",
                 "end",
-                "between"
+                "start"
               ]
             }
           }
@@ -4785,34 +4877,34 @@
           "propsType": "ButtonProps",
           "props": {
             "type": {
-              "type": "\"button\" | \"submit\" | \"reset\"",
+              "type": "\"reset\" | \"button\" | \"submit\"",
               "required": false,
               "enumOptions": [
                 "button",
-                "submit",
-                "reset"
+                "reset",
+                "submit"
               ]
             },
             "variant": {
               "type": "ButtonVariant",
               "required": false,
               "enumOptions": [
+                "danger",
+                "ghost",
+                "outline",
                 "primary",
                 "secondary",
-                "soft",
-                "outline",
-                "ghost",
-                "danger"
+                "soft"
               ]
             },
             "size": {
               "type": "ButtonSize",
               "required": false,
               "enumOptions": [
-                "xs",
-                "sm",
+                "lg",
                 "md",
-                "lg"
+                "sm",
+                "xs"
               ]
             },
             "shape": {
@@ -5087,9 +5179,9 @@
           "type": "AIRole",
           "required": true,
           "enumOptions": [
-            "user",
             "assistant",
-            "system"
+            "system",
+            "user"
           ]
         },
         "content": {
@@ -5110,11 +5202,11 @@
           "type": "ChatMessageStatus",
           "required": false,
           "enumOptions": [
+            "completed",
             "failed",
             "pending",
-            "streaming",
-            "completed",
-            "stopped"
+            "stopped",
+            "streaming"
           ]
         },
         "children": {
@@ -5150,11 +5242,11 @@
           "type": "ChatMessageStatus",
           "required": false,
           "enumOptions": [
+            "completed",
             "failed",
             "pending",
-            "streaming",
-            "completed",
-            "stopped"
+            "stopped",
+            "streaming"
           ]
         },
         "className": {
@@ -5218,12 +5310,12 @@
           "type": "AIToolStatus",
           "required": true,
           "enumOptions": [
-            "failed",
-            "pending",
             "completed",
-            "running",
+            "denied",
+            "failed",
             "partial",
-            "denied"
+            "pending",
+            "running"
           ]
         },
         "output": {
@@ -5280,10 +5372,10 @@
           "type": "\"failed\" | \"completed\" | \"running\" | \"paused\"",
           "required": false,
           "enumOptions": [
-            "failed",
             "completed",
-            "running",
-            "paused"
+            "failed",
+            "paused",
+            "running"
           ]
         },
         "onCancel": {
@@ -5352,11 +5444,11 @@
           "required": false
         },
         "status": {
-          "type": "\"ready\" | \"failed\" | \"uploading\"",
+          "type": "\"uploading\" | \"ready\" | \"failed\"",
           "required": false,
           "enumOptions": [
-            "ready",
             "failed",
+            "ready",
             "uploading"
           ]
         },
@@ -5529,8 +5621,32 @@
           "type": "((id: string) => void)",
           "required": false
         },
+        "searchable": {
+          "type": "boolean",
+          "required": false
+        },
+        "searchPlaceholder": {
+          "type": "string",
+          "required": false
+        },
+        "emptyText": {
+          "type": "string",
+          "required": false
+        },
+        "onSearchChange": {
+          "type": "((query: string) => void)",
+          "required": false
+        },
         "className": {
           "type": "string",
+          "required": false
+        },
+        "virtualized": {
+          "type": "boolean | \"auto\"",
+          "required": false
+        },
+        "maxHeight": {
+          "type": "number",
           "required": false
         }
       },
@@ -5657,13 +5773,13 @@
           "required": false,
           "enumOptions": [
             "blur",
-            "reveal",
-            "shimmer",
-            "highlight",
-            "split",
-            "rotating",
             "gradient",
-            "scramble"
+            "highlight",
+            "reveal",
+            "rotating",
+            "scramble",
+            "shimmer",
+            "split"
           ]
         },
         "words": {
@@ -5883,8 +5999,8 @@
           "type": "\"right\" | \"left\"",
           "required": false,
           "enumOptions": [
-            "right",
-            "left"
+            "left",
+            "right"
           ]
         },
         "mobilePlacement": {
@@ -5933,8 +6049,8 @@
           "required": false,
           "enumOptions": [
             "clear",
-            "regular",
-            "prominent"
+            "prominent",
+            "regular"
           ],
           "defaultValue": "regular"
         },
@@ -6054,11 +6170,11 @@
           "type": "DynamicIslandStatus",
           "required": false,
           "enumOptions": [
-            "success",
             "danger",
-            "warning",
+            "idle",
             "running",
-            "idle"
+            "success",
+            "warning"
           ]
         },
         "label": {
@@ -6277,9 +6393,9 @@
           "type": "ProgressRingTone",
           "required": false,
           "enumOptions": [
-            "success",
-            "primary",
             "danger",
+            "primary",
+            "success",
             "warning"
           ]
         },
@@ -6358,8 +6474,8 @@
               "type": "\"inline\" | \"badge\"",
               "required": false,
               "enumOptions": [
-                "inline",
-                "badge"
+                "badge",
+                "inline"
               ],
               "defaultValue": "badge"
             },
@@ -6508,11 +6624,11 @@
           "type": "ScrollRevealDirection",
           "required": false,
           "enumOptions": [
-            "right",
+            "down",
             "left",
             "none",
-            "up",
-            "down"
+            "right",
+            "up"
           ]
         },
         "distance": {
@@ -6645,13 +6761,17 @@
       "propTargetMember": null,
       "propsType": "HoldButtonProps",
       "props": {
+        "loadingText": {
+          "type": "ReactNode",
+          "required": false
+        },
         "type": {
-          "type": "\"button\" | \"submit\" | \"reset\"",
+          "type": "\"reset\" | \"button\" | \"submit\"",
           "required": false,
           "enumOptions": [
             "button",
-            "submit",
-            "reset"
+            "reset",
+            "submit"
           ]
         },
         "children": {
@@ -6662,22 +6782,22 @@
           "type": "ButtonVariant",
           "required": false,
           "enumOptions": [
+            "danger",
+            "ghost",
+            "outline",
             "primary",
             "secondary",
-            "soft",
-            "outline",
-            "ghost",
-            "danger"
+            "soft"
           ]
         },
         "size": {
           "type": "ButtonSize",
           "required": false,
           "enumOptions": [
-            "xs",
-            "sm",
+            "lg",
             "md",
-            "lg"
+            "sm",
+            "xs"
           ]
         },
         "shape": {
@@ -6699,10 +6819,6 @@
           "required": false
         },
         "rightIcon": {
-          "type": "ReactNode",
-          "required": false
-        },
-        "loadingText": {
           "type": "ReactNode",
           "required": false
         },
@@ -6843,9 +6959,9 @@
           "type": "ChatTurnRole",
           "required": false,
           "enumOptions": [
-            "user",
             "assistant",
-            "system"
+            "system",
+            "user"
           ]
         },
         "name": {
@@ -6864,9 +6980,9 @@
           "type": "ChatTurnStatus",
           "required": false,
           "enumOptions": [
+            "done",
             "error",
-            "streaming",
-            "done"
+            "streaming"
           ]
         },
         "errorMessage": {
@@ -7392,8 +7508,8 @@
           "type": "\"hover\" | \"click\"",
           "required": false,
           "enumOptions": [
-            "hover",
-            "click"
+            "click",
+            "hover"
           ]
         },
         "height": {
@@ -7492,8 +7608,8 @@
           "type": "NumberInputFormatStyle",
           "required": false,
           "enumOptions": [
-            "decimal",
             "currency",
+            "decimal",
             "percent"
           ]
         },
@@ -8172,9 +8288,9 @@
           "type": "\"sm\" | \"md\" | \"lg\"",
           "required": false,
           "enumOptions": [
-            "sm",
+            "lg",
             "md",
-            "lg"
+            "sm"
           ]
         },
         "fullWidth": {
@@ -8495,9 +8611,9 @@
           "type": "\"sm\" | \"md\" | \"lg\"",
           "required": false,
           "enumOptions": [
-            "sm",
+            "lg",
             "md",
-            "lg"
+            "sm"
           ]
         }
       },
@@ -8544,9 +8660,9 @@
           "type": "\"sm\" | \"md\" | \"lg\"",
           "required": false,
           "enumOptions": [
-            "sm",
+            "lg",
             "md",
-            "lg"
+            "sm"
           ]
         }
       },
@@ -8560,9 +8676,9 @@
           "type": "\"sm\" | \"md\" | \"lg\"",
           "required": false,
           "enumOptions": [
-            "sm",
+            "lg",
             "md",
-            "lg"
+            "sm"
           ]
         },
         "invalid": {
@@ -8584,9 +8700,9 @@
               "type": "\"sm\" | \"md\" | \"lg\"",
               "required": false,
               "enumOptions": [
-                "sm",
+                "lg",
                 "md",
-                "lg"
+                "sm"
               ]
             },
             "invalid": {
@@ -8649,8 +8765,8 @@
           "type": "BottomSheetSnap",
           "required": false,
           "enumOptions": [
-            "full",
             "auto",
+            "full",
             "half"
           ]
         },
@@ -8689,11 +8805,11 @@
           "type": "BannerTone",
           "required": false,
           "enumOptions": [
-            "success",
             "danger",
+            "info",
             "neutral",
-            "warning",
-            "info"
+            "success",
+            "warning"
           ]
         },
         "title": {
@@ -8777,6 +8893,18 @@
           "type": "boolean",
           "required": false,
           "defaultValue": "true"
+        },
+        "view": {
+          "type": "\"split\" | \"unified\"",
+          "required": false,
+          "enumOptions": [
+            "split",
+            "unified"
+          ]
+        },
+        "inlineDiff": {
+          "type": "boolean",
+          "required": false
         }
       },
       "parts": {}
@@ -8789,6 +8917,10 @@
           "type": "boolean",
           "required": false,
           "defaultValue": "false"
+        },
+        "renderCodeBlock": {
+          "type": "((block: StreamingMarkdownCodeBlock) => ReactNode)",
+          "required": false
         }
       },
       "parts": {}
@@ -8811,6 +8943,14 @@
         },
         "searchable": {
           "type": "boolean",
+          "required": false
+        },
+        "collapsibleGroups": {
+          "type": "boolean",
+          "required": false
+        },
+        "defaultCollapsedGroups": {
+          "type": "string[]",
           "required": false
         },
         "emptyText": {

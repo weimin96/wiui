@@ -1,7 +1,16 @@
-import { useEffect, useMemo, useRef, useState, type ComponentPropsWithRef, type ReactNode } from 'react'
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentPropsWithRef,
+  type ReactNode,
+} from 'react'
 import { Button } from './button.js'
 import { assignRef, cn } from './cn.js'
 import { useText } from './locale.js'
+import { useVirtualWindow } from './use-virtual-window.js'
 
 /* ---------- Table (lightweight semantic table) ---------- */
 export type TableProps = ComponentPropsWithRef<'table'> & {
@@ -168,12 +177,26 @@ export type LogViewerProps = {
   entries: LogEntry[]
   height?: number
   className?: string
+  /** 虚拟滚动模式：默认 'auto' 在筛选后日志条数超过 80 时自动启用，true 强制启用，false 强制关闭。 */
+  virtualized?: boolean | 'auto'
+  /** 未测量日志行的估算高度（像素），默认 24；换行后的实际行高由 ResizeObserver 测量后更新。 */
+  itemHeight?: number
+  /** 日志滚动区的无障碍名称；未传时使用当前语言的默认日志列表名称（中文为“日志列表”）。 */
+  'aria-label'?: string
 }
 
-export function LogViewer({ entries, height = 240, className }: LogViewerProps) {
+export function LogViewer({
+  entries,
+  height = 240,
+  className,
+  virtualized = 'auto',
+  itemHeight = 24,
+  'aria-label': ariaLabel,
+}: LogViewerProps) {
   const text = useText()
   const [levelFilter, setLevelFilter] = useState<'all' | LogLevel>('all')
   const [query, setQuery] = useState('')
+  const [atBottom, setAtBottom] = useState(true)
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -184,6 +207,52 @@ export function LogViewer({ entries, height = 240, className }: LogViewerProps) 
     })
   }, [entries, levelFilter, query])
 
+  const virtualEnabled = virtualized === true || (virtualized === 'auto' && visible.length > 80)
+  const logKeys = useMemo(() => visible.map(entry => entry.id), [visible])
+  const win = useVirtualWindow({
+    enabled: virtualEnabled,
+    keys: logKeys,
+    itemHeight,
+    viewportHeight: height,
+    gap: 4,
+    dynamicHeight: true,
+  })
+  const { containerRef, totalHeight, startIndex, endIndex, offsets, handleScroll, scrollToOffset } = win
+
+  useLayoutEffect(() => {
+    if (!virtualEnabled || !atBottom) return
+    const el = containerRef.current
+    if (!el) return
+    el.scrollTop = Math.max(0, el.scrollHeight - el.clientHeight)
+    handleScroll()
+  }, [virtualEnabled, atBottom, totalHeight, visible.length, containerRef, handleScroll])
+
+  const resetFilterPosition = () => {
+    scrollToOffset(0)
+    setAtBottom(false)
+  }
+
+  const renderLine = (entry: LogEntry, index?: number) => (
+    <div
+      key={entry.id}
+      ref={index !== undefined ? node => win.registerItem(entry.id, node) : undefined}
+      className="wii-log-line"
+      data-level={entry.level}
+      data-index={index}
+      data-log-id={index !== undefined ? entry.id : undefined}
+      style={
+        index !== undefined
+          ? { position: 'absolute', left: 0, right: 0, top: `${offsets[index] ?? 0}px` }
+          : undefined
+      }
+    >
+      <span className="wii-log-ts">{entry.timestamp}</span>
+      <span className="wii-log-badge">{entry.level.toUpperCase()}</span>
+      {entry.source && <span className="wii-log-source">[{entry.source}]</span>}
+      <span className="wii-log-msg">{entry.message}</span>
+    </div>
+  )
+
   return (
     <div data-wii-log-viewer="" className={cn('wii-log-viewer', className)}>
       <div className="wii-log-toolbar">
@@ -193,7 +262,10 @@ export function LogViewer({ entries, height = 240, className }: LogViewerProps) 
               key={lvl}
               size="xs"
               variant={levelFilter === lvl ? 'primary' : 'outline'}
-              onClick={() => setLevelFilter(lvl)}
+              onClick={() => {
+                setLevelFilter(lvl)
+                resetFilterPosition()
+              }}
             >
               {lvl.toUpperCase()}
             </Button>
@@ -205,18 +277,41 @@ export function LogViewer({ entries, height = 240, className }: LogViewerProps) 
           placeholder={text('filterLogsPlaceholder')}
           value={query}
           className="wii-input"
-          onChange={e => setQuery(e.target.value)}
+          onChange={e => {
+            setQuery(e.target.value)
+            resetFilterPosition()
+          }}
         />
       </div>
-      <div role="log" aria-live="polite" className="wii-log-list" style={{ maxHeight: `${height}px` }}>
-        {visible.map(entry => (
-          <div key={entry.id} className="wii-log-line" data-level={entry.level}>
-            <span className="wii-log-ts">{entry.timestamp}</span>
-            <span className="wii-log-badge">{entry.level.toUpperCase()}</span>
-            {entry.source && <span className="wii-log-source">[{entry.source}]</span>}
-            <span className="wii-log-msg">{entry.message}</span>
+      <div
+        ref={containerRef}
+        role="log"
+        aria-live={virtualEnabled && !atBottom ? 'off' : 'polite'}
+        aria-label={ariaLabel ?? text('logList')}
+        className="wii-log-list"
+        data-virtualized={virtualEnabled ? '' : undefined}
+        tabIndex={virtualEnabled ? 0 : undefined}
+        style={virtualEnabled ? { maxHeight: `${height}px`, display: 'block' } : { maxHeight: `${height}px` }}
+        onScroll={
+          virtualEnabled
+            ? () => {
+                const el = containerRef.current
+                if (el) {
+                  const nextAtBottom = el.scrollHeight - el.scrollTop - el.clientHeight <= 24
+                  setAtBottom(prev => (prev === nextAtBottom ? prev : nextAtBottom))
+                }
+                handleScroll()
+              }
+            : undefined
+        }
+      >
+        {virtualEnabled ? (
+          <div data-virtual-window-body="" style={{ position: 'relative', height: `${totalHeight}px` }}>
+            {visible.slice(startIndex, endIndex).map((entry, offset) => renderLine(entry, startIndex + offset))}
           </div>
-        ))}
+        ) : (
+          visible.map(entry => renderLine(entry))
+        )}
         {visible.length === 0 && <div className="wii-log-empty">{text('noMatchingLogs')}</div>}
       </div>
     </div>

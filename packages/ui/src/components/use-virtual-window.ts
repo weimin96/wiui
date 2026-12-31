@@ -8,7 +8,6 @@ import {
 } from 'react'
 import {
   buildItemOffsets,
-  clampScrollOffset,
   scrollOffsetToIndex,
   virtualRange,
   type VirtualAlign,
@@ -79,6 +78,7 @@ export function useVirtualWindow({
   const observerRef = useRef<ResizeObserver | null>(null)
   const observedNodesRef = useRef<Map<Element, string>>(new Map())
   const nodeByKeyRef = useRef<Map<string, Element>>(new Map())
+  const pendingIndexAlignRef = useRef<{ index: number; align: VirtualAlign; attempts: number } | null>(null)
 
   const height = measuredViewport !== null && measuredViewport > 0 ? measuredViewport : safeViewport
 
@@ -109,7 +109,7 @@ export function useVirtualWindow({
     if (!el) return
     const ro = new ResizeObserver(entries => {
       for (const entry of entries) {
-        const h = Math.round(entry.target.getBoundingClientRect().height)
+        const h = Math.round(entry.target.clientHeight)
         if (h > 0) setMeasuredViewport(h)
       }
     })
@@ -119,12 +119,13 @@ export function useVirtualWindow({
     }
   }, [enabled])
 
-  // Clamp scroll position on data shrink / total height changes, and keep hook state synced with DOM.
+  // Clamp scroll position on data shrink / total height changes against the real DOM scroll range
+  // (DOM scrollHeight includes container vertical padding; never pull bottom followers up from max scroll).
   useLayoutEffect(() => {
     const el = containerRef.current
     if (!el || !enabled) return
-    const next = clampScrollOffset(el.scrollTop, layout.totalHeight, height)
-    if (Math.abs(next - el.scrollTop) > 0.5) el.scrollTop = next
+    const maxScrollTop = Math.max(0, el.scrollHeight - el.clientHeight)
+    if (el.scrollTop > maxScrollTop + 0.5) el.scrollTop = maxScrollTop
     setScrollTop(el.scrollTop)
   }, [enabled, layout.totalHeight, height, keys.length])
 
@@ -179,9 +180,11 @@ export function useVirtualWindow({
     }
   }, [enabled, dynamicHeight])
 
-  // Detach observers for keys that left the data set.
+  // Detach observers for keys that left the rendered window after commit. Deferring detach to an
+  // effect (plus same-node early return below) makes inline `ref={node => register(key, node)}`
+  // callbacks zero-churn across scroll re-renders instead of unobserve/observe + sync layout reads per frame.
   useEffect(() => {
-    const alive = new Set(keys)
+    const alive = new Set(enabled ? keys.slice(range.startIndex, range.endIndex) : [])
     const observed = observedNodesRef.current
     const nodes = nodeByKeyRef.current
     for (const [key, node] of nodes) {
@@ -191,17 +194,18 @@ export function useVirtualWindow({
         nodes.delete(key)
       }
     }
-  }, [keys])
+  }, [enabled, keys, range.startIndex, range.endIndex])
 
   const registerItem = useCallback(
     (key: string, node: HTMLElement | null) => {
+      if (!node) return
       const prevNode = nodeByKeyRef.current.get(key)
-      if (prevNode && prevNode !== node) {
+      if (prevNode === node) return
+      if (prevNode) {
         observerRef.current?.unobserve(prevNode)
         observedNodesRef.current.delete(prevNode)
         nodeByKeyRef.current.delete(key)
       }
-      if (!node) return
       nodeByKeyRef.current.set(key, node)
       observedNodesRef.current.set(node, key)
       if (enabled && dynamicHeight) {
@@ -234,12 +238,30 @@ export function useVirtualWindow({
     (index: number, align: VirtualAlign = 'auto') => {
       const el = containerRef.current
       if (!el || keys.length === 0) return
-      const next = scrollOffsetToIndex(index, safeItemHeight, height, el.scrollTop, align, layout.offsets)
+      const safeIndex = Math.max(0, Math.min(keys.length - 1, Math.floor(index)))
+      pendingIndexAlignRef.current = { index: safeIndex, align, attempts: 0 }
+      const next = scrollOffsetToIndex(safeIndex, safeItemHeight, height, el.scrollTop, align, layout.offsets)
       if (next !== el.scrollTop) el.scrollTop = next
       setScrollTop(el.scrollTop)
     },
     [keys.length, safeItemHeight, height, layout.offsets],
   )
+
+  // Refine landing position once a previously unmeasured target row is measured (bounded attempts).
+  useLayoutEffect(() => {
+    const pending = pendingIndexAlignRef.current
+    const el = containerRef.current
+    if (!pending || !el || !enabled) return
+    pendingIndexAlignRef.current = { ...pending, attempts: pending.attempts + 1 }
+    const targetKey = keys[pending.index]
+    const measured = !dynamicHeight || (targetKey !== undefined && measuredHeights.has(targetKey))
+    const next = scrollOffsetToIndex(pending.index, safeItemHeight, height, el.scrollTop, pending.align, layout.offsets)
+    if (Math.abs(next - el.scrollTop) > 1) {
+      el.scrollTop = next
+      setScrollTop(el.scrollTop)
+    }
+    if (measured || pending.attempts >= 8) pendingIndexAlignRef.current = null
+  }, [enabled, dynamicHeight, layout.offsets, height, safeItemHeight, keys, measuredHeights])
 
   const fallbackOffsets = useMemo(() => {
     if (layout.offsets) return layout.offsets

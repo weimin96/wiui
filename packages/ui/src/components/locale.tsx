@@ -253,6 +253,7 @@ const phrases = {
   searchLogs: ['搜索日志', 'Search logs', 'ログを検索', 'بحث في السجلات'],
   filterLogsPlaceholder: ['筛选日志内容...', 'Filter log content...', 'ログ内容を絞り込み...', 'تصفية محتوى السجل...'],
   noMatchingLogs: ['无匹配日志', 'No matching logs', '一致するログがありません', 'لا توجد سجلات مطابقة'],
+  logList: ['日志列表', 'Log list', 'ログ一覧', 'قائمة السجلات'],
   chooseFile: ['选择文件', 'Choose file', 'ファイルを選択', 'اختيار ملف'],
   filePreview: ['文件预览 {0}', 'File preview {0}', 'ファイルプレビュー {0}', 'معاينة الملف {0}'],
   availableItems: ['可选项', 'Available', '選択肢', 'المتاح'],

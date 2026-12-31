@@ -1,7 +1,8 @@
-import { useId, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Button } from './button.js'
 import { cn } from './cn.js'
 import { useLocale, useText } from './locale.js'
+import { useVirtualWindow } from './use-virtual-window.js'
 import type { AICitation, AIToolStatus } from './ai-protocol.js'
 
 /* ---------- ReasoningPanel ---------- */
@@ -422,6 +423,10 @@ export type ConversationListProps = {
   emptyText?: string
   onSearchChange?: (query: string) => void
   className?: string
+  /** 虚拟滚动模式：默认 'auto' 在筛选后会话数超过 60 时自动启用，true 强制启用，false 强制关闭。 */
+  virtualized?: boolean | 'auto'
+  /** 虚拟模式下会话滚动区的最大高度（像素），默认 360；仅在虚拟模式下限制高度并启用纵向滚动。 */
+  maxHeight?: number
 }
 
 export function ConversationList({
@@ -434,10 +439,12 @@ export function ConversationList({
   emptyText,
   onSearchChange,
   className,
+  virtualized = 'auto',
+  maxHeight = 360,
 }: ConversationListProps) {
   const text = useText()
   const [query, setQuery] = useState('')
-  const listRef = useRef<HTMLDivElement | null>(null)
+  const pendingFocusRef = useRef<string | null>(null)
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
     if (!q) return items
@@ -448,14 +455,128 @@ export function ConversationList({
     )
   }, [items, query])
 
+  const virtualEnabled = virtualized === true || (virtualized === 'auto' && filtered.length > 60)
+  const conversationKeys = useMemo(() => filtered.map(item => item.id), [filtered])
+  const win = useVirtualWindow({
+    enabled: virtualEnabled,
+    keys: conversationKeys,
+    itemHeight: 56,
+    viewportHeight: maxHeight,
+    gap: 2,
+    dynamicHeight: true,
+  })
+  const { containerRef, startIndex, endIndex, offsets, totalHeight, handleScroll, scrollToOffset, scrollToIndex } = win
+
   const moveFocus = (current: HTMLButtonElement, delta: number) => {
     const buttons = Array.from(
-      listRef.current?.querySelectorAll<HTMLButtonElement>('.wii-conversation-btn') ?? [],
+      containerRef.current?.querySelectorAll<HTMLButtonElement>('.wii-conversation-btn') ?? [],
     )
     const index = buttons.indexOf(current)
     if (index === -1 || buttons.length === 0) return
     const next = buttons[Math.max(0, Math.min(buttons.length - 1, index + delta))]
     next?.focus()
+  }
+
+  const focusVirtualIndex = (index: number) => {
+    const target = filtered[index]
+    if (!target) return
+    scrollToIndex(index, 'auto')
+    const buttons = Array.from(
+      containerRef.current?.querySelectorAll<HTMLButtonElement>('.wii-conversation-btn') ?? [],
+    )
+    for (const button of buttons) {
+      if (button.dataset.convId === target.id) {
+        pendingFocusRef.current = null
+        button.focus()
+        return
+      }
+    }
+    pendingFocusRef.current = target.id
+  }
+
+  useLayoutEffect(() => {
+    const targetId = pendingFocusRef.current
+    if (!targetId) return
+    if (!conversationKeys.includes(targetId)) {
+      pendingFocusRef.current = null
+      return
+    }
+    const buttons = Array.from(
+      containerRef.current?.querySelectorAll<HTMLButtonElement>('.wii-conversation-btn') ?? [],
+    )
+    for (const button of buttons) {
+      if (button.dataset.convId === targetId) {
+        pendingFocusRef.current = null
+        button.focus()
+        return
+      }
+    }
+  }, [conversationKeys, startIndex, endIndex, offsets, containerRef])
+
+  const renderRow = (item: ConversationItem, index: number) => {
+    const active = item.id === activeId
+    return (
+      <div
+        key={item.id}
+        className="wii-conversation-row"
+        data-active={active ? '' : undefined}
+        data-index={virtualEnabled ? index : undefined}
+        ref={virtualEnabled ? node => win.registerItem(item.id, node) : undefined}
+        style={
+          virtualEnabled
+            ? { position: 'absolute', left: 0, right: 0, top: `${offsets[index] ?? 0}px` }
+            : undefined
+        }
+      >
+        <button
+          type="button"
+          className="wii-conversation-btn"
+          data-conv-id={virtualEnabled ? item.id : undefined}
+          aria-current={active ? 'page' : undefined}
+          onClick={() => onSelect(item.id)}
+          onKeyDown={event => {
+            if (event.key === 'ArrowDown') {
+              event.preventDefault()
+              if (virtualEnabled) focusVirtualIndex(Math.min(filtered.length - 1, index + 1))
+              else moveFocus(event.currentTarget, 1)
+            } else if (event.key === 'ArrowUp') {
+              event.preventDefault()
+              if (virtualEnabled) focusVirtualIndex(Math.max(0, index - 1))
+              else moveFocus(event.currentTarget, -1)
+            } else if (event.key === 'Home') {
+              event.preventDefault()
+              if (virtualEnabled) focusVirtualIndex(0)
+              else moveFocus(event.currentTarget, -Infinity)
+            } else if (event.key === 'End') {
+              event.preventDefault()
+              if (virtualEnabled) focusVirtualIndex(filtered.length - 1)
+              else moveFocus(event.currentTarget, Infinity)
+            }
+          }}
+        >
+          <span className="wii-conversation-main">
+            <span className="wii-conversation-title">{item.title}</span>
+            {item.preview && <span className="wii-conversation-preview">{item.preview}</span>}
+          </span>
+          {item.updatedAt && <span className="wii-conversation-time">{item.updatedAt}</span>}
+        </button>
+        {item.unreadCount !== undefined && item.unreadCount > 0 && (
+          <span className="wii-badge" data-tone="primary">
+            {item.unreadCount}
+          </span>
+        )}
+        {onDelete && (
+          <Button
+            size="xs"
+            variant="ghost"
+            aria-label={text('deleteConversation', item.title)}
+            onClick={() => onDelete(item.id)}
+          >
+            ×
+          </Button>
+        )}
+      </div>
+    )
   }
 
   return (
@@ -475,60 +596,32 @@ export function ConversationList({
             onChange={event => {
               setQuery(event.target.value)
               onSearchChange?.(event.target.value)
+              pendingFocusRef.current = null
+              scrollToOffset(0)
             }}
           />
         </div>
       )}
-      <div ref={listRef} className="wii-conversation-rows">
-        {filtered.map(item => {
-          const active = item.id === activeId
-          return (
-            <div key={item.id} className="wii-conversation-row" data-active={active ? '' : undefined}>
-              <button
-                type="button"
-                className="wii-conversation-btn"
-                aria-current={active ? 'page' : undefined}
-                onClick={() => onSelect(item.id)}
-                onKeyDown={event => {
-                  if (event.key === 'ArrowDown') {
-                    event.preventDefault()
-                    moveFocus(event.currentTarget, 1)
-                  } else if (event.key === 'ArrowUp') {
-                    event.preventDefault()
-                    moveFocus(event.currentTarget, -1)
-                  } else if (event.key === 'Home') {
-                    event.preventDefault()
-                    moveFocus(event.currentTarget, -Infinity)
-                  } else if (event.key === 'End') {
-                    event.preventDefault()
-                    moveFocus(event.currentTarget, Infinity)
-                  }
-                }}
-              >
-                <span className="wii-conversation-main">
-                  <span className="wii-conversation-title">{item.title}</span>
-                  {item.preview && <span className="wii-conversation-preview">{item.preview}</span>}
-                </span>
-                {item.updatedAt && <span className="wii-conversation-time">{item.updatedAt}</span>}
-              </button>
-              {item.unreadCount !== undefined && item.unreadCount > 0 && (
-                <span className="wii-badge" data-tone="primary">
-                  {item.unreadCount}
-                </span>
-              )}
-              {onDelete && (
-                <Button
-                  size="xs"
-                  variant="ghost"
-                  aria-label={text('deleteConversation', item.title)}
-                  onClick={() => onDelete(item.id)}
-                >
-                  ×
-                </Button>
-              )}
-            </div>
-          )
-        })}
+      <div
+        ref={containerRef}
+        className="wii-conversation-rows"
+        data-virtualized={virtualEnabled ? '' : undefined}
+        style={
+          virtualEnabled
+            ? { maxHeight: `${maxHeight}px`, overflowY: 'auto', display: 'block' }
+            : undefined
+        }
+        onScroll={virtualEnabled ? () => handleScroll() : undefined}
+      >
+        {virtualEnabled ? (
+          <div data-virtual-window-body="" style={{ position: 'relative', height: `${totalHeight}px` }}>
+            {filtered
+              .slice(startIndex, endIndex)
+              .map((item, offset) => renderRow(item, startIndex + offset))}
+          </div>
+        ) : (
+          filtered.map((item, index) => renderRow(item, index))
+        )}
         {filtered.length === 0 && (
           <div className="wii-log-empty">
             {items.length === 0 ? text('noConversations') : (emptyText ?? text('noMatchingConversations'))}

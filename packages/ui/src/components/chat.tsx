@@ -1,4 +1,6 @@
 import {
+  Children,
+  isValidElement,
   useCallback,
   useLayoutEffect,
   useEffect,
@@ -14,6 +16,8 @@ import {
 import { Button } from './button.js'
 import { cn } from './cn.js'
 import { useText } from './locale.js'
+import { useVirtualWindow } from './use-virtual-window.js'
+import { clampScrollOffset, findIndexAtOffset } from './virtualizer.js'
 import type { AIRole } from './ai-protocol.js'
 
 export type ChatMessageStatus = 'pending' | 'streaming' | 'completed' | 'stopped' | 'failed'
@@ -1074,6 +1078,20 @@ export type ChatTranscriptProps = {
   hasEarlier?: boolean
   loadingEarlier?: boolean
   onLoadEarlier?: () => void
+  /** 虚拟化模式：`'auto'` 在子项超过 60 个时自动启用，`true` 强制启用，`false` 强制关闭；默认 `'auto'`。 */
+  virtualized?: boolean | 'auto'
+  /** 未测量子项的估算高度（px），默认 `96`。 */
+  itemHeight?: number
+  /** 可视窗口前后额外渲染的缓冲子项数，默认 `5`。 */
+  overscan?: number
+}
+
+type TranscriptAnchor = {
+  key: string
+  index: number
+  offset: number
+  totalHeight: number
+  count: number
 }
 
 export function ChatTranscript({
@@ -1084,51 +1102,169 @@ export function ChatTranscript({
   hasEarlier = false,
   loadingEarlier = false,
   onLoadEarlier,
+  virtualized = 'auto',
+  itemHeight = 96,
+  overscan = 5,
 }: ChatTranscriptProps) {
   const text = useText()
-  const ref = useRef<HTMLDivElement | null>(null)
   const [follow, setFollow] = useState(true)
   const pendingPrependRef = useRef(false)
   const previousHeightRef = useRef(0)
   const topTriggeredRef = useRef(false)
+  const virtualAnchorRef = useRef<TranscriptAnchor | null>(null)
+  const adjustingRef = useRef(false)
+  const programmaticScrollTopRef = useRef<number | null>(null)
+
+  const childArray = useMemo(() => Children.toArray(children), [children])
+  const virtualActive = virtualized === true || (virtualized === 'auto' && childArray.length > 60)
+  const keys = useMemo(
+    () =>
+      childArray.map((child, index) =>
+        isValidElement(child) && child.key != null ? String(child.key) : `__idx_${index}`,
+      ),
+    [childArray],
+  )
+  const indexByKey = useMemo(() => {
+    const map = new Map<string, number>()
+    keys.forEach((key, index) => map.set(key, index))
+    return map
+  }, [keys])
+
+  const {
+    containerRef,
+    startIndex,
+    endIndex,
+    offsets,
+    totalHeight,
+    viewportHeight: measuredViewportHeight,
+    visibleStart,
+    registerItem,
+    handleScroll: handleVirtualWindowScroll,
+    scrollToOffset,
+  } = useVirtualWindow({
+    enabled: virtualActive,
+    keys,
+    itemHeight,
+    viewportHeight: height,
+    gap: 12,
+    overscan,
+    dynamicHeight: true,
+  })
 
   const scrollToBottom = useCallback(() => {
-    const el = ref.current
+    const el = containerRef.current
     if (!el) return
-    el.scrollTop = el.scrollHeight
+    if (virtualActive) {
+      adjustingRef.current = true
+      const actual = scrollToOffset(Math.max(el.scrollHeight, totalHeight))
+      programmaticScrollTopRef.current = actual
+      adjustingRef.current = false
+      virtualAnchorRef.current = null
+      pendingPrependRef.current = false
+    } else {
+      el.scrollTop = el.scrollHeight
+    }
     setFollow(true)
-  }, [])
+  }, [containerRef, scrollToOffset, totalHeight, virtualActive])
 
   const loadEarlier = useCallback(() => {
-    const el = ref.current
+    const el = containerRef.current
     if (!el || !onLoadEarlier || loadingEarlier) return
     previousHeightRef.current = el.scrollHeight
-    pendingPrependRef.current = true
+    if (virtualActive) {
+      pendingPrependRef.current = false
+      const found = keys.length > 0 ? findIndexAtOffset(offsets, el.scrollTop, keys.length) : -1
+      const idx = found >= 0 ? found : Math.max(0, visibleStart)
+      const key = keys[idx] ?? `__idx_${idx}`
+      virtualAnchorRef.current = {
+        key,
+        index: idx,
+        offset: el.scrollTop - (offsets[idx] ?? 0),
+        totalHeight,
+        count: keys.length,
+      }
+    } else {
+      pendingPrependRef.current = true
+    }
     setFollow(false)
     onLoadEarlier()
-  }, [onLoadEarlier, loadingEarlier])
+  }, [containerRef, keys, loadingEarlier, offsets, onLoadEarlier, totalHeight, virtualActive, visibleStart])
 
   useEffect(() => {
-    if (!follow) return
-    const el = ref.current
+    if (virtualActive || !follow) return
+    const el = containerRef.current
     if (!el) return
     el.scrollTop = el.scrollHeight
-  }, [dependency, follow])
+  }, [containerRef, dependency, follow, virtualActive])
 
   // Preserve the reading anchor when older messages are prepended.
   useLayoutEffect(() => {
-    const el = ref.current
-    if (!el || !pendingPrependRef.current) return
+    const el = containerRef.current
+    if (!el || virtualActive || !pendingPrependRef.current) return
     const delta = el.scrollHeight - previousHeightRef.current
     if (delta > 0.5) {
       el.scrollTop += delta
       pendingPrependRef.current = false
     }
-  }, [dependency, children])
+  }, [children, containerRef, dependency, virtualActive])
+
+  // Virtual bottom follow runs after the hook's layout clamp so DOM and window state settle at the bottom.
+  useLayoutEffect(() => {
+    if (!virtualActive || !follow) return
+    const el = containerRef.current
+    if (!el) return
+    adjustingRef.current = true
+    const actual = scrollToOffset(Math.max(el.scrollHeight, totalHeight))
+    programmaticScrollTopRef.current = actual
+    adjustingRef.current = false
+  }, [children, containerRef, dependency, follow, keys.length, measuredViewportHeight, scrollToOffset, totalHeight, virtualActive])
+
+  // Virtual prepend anchor: keep explicit keys at their relative offset; fall back to total-height delta.
+  useLayoutEffect(() => {
+    if (!virtualActive || follow) return
+    const el = containerRef.current
+    const anchor = virtualAnchorRef.current
+    if (!el || !anchor) return
+    // Children.toArray namespaces explicit top-level keys with '.$'; positional keys start with '.<index>'.
+    const isExplicitKey = anchor.key.startsWith('.$')
+    const shiftedIndex = Math.min(keys.length - 1, anchor.index + Math.max(0, keys.length - anchor.count))
+    const newIndex = isExplicitKey ? indexByKey.get(anchor.key) : shiftedIndex >= 0 ? shiftedIndex : undefined
+    let target: number | null = null
+    if (newIndex !== undefined) {
+      target = (offsets[newIndex] ?? 0) + anchor.offset
+    } else {
+      const delta = totalHeight - anchor.totalHeight
+      if (Math.abs(delta) > 0.5) target = el.scrollTop + delta
+    }
+    // Positional fallback anchors are one-shot so later bottom appends never pull a reading user downward.
+    if (!isExplicitKey) virtualAnchorRef.current = null
+    if (target === null) return
+    const next = clampScrollOffset(
+      target,
+      el.scrollHeight || totalHeight,
+      el.clientHeight || measuredViewportHeight,
+    )
+    if (Math.abs(next - el.scrollTop) > 0.5) {
+      adjustingRef.current = true
+      const actual = scrollToOffset(next)
+      programmaticScrollTopRef.current = actual
+      adjustingRef.current = false
+    }
+  }, [children, containerRef, follow, indexByKey, keys.length, measuredViewportHeight, offsets, scrollToOffset, totalHeight, virtualActive])
 
   const handleScroll = () => {
-    const el = ref.current
+    const el = containerRef.current
     if (!el) return
+    if (virtualActive) {
+      handleVirtualWindowScroll()
+      const expected = programmaticScrollTopRef.current
+      if (adjustingRef.current || (expected !== null && Math.abs(el.scrollTop - expected) <= 1.5)) {
+        programmaticScrollTopRef.current = null
+        return
+      }
+      programmaticScrollTopRef.current = null
+      virtualAnchorRef.current = null
+    }
     const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight
     setFollow(distanceFromBottom <= 24)
     if (el.scrollTop <= 8) {
@@ -1157,16 +1293,38 @@ export function ChatTranscript({
         </div>
       )}
       <div
-        ref={ref}
+        ref={containerRef}
         role="log"
-        aria-live="polite"
+        tabIndex={0}
+        aria-live={virtualActive && !follow ? 'off' : 'polite'}
         data-wii-chat-transcript=""
+        data-virtualized={virtualActive ? '' : undefined}
         data-following={follow ? '' : undefined}
         className="wii-chat-transcript"
-        style={{ height: `${height}px` }}
+        style={virtualActive ? { height: `${height}px`, display: 'block' } : { height: `${height}px` }}
         onScroll={handleScroll}
       >
-        {children}
+        {virtualActive ? (
+          <div data-virtual-window-body="" style={{ position: 'relative', height: `${totalHeight}px` }}>
+            {childArray.slice(startIndex, endIndex).map((child, visibleIndex) => {
+              const index = startIndex + visibleIndex
+              const key = keys[index] ?? `__idx_${index}`
+              return (
+                <div
+                  key={key}
+                  data-virtual-transcript-item=""
+                  data-index={index}
+                  ref={node => registerItem(key, node)}
+                  style={{ position: 'absolute', left: 0, right: 0, top: `${offsets[index] ?? 0}px` }}
+                >
+                  {child}
+                </div>
+              )
+            })}
+          </div>
+        ) : (
+          children
+        )}
       </div>
       {!follow && (
         <Button

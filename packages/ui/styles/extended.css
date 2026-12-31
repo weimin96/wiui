@@ -399,6 +399,36 @@
   word-break: break-word;
 }
 
+.wii-log-list[data-virtualized] {
+  box-sizing: border-box;
+}
+
+.wii-log-list[data-virtualized] .wii-log-ts,
+.wii-log-list[data-virtualized] .wii-log-badge {
+  flex-shrink: 0;
+}
+
+.wii-log-list[data-virtualized] .wii-log-source {
+  flex: 0 0 auto;
+  max-width: 25%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wii-log-list[data-virtualized] .wii-log-msg {
+  flex: 1 1 0%;
+  min-width: 0;
+}
+
+.wii-conversation-rows[data-virtualized] .wii-conversation-btn {
+  min-width: 0;
+}
+
+.wii-conversation-rows[data-virtualized] .wii-conversation-time {
+  flex-shrink: 0;
+}
+
 .wii-log-line[data-level="warn"] .wii-log-badge { color: var(--wii-warning, #b45309); }
 .wii-log-line[data-level="error"] .wii-log-badge { color: var(--wii-danger, #b91c1c); }
 

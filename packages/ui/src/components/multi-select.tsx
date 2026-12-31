@@ -15,6 +15,7 @@ import { assignRef, cn } from './cn.js'
 import { isImeComposing } from './interaction-helpers.js'
 import { useLocale, useText } from './locale.js'
 import { useOverlayManager, UIPortal } from './provider.js'
+import { scrollOffsetToIndex, virtualRange } from './virtualizer.js'
 
 export type MultiSelectOption = {
   value: string
@@ -151,6 +152,8 @@ export function MultiSelect({
   const [scrollTop, setScrollTop] = useState(0)
   const [controlWidth, setControlWidth] = useState(260)
   const [pos, setPos] = useState<FloatingPositionResult>({ top: 8, left: 8, side: 'bottom', maxHeight: 280, transformOrigin: 'top left' })
+  const listMaxHeight = Math.max(80, Math.min(252, pos.maxHeight - (searchable ? 48 : 0)))
+  const [viewportHeight, setViewportHeight] = useState(listMaxHeight)
   const composingRef = useRef(false)
 
   const displayOptions = onSearch ? remoteOptions : options
@@ -186,6 +189,7 @@ export function MultiSelect({
     setOpen(true)
     setQuery('')
     setActiveIndex(0)
+    setScrollTop(0)
   }
 
   const toggleValue = (option: MultiSelectOption) => {
@@ -209,9 +213,10 @@ export function MultiSelect({
     setActiveIndex(index)
     const list = listRef.current
     if (!list) return
-    const top = index * ROW_HEIGHT
-    if (top < list.scrollTop) list.scrollTop = top
-    else if (top + ROW_HEIGHT > list.scrollTop + list.clientHeight) list.scrollTop = top + ROW_HEIGHT - list.clientHeight
+    const target = scrollOffsetToIndex(index, ROW_HEIGHT, list.clientHeight || viewportHeight, list.scrollTop, 'auto')
+    const topPadding = list.clientHeight > 0 ? Number.parseFloat(getComputedStyle(list).paddingTop) || 0 : 0
+    list.scrollTop = target > 0 ? target + topPadding : 0
+    setScrollTop(list.scrollTop)
   }
 
   useEffect(() => {
@@ -277,6 +282,7 @@ export function MultiSelect({
         })
         setActiveIndex(0)
         if (listRef.current) listRef.current.scrollTop = 0
+        setScrollTop(0)
       } catch (error) {
         if (!alive) return
         setRemoteOptions([])
@@ -290,6 +296,23 @@ export function MultiSelect({
       clearTimeout(timer)
     }
   }, [open, query, onSearch, text])
+
+  // Track the real listbox viewport height so virtual windows adapt to zoom and layout changes.
+  useEffect(() => {
+    if (!open || typeof ResizeObserver === 'undefined') return
+    const list = listRef.current
+    if (!list) return
+    const ro = new ResizeObserver(entries => {
+      for (const entry of entries) {
+        const h = Math.round(entry.target.getBoundingClientRect().height)
+        if (h > 0) setViewportHeight(h)
+      }
+    })
+    ro.observe(list)
+    return () => {
+      ro.disconnect()
+    }
+  }, [open])
 
   const handleSearchKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (composingRef.current || isImeComposing(event)) return
@@ -333,9 +356,10 @@ export function MultiSelect({
     )
   const hasGroups = filtered.some(opt => Boolean(opt.group))
   const virtualize = !hasGroups && filtered.length > 60
-  const visibleStart = virtualize ? Math.max(0, Math.floor(scrollTop / ROW_HEIGHT) - 2) : 0
-  const visibleEnd = virtualize ? Math.min(filtered.length, visibleStart + 11) : filtered.length
-  const visibleOptions = filtered.slice(visibleStart, visibleEnd)
+  const { startIndex, endIndex } = virtualize
+    ? virtualRange(filtered.length, ROW_HEIGHT, viewportHeight, scrollTop, 3)
+    : { startIndex: 0, endIndex: filtered.length }
+  const visibleOptions = filtered.slice(startIndex, endIndex)
 
   const handleCreate = () => {
     if (!canCreate || disabled || readOnly) return
@@ -343,6 +367,53 @@ export function MultiSelect({
     onCreateOption?.(trimmedQuery)
     toggleValue(nextOpt)
     setQuery('')
+  }
+
+  const renderOption = (option: MultiSelectOption, visibleIndex: number) => {
+    const index = startIndex + visibleIndex
+    const prevGroup = visibleIndex > 0 ? visibleOptions[visibleIndex - 1]?.group : undefined
+    const showGroupHeader = hasGroups && option.group && option.group !== prevGroup
+    const checked = selected.includes(option.value)
+    const limitReached = maxSelected !== undefined && !checked && selected.length >= maxSelected
+    const optionDisabled = Boolean(option.disabled) || limitReached
+    return (
+      <li key={option.value} role="none" style={{ display: 'contents' }}>
+        {showGroupHeader && (
+          <div className="wii-multi-select-group" role="presentation">
+            {option.group}
+          </div>
+        )}
+        <div
+          id={`${listId}-opt-${option.value}`}
+          role="option"
+          aria-selected={checked}
+          aria-disabled={optionDisabled || undefined}
+          data-active={index === activeIndex ? '' : undefined}
+          data-selected={checked ? '' : undefined}
+          className="wii-multi-select-option"
+          style={{ height: `${ROW_HEIGHT}px` }}
+          onMouseEnter={() => {
+            if (!optionDisabled) setActiveIndex(index)
+          }}
+          onMouseDown={event => event.preventDefault()}
+          onClick={() => {
+            if (!optionDisabled) toggleValue(option)
+          }}
+        >
+          <span className="wii-multi-select-checkbox" aria-hidden="true">
+            {checked && (
+              <svg width="12" height="12" viewBox="0 0 14 14" fill="none">
+                <path d="m2.8 7.2 2.5 2.5 5.8-6" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            )}
+          </span>
+          <span className="wii-multi-select-option-copy">
+            <span className="wii-multi-select-option-label">{option.label}</span>
+            {option.description && <span className="wii-multi-select-option-desc">{option.description}</span>}
+          </span>
+        </div>
+      </li>
+    )
   }
 
   return (
@@ -471,9 +542,7 @@ export function MultiSelect({
               aria-label={ariaLabel ?? text('optionsList')}
               className="wii-multi-select-list"
               style={{
-                maxHeight: `${Math.min(252, pos.maxHeight - (searchable ? 48 : 0))}px`,
-                paddingTop: virtualize ? visibleStart * ROW_HEIGHT : undefined,
-                paddingBottom: virtualize ? Math.max(0, filtered.length - visibleEnd) * ROW_HEIGHT : undefined,
+                maxHeight: `${listMaxHeight}px`,
               } as CSSProperties}
               onScroll={event => {
                 if (virtualize) setScrollTop(event.currentTarget.scrollTop)
@@ -488,52 +557,23 @@ export function MultiSelect({
               {!loading && !searchError && filtered.length === 0 && (
                 <li className="wii-multi-select-empty" role="presentation">{resolvedEmptyText}</li>
               )}
-              {visibleOptions.map((option, visibleIndex) => {
-                const index = visibleStart + visibleIndex
-                const prevGroup = visibleIndex > 0 ? visibleOptions[visibleIndex - 1]?.group : undefined
-                const showGroupHeader = hasGroups && option.group && option.group !== prevGroup
-                const checked = selected.includes(option.value)
-                const limitReached = maxSelected !== undefined && !checked && selected.length >= maxSelected
-                const optionDisabled = Boolean(option.disabled) || limitReached
-                return (
-                  <li key={option.value} role="none" style={{ display: 'contents' }}>
-                    {showGroupHeader && (
-                      <div className="wii-multi-select-group" role="presentation">
-                        {option.group}
-                      </div>
-                    )}
-                    <div
-                      id={`${listId}-opt-${option.value}`}
-                      role="option"
-                      aria-selected={checked}
-                      aria-disabled={optionDisabled || undefined}
-                      data-active={index === activeIndex ? '' : undefined}
-                      data-selected={checked ? '' : undefined}
-                      className="wii-multi-select-option"
-                      style={{ height: `${ROW_HEIGHT}px` }}
-                      onMouseEnter={() => {
-                        if (!optionDisabled) setActiveIndex(index)
-                      }}
-                      onMouseDown={event => event.preventDefault()}
-                      onClick={() => {
-                        if (!optionDisabled) toggleValue(option)
-                      }}
-                    >
-                      <span className="wii-multi-select-checkbox" aria-hidden="true">
-                        {checked && (
-                          <svg width="12" height="12" viewBox="0 0 14 14" fill="none">
-                            <path d="m2.8 7.2 2.5 2.5 5.8-6" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
-                          </svg>
-                        )}
-                      </span>
-                      <span className="wii-multi-select-option-copy">
-                        <span className="wii-multi-select-option-label">{option.label}</span>
-                        {option.description && <span className="wii-multi-select-option-desc">{option.description}</span>}
-                      </span>
-                    </div>
-                  </li>
-                )
-              })}
+              {virtualize && startIndex > 0 && (
+                <li
+                  role="presentation"
+                  aria-hidden="true"
+                  data-virtual-spacer="top"
+                  style={{ height: `${startIndex * ROW_HEIGHT}px` }}
+                />
+              )}
+              {visibleOptions.map(renderOption)}
+              {virtualize && filtered.length - endIndex > 0 && (
+                <li
+                  role="presentation"
+                  aria-hidden="true"
+                  data-virtual-spacer="bottom"
+                  style={{ height: `${Math.max(0, filtered.length - endIndex) * ROW_HEIGHT}px` }}
+                />
+              )}
               {canCreate && (
                 <li role="presentation" className="wii-multi-select-footer-row">
                   <button
