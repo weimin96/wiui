@@ -187,7 +187,19 @@ export function FloatingWindow({
     if (el) {
       const r = el.getBoundingClientRect()
       if (r.width > 0 && r.height > 0) {
-        return { width: r.width, height: r.height }
+        // The window is absolutely positioned against the bounds element's padding box
+        // (inside its border). Subtracting borders keeps maximize/clamp inside a bordered stage.
+        const style = window.getComputedStyle(el)
+        const borderX =
+          (Number.parseFloat(style.borderLeftWidth) || 0) +
+          (Number.parseFloat(style.borderRightWidth) || 0)
+        const borderY =
+          (Number.parseFloat(style.borderTopWidth) || 0) +
+          (Number.parseFloat(style.borderBottomWidth) || 0)
+        return {
+          width: Math.max(0, r.width - borderX),
+          height: Math.max(0, r.height - borderY),
+        }
       }
     }
     if (typeof window !== 'undefined') {

@@ -20,6 +20,7 @@ React 组件系统的本地设计仓库。先查状态再引用。planned 仅代
 - [视觉语言对比与 Soft Mint 刷新](docs/visual-language.md)
 - [国际化与 RTL](docs/i18n.md)
 - [AI 工作台与媒体组件](docs/ai-media-components.md)
+- [真实项目接入复盘：wii-ui-demo](docs/real-project.md)
 - [展示布局与动效原语](docs/showcase-components.md)
 - [表单体系](docs/forms.md)
 - [异步交互行为规范](docs/async-patterns.md)

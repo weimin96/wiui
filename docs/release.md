@@ -25,6 +25,7 @@
 |TypeScript|5.9.3（strict）|消费端无需源码别名直接解析 `.d.ts`|
 |Vite / Tailwind CSS|Vite 7.3.8 / Tailwind 4.3.5|消费端不强制 Tailwind，`@wii/ui/styles.css` 独立交付|
 |离线安装与回退|`pnpm check:release`|已验证 `0.0.0 → 0.1.0 → 0.0.0` 断网安装、升级、锁文件恢复与构建|
+|真实项目接入|`../wii-ui-demo`（独立 Vite 工程）|第三/四阶段离线包升级、5 条 Chromium E2E、锁文件更新与基线离线回退演练；复盘见 [真实项目接入](real-project.md)|
 
 ## 设计变量和组件检索
 

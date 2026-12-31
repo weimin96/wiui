@@ -80,3 +80,4 @@
 - [ ] P5.16 真机读屏（VoiceOver / NVDA / TalkBack）、iOS / Android 触屏与 Figma 实文件导入验收；记录设备、系统版本与缺陷修复后再提升对应组件成熟度。
 - [x] P5.17 第四阶段专业旗舰组件增强：VirtualList 滚动锚定、命令式定位与测量缓存回收；DataTable 行虚拟化、Shift 范围选择与增量加载；PropertyGrid 可折叠分组、range/textarea、提示与校验；CommandCenter 模糊排序高亮、分组、禁用原因与最近使用；StreamingMarkdown GFM 表格、嵌套任务列表与自定义代码块渲染；DiffViewer 分栏视图与行内词级差异；Tree 本地筛选、`aria-activedescendant` 与加载失败恢复；Dock 指针/键盘缩放；FloatingWindow 可选最小化/最大化；会话列表搜索、分支键盘导航与历史加载滚动锚点。
 - [ ] P5.18 旗舰组件深度验收：真实万行以上性能剖析、跨浏览器读屏实测、独立 DockLayout/WindowManager 布局编排 API、真实 AI 流式接入与虚拟化消息列表；根据证据再决定是否新增独立目录组件与提升成熟度。
+- [x] P5.19 真实项目接入复盘（`wii-ui-demo`）：升级第三/四阶段离线 tarball，接入宿主三语与 RTL/高对比度/预设、全局 CommandCenter、Dock、FloatingWindow 最小化/最大化、Tree + 分栏 DiffViewer + StreamingMarkdown + PropertyGrid 评审流；移除重复停靠样式，修复带边框舞台内最大化溢出 1px 的缺陷，记录锁文件校验、体积预算与离线回退演练。
