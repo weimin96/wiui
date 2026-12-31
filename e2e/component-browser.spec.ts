@@ -303,6 +303,7 @@ test.describe('Component browser', () => {
     await expect(reveal).toContainText('¥1,284.50')
 
     await page.goto('/?c=ShortcutHints')
+    await expect(page.getByRole('toolbar', { name: '文档操作' })).toBeVisible()
     await expect(page.locator('.wii-shortcut-hint[data-active]')).toHaveCount(0)
     await page.keyboard.down('Control')
     await expect(page.locator('.wii-shortcut-hint[data-active]')).not.toHaveCount(0)

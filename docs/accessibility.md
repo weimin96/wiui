@@ -20,4 +20,7 @@
 |通知|普通反馈礼貌播报，急迫错误才使用 alert。轮询进度和流式内容按里程碑合并，不抢焦点|
 |拖放|提供移动到、上移下移等单击替代。键盘可开始、改变位置、取消与确认，播报目标和最终位置|
 
+- `e2e/a11y-full-catalog.spec.ts` 在 Chromium 对全部 160 个组件默认预览执行浅色与深色（等待有限进入动画结束）WCAG 2.2 AA axe 扫描，并覆盖 ChatComposer 多模式选中、CommandCenter 打开状态等关键交互状态；无限循环动画不影响有限动画等待。
+- `ChatComposer` 激活态能力胶囊文字使用 `--wii-primary-active`，在浅色软主色背景上达到 4.5:1 以上；axe 门禁会在选中状态下复查。
+
 自动扫描后进行纯键盘正反遍历、200% 文字放大、减少动态效果、触屏无悬停、VoiceOver + Safari 与 NVDA + Windows 验证。记录浏览器版本、读出的名称、顺序和焦点归宿。自动扫描通过不能代替人工验证。参考 [W3C APG](https://www.w3.org/WAI/ARIA/apg/patterns/) 与 [WCAG 2.2](https://www.w3.org/TR/WCAG22/)。

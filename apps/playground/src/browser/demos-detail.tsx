@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import {
   Button,
   RevealValue,
@@ -79,7 +79,8 @@ function ShortcutHintsDemo({ variant }: { variant: string }) {
   const [last, setLast] = useState('等待操作')
   const items = variant === 'menu' ? [...SHORTCUT_ITEMS].reverse() : SHORTCUT_ITEMS
 
-  useEffect(() => {
+  // Layout effect keeps the shortcut listener ready by the time the rendered toolbar is visible.
+  useLayoutEffect(() => {
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
       const target = event.target as HTMLElement | null
       if (

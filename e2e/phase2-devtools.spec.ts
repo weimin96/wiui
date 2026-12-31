@@ -37,6 +37,19 @@ test.describe('Phase 2 developer tooling enhancements', () => {
     expect((await code.innerText()).match(/value=\{88\}/g)).toHaveLength(3)
   })
 
+  test('object and array debug overrides sync into copyable JSX', async ({ page }) => {
+    await page.goto('/?c=DataTable')
+    await waitStageReady(page)
+    const code = page.locator('.browser-code-panel code')
+
+    await page.getByLabel('调试 columnWidths').fill('{"title":260,"owner":140}')
+    await expect(code).toContainText('columnWidths={{ title: 260, owner: 140 }}')
+
+    await page.getByLabel('调试 hiddenColumnIds').fill('["updated"]')
+    await expect(code).toContainText('hiddenColumnIds={["updated"]}')
+    expect((await code.innerText()).match(/hiddenColumnIds=\{\["updated"\]\}/g)).toHaveLength(1)
+  })
+
   test('ChatComposer string[] JSON editing and controlled pair conflict guard work live', async ({ page }) => {
     await page.goto('/?c=ChatComposer')
     await waitStageReady(page)
@@ -54,10 +67,13 @@ test.describe('Phase 2 developer tooling enhancements', () => {
     await expect(page.locator('.browser-props-inspector').getByText('JSON 格式无效，未应用到预览')).toBeVisible()
     await expect(webSearchPill).toHaveAttribute('aria-pressed', 'false')
 
-    // Valid string[] applies
+    // Valid string[] applies to both the live preview and the copyable example code
     await modesJson.fill('["web-search"]')
     await expect(webSearchPill).toHaveAttribute('aria-pressed', 'true')
     await expect(deepThinkPill).toHaveAttribute('aria-pressed', 'false')
+    const code = page.locator('.browser-code-panel code')
+    await expect(code).toContainText('activeModes={["web-search"]}')
+    expect((await code.innerText()).match(/activeModes=\{\["web-search"\]\}/g)).toHaveLength(1)
 
     // Controlled value + defaultValue conflict blocked
     const valueInput = page.getByLabel('调试 value')

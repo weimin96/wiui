@@ -321,7 +321,7 @@
 [data-wii] .wii-chat-mode-pill[data-active] {
   border-color: var(--wii-primary);
   background: var(--wii-primary-soft);
-  color: var(--wii-primary);
+  color: var(--wii-primary-active);
   font-weight: 600;
 }
 
@@ -386,6 +386,11 @@
 .wii-chat-attachment-status {
   margin-inline-start: 4px;
   color: var(--wii-muted, #52525b);
+}
+
+.wii-chat-send-errors {
+  display: grid;
+  gap: 4px;
 }
 
 .wii-chat-send-error {

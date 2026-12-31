@@ -139,15 +139,57 @@ function findOpeningTags(source: string, tagName: string): OpeningTagMatch[] {
   return matches
 }
 
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  if (value === null || typeof value !== 'object') return false
+  const proto = Object.getPrototypeOf(value)
+  return proto === Object.prototype || proto === null
+}
+
+/**
+ * Recursively turns JSON-like debug values into a JSX expression. Returns null for
+ * unsupported values (functions, symbols, DOM nodes, cycles, non-finite numbers) so
+ * the caller can skip the override instead of showing misleading pseudo-code.
+ */
+function serializeExpression(value: unknown, depth = 0, seen = new WeakSet<object>()): string | null {
+  if (value === null) return 'null'
+  if (typeof value === 'boolean') return value ? 'true' : 'false'
+  if (typeof value === 'number') return Number.isFinite(value) ? String(value) : null
+  if (typeof value === 'string') return JSON.stringify(value)
+  if (typeof value !== 'object' || depth > 12) return null
+  if (seen.has(value)) return null
+  seen.add(value)
+  try {
+    if (Array.isArray(value)) {
+      const items: string[] = []
+      for (const item of value) {
+        const serialized = serializeExpression(item, depth + 1, seen)
+        if (serialized === null) return null
+        items.push(serialized)
+      }
+      return `[${items.join(', ')}]`
+    }
+    if (!isPlainObject(value)) return null
+    const entries: string[] = []
+    for (const [key, item] of Object.entries(value)) {
+      if (item === undefined) continue
+      const serialized = serializeExpression(item, depth + 1, seen)
+      if (serialized === null) return null
+      entries.push(`${IDENT_PROP_RE.test(key) ? key : JSON.stringify(key)}: ${serialized}`)
+    }
+    return entries.length === 0 ? '{}' : `{ ${entries.join(', ')} }`
+  } finally {
+    seen.delete(value)
+  }
+}
+
 export function serializePropAttribute(name: string, value: unknown): string | null {
   if (!IDENT_PROP_RE.test(name) || name === 'children' || name === 'ref' || name === 'key') return null
-  if (typeof value === 'boolean') return `${name}={${value ? 'true' : 'false'}}`
-  if (typeof value === 'number' && Number.isFinite(value)) return `${name}={${String(value)}}`
   if (typeof value === 'string') {
     if (/^[A-Za-z0-9_.:/-]+$/.test(value)) return `${name}="${value}"`
     return `${name}={${JSON.stringify(value)}}`
   }
-  return null
+  const serialized = serializeExpression(value)
+  return serialized === null ? null : `${name}={${serialized}}`
 }
 
 /**

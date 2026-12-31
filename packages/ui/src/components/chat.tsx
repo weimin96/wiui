@@ -217,6 +217,8 @@ type SendSnapshot = {
   draftText: string
   payload: ChatSendPayload
   fingerprint: string
+  /** Composer draft revision immediately after optimistic clear; auto-restore only if untouched. */
+  postSendRevision: number
 }
 
 type SendFailureState = {
@@ -305,7 +307,8 @@ export function ChatComposer({
   const [dragging, setDragging] = useState(false)
   const [slashIndex, setSlashIndex] = useState(0)
   const [slashDismissed, setSlashDismissed] = useState(false)
-  const [sendFailure, setSendFailure] = useState<SendFailureState | null>(null)
+  const [sendFailures, setSendFailures] = useState<SendFailureState[]>([])
+  const [ownedFailureId, setOwnedFailureId] = useState<string | null>(null)
   const [fileRejectionReasons, setFileRejectionReasons] = useState<string[]>([])
 
   const [instanceId] = useState(() => `chat-${++composerInstanceSeq}`)
@@ -319,7 +322,9 @@ export function ChatComposer({
   const ownedUrlsRef = useRef<Set<string>>(new Set())
   const pendingSubmissionsRef = useRef<Map<string, SendSnapshot>>(new Map())
   const pendingFingerprintsRef = useRef<Set<string>>(new Set())
-  const sendFailureRef = useRef<SendFailureState | null>(null)
+  const sendFailuresRef = useRef<SendFailureState[]>([])
+  const ownedFailureIdRef = useRef<string | null>(null)
+  const draftRevisionRef = useRef(0)
   const mountedRef = useRef(true)
 
   // Keep the synchronous ref aligned with the latest committed input value (including controlled hosts
@@ -353,9 +358,14 @@ export function ChatComposer({
     el.style.height = `${nextH}px`
   }, [value])
 
-  const setValue = (next: string) => {
+  const setValue = (next: string, options?: { keepDraftOwner?: boolean }) => {
     const clamped = maxLength !== undefined ? next.slice(0, maxLength) : next
     valueRef.current = clamped
+    draftRevisionRef.current += 1
+    if (!options?.keepDraftOwner) {
+      ownedFailureIdRef.current = null
+      setOwnedFailureId(null)
+    }
     if (controlledValue === undefined) setUncontrolledValue(clamped)
     onChange?.(clamped)
     setSlashDismissed(false)
@@ -371,9 +381,21 @@ export function ChatComposer({
     [],
   )
 
-  const commitSendFailure = useCallback((next: SendFailureState | null) => {
-    sendFailureRef.current = next
-    setSendFailure(next)
+  const commitSendFailures = useCallback((updater: (prev: SendFailureState[]) => SendFailureState[]) => {
+    const next = updater(sendFailuresRef.current)
+    sendFailuresRef.current = next
+    setSendFailures(next)
+  }, [])
+
+  const commitOwnedFailure = useCallback((id: string | null) => {
+    ownedFailureIdRef.current = id
+    setOwnedFailureId(id)
+  }, [])
+
+  const markDraftEdited = useCallback(() => {
+    draftRevisionRef.current += 1
+    ownedFailureIdRef.current = null
+    setOwnedFailureId(null)
   }, [])
 
   // Only revoke internally created blob URLs that are no longer shown in the composer
@@ -389,8 +411,7 @@ export function ChatComposer({
         if (att.previewUrl) referenced.add(att.previewUrl)
       }
     }
-    const failure = sendFailureRef.current
-    if (failure) {
+    for (const failure of sendFailuresRef.current) {
       for (const att of failure.snapshot.payload.attachments) {
         if (att.previewUrl) referenced.add(att.previewUrl)
       }
@@ -512,12 +533,13 @@ export function ChatComposer({
       }
       if (next.length === 0) return
 
+      markDraftEdited()
       commitAttachments(prev => [...prev, ...next])
       for (const item of next) {
         void uploadAttachment(item)
       }
     },
-    [disabled, accept, maxSize, maxFiles, onFilesRejected, uploadAttachment, commitAttachments, text],
+    [disabled, accept, maxSize, maxFiles, onFilesRejected, uploadAttachment, commitAttachments, markDraftEdited, text],
   )
 
   const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -557,6 +579,7 @@ export function ChatComposer({
 
   const toggleMode = (modeId: string) => {
     if (disabled) return
+    markDraftEdited()
     const next = activeModes.includes(modeId)
       ? activeModes.filter(id => id !== modeId)
       : [...activeModes, modeId]
@@ -581,8 +604,14 @@ export function ChatComposer({
     (value.trim().length > 0 || attachments.some(a => a.status === 'ready'))
 
   const removeAttachment = (id: string) => {
+    markDraftEdited()
     commitAttachments(prev => prev.filter(a => a.id !== id))
     revokeUnusedUrls()
+  }
+
+  const fitRestoredAttachments = (items: ChatAttachmentItem[]) => {
+    if (maxFiles === undefined) return items
+    return items.slice(0, Math.max(0, Math.floor(maxFiles)))
   }
 
   const handleSendFailure = (snapshot: SendSnapshot, error: unknown) => {
@@ -593,19 +622,22 @@ export function ChatComposer({
     }
     if (!mountedRef.current) return
 
-    const inputEmpty = valueRef.current.trim().length === 0
-    if (inputEmpty) {
-      setValue(snapshot.draftText)
-      const restoreItems = snapshot.payload.attachments
-      if (restoreItems.length > 0) {
-        commitAttachments(prev => {
-          const existingIds = new Set(prev.map(a => a.id))
-          const missing = restoreItems.filter(a => !existingIds.has(a.id))
-          return missing.length > 0 ? [...prev, ...missing] : prev
-        })
-      }
+    // Auto-restore only when the composer is still exactly the optimistically cleared draft.
+    // Any typed text, added/removed attachment, or other draft edit bumps the revision and wins.
+    const draftUntouched =
+      draftRevisionRef.current === snapshot.postSendRevision && attachmentsRef.current.length === 0
+    if (draftUntouched) {
+      const restoreItems = fitRestoredAttachments(snapshot.payload.attachments)
+      setValue(snapshot.draftText, { keepDraftOwner: true })
+      commitAttachments(() => restoreItems)
+      commitOwnedFailure(snapshot.submissionId)
     }
-    commitSendFailure({ snapshot, error })
+    commitSendFailures(prev => {
+      const nextFailure = { snapshot, error }
+      const index = prev.findIndex(item => item.snapshot.submissionId === snapshot.submissionId)
+      if (index === -1) return [...prev, nextFailure]
+      return prev.map((item, i) => (i === index ? nextFailure : item))
+    })
   }
 
   const executeSend = (snapshot: SendSnapshot, isRetry: boolean) => {
@@ -625,16 +657,15 @@ export function ChatComposer({
           handleSendFailure(snapshot, new Error(text('sendFailed')))
           return
         }
-        if (isRetry) {
-          if (valueRef.current === snapshot.draftText) {
-            setValue('')
-          }
+        if (isRetry && ownedFailureIdRef.current === snapshot.submissionId) {
+          // Only clear the composer if it still owns the restored draft for this submission.
+          // A newer user draft is never overwritten by a late retry success.
+          setValue('', { keepDraftOwner: true })
           const sentIds = new Set(snapshot.payload.attachments.map(a => a.id))
           commitAttachments(prev => prev.filter(a => !sentIds.has(a.id)))
+          commitOwnedFailure(null)
         }
-        if (sendFailureRef.current?.snapshot.submissionId === snapshot.submissionId) {
-          commitSendFailure(null)
-        }
+        commitSendFailures(prev => prev.filter(item => item.snapshot.submissionId !== snapshot.submissionId))
       } catch (error) {
         handleSendFailure(snapshot, error)
       } finally {
@@ -684,13 +715,15 @@ export function ChatComposer({
       draftText: currentValue,
       payload: { ...basePayload, submissionId },
       fingerprint,
+      postSendRevision: 0,
     }
 
     // Optimistically clear draft so the next message can be typed while sending.
-    commitSendFailure(null)
+    // Earlier failed submissions stay in their own queue entries.
     setValue('')
     const sentIds = new Set(ready.map(a => a.id))
     commitAttachments(prev => prev.filter(a => !sentIds.has(a.id)))
+    snapshot.postSendRevision = draftRevisionRef.current
     setFileRejectionReasons([])
 
     executeSend(snapshot, false)
@@ -699,22 +732,19 @@ export function ChatComposer({
   const retryFailed = (failure: SendFailureState) => {
     if (disabled || streaming) return
     if (pendingSubmissionsRef.current.has(failure.snapshot.submissionId)) return
-    commitSendFailure(null)
+    commitSendFailures(prev => prev.filter(item => item.snapshot.submissionId !== failure.snapshot.submissionId))
     executeSend(failure.snapshot, true)
   }
 
   const restoreFailedDraft = (failure: SendFailureState) => {
     if (disabled) return
-    setValue(failure.snapshot.draftText)
-    const restoreItems = failure.snapshot.payload.attachments
-    if (restoreItems.length > 0) {
-      commitAttachments(prev => {
-        const existingIds = new Set(prev.map(a => a.id))
-        const missing = restoreItems.filter(a => !existingIds.has(a.id))
-        return missing.length > 0 ? [...prev, ...missing] : prev
-      })
-    }
-    commitSendFailure(null)
+    const restoreItems = fitRestoredAttachments(failure.snapshot.payload.attachments)
+    // Explicit restore replaces the current draft atomically instead of merging attachments
+    // from different messages, so maxFiles can never be exceeded by a failed snapshot.
+    setValue(failure.snapshot.draftText, { keepDraftOwner: true })
+    commitAttachments(() => restoreItems)
+    commitSendFailures(prev => prev.filter(item => item.snapshot.submissionId !== failure.snapshot.submissionId))
+    commitOwnedFailure(null)
     revokeUnusedUrls()
     textareaRef.current?.focus()
   }
@@ -817,7 +847,10 @@ export function ChatComposer({
                 type="button"
                 className="wii-chat-quote-clear"
                 aria-label={text('cancelQuote')}
-                onClick={onClearQuote}
+                onClick={() => {
+                  markDraftEdited()
+                  onClearQuote()
+                }}
               >
                 ×
               </button>
@@ -859,34 +892,49 @@ export function ChatComposer({
           </ul>
         )}
 
-        {sendFailure && (
-          <div className="wii-chat-send-error" role="alert">
-            <span
-              className="wii-chat-send-error-text"
-              title={sendFailure.error instanceof Error ? sendFailure.error.message : undefined}
-            >
-              {text('sendFailed')}
-            </span>
-            <div className="wii-chat-send-error-actions">
-              <Button
-                size="xs"
-                variant="outline"
-                disabled={disabled}
-                onClick={() => retryFailed(sendFailure)}
+        {sendFailures.length > 0 && (
+          <div className="wii-chat-send-errors">
+            {sendFailures.map(failure => (
+              <div
+                key={failure.snapshot.submissionId}
+                className="wii-chat-send-error"
+                role="alert"
+                data-submission-id={failure.snapshot.submissionId}
               >
-                {text('retrySend')}
-              </Button>
-              {value !== sendFailure.snapshot.draftText && (
-                <Button
-                  size="xs"
-                  variant="ghost"
-                  disabled={disabled}
-                  onClick={() => restoreFailedDraft(sendFailure)}
+                <span
+                  className="wii-chat-send-error-text"
+                  title={failure.error instanceof Error ? failure.error.message : undefined}
                 >
-                  {text('restoreDraft')}
-                </Button>
-              )}
-            </div>
+                  {text('sendFailed')}
+                  {failure.snapshot.draftText.trim() && (
+                    <span className="wii-chat-send-error-preview">
+                      {' · '}
+                      {failure.snapshot.draftText.trim().slice(0, 32)}
+                    </span>
+                  )}
+                </span>
+                <div className="wii-chat-send-error-actions">
+                  <Button
+                    size="xs"
+                    variant="outline"
+                    disabled={disabled}
+                    onClick={() => retryFailed(failure)}
+                  >
+                    {text('retrySend')}
+                  </Button>
+                  {ownedFailureId !== failure.snapshot.submissionId && (
+                    <Button
+                      size="xs"
+                      variant="ghost"
+                      disabled={disabled}
+                      onClick={() => restoreFailedDraft(failure)}
+                    >
+                      {text('restoreDraft')}
+                    </Button>
+                  )}
+                </div>
+              </div>
+            ))}
           </div>
         )}
 
@@ -947,6 +995,7 @@ export function ChatComposer({
                 className="wii-chat-model-select"
                 value={activeModelId}
                 onChange={e => {
+                  markDraftEdited()
                   if (controlledModelId === undefined) setUncontrolledModelId(e.target.value)
                   onModelChange?.(e.target.value)
                 }}

@@ -37,8 +37,8 @@
       },
       "card": {
         "color": "rgb(244, 247, 244)",
-        "backgroundColor": "rgb(255, 255, 255)",
-        "borderColor": "oklab(0.213771 -0.00549208 0.00237547 / 0.09)",
+        "backgroundColor": "rgb(35, 38, 37)",
+        "borderColor": "color(srgb 0.956863 0.968627 0.956863 / 0.09)",
         "borderWidth": "1px",
         "borderRadius": "16px",
         "boxShadow": "none",
@@ -64,7 +64,7 @@
       },
       "primary": {
         "color": "rgb(255, 255, 255)",
-        "backgroundColor": "rgb(11, 127, 99)",
+        "backgroundColor": "rgb(7, 84, 63)",
         "borderColor": "rgba(0, 0, 0, 0)",
         "borderWidth": "1px",
         "borderRadius": "9999px",

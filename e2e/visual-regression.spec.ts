@@ -6,7 +6,27 @@ const BASELINE = resolve(process.cwd(), 'e2e/visual-baselines/design-system.json
 const UPDATE = process.env.UPDATE_VISUAL === '1'
 
 
+async function settleVisualStyles(page: Page) {
+  // Theme/preset/density switches use CSS transitions; under parallel load reading styles
+  // immediately can capture an intermediate color. Wait for finite transitions and two frames.
+  await page
+    .waitForFunction(() => {
+      const animations = typeof document.getAnimations === 'function' ? document.getAnimations() : []
+      return animations
+        .filter(animation => {
+          const timing = animation.effect?.getComputedTiming()
+          return timing !== undefined && timing.iterations !== Infinity
+        })
+        .every(animation => animation.playState !== 'running')
+    }, undefined, { timeout: 3000 })
+    .catch(() => undefined)
+  await page.evaluate(
+    () => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))),
+  )
+}
+
 async function captureStyle(page: Page, selector: string): Promise<Record<string, string>> {
+  await settleVisualStyles(page)
   const locator = page.locator(`[data-preview-stage] ${selector}`).first()
   await expect(locator).toBeVisible()
   return locator.evaluate(el => {
@@ -31,6 +51,7 @@ async function captureStyle(page: Page, selector: string): Promise<Record<string
 }
 
 async function captureRoot(page: Page): Promise<Record<string, string>> {
+  await settleVisualStyles(page)
   return page.locator('[data-wii]').first().evaluate(el => {
     const style = getComputedStyle(el)
     return {

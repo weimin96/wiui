@@ -42,6 +42,8 @@ export type AIMessage = {
   terminalSeq?: number
   hasAuthoritativeFinalText?: boolean
   runId?: string
+  /** Monotonic execution generation assigned by the host for authoritative ordering. */
+  runGeneration?: number
   chunks: AIMessageChunk[]
   content: string
   citations: AICitation[]
@@ -71,6 +73,12 @@ export type AIEvent =
       eventId: string
       messageId: string
       runId?: string
+      /**
+       * Monotonic execution generation assigned by the host/session snapshot. When present,
+       * a message.start with a lower generation than the bound run is rejected as stale,
+       * so a late start from an old run can never rotate the message back.
+       */
+      runGeneration?: number
       role: AIRole
       seq: number
     }
@@ -159,6 +167,7 @@ export type AIEventDiagnosticCode =
   | 'chunk-seq-conflict'
   | 'stale-terminal'
   | 'cross-run-event'
+  | 'stale-run-start'
   | 'duplicate-event'
 
 export type AIEventDiagnostic = {
@@ -416,6 +425,8 @@ type DeltaValue = { chunk: AIMessageChunk; eventId: string }
 
 type StreamMeta = {
   runId?: string
+  runGeneration?: number
+  retiredRunIds?: string[]
   deltas: TrieNode<number, DeltaValue>
   start?: StartChoice
   terminal?: TerminalChoice
@@ -490,6 +501,7 @@ function buildMetaFromPublicMessage(msg: AIMessage, token: number): StreamMeta {
   const compacted = msg.status === 'completed' && msg.chunks.length === 0 && !msg.hasAuthoritativeFinalText
   return {
     ...(msg.runId !== undefined ? { runId: msg.runId } : {}),
+    ...(msg.runGeneration !== undefined ? { runGeneration: msg.runGeneration } : {}),
     deltas,
     ...(start ? { start } : {}),
     ...(terminal ? { terminal } : {}),
@@ -563,6 +575,8 @@ type MsgWork = {
   baseRole: AIRole
   baseMeta: StreamMeta
   runId?: string
+  runGeneration?: number
+  retiredRunIds: Set<string>
   deltas: TrieNode<number, DeltaValue>
   start?: StartChoice
   terminal?: TerminalChoice
@@ -594,7 +608,8 @@ function sameChunks(a: AIMessageChunk[], b: AIMessageChunk[]): boolean {
 
 function materializeWork(work: MsgWork): AIMessage {
   const { baseMsg } = work
-  const streamChanged = work.streamDirty || work.runId !== work.baseMeta.runId
+  const streamChanged =
+    work.streamDirty || work.runId !== work.baseMeta.runId || work.runGeneration !== work.baseMeta.runGeneration
 
   if (!streamChanged) {
     if (!work.toolDirty && !work.citationsDirty && !work.approvalsDirty) {
@@ -674,6 +689,7 @@ function materializeWork(work: MsgWork): AIMessage {
     ...(terminalSeq !== undefined ? { terminalSeq } : {}),
     hasAuthoritativeFinalText: authoritative,
     ...(work.runId !== undefined ? { runId: work.runId } : {}),
+    ...(work.runGeneration !== undefined ? { runGeneration: work.runGeneration } : {}),
     chunks,
     content,
     citations: work.citationsDirty && work.citations ? work.citations : baseMsg.citations,
@@ -683,6 +699,8 @@ function materializeWork(work: MsgWork): AIMessage {
   compactCompleteMessage(next)
   attachStreamMeta(next, {
     ...(work.runId !== undefined ? { runId: work.runId } : {}),
+    ...(work.runGeneration !== undefined ? { runGeneration: work.runGeneration } : {}),
+    ...(work.retiredRunIds.size > 0 ? { retiredRunIds: Array.from(work.retiredRunIds) } : {}),
     deltas: work.deltas,
     ...(work.start ? { start: work.start } : {}),
     ...(work.terminal ? { terminal: work.terminal } : {}),
@@ -757,6 +775,8 @@ export function reduceAIEvents(state: AIStoreState, events: AIEvent[]): AIStoreS
       baseRole: baseMeta.start ? baseMeta.start.role : baseMsg.role,
       baseMeta,
       ...(baseMeta.runId !== undefined ? { runId: baseMeta.runId } : {}),
+      ...(baseMeta.runGeneration !== undefined ? { runGeneration: baseMeta.runGeneration } : {}),
+      retiredRunIds: new Set(baseMeta.retiredRunIds ?? []),
       deltas: baseMeta.deltas,
       ...(baseMeta.start ? { start: baseMeta.start } : {}),
       ...(baseMeta.terminal ? { terminal: baseMeta.terminal } : {}),
@@ -806,22 +826,83 @@ export function reduceAIEvents(state: AIStoreState, events: AIEvent[]): AIStoreS
       event.type === 'message.start' ? event.role : 'assistant',
     )
     if (event.type === 'message.start') {
-      if (event.runId !== undefined) {
-        if (work.runId !== undefined && event.runId !== work.runId) {
-          // 新执行代次：重置片段与终态投影，再应用新 start
-          work.deltas = emptyTrie<number, DeltaValue>()
-          work.start = undefined
-          work.terminal = undefined
-          work.runId = event.runId
+      const incomingGeneration = event.runGeneration
+      if (incomingGeneration !== undefined && (!Number.isInteger(incomingGeneration) || incomingGeneration < 0)) {
+        continue
+      }
+      const currentGeneration = work.runGeneration
+      let rotate = false
+
+      // A runId that has already been superseded can never become current again, even if
+      // its delayed message.start arrives with a new eventId and no runGeneration ordering.
+      if (event.runId !== undefined && work.retiredRunIds.has(event.runId)) continue
+
+      if (incomingGeneration !== undefined) {
+        if (currentGeneration !== undefined) {
+          if (incomingGeneration < currentGeneration) continue
+          if (incomingGeneration === currentGeneration) {
+            // Same generation cannot silently swap runId; a conflicting late start is stale.
+            if (event.runId !== undefined && work.runId !== undefined && event.runId !== work.runId) continue
+          } else {
+            // Increasing generation is authoritative new execution; require a runId to bind.
+            if (event.runId === undefined) continue
+            rotate = true
+          }
+        } else if (event.runId !== undefined && work.runId !== undefined && event.runId !== work.runId) {
+          // First generation-aware start after a legacy (unversioned) run opens a new execution.
+          rotate = true
+        }
+      } else {
+        if (
+          currentGeneration !== undefined &&
+          event.runId !== undefined &&
+          work.runId !== undefined &&
+          event.runId !== work.runId
+        ) {
+          // Once a generation is bound, an unversioned start trying to rotate is stale.
+          continue
+        }
+        if (
+          currentGeneration === undefined &&
+          event.runId !== undefined &&
+          work.runId !== undefined &&
+          event.runId !== work.runId
+        ) {
+          // Legacy contract: different runId start explicitly opens a new execution.
+          rotate = true
+        }
+      }
+
+      if (rotate) {
+        // Execution records (stream, tools, approvals, citations) belong to one run and must
+        // never leak into the new generation.
+        if (work.runId !== undefined) work.retiredRunIds.add(work.runId)
+        work.deltas = emptyTrie<number, DeltaValue>()
+        work.start = undefined
+        work.terminal = undefined
+        work.runId = event.runId
+        if (incomingGeneration !== undefined) work.runGeneration = incomingGeneration
+        work.streamDirty = true
+        work.boundsDirty = true
+        work.appendOnly = false
+        work.appended = []
+        work.toolCalls = []
+        work.toolDirty = true
+        work.citations = []
+        work.citationsDirty = true
+        work.approvals = []
+        work.approvalsDirty = true
+      } else {
+        if (incomingGeneration !== undefined && work.runGeneration !== incomingGeneration) {
+          work.runGeneration = incomingGeneration
           work.streamDirty = true
-          work.boundsDirty = true
-          work.appendOnly = false
-          work.appended = []
-        } else if (work.runId === undefined) {
+        }
+        if (event.runId !== undefined && work.runId === undefined) {
           work.runId = event.runId
           work.streamDirty = true
         }
       }
+
       const candidate: StartChoice = { seq: event.seq, role: event.role, eventId: event.eventId }
       const chosen = betterStart(work.start, candidate)
       if (chosen !== work.start) {
@@ -910,6 +991,10 @@ export function reduceAIEvents(state: AIStoreState, events: AIEvent[]): AIStoreS
       work.toolCalls = toolCalls
       work.toolDirty = true
     } else if (event.type === 'citation.add') {
+      if (event.runId !== undefined && work.runId === undefined) {
+        work.runId = event.runId
+        work.streamDirty = true
+      }
       const citations = work.citations ?? work.baseMsg.citations.slice()
       if (!citations.some(c => c.id === event.citation.id)) {
         citations.push(event.citation)
@@ -979,6 +1064,8 @@ export function reduceAIEvent(state: AIStoreState, event: AIEvent): AIStoreState
 
 type AnalysisMessage = {
   boundRunId?: string
+  runGeneration?: number
+  retiredRunIds?: Set<string>
   startSeq?: number
   terminal?: TerminalChoice
   deltas: Map<number, { text: string; eventId: string; runId?: string }>
@@ -1036,14 +1123,61 @@ export function getAIEventDiagnostics(events: readonly AIEvent[]): AIEventDiagno
     }
 
     if (ev.type === 'message.start') {
-      if (am.boundRunId !== undefined && ev.runId !== undefined && ev.runId !== am.boundRunId) {
+      const incomingGeneration = ev.runGeneration
+      if (incomingGeneration !== undefined && (!Number.isInteger(incomingGeneration) || incomingGeneration < 0)) {
+        push(ev, 'stale-run-start', 'stale', 'warning', `runGeneration=${String(ev.runGeneration)} 不是非负整数，已忽略该 start`, ev.messageId)
+        continue
+      }
+      const currentGeneration = am.runGeneration
+      let rotate = false
+      let stale = false
+      if (ev.runId !== undefined && am.retiredRunIds?.has(ev.runId)) {
+        stale = true
+      } else if (incomingGeneration !== undefined) {
+        if (currentGeneration !== undefined) {
+          if (incomingGeneration < currentGeneration) stale = true
+          else if (incomingGeneration === currentGeneration) {
+            if (ev.runId !== undefined && am.boundRunId !== undefined && ev.runId !== am.boundRunId) stale = true
+          } else if (ev.runId === undefined) {
+            stale = true
+          } else {
+            rotate = true
+          }
+        } else if (ev.runId !== undefined && am.boundRunId !== undefined && ev.runId !== am.boundRunId) {
+          rotate = true
+        }
+      } else if (currentGeneration !== undefined && ev.runId !== undefined && am.boundRunId !== undefined && ev.runId !== am.boundRunId) {
+        stale = true
+      } else if (currentGeneration === undefined && ev.runId !== undefined && am.boundRunId !== undefined && ev.runId !== am.boundRunId) {
+        rotate = true
+      }
+
+      if (stale) {
+        push(
+          ev,
+          'stale-run-start',
+          'stale',
+          'warning',
+          `message.start（runId=${ev.runId ?? '未定义'}, runGeneration=${incomingGeneration ?? '未定义'}）晚于当前权威代次（runId=${am.boundRunId ?? '未定义'}, runGeneration=${currentGeneration ?? '未定义'}），已忽略`,
+          ev.messageId,
+        )
+        continue
+      }
+      if (rotate) {
+        if (am.boundRunId !== undefined) {
+          am.retiredRunIds ??= new Set<string>()
+          am.retiredRunIds.add(am.boundRunId)
+        }
         am.deltas.clear()
         am.terminal = undefined
         am.startSeq = undefined
         am.lastArrivalMaxSeq = undefined
+        am.flaggedDeltaIds.clear()
         am.boundRunId = ev.runId
-      } else if (am.boundRunId === undefined && ev.runId !== undefined) {
-        am.boundRunId = ev.runId
+        if (incomingGeneration !== undefined) am.runGeneration = incomingGeneration
+      } else {
+        if (incomingGeneration !== undefined) am.runGeneration = incomingGeneration
+        if (am.boundRunId === undefined && ev.runId !== undefined) am.boundRunId = ev.runId
       }
       am.startSeq = am.startSeq === undefined ? ev.seq : Math.max(am.startSeq, ev.seq)
       for (const [seq, entry] of am.deltas) {

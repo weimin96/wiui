@@ -462,9 +462,35 @@ export function DataTable<T>({
   const clampedRowHeight = Math.max(24, Math.floor(rowHeight))
   const virtualViewport = Math.max(120, maxHeight)
   const virtualScrollKey = `${currentPage}|${safePageSize}|${sort?.columnId ?? ''}|${sort?.direction ?? ''}|${filterQuery}`
-  const virtualScrollTop = virtualScroll.key === virtualScrollKey ? virtualScroll.top : 0
+  const maxRenderScrollTop = virtualActive
+    ? Math.max(0, pageRows.length * clampedRowHeight - virtualViewport)
+    : pageRows.length === 0 || !virtualized
+      ? 0
+      : undefined
+  if (
+    maxRenderScrollTop !== undefined &&
+    virtualScroll.key === virtualScrollKey &&
+    virtualScroll.top > maxRenderScrollTop
+  ) {
+    // React's adjust-state-on-prop-change pattern: data shrinks/empties reset the stored
+    // offset in the same render, so a later expansion cannot resurrect a pre-shrink scrollTop.
+    setVirtualScroll({ key: virtualScrollKey, top: maxRenderScrollTop })
+  }
+  const virtualScrollTop =
+    virtualScroll.key === virtualScrollKey
+      ? maxRenderScrollTop !== undefined
+        ? Math.min(virtualScroll.top, maxRenderScrollTop)
+        : virtualScroll.top
+      : 0
+  const visibleRowBudget = Math.max(1, Math.ceil(virtualViewport / clampedRowHeight))
+  // Clamp the window against the current row count so a stale scrollTop from a larger
+  // dataset can never produce an out-of-range start with zero rendered rows.
+  const maxVirtualStart = Math.max(0, pageRows.length - visibleRowBudget)
   const virtualStart = virtualActive
-    ? Math.max(0, Math.floor(virtualScrollTop / clampedRowHeight) - Math.max(0, overscan))
+    ? Math.min(
+        Math.max(0, Math.floor(virtualScrollTop / clampedRowHeight) - Math.max(0, overscan)),
+        maxVirtualStart,
+      )
     : 0
   const virtualEnd = virtualActive
     ? Math.min(pageRows.length, virtualStart + Math.ceil((virtualViewport + Math.max(0, overscan) * clampedRowHeight) / clampedRowHeight))
@@ -474,8 +500,11 @@ export function DataTable<T>({
   const bottomSpacer = virtualActive ? Math.max(0, (pageRows.length - virtualEnd) * clampedRowHeight) : 0
 
   useEffect(() => {
-    if (scrollRef.current) scrollRef.current.scrollTop = 0
-  }, [virtualScrollKey])
+    const el = scrollRef.current
+    if (!el || maxRenderScrollTop === undefined) return
+    const maxScrollTop = virtualActive ? Math.max(0, el.scrollHeight - el.clientHeight) : 0
+    if (el.scrollTop > maxScrollTop) el.scrollTop = maxScrollTop
+  }, [virtualScrollKey, virtualActive, pageRows.length, clampedRowHeight, virtualViewport, maxRenderScrollTop])
 
   return (
     <div className={cn('wii-datatable', className)} data-wii-datatable="" data-loading={loading ? '' : undefined}>

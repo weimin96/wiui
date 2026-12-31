@@ -12,7 +12,7 @@
 |可访问性|自动扫描、键盘、读屏与触摸|无名称、无法退出、必须拖动才能完成|
 |真实集成|干净消费项目、候选应用试点|升级后丢数据、重复依赖、无法回退|
 
-当前已落地 `pnpm check:docs`、`pnpm check:i18n`、`pnpm lint`、`pnpm typecheck`、`pnpm check:catalog`、`pnpm check:api`、`pnpm check:examples`、`pnpm check:tokens`、`pnpm check:contrast`、`pnpm check:ssr`、`pnpm check:registry`、`pnpm test`、`pnpm build:storybook`、`pnpm test:e2e`（Chromium、Firefox、WebKit）与 `pnpm test:visual`（Chromium 视觉契约基线）、`pnpm check:consumer` 与 `pnpm check:release`。组件预览区接入 axe；真实消费项目 `wii-ui-demo` 通过离线包构建与 5 条 Chromium 集成 E2E（见 [真实项目接入复盘](real-project.md)），仍需人工读屏、审阅视觉基线截图与第二个真实项目试点。测试按用户可见角色与名称定位，等待可观察结果，避免固定 sleep。视觉基线不得批量无审阅更新；更新时先运行 `UPDATE_VISUAL=1` 生成新基线并查看测试附件截图。
+当前已落地 `pnpm check:docs`、`pnpm check:i18n`、`pnpm lint`、`pnpm typecheck`、`pnpm check:catalog`、`pnpm check:api`、`pnpm check:examples`、`pnpm check:tokens`、`pnpm check:contrast`、`pnpm check:ssr`、`pnpm check:registry`、`pnpm test`、`pnpm build:storybook`、`pnpm test:e2e`（Chromium、Firefox、WebKit）与 `pnpm test:visual`（Chromium 视觉契约基线）、`pnpm check:consumer` 与 `pnpm check:release`。组件预览区接入 axe，并在 Chromium 扩展为全部 160 个默认预览的浅/深色全量扫描与选中模式、打开命令面板等关键状态扫描；真实消费项目 `wii-ui-demo` 通过离线包构建与 5 条 Chromium 集成 E2E（见 [真实项目接入复盘](real-project.md)）。仍需人工读屏、审阅视觉基线截图与第二个真实项目试点。测试按用户可见角色与名称定位，等待可观察结果，避免固定 sleep。视觉基线不得批量无审阅更新；更新时先运行 `UPDATE_VISUAL=1` 生成新基线并查看测试附件截图。
 
 ## 场景矩阵
 
