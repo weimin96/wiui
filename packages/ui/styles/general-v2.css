@@ -536,3 +536,110 @@
   background: color-mix(in srgb, var(--wii-danger) 14%, transparent);
   color: var(--wii-danger);
 }
+
+/* ---------- Accordion & Collapsible ---------- */
+.wii-accordion {
+  display: grid;
+  border: 1px solid var(--wii-border);
+  border-radius: var(--wii-radius-container);
+  background: var(--wii-surface);
+  overflow: hidden;
+}
+
+.wii-accordion-item + .wii-accordion-item {
+  border-top: 1px solid var(--wii-border-subtle);
+}
+
+.wii-accordion-header {
+  margin: 0;
+  font: inherit;
+}
+
+[data-wii] .wii-accordion-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 16px;
+  border: 0;
+  background: transparent;
+  color: var(--wii-text);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-align: start;
+  cursor: pointer;
+  transition: background var(--wii-duration-fast) var(--wii-ease-standard);
+}
+
+[data-wii] .wii-accordion-trigger:hover:not(:disabled) {
+  background: var(--wii-surface-hover);
+}
+
+[data-wii] .wii-accordion-trigger:focus-visible {
+  outline: 2px solid var(--wii-focus-outline);
+  outline-offset: -2px;
+}
+
+[data-wii] .wii-accordion-trigger:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.wii-accordion-chevron {
+  flex: 0 0 auto;
+  color: var(--wii-muted);
+  transition: transform var(--wii-duration-fast) var(--wii-ease-standard);
+}
+
+.wii-accordion-trigger[data-state="open"] .wii-accordion-chevron {
+  transform: rotate(180deg);
+}
+
+.wii-accordion-content {
+  padding: 0 16px 14px;
+  color: var(--wii-muted);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.wii-collapsible {
+  display: grid;
+  gap: 8px;
+}
+
+[data-wii] .wii-collapsible-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  padding: 6px 12px;
+  border: 1px solid var(--wii-control-border);
+  border-radius: var(--wii-radius-control);
+  background: var(--wii-surface);
+  color: var(--wii-text);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+[data-wii] .wii-collapsible-trigger:hover:not(:disabled) {
+  background: var(--wii-surface-hover);
+  border-color: var(--wii-control-border-hover);
+}
+
+[data-wii] .wii-collapsible-trigger:focus-visible {
+  outline: 2px solid var(--wii-focus-outline);
+  outline-offset: 2px;
+}
+
+.wii-collapsible-content {
+  padding: 12px 14px;
+  border: 1px solid var(--wii-border);
+  border-radius: var(--wii-radius-control);
+  background: var(--wii-surface-sunken);
+  color: var(--wii-text);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}

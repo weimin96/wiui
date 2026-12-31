@@ -1,6 +1,6 @@
 {
   "generatedFrom": "packages/ui/dist/index.d.ts",
-  "count": 142,
+  "count": 146,
   "components": [
     {
       "name": "Button",
@@ -7379,6 +7379,254 @@
         },
         {
           "name": "invalid",
+          "type": "boolean",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "SegmentedControl",
+      "family": "form",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { SegmentedControl } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "SegmentedControlProps",
+      "props": [
+        {
+          "name": "defaultValue",
+          "type": "string | (readonly string[] & string)",
+          "required": false
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "options",
+          "type": "SegmentedControlOption[]",
+          "required": true
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string) => void",
+          "required": false
+        },
+        {
+          "name": "size",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "required": false
+        },
+        {
+          "name": "fullWidth",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "TagsInput",
+      "family": "form",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { TagsInput } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "TagsInputProps",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "value",
+          "type": "string[]",
+          "required": false
+        },
+        {
+          "name": "defaultValue",
+          "type": "string[]",
+          "required": false
+        },
+        {
+          "name": "onValueChange",
+          "type": "(tags: string[]) => void",
+          "required": false
+        },
+        {
+          "name": "onBlur",
+          "type": "(event: FocusEvent<HTMLInputElement, Element>) => void",
+          "required": false
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "maxTags",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "allowDuplicates",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "validateTag",
+          "type": "(tag: string) => boolean",
+          "required": false
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "readOnly",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "invalid",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "aria-describedby",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "aria-errormessage",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "aria-invalid",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "aria-required",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLInputElement>",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "Accordion",
+      "family": "layout",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { Accordion } from '@wii/ui'",
+      "compoundMembers": [
+        "Root",
+        "Item",
+        "Trigger",
+        "Content"
+      ],
+      "propsType": "AccordionRootProps",
+      "props": [
+        {
+          "name": "type",
+          "type": "\"multiple\" | \"single\"",
+          "required": false
+        },
+        {
+          "name": "collapsible",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "value",
+          "type": "string | string[]",
+          "required": false
+        },
+        {
+          "name": "defaultValue",
+          "type": "string | string[]",
+          "required": false
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string | string[]) => void",
+          "required": false
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "Collapsible",
+      "family": "layout",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { Collapsible } from '@wii/ui'",
+      "compoundMembers": [
+        "Root",
+        "Trigger",
+        "Content"
+      ],
+      "propsType": "CollapsibleRootProps",
+      "props": [
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: boolean) => void",
+          "required": false
+        },
+        {
+          "name": "disabled",
           "type": "boolean",
           "required": false
         }

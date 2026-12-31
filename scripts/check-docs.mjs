@@ -25,7 +25,10 @@ for (const c of data.components) {
   map.delete(c.name)
   assert(statuses.includes(c.status), c.name + ' status')
   if (c.spec) {
-    assert(c.use && c.spec === 'docs/pilots.md' && pilots.delete(c.name), c.name + ' spec')
+    assert(c.use && existsSync(resolve(root, c.spec)), c.name + ' spec')
+    if (c.spec === 'docs/pilots.md') {
+      assert(pilots.delete(c.name), c.name + ' pilot spec')
+    }
   }
 }
 assert.equal(map.size + pilots.size, 0, 'Unmatched catalog entry or spec')

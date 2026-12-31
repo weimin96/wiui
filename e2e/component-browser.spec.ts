@@ -55,8 +55,8 @@ test.describe('Component browser', () => {
     await expect(nav).not.toContainText('React Bits')
     await expect(nav).not.toContainText('特色组件')
 
-    await expect(nav.locator('.browser-nav-item')).toHaveCount(142)
-    await expect(nav.locator('.browser-nav-zh')).toHaveCount(142)
+    await expect(nav.locator('.browser-nav-item')).toHaveCount(146)
+    await expect(nav.locator('.browser-nav-zh')).toHaveCount(146)
     await expect(nav.getByRole('region', { name: '基础组件' }).getByRole('button', { name: '按钮 Button', exact: true })).toBeVisible()
     await expect(nav.getByRole('region', { name: '表单组件' }).getByRole('button', { name: '输入框 Input', exact: true })).toBeVisible()
     await expect(nav.getByRole('region', { name: '表单组件' }).getByRole('button', { name: '验证码输入 OTPInput', exact: true })).toBeVisible()

@@ -762,3 +762,29 @@ export {
   type TextEffectVariant,
   type TextEffectProps,
 } from './components/motion-lab.js'
+
+export {
+  Accordion,
+  type AccordionRootProps,
+  type AccordionItemProps,
+  type AccordionTriggerProps,
+  type AccordionContentProps,
+} from './components/accordion.js'
+
+export {
+  Collapsible,
+  type CollapsibleRootProps,
+  type CollapsibleTriggerProps,
+  type CollapsibleContentProps,
+} from './components/collapsible.js'
+
+export {
+  SegmentedControl,
+  type SegmentedControlOption,
+  type SegmentedControlProps,
+} from './components/segmented-control.js'
+
+export {
+  TagsInput,
+  type TagsInputProps,
+} from './components/tags-input.js'

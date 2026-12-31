@@ -16,21 +16,26 @@
       "phase": "P1",
       "family": "general",
       "status": "preview",
-      "use": "异步动作按钮，等待、成功、失败重试形态稳定"
+      "use": "异步动作按钮，等待、成功、失败重试形态稳定",
+      "spec": "docs/async-patterns.md"
     },
     {
       "name": "IconButton",
       "zhName": "图标按钮",
       "phase": "P1",
       "family": "general",
-      "status": "preview"
+      "status": "preview",
+      "use": "仅图标触发操作，须提供可访问名称与足够触控热区",
+      "spec": "docs/component-api.md"
     },
     {
       "name": "Input",
       "zhName": "输入框",
       "phase": "P1",
       "family": "form",
-      "status": "preview"
+      "status": "preview",
+      "use": "单行文本输入，支持前后缀、清空、字符计数与中文输入法保护",
+      "spec": "docs/forms.md"
     },
     {
       "name": "Tooltip",
@@ -73,35 +78,45 @@
       "zhName": "警告对话框",
       "phase": "P1",
       "family": "overlay",
-      "status": "preview"
+      "status": "preview",
+      "use": "破坏性或高风险操作的模态二次确认，默认聚焦安全选项",
+      "spec": "INTERACTION.md"
     },
     {
       "name": "Drawer",
       "zhName": "抽屉",
       "phase": "P1",
       "family": "overlay",
-      "status": "preview"
+      "status": "preview",
+      "use": "从屏幕边缘滑出的辅助编辑或详情抽屉，保持原页面上下文",
+      "spec": "INTERACTION.md"
     },
     {
       "name": "Popover",
       "zhName": "弹出框",
       "phase": "P1",
       "family": "overlay",
-      "status": "preview"
+      "status": "preview",
+      "use": "锚定在触发元素附近的轻量交互浮层，支持碰撞翻转",
+      "spec": "INTERACTION.md"
     },
     {
       "name": "DropdownMenu",
       "zhName": "下拉菜单",
       "phase": "P1",
       "family": "overlay",
-      "status": "preview"
+      "status": "preview",
+      "use": "命令集合、复选/单选菜单项与嵌套子菜单，支持键盘漫游",
+      "spec": "INTERACTION.md"
     },
     {
       "name": "Tabs",
       "zhName": "标签页",
       "phase": "P1",
       "family": "navigation",
-      "status": "preview"
+      "status": "preview",
+      "use": "同级视图或分组切换，支持漫游焦点与延迟内容面板",
+      "spec": "docs/component-api.md"
     },
     {
       "name": "SplitPanel",
@@ -117,105 +132,135 @@
       "zhName": "浮动窗口",
       "phase": "P2",
       "family": "overlay",
-      "status": "preview"
+      "status": "preview",
+      "use": "可拖拽、缩放与停靠的浮动工作区窗口，适合持续参照",
+      "spec": "INTERACTION.md"
     },
     {
       "name": "Dock",
       "zhName": "停靠栏",
       "phase": "P2",
       "family": "layout",
-      "status": "preview"
+      "status": "preview",
+      "use": "工作区边缘停靠栏，承载常驻工具与折叠面板入口",
+      "spec": "docs/spatial.md"
     },
     {
       "name": "Toolbar",
       "zhName": "工具栏",
       "phase": "P2",
       "family": "navigation",
-      "status": "preview"
+      "status": "preview",
+      "use": "紧凑型动作工具栏，支持分组、溢出折叠与键盘导航",
+      "spec": "docs/component-api.md"
     },
     {
       "name": "Sidebar",
       "zhName": "侧边栏",
       "phase": "P2",
       "family": "navigation",
-      "status": "preview"
+      "status": "preview",
+      "use": "应用或工作区主侧边导航栏，支持展开收起与窄屏抽屉化",
+      "spec": "docs/component-api.md"
     },
     {
       "name": "CommandCenter",
       "zhName": "命令中心",
       "phase": "P2",
       "family": "navigation",
-      "status": "preview"
+      "status": "preview",
+      "use": "全局命令检索与快捷执行面板，支持键盘过滤与最近记录",
+      "spec": "docs/component-api.md"
     },
     {
       "name": "ContextMenu",
       "zhName": "上下文菜单",
       "phase": "P2",
       "family": "overlay",
-      "status": "preview"
+      "status": "preview",
+      "use": "右键或键盘触发的上下文命令菜单，就地操作选中对象",
+      "spec": "INTERACTION.md"
     },
     {
       "name": "Sortable",
       "zhName": "排序列表",
       "phase": "P2",
       "family": "workspace",
-      "status": "preview"
+      "status": "preview",
+      "use": "可拖拽排序列表，同时提供等价单击与键盘移动路径",
+      "spec": "docs/spatial.md"
     },
     {
       "name": "Draggable",
       "zhName": "拖拽元素",
       "phase": "P2",
       "family": "workspace",
-      "status": "preview"
+      "status": "preview",
+      "use": "可自由拖拽元素与吸附约束原语，兼容指针与键盘操作",
+      "spec": "docs/spatial.md"
     },
     {
       "name": "Resizable",
       "zhName": "尺寸调节",
       "phase": "P2",
       "family": "layout",
-      "status": "preview"
+      "status": "preview",
+      "use": "可调节尺寸的容器原语，支持最小/最大约束与键盘微调",
+      "spec": "docs/spatial.md"
     },
     {
       "name": "Inspector",
       "zhName": "属性检查器",
       "phase": "P2",
       "family": "workspace",
-      "status": "preview"
+      "status": "preview",
+      "use": "常驻右侧或浮动的对象属性检查器，展示与编辑当前选中项",
+      "spec": "docs/spatial.md"
     },
     {
       "name": "Workspace",
       "zhName": "工作区",
       "phase": "P2",
       "family": "layout",
-      "status": "preview"
+      "status": "preview",
+      "use": "多区域协同工作区容器，统一协调主画布、面板与状态栏",
+      "spec": "docs/spatial.md"
     },
     {
       "name": "StatusBar",
       "zhName": "状态栏",
       "phase": "P2",
       "family": "layout",
-      "status": "preview"
+      "status": "preview",
+      "use": "工作区底部信息条，展示连接状态、光标位置与后台进度",
+      "spec": "docs/spatial.md"
     },
     {
       "name": "ButtonGroup",
       "zhName": "按钮组",
       "phase": "P3",
       "family": "general",
-      "status": "preview"
+      "status": "preview",
+      "use": "视觉合并的相关按钮组，统一边框圆角与焦点层级",
+      "spec": "docs/component-api.md"
     },
     {
       "name": "SplitButton",
       "zhName": "分裂按钮",
       "phase": "P3",
       "family": "general",
-      "status": "preview"
+      "status": "preview",
+      "use": "主动作按钮与次级下拉菜单组合，减少高频动作点击成本",
+      "spec": "docs/component-api.md"
     },
     {
       "name": "Link",
       "zhName": "链接",
       "phase": "P3",
       "family": "general",
-      "status": "preview"
+      "status": "preview",
+      "use": "页面路由或外部资源跳转，区分导航语义与按钮动作",
+      "spec": "docs/component-api.md"
     },
     {
       "name": "CopyButton",
@@ -223,791 +268,1052 @@
       "phase": "P3",
       "family": "general",
       "status": "preview",
-      "use": "复制文本并提供已复制、失败与自动复位反馈"
+      "use": "复制文本并提供已复制、失败与自动复位反馈",
+      "spec": "docs/component-api.md"
     },
     {
       "name": "Badge",
       "zhName": "徽标",
       "phase": "P3",
       "family": "data",
-      "status": "preview"
+      "status": "preview",
+      "use": "轻量计数或状态徽标，支持上限截断与圆点模式",
+      "spec": "docs/component-api.md"
     },
     {
       "name": "Tag",
       "zhName": "标签",
       "phase": "P3",
       "family": "data",
-      "status": "preview"
+      "status": "preview",
+      "use": "对象分类、属性或可选/可关闭标签",
+      "spec": "docs/component-api.md"
     },
     {
       "name": "Avatar",
       "zhName": "头像",
       "phase": "P3",
       "family": "data",
-      "status": "preview"
+      "status": "preview",
+      "use": "用户或对象头像，支持图片失败首字母回退、在线状态与堆叠组",
+      "spec": "docs/component-api.md"
     },
     {
       "name": "Statistic",
       "zhName": "统计数值",
       "phase": "P3",
       "family": "data",
-      "status": "preview"
+      "status": "preview",
+      "use": "关键业务指标数值展示，支持前后缀与等宽数字对齐",
+      "spec": "docs/component-api.md"
     },
     {
       "name": "Description",
       "zhName": "描述列表",
       "phase": "P3",
       "family": "data",
-      "status": "preview"
+      "status": "preview",
+      "use": "键值对详情列表，用于对象摘要与结构化只读信息",
+      "spec": "docs/component-api.md"
     },
     {
       "name": "Textarea",
       "zhName": "多行输入",
       "phase": "P3",
       "family": "form",
-      "status": "preview"
+      "status": "preview",
+      "use": "多行文本输入，支持字符计数、自动调整与表单错误关联",
+      "spec": "docs/forms.md"
     },
     {
       "name": "Select",
       "zhName": "选择器",
       "phase": "P3",
       "family": "form",
-      "status": "preview"
+      "status": "preview",
+      "use": "单选下拉选择器，支持键盘导航与表单字段合同",
+      "spec": "docs/forms.md"
     },
     {
       "name": "Checkbox",
       "zhName": "复选框",
       "phase": "P3",
       "family": "form",
-      "status": "preview"
+      "status": "preview",
+      "use": "二态或半选复选框，用于独立开关或列表多选",
+      "spec": "docs/forms.md"
     },
     {
       "name": "Radio",
       "zhName": "单选框",
       "phase": "P3",
       "family": "form",
-      "status": "preview"
+      "status": "preview",
+      "use": "互斥单选按钮组，支持方向键切换与只读/禁用态",
+      "spec": "docs/forms.md"
     },
     {
       "name": "Switch",
       "zhName": "开关",
       "phase": "P3",
       "family": "form",
-      "status": "preview"
+      "status": "preview",
+      "use": "立即生效的二态持久开关，区分即时设置与表单提交",
+      "spec": "docs/forms.md"
     },
     {
       "name": "Slider",
       "zhName": "滑块",
       "phase": "P3",
       "family": "form",
-      "status": "preview"
+      "status": "preview",
+      "use": "连续或步进数值滑块，支持键盘精细调节与表单绑定",
+      "spec": "docs/forms.md"
     },
     {
       "name": "DatePicker",
       "zhName": "日期选择器",
       "phase": "P3",
       "family": "form",
-      "status": "preview"
+      "status": "preview",
+      "use": "自绘日历日期选择器，支持日/月/年/时间模式与快捷预设",
+      "spec": "docs/forms.md"
     },
     {
       "name": "TimePicker",
       "zhName": "时间选择器",
       "phase": "P3",
       "family": "form",
-      "status": "preview"
+      "status": "preview",
+      "use": "多列时间选择器，支持 12/24 小时制、秒级精度与预设",
+      "spec": "docs/forms.md"
     },
     {
       "name": "ColorPicker",
       "zhName": "颜色选择器",
       "phase": "P3",
       "family": "form",
-      "status": "preview"
+      "status": "preview",
+      "use": "HSV 色板与透明度选择器，支持 HEX/RGB/HSL 格式切换",
+      "spec": "docs/forms.md"
     },
     {
       "name": "Combobox",
       "zhName": "组合框",
       "phase": "P3",
       "family": "form",
-      "status": "preview"
+      "status": "preview",
+      "use": "可搜索过滤的组合选择器，支持输入法保护与键盘选择",
+      "spec": "docs/forms.md"
     },
     {
       "name": "TreeSelect",
       "zhName": "树形选择",
       "phase": "P3",
       "family": "form",
-      "status": "preview"
+      "status": "preview",
+      "use": "层级树形选择器，适合目录、组织或分类路径选择",
+      "spec": "docs/forms.md"
     },
     {
       "name": "HoverCard",
       "zhName": "悬停卡片",
       "phase": "P3",
       "family": "overlay",
-      "status": "preview"
+      "status": "preview",
+      "use": "悬停或聚焦触发的富内容预览卡片，不阻断主操作流",
+      "spec": "INTERACTION.md"
     },
     {
       "name": "Alert",
       "zhName": "警告提示",
       "phase": "P3",
       "family": "feedback",
-      "status": "preview"
+      "status": "preview",
+      "use": "页面内持续可见的状态提示横幅，支持操作按钮与关闭",
+      "spec": "docs/async-patterns.md"
     },
     {
       "name": "Progress",
       "zhName": "进度条",
       "phase": "P3",
       "family": "feedback",
-      "status": "preview"
+      "status": "preview",
+      "use": "确定或不确定线性进度条，支持多色调与条纹样式",
+      "spec": "docs/async-patterns.md"
     },
     {
       "name": "Skeleton",
       "zhName": "骨架屏",
       "phase": "P3",
       "family": "feedback",
-      "status": "preview"
+      "status": "preview",
+      "use": "内容加载占位骨架，保持布局稳定并遵循减少动效偏好",
+      "spec": "docs/async-patterns.md"
     },
     {
       "name": "Spinner",
       "zhName": "加载指示器",
       "phase": "P3",
       "family": "feedback",
-      "status": "preview"
+      "status": "preview",
+      "use": "轻量加载指示器，附带读屏状态语义",
+      "spec": "docs/async-patterns.md"
     },
     {
       "name": "Empty",
       "zhName": "空状态",
       "phase": "P3",
       "family": "feedback",
-      "status": "preview"
+      "status": "preview",
+      "use": "无数据、无搜索结果或无权限的空状态引导",
+      "spec": "docs/async-patterns.md"
     },
     {
       "name": "Result",
       "zhName": "结果页",
       "phase": "P3",
       "family": "feedback",
-      "status": "preview"
+      "status": "preview",
+      "use": "完整流程结束后的成功、警告或失败结果反馈页",
+      "spec": "docs/async-patterns.md"
     },
     {
       "name": "Breadcrumb",
       "zhName": "面包屑",
       "phase": "P3",
       "family": "navigation",
-      "status": "preview"
+      "status": "preview",
+      "use": "页面层级路径导航，支持过长折叠与当前项语义",
+      "spec": "docs/component-api.md"
     },
     {
       "name": "Pagination",
       "zhName": "分页",
       "phase": "P3",
       "family": "navigation",
-      "status": "preview"
+      "status": "preview",
+      "use": "分页导航条，支持页码跳转、每页条数切换与总数展示",
+      "spec": "docs/component-api.md"
     },
     {
       "name": "Menu",
       "zhName": "菜单",
       "phase": "P3",
       "family": "navigation",
-      "status": "preview"
+      "status": "preview",
+      "use": "内联或弹出式导航/命令菜单，支持分组、图标与快捷键提示",
+      "spec": "docs/component-api.md"
     },
     {
       "name": "Stack",
       "zhName": "堆叠布局",
       "phase": "P3",
       "family": "layout",
-      "status": "preview"
+      "status": "preview",
+      "use": "一维弹性堆叠布局容器，统一间距与对齐方向",
+      "spec": "docs/spatial.md"
     },
     {
       "name": "Grid",
       "zhName": "网格布局",
       "phase": "P3",
       "family": "layout",
-      "status": "preview"
+      "status": "preview",
+      "use": "响应式二维网格布局容器，支持自适应列宽与间距",
+      "spec": "docs/spatial.md"
     },
     {
       "name": "ScrollArea",
       "zhName": "滚动区域",
       "phase": "P3",
       "family": "layout",
-      "status": "preview"
+      "status": "preview",
+      "use": "自定义细滚动条容器，统一跨平台滚动视觉与内边距",
+      "spec": "docs/spatial.md"
     },
     {
       "name": "Separator",
       "zhName": "分隔线",
       "phase": "P3",
       "family": "layout",
-      "status": "preview"
+      "status": "preview",
+      "use": "水平或垂直语义分隔线，区分装饰分隔与内容分区",
+      "spec": "docs/spatial.md"
     },
     {
       "name": "Table",
       "zhName": "表格",
       "phase": "P3",
       "family": "data",
-      "status": "preview"
+      "status": "preview",
+      "use": "轻量静态语义数据表格，适合中小规模只读数据展示",
+      "spec": "docs/component-api.md"
     },
     {
       "name": "DataTable",
       "zhName": "数据表格",
       "phase": "P3",
       "family": "data",
-      "status": "preview"
+      "status": "preview",
+      "use": "企业级数据表格，支持排序、服务端/客户端分页、跨页选择、多列固定与行展开",
+      "spec": "docs/component-api.md"
     },
     {
       "name": "Tree",
       "zhName": "树形控件",
       "phase": "P3",
       "family": "data",
-      "status": "preview"
+      "status": "preview",
+      "use": "层级树形结构展示与展开选择，支持键盘方向键导航",
+      "spec": "docs/component-api.md"
     },
     {
       "name": "VirtualList",
       "zhName": "虚拟列表",
       "phase": "P3",
       "family": "data",
-      "status": "preview"
+      "status": "preview",
+      "use": "大数据量虚拟滚动列表，支持 ResizeObserver 动态行高测量",
+      "spec": "docs/component-api.md"
     },
     {
       "name": "Timeline",
       "zhName": "时间线",
       "phase": "P3",
       "family": "data",
-      "status": "preview"
+      "status": "preview",
+      "use": "按时间顺序展示事件流、状态变更或操作历史",
+      "spec": "docs/component-api.md"
     },
     {
       "name": "LogViewer",
       "zhName": "日志查看器",
       "phase": "P3",
       "family": "data",
-      "status": "preview"
+      "status": "preview",
+      "use": "高性能日志查看器，支持级别过滤、搜索高亮与跟随底部",
+      "spec": "docs/component-api.md"
     },
     {
       "name": "FileTree",
       "zhName": "文件树",
       "phase": "P3",
       "family": "data",
-      "status": "preview"
+      "status": "preview",
+      "use": "面向文件系统的目录树组件，展示类型图标与展开状态",
+      "spec": "docs/component-api.md"
     },
     {
       "name": "FilePicker",
       "zhName": "文件选择器",
       "phase": "P3",
       "family": "form",
-      "status": "preview"
+      "status": "preview",
+      "use": "轻量本地文件选择触发器，支持类型与多选约束",
+      "spec": "docs/forms.md"
     },
     {
       "name": "FileUpload",
       "zhName": "文件上传",
       "phase": "P3",
       "family": "form",
-      "status": "preview"
+      "status": "preview",
+      "use": "文件上传队列组件，展示状态、进度与失败重试",
+      "spec": "docs/forms.md"
     },
     {
       "name": "FilePreview",
       "zhName": "文件预览",
       "phase": "P3",
       "family": "data",
-      "status": "preview"
+      "status": "preview",
+      "use": "常见文档、图片、代码与文本文件的内联预览容器",
+      "spec": "docs/component-api.md"
     },
     {
       "name": "TransferList",
       "zhName": "穿梭框",
       "phase": "P3",
       "family": "form",
-      "status": "preview"
+      "status": "preview",
+      "use": "双栏穿梭框，支持搜索筛选与批量左右移动",
+      "spec": "docs/forms.md"
     },
     {
       "name": "Form",
       "zhName": "表单",
       "phase": "P3",
       "family": "form",
-      "status": "preview"
+      "status": "preview",
+      "use": "声明式表单容器，提供细粒度字段订阅、Standard Schema 校验与草稿恢复",
+      "spec": "docs/forms.md"
     },
     {
       "name": "FilterBar",
       "zhName": "筛选栏",
       "phase": "P3",
       "family": "form",
-      "status": "preview"
+      "status": "preview",
+      "use": "多条件筛选条，支持筛选标签展示、移除与一键重置",
+      "spec": "docs/forms.md"
     },
     {
       "name": "BulkActions",
       "zhName": "批量操作栏",
       "phase": "P3",
       "family": "workspace",
-      "status": "preview"
+      "status": "preview",
+      "use": "批量选中对象的悬浮操作栏，明确选中范围与执行反馈",
+      "spec": "docs/spatial.md"
     },
     {
       "name": "ChatComposer",
       "zhName": "聊天输入框",
       "phase": "P4",
       "family": "ai",
-      "status": "preview"
+      "status": "preview",
+      "use": "AI 对话输入区，支持多行输入、快捷键发送、附件与停止生成",
+      "spec": "docs/ai-media-components.md"
     },
     {
       "name": "ChatMessage",
       "zhName": "聊天消息",
       "phase": "P4",
       "family": "ai",
-      "status": "preview"
+      "status": "preview",
+      "use": "单条对话消息容器，区分用户/助手角色与操作区",
+      "spec": "docs/ai-media-components.md"
     },
     {
       "name": "StreamingText",
       "zhName": "流式文本",
       "phase": "P4",
       "family": "ai",
-      "status": "preview"
+      "status": "preview",
+      "use": "AI 流式增量文本渲染器，兼顾平滑输出与阅读性能",
+      "spec": "docs/ai-media-components.md"
     },
     {
       "name": "ReasoningPanel",
       "zhName": "推理面板",
       "phase": "P4",
       "family": "ai",
-      "status": "preview"
+      "status": "preview",
+      "use": "可折叠的公开推理过程摘要面板，不暴露私密思维链",
+      "spec": "docs/ai-media-components.md"
     },
     {
       "name": "ToolCall",
       "zhName": "工具调用",
       "phase": "P4",
       "family": "ai",
-      "status": "preview"
+      "status": "preview",
+      "use": "AI 工具调用卡片，展示入参、执行状态、耗时与取消/重试",
+      "spec": "docs/ai-media-components.md"
     },
     {
       "name": "ToolResult",
       "zhName": "工具结果",
       "phase": "P4",
       "family": "ai",
-      "status": "preview"
+      "status": "preview",
+      "use": "AI 工具返回结果展示区，支持结构化折叠与大结果截断",
+      "spec": "docs/ai-media-components.md"
     },
     {
       "name": "AgentTimeline",
       "zhName": "智能体时间线",
       "phase": "P4",
       "family": "ai",
-      "status": "preview"
+      "status": "preview",
+      "use": "多步骤 Agent 执行时间线，追踪阶段状态与依赖进展",
+      "spec": "docs/ai-media-components.md"
     },
     {
       "name": "TaskProgress",
       "zhName": "任务进度",
       "phase": "P4",
       "family": "ai",
-      "status": "preview"
+      "status": "preview",
+      "use": "长耗时 AI/后台任务多阶段进度条与连接状态提示",
+      "spec": "docs/ai-media-components.md"
     },
     {
       "name": "Citation",
       "zhName": "引用标注",
       "phase": "P4",
       "family": "ai",
-      "status": "preview"
+      "status": "preview",
+      "use": "正文内联引用角标，点击或悬停关联原始出处",
+      "spec": "docs/ai-media-components.md"
     },
     {
       "name": "SourcePreview",
       "zhName": "来源预览",
       "phase": "P4",
       "family": "ai",
-      "status": "preview"
+      "status": "preview",
+      "use": "引用来源详情预览卡片，展示摘要片段与定位链接",
+      "spec": "docs/ai-media-components.md"
     },
     {
       "name": "FileAttachment",
       "zhName": "文件附件",
       "phase": "P4",
       "family": "ai",
-      "status": "preview"
+      "status": "preview",
+      "use": "对话或表单中的文件附件卡片，展示大小、状态与移除",
+      "spec": "docs/ai-media-components.md"
     },
     {
       "name": "TokenUsage",
       "zhName": "Token 用量",
       "phase": "P4",
       "family": "ai",
-      "status": "preview"
+      "status": "preview",
+      "use": "模型上下文窗口与 Token 用量计量指示器",
+      "spec": "docs/ai-media-components.md"
     },
     {
       "name": "ApprovalCard",
       "zhName": "审批卡片",
       "phase": "P4",
       "family": "ai",
-      "status": "preview"
+      "status": "preview",
+      "use": "高风险 AI 工具执行前的人工审批卡片，支持 Diff 预览与批准/拒绝",
+      "spec": "docs/ai-media-components.md"
     },
     {
       "name": "CodeBlock",
       "zhName": "代码块",
       "phase": "P4",
       "family": "ai",
-      "status": "preview"
+      "status": "preview",
+      "use": "带语言标识、行号高亮与一键复制的代码展示块",
+      "spec": "docs/ai-media-components.md"
     },
     {
       "name": "ArtifactPanel",
       "zhName": "产物面板",
       "phase": "P4",
       "family": "ai",
-      "status": "preview"
+      "status": "preview",
+      "use": "AI 生成产物的独立侧边预览、版本切换与导出面板",
+      "spec": "docs/ai-media-components.md"
     },
     {
       "name": "ConversationList",
       "zhName": "会话列表",
       "phase": "P4",
       "family": "ai",
-      "status": "preview"
+      "status": "preview",
+      "use": "多会话侧边列表，支持搜索、分组、重命名与归档",
+      "spec": "docs/ai-media-components.md"
     },
     {
       "name": "FileManager",
       "zhName": "文件管理模板",
       "phase": "P5",
       "family": "blocks",
-      "status": "preview"
+      "status": "preview",
+      "use": "组合 FileTree、DataTable、BulkActions 与 FilePreview 的文件管理模板",
+      "spec": "docs/playground.md"
     },
     {
       "name": "ChatWorkspace",
       "zhName": "聊天工作区模板",
       "phase": "P5",
       "family": "blocks",
-      "status": "preview"
+      "status": "preview",
+      "use": "组合 ConversationList、ChatTurn、PromptComposer 与 ArtifactPanel 的 AI 工作台模板",
+      "spec": "docs/playground.md"
     },
     {
       "name": "SettingsPage",
       "zhName": "设置页模板",
       "phase": "P5",
       "family": "blocks",
-      "status": "preview"
+      "status": "preview",
+      "use": "组合 SidebarNav、Form、Switch 与 Alert 的系统设置页模板",
+      "spec": "docs/playground.md"
     },
     {
       "name": "Dashboard",
       "zhName": "仪表盘模板",
       "phase": "P5",
       "family": "blocks",
-      "status": "preview"
+      "status": "preview",
+      "use": "组合 BentoGrid、Statistic、DataTable 与 Progress 的业务仪表盘模板",
+      "spec": "docs/playground.md"
     },
     {
       "name": "MorphCard",
       "zhName": "形变卡片",
       "phase": "P5",
       "family": "motion",
-      "status": "preview"
+      "status": "preview",
+      "use": "支持共享布局平滑形变展开的卡片容器",
+      "spec": "MOTION.md"
     },
     {
       "name": "AnimatedNumber",
       "zhName": "数字滚动",
       "phase": "P5",
       "family": "motion",
-      "status": "preview"
+      "status": "preview",
+      "use": "数字变化时的平滑插值滚动显示，支持 Intl 本地化格式",
+      "spec": "MOTION.md"
     },
     {
       "name": "Spotlight",
       "zhName": "聚光效果",
       "phase": "P5",
       "family": "motion",
-      "status": "preview"
+      "status": "preview",
+      "use": "跟随指针照亮卡片区域的聚光灯背景效果",
+      "spec": "MOTION.md"
     },
     {
       "name": "TextEffect",
       "zhName": "文字动效",
       "phase": "P5",
       "family": "motion",
-      "status": "preview"
+      "status": "preview",
+      "use": "文字逐词/渐入等展示动效包装器，尊重系统减少动效设置",
+      "spec": "MOTION.md"
     },
     {
       "name": "FloatingInspector",
       "zhName": "浮动检查器",
       "phase": "P5",
       "family": "overlay",
-      "status": "preview"
+      "status": "preview",
+      "use": "可拖拽并自动吸附视口边缘的浮动属性面板",
+      "spec": "docs/flagship.md"
     },
     {
       "name": "MagneticWorkspace",
       "zhName": "磁吸工作区",
       "phase": "P5",
       "family": "workspace",
-      "status": "preview"
+      "status": "preview",
+      "use": "支持多面板磁力吸附、避让与布局持久化的空间工作台",
+      "spec": "docs/flagship.md"
     },
     {
       "name": "AdaptiveActionBar",
       "zhName": "自适应操作栏",
       "phase": "P5",
       "family": "workspace",
-      "status": "preview"
+      "status": "preview",
+      "use": "随容器宽度自动将溢出动作折叠进更多菜单的自适应操作栏",
+      "spec": "docs/flagship.md"
     },
     {
       "name": "TaskNotifications",
       "zhName": "任务通知",
       "phase": "P5",
       "family": "feedback",
-      "status": "preview"
+      "status": "preview",
+      "use": "长耗时后台任务通知中心，支持进度追踪、取消与失败重试",
+      "spec": "docs/async-patterns.md"
     },
     {
       "name": "AdaptivePanel",
       "zhName": "自适应面板",
       "phase": "P5",
       "family": "workspace",
-      "status": "preview"
+      "status": "preview",
+      "use": "随容器断点自动在展开、紧凑与折叠态切换的自适应面板",
+      "spec": "docs/flagship.md"
     },
     {
       "name": "GlassSurface",
       "zhName": "玻璃表面",
       "phase": "P5",
       "family": "motion",
-      "status": "preview"
+      "status": "preview",
+      "use": "柔和毛玻璃半透明表面容器，自动降级至纯色高对比背景",
+      "spec": "MOTION.md"
     },
     {
       "name": "Magnetic",
       "zhName": "磁吸效果",
       "phase": "P5",
       "family": "motion",
-      "status": "preview"
+      "status": "preview",
+      "use": "指针靠近时产生轻微磁吸位移的交互包装器",
+      "spec": "MOTION.md"
     },
     {
       "name": "WorkspaceTabs",
       "zhName": "工作区标签页",
       "phase": "P5",
       "family": "navigation",
-      "status": "preview"
+      "status": "preview",
+      "use": "工作区多文档标签栏，支持脏状态标记、固定与关闭恢复",
+      "spec": "docs/collect-ui.md"
     },
     {
       "name": "DynamicIsland",
       "zhName": "灵动岛",
       "phase": "P5",
       "family": "feedback",
-      "status": "preview"
+      "status": "preview",
+      "use": "顶部紧凑态动态状态岛，汇总后台任务与即时通知",
+      "spec": "docs/collect-ui.md"
     },
     {
       "name": "OTPInput",
       "zhName": "验证码输入",
       "phase": "P5",
       "family": "form",
-      "status": "preview"
+      "status": "preview",
+      "use": "分段验证码输入框，支持自动跳格、粘贴填充与退格回退",
+      "spec": "docs/collect-ui.md"
     },
     {
       "name": "InlineEdit",
       "zhName": "行内编辑",
       "phase": "P5",
       "family": "form",
-      "status": "preview"
+      "status": "preview",
+      "use": "就地点击编辑文本，支持回车提交、Escape 取消与失败保留",
+      "spec": "docs/collect-ui.md"
     },
     {
       "name": "SetupChecklist",
       "zhName": "设置清单",
       "phase": "P5",
       "family": "feedback",
-      "status": "preview"
+      "status": "preview",
+      "use": "分步引导与配置完成度检查清单，追踪任务进度",
+      "spec": "docs/collect-ui.md"
     },
     {
       "name": "ProgressRing",
       "zhName": "环形进度",
       "phase": "P5",
       "family": "feedback",
-      "status": "preview"
+      "status": "preview",
+      "use": "环形进度指示器，适合紧凑空间的完成度可视化",
+      "spec": "docs/collect-ui.md"
     },
     {
       "name": "RevealValue",
       "zhName": "原值查看",
       "phase": "P5",
       "family": "data",
-      "status": "preview"
+      "status": "preview",
+      "use": "敏感信息遮罩展示控件，按需点击显隐并支持复制",
+      "spec": "docs/detail-design.md"
     },
     {
       "name": "ShortcutHints",
       "zhName": "快捷键提示",
       "phase": "P5",
       "family": "motion",
-      "status": "preview"
+      "status": "preview",
+      "use": "快捷键提示胶囊与全局键位速查浮层",
+      "spec": "docs/detail-design.md"
     },
     {
       "name": "ScrollMinimap",
       "zhName": "滚动小地图",
       "phase": "P5",
       "family": "navigation",
-      "status": "preview"
+      "status": "preview",
+      "use": "长文档或长列表右侧缩略导航条，支持快速定位章节",
+      "spec": "docs/detail-design.md"
     },
     {
       "name": "ClickSpark",
       "zhName": "点击火花",
       "phase": "P5",
       "family": "motion",
-      "status": "preview"
+      "status": "preview",
+      "use": "点击时触发的轻量粒子火花反馈包装器",
+      "spec": "docs/reactbits.md"
     },
     {
       "name": "GlareHover",
       "zhName": "指针高光",
       "phase": "P5",
       "family": "motion",
-      "status": "preview"
+      "status": "preview",
+      "use": "跟随指针移动的玻璃反光悬停效果容器",
+      "spec": "docs/reactbits.md"
     },
     {
       "name": "TiltCard",
       "zhName": "倾斜卡片",
       "phase": "P5",
       "family": "motion",
-      "status": "preview"
+      "status": "preview",
+      "use": "随指针微倾斜的 3D 透视卡片，低动效模式下自动静止",
+      "spec": "docs/reactbits.md"
     },
     {
       "name": "ScrollReveal",
       "zhName": "滚动揭示",
       "phase": "P5",
       "family": "motion",
-      "status": "preview"
+      "status": "preview",
+      "use": "元素进入视口时的渐入揭示包装器，自动回收观察器",
+      "spec": "docs/reactbits.md"
     },
     {
       "name": "LogoLoop",
       "zhName": "标识轮播",
       "phase": "P5",
       "family": "motion",
-      "status": "preview"
+      "status": "preview",
+      "use": "无缝循环滚动的品牌标识或徽标条，悬停可暂停",
+      "spec": "docs/reactbits.md"
     },
     {
       "name": "Stepper",
       "zhName": "步骤条",
       "phase": "P5",
       "family": "navigation",
-      "status": "preview"
+      "status": "preview",
+      "use": "多步骤流程指示器，清晰区分已完成、当前、待办与错误步骤",
+      "spec": "docs/reactbits.md"
     },
     {
       "name": "MagnifyDock",
       "zhName": "放大底座",
       "phase": "P5",
       "family": "navigation",
-      "status": "preview"
+      "status": "preview",
+      "use": "仿桌面 Dock 的指针邻近放大图标栏，支持键盘访问",
+      "spec": "docs/reactbits.md"
     },
     {
       "name": "HoldButton",
       "zhName": "长按确认按钮",
       "phase": "P5",
       "family": "form",
-      "status": "preview"
+      "status": "preview",
+      "use": "长按蓄力确认的高危操作按钮，提供键盘等价确认路径",
+      "spec": "docs/reactbits.md"
     },
     {
       "name": "PromptComposer",
       "zhName": "AI 输入框",
       "phase": "P5",
       "family": "ai",
-      "status": "preview"
+      "status": "preview",
+      "use": "增强型 AI 提示词编排器，支持模型切换、工具选择与多附件",
+      "spec": "docs/ai-media-components.md"
     },
     {
       "name": "ChatTurn",
       "zhName": "AI 对话轮次",
       "phase": "P5",
       "family": "ai",
-      "status": "preview"
+      "status": "preview",
+      "use": "完整一轮 AI 对话单元，整合消息、推理、工具、引用与反馈动作",
+      "spec": "docs/ai-media-components.md"
     },
     {
       "name": "SidebarNav",
       "zhName": "应用侧边栏",
       "phase": "P5",
       "family": "navigation",
-      "status": "preview"
+      "status": "preview",
+      "use": "多层级侧边导航菜单，支持分组折叠、徽标与快捷操作",
+      "spec": "docs/component-api.md"
     },
     {
       "name": "ImageGallery",
       "zhName": "图片画廊",
       "phase": "P5",
       "family": "data",
-      "status": "preview"
+      "status": "preview",
+      "use": "多图画廊与灯箱预览，支持键盘切换、缩放与缩略图条",
+      "spec": "docs/component-api.md"
     },
     {
       "name": "AudioPlayer",
       "zhName": "音频播放器",
       "phase": "P5",
       "family": "data",
-      "status": "preview"
+      "status": "preview",
+      "use": "轻量音频播放器，支持播放/暂停、进度拖动与倍速控制",
+      "spec": "docs/component-api.md"
     },
     {
       "name": "BentoGrid",
       "zhName": "便当盒网格",
       "phase": "P5",
       "family": "layout",
-      "status": "preview"
+      "status": "preview",
+      "use": "不对称卡片网格布局，用于仪表盘与特性展示",
+      "spec": "docs/showcase-components.md"
     },
     {
       "name": "BorderBeam",
       "zhName": "流光边框",
       "phase": "P5",
       "family": "motion",
-      "status": "preview"
+      "status": "preview",
+      "use": "沿容器边缘循环流动的高亮光束装饰层，遵循减少动效",
+      "spec": "docs/showcase-components.md"
     },
     {
       "name": "OrbitingCircles",
       "zhName": "轨道环绕",
       "phase": "P5",
       "family": "motion",
-      "status": "preview"
+      "status": "preview",
+      "use": "围绕中心节点旋转的环形轨道展示组件",
+      "spec": "docs/showcase-components.md"
     },
     {
       "name": "AnimatedBeam",
       "zhName": "动态连线",
       "phase": "P5",
       "family": "motion",
-      "status": "preview"
+      "status": "preview",
+      "use": "连接两个界面节点的动态数据流光束连线",
+      "spec": "docs/showcase-components.md"
     },
     {
       "name": "AuroraBackground",
       "zhName": "极光背景",
       "phase": "P5",
       "family": "motion",
-      "status": "preview"
+      "status": "preview",
+      "use": "柔和极光渐变背景层，用于品牌首屏与展示区",
+      "spec": "docs/showcase-components.md"
     },
     {
       "name": "LampEffect",
       "zhName": "灯光标题",
       "phase": "P5",
       "family": "motion",
-      "status": "preview"
+      "status": "preview",
+      "use": "顶部聚光灯漫射光效容器，突出核心标题与视觉焦点",
+      "spec": "docs/showcase-components.md"
     },
     {
       "name": "TextureCard",
       "zhName": "质感纹理卡片",
       "phase": "P5",
       "family": "layout",
-      "status": "preview"
+      "status": "preview",
+      "use": "带细腻材质纹理的展示卡片，兼容暗色与强制颜色模式",
+      "spec": "docs/showcase-components.md"
     },
     {
       "name": "FlipCard",
       "zhName": "翻转卡片",
       "phase": "P5",
       "family": "motion",
-      "status": "preview"
+      "status": "preview",
+      "use": "支持点击与键盘触发的双面翻转展示卡片",
+      "spec": "docs/showcase-components.md"
     },
     {
       "name": "NumberInput",
       "zhName": "数字输入框",
       "phase": "P5",
       "family": "form",
-      "status": "preview"
+      "status": "preview",
+      "use": "高精度本地化数值输入框，支持步进、边界约束与滚轮保护",
+      "spec": "docs/forms.md"
     },
     {
       "name": "RangeSlider",
       "zhName": "范围滑块",
       "phase": "P5",
       "family": "form",
-      "status": "preview"
+      "status": "preview",
+      "use": "双滑块数值区间选择器，支持最小间距与键盘独立调节",
+      "spec": "docs/forms.md"
     },
     {
       "name": "CheckboxGroup",
       "zhName": "复选框组",
       "phase": "P5",
       "family": "form",
-      "status": "preview"
+      "status": "preview",
+      "use": "多选复选框组，支持全选/半选状态与组级表单校验",
+      "spec": "docs/forms.md"
     },
     {
       "name": "MultiSelect",
       "zhName": "多选选择器",
       "phase": "P5",
       "family": "form",
-      "status": "preview"
+      "status": "preview",
+      "use": "支持搜索、异步加载、标签折叠与虚拟列表的多选下拉框",
+      "spec": "docs/forms.md"
     },
     {
       "name": "DateRangePicker",
       "zhName": "日期范围选择",
       "phase": "P5",
       "family": "form",
-      "status": "preview"
+      "status": "preview",
+      "use": "双日历或单日历日期区间选择器，支持范围限制与快捷清空",
+      "spec": "docs/forms.md"
     },
     {
       "name": "Dropzone",
       "zhName": "拖拽上传区",
       "phase": "P5",
       "family": "form",
-      "status": "preview"
+      "status": "preview",
+      "use": "支持拖拽、粘贴、并发上传、单文件进度与失败重试的上传区",
+      "spec": "docs/forms.md"
     },
     {
       "name": "MaskedInput",
       "zhName": "掩码输入框",
       "phase": "P5",
       "family": "form",
-      "status": "preview"
+      "status": "preview",
+      "use": "按固定掩码模板实时格式化的文本输入框，返回掩码值与原始值",
+      "spec": "docs/forms.md"
+    },
+    {
+      "name": "SegmentedControl",
+      "zhName": "分段切换",
+      "phase": "P5",
+      "family": "form",
+      "status": "preview",
+      "use": "单选视图或模式切换，支持键盘方向键漫游焦点",
+      "spec": "docs/forms.md"
+    },
+    {
+      "name": "TagsInput",
+      "zhName": "标签输入",
+      "phase": "P5",
+      "family": "form",
+      "status": "preview",
+      "use": "多标签自由输入、逗号/回车提交与批量粘贴",
+      "spec": "docs/forms.md"
+    },
+    {
+      "name": "Accordion",
+      "zhName": "手风琴",
+      "phase": "P5",
+      "family": "layout",
+      "status": "preview",
+      "use": "单选或多选折叠面板组，支持 WAI-ARIA 键盘导航",
+      "spec": "docs/component-api.md"
+    },
+    {
+      "name": "Collapsible",
+      "zhName": "折叠容器",
+      "phase": "P5",
+      "family": "layout",
+      "status": "preview",
+      "use": "受控或非受控单区块展开收起，支持 asChild 触发器",
+      "spec": "docs/component-api.md"
     }
   ]
 }

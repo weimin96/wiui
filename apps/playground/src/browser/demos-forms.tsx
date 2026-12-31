@@ -1,7 +1,9 @@
 import { useRef, useState } from 'react'
 import {
+  Accordion,
   Button,
   CheckboxGroup,
+  Collapsible,
   DateRangePicker,
   Dropzone,
   Form,
@@ -11,6 +13,8 @@ import {
   MultiSelect,
   NumberInput,
   RangeSlider,
+  SegmentedControl,
+  TagsInput,
   useFormState,
   type DateRangeValue,
   type FormSchema,
@@ -672,6 +676,153 @@ export const formV2Demos: DemoRegistry = {
         ? `<MaskedInput mask="99/99" placeholder="MM/YY" aria-label="有效期" />`
         : `<MaskedInput mask="999-9999-9999" placeholder="138-0000-0000" aria-label="手机号" />`,
   },
+  SegmentedControl: {
+    summary: '分段切换控件：基于 radiogroup 语义与方向键漫游焦点，支持尺寸、图标与等宽分布。',
+    variants: [
+      { id: 'default', label: '默认切换' },
+      { id: 'full', label: '等宽紧凑' },
+    ],
+    render: variant => <SegmentedControlDemo variant={variant} />,
+    code: () => `<SegmentedControl
+  aria-label="视图模式"
+  defaultValue="list"
+  options={[
+    { value: 'list', label: '列表' },
+    { value: 'grid', label: '网格' },
+    { value: 'board', label: '看板' },
+  ]}
+/>`,
+  },
+  TagsInput: {
+    summary: '多标签输入：支持回车/逗号添加、退格删除、批量粘贴、数量上限与中文输入法保护。',
+    variants: [
+      { id: 'default', label: '自由输入与粘贴' },
+      { id: 'limited', label: '上限 4 项' },
+    ],
+    render: variant => <TagsInputDemo variant={variant} />,
+    code: () => `<TagsInput
+  defaultValue={['React', 'TypeScript']}
+  maxTags={5}
+  placeholder="输入标签后按回车…"
+  aria-label="技术标签"
+/>`,
+  },
+  Accordion: {
+    summary: '手风琴折叠面板：支持单选/多选展开、可全部收起与 WAI-ARIA 键盘导航。',
+    variants: [
+      { id: 'single', label: '单选展开' },
+      { id: 'multiple', label: '多选展开' },
+    ],
+    render: variant => <AccordionDemo variant={variant} />,
+    code: () => `<Accordion.Root type="single" defaultValue="item-1" collapsible>
+  <Accordion.Item value="item-1">
+    <Accordion.Trigger>表单字段合同</Accordion.Trigger>
+    <Accordion.Content>统一 value/onValueChange、invalid 与 aria-describedby。</Accordion.Content>
+  </Accordion.Item>
+  <Accordion.Item value="item-2">
+    <Accordion.Trigger>无障碍键盘支持</Accordion.Trigger>
+    <Accordion.Content>支持上下方向键、Home/End 与 Enter/Space 切换。</Accordion.Content>
+  </Accordion.Item>
+</Accordion.Root>`,
+  },
+  Collapsible: {
+    summary: '轻量折叠容器：受控或非受控展开收起，支持 asChild 触发器组合。',
+    variants: [
+      { id: 'default', label: '默认按钮触发' },
+      { id: 'asChild', label: 'asChild 组合' },
+    ],
+    render: variant => <CollapsibleDemo variant={variant} />,
+    code: () => `<Collapsible.Root defaultOpen>
+  <Collapsible.Trigger>展开高级参数</Collapsible.Trigger>
+  <Collapsible.Content>可按需展开的补充配置或诊断日志。</Collapsible.Content>
+</Collapsible.Root>`,
+  },
+}
+
+function SegmentedControlDemo({ variant }: { variant: string }) {
+  const [val, setVal] = useState('list')
+  return (
+    <div style={{ display: 'grid', gap: 10, maxWidth: 360 }}>
+      <SegmentedControl
+        aria-label="视图模式"
+        value={val}
+        onValueChange={setVal}
+        size={variant === 'full' ? 'sm' : 'md'}
+        fullWidth={variant === 'full'}
+        options={[
+          { value: 'list', label: '列表' },
+          { value: 'grid', label: '网格' },
+          { value: 'board', label: '看板' },
+        ]}
+      />
+      <p style={{ margin: 0, fontSize: 12, color: 'var(--wii-muted)' }}>当前视图：{val}</p>
+    </div>
+  )
+}
+
+function TagsInputDemo({ variant }: { variant: string }) {
+  const [tags, setTags] = useState(['React', 'TypeScript'])
+  return (
+    <div style={{ display: 'grid', gap: 10, maxWidth: 380 }}>
+      <TagsInput
+        value={tags}
+        onValueChange={setTags}
+        maxTags={variant === 'limited' ? 4 : undefined}
+        aria-label="技术标签"
+      />
+      <p style={{ margin: 0, fontSize: 12, color: 'var(--wii-muted)' }}>
+        已输入 {tags.length} 项{variant === 'limited' ? '（上限 4 项）' : '（支持粘贴逗号分隔文本）'}
+      </p>
+    </div>
+  )
+}
+
+function AccordionDemo({ variant }: { variant: string }) {
+  return (
+    <div style={{ maxWidth: 420 }}>
+      <Accordion.Root
+        key={variant}
+        type={variant === 'multiple' ? 'multiple' : 'single'}
+        defaultValue={variant === 'multiple' ? ['item-1', 'item-2'] : 'item-1'}
+        collapsible
+      >
+        <Accordion.Item value="item-1">
+          <Accordion.Trigger>表单字段合同</Accordion.Trigger>
+          <Accordion.Content>统一 value/onValueChange、invalid、required 与 aria-describedby。</Accordion.Content>
+        </Accordion.Item>
+        <Accordion.Item value="item-2">
+          <Accordion.Trigger>无障碍键盘支持</Accordion.Trigger>
+          <Accordion.Content>支持上下方向键、Home/End 与 Enter/Space 切换展开状态。</Accordion.Content>
+        </Accordion.Item>
+        <Accordion.Item value="item-3">
+          <Accordion.Trigger>细粒度订阅性能</Accordion.Trigger>
+          <Accordion.Content>单字段更新仅重渲染关联订阅者，大型表单无卡顿。</Accordion.Content>
+        </Accordion.Item>
+      </Accordion.Root>
+    </div>
+  )
+}
+
+function CollapsibleDemo({ variant }: { variant: string }) {
+  const [open, setOpen] = useState(true)
+  return (
+    <div style={{ maxWidth: 380 }}>
+      <Collapsible.Root open={open} onOpenChange={setOpen}>
+        {variant === 'asChild' ? (
+          <Collapsible.Trigger asChild>
+            <Button size="sm" variant="secondary">
+              {open ? '收起高级参数' : '展开高级参数'}
+            </Button>
+          </Collapsible.Trigger>
+        ) : (
+          <Collapsible.Trigger>{open ? '收起高级参数' : '展开高级参数'}</Collapsible.Trigger>
+        )}
+        <Collapsible.Content>
+          此处展示可按需折叠的补充配置、请求头或诊断信息，收起时不占用布局高度。
+        </Collapsible.Content>
+      </Collapsible.Root>
+    </div>
+  )
 }
 
 function MaskedInputDemo({ variant }: { variant: string }) {

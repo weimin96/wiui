@@ -23,12 +23,12 @@
 |P3|layout|Stack、Grid、ScrollArea、Separator|
 |P3|workspace|BulkActions|
 |P4|ai|ChatComposer、ChatMessage、StreamingText、ReasoningPanel、ToolCall、ToolResult、AgentTimeline、TaskProgress、Citation、SourcePreview、FileAttachment、TokenUsage、ApprovalCard、CodeBlock、ArtifactPanel、ConversationList|
-|P5|form|OTPInput、InlineEdit、HoldButton、NumberInput、RangeSlider、CheckboxGroup、MultiSelect、DateRangePicker、Dropzone、MaskedInput|
+|P5|form|OTPInput、InlineEdit、HoldButton、NumberInput、RangeSlider、CheckboxGroup、MultiSelect、DateRangePicker、Dropzone、MaskedInput、SegmentedControl、TagsInput|
 |P5|navigation|WorkspaceTabs、ScrollMinimap、Stepper、MagnifyDock、SidebarNav|
 |P5|feedback|TaskNotifications、DynamicIsland、SetupChecklist、ProgressRing|
 |P5|overlay|FloatingInspector|
 |P5|data|RevealValue、ImageGallery、AudioPlayer|
-|P5|layout|BentoGrid、TextureCard|
+|P5|layout|BentoGrid、TextureCard、Accordion、Collapsible|
 |P5|workspace|MagneticWorkspace、AdaptiveActionBar、AdaptivePanel|
 |P5|ai|PromptComposer、ChatTurn|
 |P5|motion|MorphCard、AnimatedNumber、Spotlight、TextEffect、GlassSurface、Magnetic、ShortcutHints、ClickSpark、GlareHover、TiltCard、ScrollReveal、LogoLoop、BorderBeam、OrbitingCircles、AnimatedBeam、AuroraBackground、LampEffect、FlipCard|
@@ -37,12 +37,12 @@
 ## 分类说明
 
 - **基础组件（`general`）**：7 项。
-- **表单组件（`form`）**：27 项。
+- **表单组件（`form`）**：29 项。
 - **导航组件（`navigation`）**：12 项。
 - **反馈组件（`feedback`）**：11 项。
 - **浮层组件（`overlay`）**：10 项。
 - **数据展示（`data`）**：16 项。
-- **布局与容器（`layout`）**：12 项。
+- **布局与容器（`layout`）**：14 项。
 - **工作台组件（`workspace`）**：7 项。
 - **AI 交互（`ai`）**：18 项。
 - **动效与交互（`motion`）**：18 项。

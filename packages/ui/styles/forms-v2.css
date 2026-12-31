@@ -1663,3 +1663,144 @@
   font-family: var(--wii-font-mono, ui-monospace, monospace);
   font-size: 0.78rem;
 }
+
+/* ---------- SegmentedControl ---------- */
+.wii-segmented {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--wii-border);
+  border-radius: var(--wii-radius-pill, 9999px);
+  background: var(--wii-surface-sunken);
+}
+
+[data-wii-preset="studio"] .wii-segmented,
+[data-wii-density="compact"] .wii-segmented {
+  border-radius: var(--wii-radius-control, 8px);
+}
+
+.wii-segmented[data-full-width] {
+  display: flex;
+  width: 100%;
+}
+
+.wii-segmented[data-disabled] {
+  opacity: 0.55;
+}
+
+[data-wii] .wii-segmented-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: var(--wii-muted);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background var(--wii-duration-fast) var(--wii-ease-standard),
+    color var(--wii-duration-fast) var(--wii-ease-standard),
+    box-shadow var(--wii-duration-fast) var(--wii-ease-standard);
+}
+
+.wii-segmented[data-full-width] .wii-segmented-item {
+  flex: 1 1 0;
+}
+
+.wii-segmented[data-size="sm"] .wii-segmented-item {
+  min-height: 24px;
+  padding: 0 9px;
+  font-size: 0.75rem;
+}
+
+.wii-segmented[data-size="lg"] .wii-segmented-item {
+  min-height: 34px;
+  padding: 0 16px;
+  font-size: 0.875rem;
+}
+
+[data-wii] .wii-segmented-item:hover:not(:disabled):not([data-checked]) {
+  color: var(--wii-text);
+}
+
+[data-wii] .wii-segmented-item[data-checked] {
+  background: var(--wii-surface-raised);
+  color: var(--wii-text);
+  box-shadow: var(--wii-shadow-xs);
+}
+
+[data-wii] .wii-segmented-item:focus-visible {
+  outline: 2px solid var(--wii-focus-outline);
+  outline-offset: 1px;
+}
+
+[data-wii] .wii-segmented-item:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.wii-segmented-icon {
+  display: inline-grid;
+  place-items: center;
+}
+
+/* ---------- TagsInput ---------- */
+.wii-tags-input {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--wii-control, 2.25rem);
+  padding: 4px 10px;
+  border: 1px solid var(--wii-control-border);
+  border-radius: var(--wii-radius-control, 12px);
+  background: var(--wii-surface);
+  color: var(--wii-text);
+  cursor: text;
+  transition:
+    border-color var(--wii-duration-fast) var(--wii-ease-standard),
+    box-shadow var(--wii-duration-fast) var(--wii-ease-standard);
+}
+
+.wii-tags-input:hover:not([data-disabled]) {
+  border-color: var(--wii-control-border-hover);
+}
+
+.wii-tags-input:focus-within {
+  border-color: var(--wii-primary);
+  box-shadow: 0 0 0 3px var(--wii-focus-ring);
+}
+
+.wii-tags-input[data-invalid] {
+  border-color: var(--wii-danger);
+}
+
+.wii-tags-input[data-disabled] {
+  background: var(--wii-surface-sunken);
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.wii-tags-input-field {
+  flex: 1 1 80px;
+  min-width: 64px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--wii-text);
+  font: inherit;
+  font-size: 0.875rem;
+}
+
+.wii-tags-input-field::placeholder {
+  color: var(--wii-subtle);
+}
