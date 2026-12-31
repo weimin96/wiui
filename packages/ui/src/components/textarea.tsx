@@ -1,5 +1,8 @@
 import {
+  useLayoutEffect,
   useRef,
+  useState,
+  type ChangeEvent,
   type ComponentPropsWithRef,
   type CompositionEvent,
   type KeyboardEvent,
@@ -8,13 +11,25 @@ import { cn } from './cn.js'
 
 export type TextareaProps = ComponentPropsWithRef<'textarea'> & {
   invalid?: boolean
+  onValueChange?: (value: string) => void
   onModEnter?: (event: KeyboardEvent<HTMLTextAreaElement>) => void
+  autoGrow?: boolean
+  maxRows?: number
+  showCount?: boolean
 }
 
 export function Textarea({
   invalid = false,
   disabled = false,
   className,
+  autoGrow = false,
+  maxRows = 8,
+  showCount = false,
+  value,
+  defaultValue,
+  maxLength,
+  onChange,
+  onValueChange,
   onCompositionStart,
   onCompositionEnd,
   onKeyDown,
@@ -23,6 +38,22 @@ export function Textarea({
   ...props
 }: TextareaProps) {
   const composingRef = useRef(false)
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null)
+  const [uncontrolledLength, setUncontrolledLength] = useState(() => String(defaultValue ?? '').length)
+
+  useLayoutEffect(() => {
+    if (!autoGrow) return
+    const el = textareaRef.current
+    if (!el) return
+    el.style.height = 'auto'
+    const styles = typeof window !== 'undefined' ? window.getComputedStyle(el) : null
+    const lineHeight = styles ? Number.parseFloat(styles.lineHeight) || 22 : 22
+    const padding = styles ? (Number.parseFloat(styles.paddingTop) || 0) + (Number.parseFloat(styles.paddingBottom) || 0) : 0
+    const border = styles ? (Number.parseFloat(styles.borderTopWidth) || 0) + (Number.parseFloat(styles.borderBottomWidth) || 0) : 0
+    const maxHeight = Math.max(lineHeight + padding + border, lineHeight * Math.max(1, maxRows) + padding + border)
+    el.style.height = `${Math.min(el.scrollHeight + border, maxHeight)}px`
+    el.style.overflowY = el.scrollHeight + border > maxHeight ? 'auto' : 'hidden'
+  }, [autoGrow, maxRows, value])
 
   const handleCompositionStart = (event: CompositionEvent<HTMLTextAreaElement>) => {
     composingRef.current = true
@@ -49,19 +80,47 @@ export function Textarea({
     }
   }
 
-  return (
+  const handleChange = (event: ChangeEvent<HTMLTextAreaElement>) => {
+    setUncontrolledLength(event.target.value.length)
+    onChange?.(event)
+    onValueChange?.(event.target.value)
+  }
+
+  const count = value !== undefined ? String(value).length : uncontrolledLength
+  const field = (
     <textarea
       {...props}
-      ref={ref}
+      ref={node => {
+        textareaRef.current = node
+        if (typeof ref === 'function') ref(node)
+        else if (ref && typeof ref === 'object') ref.current = node
+      }}
+      value={value}
+      defaultValue={defaultValue}
+      maxLength={maxLength}
       disabled={disabled}
       aria-invalid={invalid || undefined}
+      aria-required={props.required || undefined}
       data-wii-textarea=""
       data-invalid={invalid ? '' : undefined}
       data-disabled={disabled ? '' : undefined}
+      data-auto-grow={autoGrow ? '' : undefined}
       className={cn('wii-textarea', className)}
+      onChange={handleChange}
       onCompositionStart={handleCompositionStart}
       onCompositionEnd={handleCompositionEnd}
       onKeyDown={handleKeyDown}
     />
+  )
+
+  if (!showCount) return field
+
+  return (
+    <div className="wii-textarea-shell" data-invalid={invalid ? '' : undefined}>
+      {field}
+      <span className="wii-input-count wii-textarea-count" aria-label={`已输入 ${count}${maxLength ? ` / ${maxLength}` : ''} 个字符`}>
+        {count}{maxLength ? `/${maxLength}` : ''}
+      </span>
+    </div>
   )
 }

@@ -13,6 +13,8 @@ type RadioContextValue = {
   name: string
   value: string
   disabled: boolean
+  readOnly: boolean
+  required: boolean
   onChange: (next: string) => void
 }
 
@@ -26,6 +28,9 @@ export type RadioGroupProps = Omit<ComponentPropsWithRef<'div'>, 'onChange'> & {
   orientation?: 'vertical' | 'horizontal'
   variant?: 'default' | 'card'
   disabled?: boolean
+  readOnly?: boolean
+  required?: boolean
+  invalid?: boolean
   'aria-label'?: string
   children: ReactNode
 }
@@ -38,6 +43,9 @@ function RadioGroup({
   orientation = 'vertical',
   variant = 'default',
   disabled = false,
+  readOnly = false,
+  required = false,
+  invalid = false,
   className,
   children,
   ...props
@@ -49,22 +57,27 @@ function RadioGroup({
 
   const onChange = useCallback(
     (next: string) => {
-      if (disabled || next === value) return
+      if (disabled || readOnly || next === value) return
       if (!isControlled) setUncontrolledValue(next)
       onValueChange?.(next)
     },
-    [disabled, value, isControlled, onValueChange],
+    [disabled, readOnly, value, isControlled, onValueChange],
   )
 
   return (
-    <RadioContext.Provider value={{ name: providedName ?? autoName, value, disabled, onChange }}>
+    <RadioContext.Provider value={{ name: providedName ?? autoName, value, disabled, readOnly, required, onChange }}>
       <div
         {...props}
         role="radiogroup"
         aria-orientation={orientation}
+        aria-invalid={invalid || props['aria-invalid'] || undefined}
+        aria-required={required || props['aria-required'] || undefined}
+        aria-readonly={readOnly || undefined}
         data-wii-radio-group=""
         data-variant={variant}
         data-orientation={orientation}
+        data-invalid={invalid ? '' : undefined}
+        data-disabled={disabled ? '' : undefined}
         className={cn('wii-radio-group', className)}
       >
         {children}
@@ -102,6 +115,8 @@ function RadioItem({ value, label, disabled: itemDisabled = false, className, id
         value={value}
         checked={checked}
         disabled={disabled}
+        readOnly={ctx.readOnly}
+        required={ctx.required}
         className="wii-radio-input"
         onChange={() => ctx.onChange(value)}
       />

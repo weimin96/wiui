@@ -13,6 +13,7 @@ import { detailDemos } from '../apps/playground/src/browser/demos-detail.js'
 import { reactbitsDemos } from '../apps/playground/src/browser/demos-reactbits.js'
 import { mediaAiDemos } from '../apps/playground/src/browser/demos-media-ai.js'
 import { showcaseDemos } from '../apps/playground/src/browser/demos-showcase.js'
+import { formV2Demos } from '../apps/playground/src/browser/demos-forms.js'
 import type { DemoRegistry } from '../apps/playground/src/browser/types.js'
 import { demoGroupByComponent } from '../apps/playground/src/browser/demo-loader.js'
 
@@ -29,6 +30,7 @@ const allDemos: DemoRegistry = {
   ...reactbitsDemos,
   ...mediaAiDemos,
   ...showcaseDemos,
+  ...formV2Demos,
   ...featuredDemos,
 }
 

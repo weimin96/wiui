@@ -2359,3 +2359,82 @@
     padding: 36px 18px;
   }
 }
+
+/* ---------- Form kernel & advanced control demos ---------- */
+.browser-form-demo {
+  display: grid;
+  width: 100%;
+  max-width: 780px;
+  margin-inline: auto;
+}
+
+.browser-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 16px;
+  align-items: start;
+}
+
+@media (max-width: 640px) {
+  .browser-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.browser-form-array {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.browser-form-array-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 8px;
+  align-items: end;
+  min-width: 0;
+}
+
+.browser-form-array-row .wii-button {
+  margin-bottom: 3px;
+}
+
+.browser-form-demo-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+  padding-top: 10px;
+  border-top: 1px solid var(--wii-border-subtle);
+  color: var(--wii-muted);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.browser-form-control-stage {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  padding: 12px 0;
+  box-sizing: border-box;
+}
+
+.browser-form-control-box {
+  display: grid;
+  gap: 10px;
+  width: min(360px, 100%);
+  min-width: 0;
+}
+
+.browser-dropzone-demo {
+  width: min(500px, 100%);
+}
+
+.browser-form-demo-label {
+  color: var(--wii-text);
+  font-size: 0.8125rem;
+  font-weight: 550;
+  line-height: 1.4;
+}

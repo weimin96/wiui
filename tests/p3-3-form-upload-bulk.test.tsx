@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { BulkActions, FileUpload, Form, Input, UIProvider } from '@wii/ui'
 
 describe('Form, FileUpload & BulkActions (P3.3)', () => {
-  it('preserves valid form input when submission fails and displays inline error', () => {
+  it('preserves valid form input when submission fails and displays inline error', async () => {
     function Demo() {
       const [name, setName] = useState('有效数据源')
       const [endpoint, setEndpoint] = useState('')
@@ -30,7 +30,7 @@ describe('Form, FileUpload & BulkActions (P3.3)', () => {
 
     render(<Demo />)
     fireEvent.click(screen.getByRole('button', { name: '保存' }))
-    expect(screen.getByRole('alert')).toHaveTextContent('请填写接入地址')
+    expect(await screen.findByRole('alert')).toHaveTextContent('请填写接入地址')
     expect(screen.getByLabelText('名称')).toHaveValue('有效数据源')
   })
 

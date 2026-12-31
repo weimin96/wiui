@@ -6,6 +6,7 @@ type DemoGroup =
   | 'reactbits'
   | 'mediaai'
   | 'showcase'
+  | 'formv2'
   | 'effects'
   | 'uiControls'
   | 'uiDisplay'
@@ -29,6 +30,7 @@ const GROUP_MEMBERS: Array<[DemoGroup, string[]]> = [
     'reactbits',
     ['ClickSpark', 'GlareHover', 'TiltCard', 'ScrollReveal', 'LogoLoop', 'Stepper', 'MagnifyDock', 'HoldButton'],
   ],
+  ['formv2', ['Form', 'NumberInput', 'RangeSlider', 'CheckboxGroup', 'MultiSelect', 'DateRangePicker', 'Dropzone', 'MaskedInput']],
   ['effects', ['GlassSurface', 'Magnetic', 'CopyButton', 'AnimatedNumber', 'TextEffect']],
   [
     'uiControls',
@@ -47,7 +49,6 @@ const GROUP_MEMBERS: Array<[DemoGroup, string[]]> = [
       'TimePicker',
       'ColorPicker',
       'TreeSelect',
-      'Form',
       'FileUpload',
       'FilterBar',
       'ButtonGroup',
@@ -152,6 +153,7 @@ const loaders: Record<DemoGroup, () => Promise<DemoRegistry>> = {
   reactbits: () => import('./demos-reactbits.js').then(module => module.reactbitsDemos),
   mediaai: () => import('./demos-media-ai.js').then(module => module.mediaAiDemos),
   showcase: () => import('./demos-showcase.js').then(module => module.showcaseDemos),
+  formv2: () => import('./demos-forms.js').then(module => module.formV2Demos),
   effects: () => import('./demos-effects.js').then(module => module.effectsDemos),
   uiControls: () => import('./demos-ui-controls.js').then(module => module.uiControlsDemos),
   uiDisplay: () => import('./demos-ui-display.js').then(module => module.uiDisplayDemos),

@@ -23,7 +23,7 @@
 |P3|layout|Stack、Grid、ScrollArea、Separator|
 |P3|workspace|BulkActions|
 |P4|ai|ChatComposer、ChatMessage、StreamingText、ReasoningPanel、ToolCall、ToolResult、AgentTimeline、TaskProgress、Citation、SourcePreview、FileAttachment、TokenUsage、ApprovalCard、CodeBlock、ArtifactPanel、ConversationList|
-|P5|form|OTPInput、InlineEdit、HoldButton|
+|P5|form|OTPInput、InlineEdit、HoldButton、NumberInput、RangeSlider、CheckboxGroup、MultiSelect、DateRangePicker、Dropzone、MaskedInput|
 |P5|navigation|WorkspaceTabs、ScrollMinimap、Stepper、MagnifyDock、SidebarNav|
 |P5|feedback|TaskNotifications、DynamicIsland、SetupChecklist、ProgressRing|
 |P5|overlay|FloatingInspector|
@@ -37,7 +37,7 @@
 ## 分类说明
 
 - **基础组件（`general`）**：7 项。
-- **表单组件（`form`）**：20 项。
+- **表单组件（`form`）**：27 项。
 - **导航组件（`navigation`）**：12 项。
 - **反馈组件（`feedback`）**：11 项。
 - **浮层组件（`overlay`）**：10 项。

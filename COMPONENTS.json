@@ -959,6 +959,55 @@
       "phase": "P5",
       "family": "motion",
       "status": "preview"
+    },
+    {
+      "name": "NumberInput",
+      "zhName": "数字输入框",
+      "phase": "P5",
+      "family": "form",
+      "status": "preview"
+    },
+    {
+      "name": "RangeSlider",
+      "zhName": "范围滑块",
+      "phase": "P5",
+      "family": "form",
+      "status": "preview"
+    },
+    {
+      "name": "CheckboxGroup",
+      "zhName": "复选框组",
+      "phase": "P5",
+      "family": "form",
+      "status": "preview"
+    },
+    {
+      "name": "MultiSelect",
+      "zhName": "多选选择器",
+      "phase": "P5",
+      "family": "form",
+      "status": "preview"
+    },
+    {
+      "name": "DateRangePicker",
+      "zhName": "日期范围选择",
+      "phase": "P5",
+      "family": "form",
+      "status": "preview"
+    },
+    {
+      "name": "Dropzone",
+      "zhName": "拖拽上传区",
+      "phase": "P5",
+      "family": "form",
+      "status": "preview"
+    },
+    {
+      "name": "MaskedInput",
+      "zhName": "掩码输入框",
+      "phase": "P5",
+      "family": "form",
+      "status": "preview"
     }
   ]
 }

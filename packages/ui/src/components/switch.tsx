@@ -10,6 +10,10 @@ export type SwitchProps = Omit<ComponentPropsWithRef<'button'>, 'type' | 'onChan
   checked?: boolean
   defaultChecked?: boolean
   onCheckedChange?: (checked: boolean) => void
+  onValueChange?: (checked: boolean) => void
+  invalid?: boolean
+  required?: boolean
+  readOnly?: boolean
   label?: ReactNode
 }
 
@@ -18,7 +22,11 @@ export function Switch({
   checked: controlledChecked,
   defaultChecked = false,
   onCheckedChange,
+  onValueChange,
   disabled = false,
+  invalid = false,
+  required = false,
+  readOnly = false,
   label,
   className,
   onClick,
@@ -31,23 +39,33 @@ export function Switch({
   const checked = isControlled ? controlledChecked : uncontrolled
 
   const toggle = () => {
-    if (disabled) return
+    if (disabled || readOnly) return
     const next = !checked
     if (!isControlled) setUncontrolled(next)
     onCheckedChange?.(next)
+    onValueChange?.(next)
   }
 
   return (
-    <div className={cn('wii-switch-wrap', className)} data-wii-switch-wrap="">
+    <div
+      className={cn('wii-switch-wrap', className)}
+      data-wii-switch-wrap=""
+      data-invalid={invalid ? '' : undefined}
+      data-disabled={disabled ? '' : undefined}
+    >
       <button
         {...props}
         id={id}
         type="button"
         role="switch"
         aria-checked={checked}
+        aria-invalid={invalid || props['aria-invalid'] || undefined}
+        aria-required={required || props['aria-required'] || undefined}
+        aria-readonly={readOnly || undefined}
         disabled={disabled}
         data-wii-switch=""
         data-state={checked ? 'checked' : 'unchecked'}
+        data-invalid={invalid ? '' : undefined}
         className="wii-switch"
         onClick={event => {
           onClick?.(event)
@@ -64,3 +82,5 @@ export function Switch({
     </div>
   )
 }
+
+Switch.displayName = 'Switch'

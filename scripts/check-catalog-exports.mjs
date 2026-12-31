@@ -59,6 +59,12 @@ const ALLOWED_EXTRA_RUNTIME_EXPORTS = new Set([
   'reduceAIEvent',
   'reduceAIEvents',
   'useTaskNotifications',
+  'createForm',
+  'useFormState',
+  'useFormSelector',
+  'useFormField',
+  'useField',
+  'FormSubmitError',
 ])
 
 let verifiedUi = 0

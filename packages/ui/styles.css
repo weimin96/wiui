@@ -12,6 +12,7 @@
 @import "./styles/soft.css";
 @import "./styles/ai-media.css";
 @import "./styles/showcase.css";
+@import "./styles/forms-v2.css";
 
 [data-wii] {
   color: var(--wii-text);

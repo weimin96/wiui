@@ -1140,20 +1140,46 @@ function comboboxCode(variant: string): string {
 /* ---------- DatePicker ---------- */
 
 function DatePickerDemo({ variant }: { variant: string }) {
-  const [start, setStart] = useState('2026-01-05')
+  const [start, setStart] = useState('2026-12-31')
   const [deadline, setDeadline] = useState('')
+  const [dt, setDt] = useState('2026-12-31T10:30')
+  const [monthVal, setMonthVal] = useState('2026-12')
+  const [yearVal, setYearVal] = useState('2026')
 
+  if (variant === 'datetime') {
+    return (
+      <div style={stackStyle}>
+        <DatePicker
+          label="定时发布时间"
+          picker="datetime"
+          value={dt}
+          onValueChange={setDt}
+        />
+        <Status>{dt ? `已选：${dt}` : '未选择日期时间'}</Status>
+      </div>
+    )
+  }
+  if (variant === 'month') {
+    return (
+      <div style={{ ...stackStyle, gap: 14 }}>
+        <DatePicker label="账单月份" picker="month" value={monthVal} onValueChange={setMonthVal} />
+        <DatePicker label="归档年份" picker="year" value={yearVal} onValueChange={setYearVal} />
+        <Status>月份：{monthVal || '未选'} · 年份：{yearVal || '未选'}</Status>
+      </div>
+    )
+  }
   if (variant === 'range') {
     return (
       <div style={stackStyle}>
         <DatePicker
-          label="项目截止日期"
+          label="工作日截止日期"
           value={deadline}
           min="2026-01-01"
-          max="2026-12-31"
+          max="2027-12-31"
+          disabledDates={date => date.getDay() === 0 || date.getDay() === 6}
           onValueChange={setDeadline}
         />
-        <Status>{deadline ? `截止日期：${deadline}` : '未设置截止日期'}</Status>
+        <Status>{deadline ? `截止日期：${deadline}` : '仅限工作日可选（周末已禁用）'}</Status>
       </div>
     )
   }
@@ -1162,63 +1188,103 @@ function DatePickerDemo({ variant }: { variant: string }) {
   }
   return (
     <div style={stackStyle}>
-      <DatePicker label="开始日期" value={start} onValueChange={setStart} />
+      <DatePicker
+        label="开始日期"
+        value={start}
+        presets={[
+          { label: '今天', value: '2026-12-31' },
+          { label: '元旦', value: '2027-01-01' },
+          { label: '一周后', value: '2027-01-07' },
+        ]}
+        onValueChange={setStart}
+      />
       <Status>{start ? `开始日期：${start}` : '未设置开始日期'}</Status>
     </div>
   )
 }
 
 function datePickerCode(variant: string): string {
+  if (variant === 'datetime') {
+    return `<DatePicker label="定时发布时间" picker="datetime" value={dt} onValueChange={setDt} />`
+  }
+  if (variant === 'month') {
+    return `<DatePicker label="账单月份" picker="month" value={month} onValueChange={setMonth} />
+<DatePicker label="归档年份" picker="year" value={year} onValueChange={setYear} />`
+  }
   if (variant === 'range') {
-    return `function Example() {
-  const [deadline, setDeadline] = useState('')
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxWidth: 320 }}>
-      <DatePicker
-        label="项目截止日期"
-        value={deadline}
-        min="2026-01-01"
-        max="2026-12-31"
-        onValueChange={setDeadline}
-      />
-      <span>{deadline ? '截止日期：' + deadline : '未设置截止日期'}</span>
-    </div>
-  )
-}`
+    return `<DatePicker
+  label="工作日截止日期"
+  min="2026-01-01"
+  max="2027-12-31"
+  disabledDates={date => date.getDay() === 0 || date.getDay() === 6}
+  value={deadline}
+  onValueChange={setDeadline}
+/>`
   }
   if (variant === 'disabled') {
-    return `function Example() {
-  return <DatePicker label="归档日期" defaultValue="2026-01-15" disabled />
-}`
+    return `<DatePicker label="归档日期" defaultValue="2026-01-15" disabled />`
   }
-  return `function Example() {
-  const [start, setStart] = useState('2026-01-05')
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxWidth: 320 }}>
-      <DatePicker label="开始日期" value={start} onValueChange={setStart} />
-      <span>{start ? '开始日期：' + start : '未设置开始日期'}</span>
-    </div>
-  )
-}`
+  return `<DatePicker
+  label="开始日期"
+  value={start}
+  presets={[
+    { label: '今天', value: '2026-12-31' },
+    { label: '元旦', value: '2027-01-01' },
+    { label: '一周后', value: '2027-01-07' },
+  ]}
+  onValueChange={setStart}
+/>`
 }
 
 /* ---------- TimePicker ---------- */
 
 function TimePickerDemo({ variant }: { variant: string }) {
-  const [remind, setRemind] = useState('09:00')
+  const [remind, setRemind] = useState('09:30')
+  const [precise, setPrecise] = useState('14:25:30')
+  const [ampm, setAmpm] = useState('15:00')
   const [meeting, setMeeting] = useState('10:30')
 
+  if (variant === 'seconds') {
+    return (
+      <div style={stackStyle}>
+        <TimePicker
+          label="精确触发时间"
+          showSeconds
+          minuteStep={1}
+          secondStep={5}
+          value={precise}
+          onValueChange={setPrecise}
+        />
+        <Status>{precise ? `触发时间：${precise}` : '未设置'}</Status>
+      </div>
+    )
+  }
+  if (variant === 'ampm') {
+    return (
+      <div style={stackStyle}>
+        <TimePicker
+          label="12 小时制会议"
+          use12Hours
+          minuteStep={15}
+          value={ampm}
+          onValueChange={setAmpm}
+        />
+        <Status>{ampm ? `24h 值：${ampm}` : '未设置'}</Status>
+      </div>
+    )
+  }
   if (variant === 'range') {
     return (
       <div style={stackStyle}>
         <TimePicker
-          label="预约时间"
+          label="工作时段预约"
           value={meeting}
-          min="09:00"
-          max="18:00"
+          minTime="09:00"
+          maxTime="18:00"
+          minuteStep={15}
           onValueChange={setMeeting}
         />
-        <Status>{meeting ? `预约时间：${meeting}` : '未设置预约时间'}</Status>
+        <Status>{meeting ? `预约时间：${meeting}（限 09:00–18:00）` : '未设置预约时间'}</Status>
       </div>
     )
   }
@@ -1227,83 +1293,88 @@ function TimePickerDemo({ variant }: { variant: string }) {
   }
   return (
     <div style={stackStyle}>
-      <TimePicker label="提醒时间" value={remind} onValueChange={setRemind} />
+      <TimePicker
+        label="提醒时间"
+        value={remind}
+        presets={[
+          { label: '上班 09:00', value: '09:00' },
+          { label: '午后 14:00', value: '14:00' },
+          { label: '日终 18:00', value: '18:00' },
+        ]}
+        onValueChange={setRemind}
+      />
       <Status>{remind ? `提醒时间：${remind}` : '未设置提醒时间'}</Status>
     </div>
   )
 }
 
 function timePickerCode(variant: string): string {
+  if (variant === 'seconds') {
+    return `<TimePicker label="精确触发时间" showSeconds minuteStep={1} secondStep={5} value={val} onValueChange={setVal} />`
+  }
+  if (variant === 'ampm') {
+    return `<TimePicker label="12 小时制会议" use12Hours minuteStep={15} value={val} onValueChange={setVal} />`
+  }
   if (variant === 'range') {
-    return `function Example() {
-  const [meeting, setMeeting] = useState('10:30')
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxWidth: 320 }}>
-      <TimePicker
-        label="预约时间"
-        value={meeting}
-        min="09:00"
-        max="18:00"
-        onValueChange={setMeeting}
-      />
-      <span>{meeting ? '预约时间：' + meeting : '未设置预约时间'}</span>
-    </div>
-  )
-}`
+    return `<TimePicker label="工作时段预约" minTime="09:00" maxTime="18:00" minuteStep={15} value={val} onValueChange={setVal} />`
   }
   if (variant === 'disabled') {
-    return `function Example() {
-  return <TimePicker label="结束时间" defaultValue="18:00" disabled />
-}`
+    return `<TimePicker label="结束时间" defaultValue="18:00" disabled />`
   }
-  return `function Example() {
-  const [remind, setRemind] = useState('09:00')
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxWidth: 320 }}>
-      <TimePicker label="提醒时间" value={remind} onValueChange={setRemind} />
-      <span>{remind ? '提醒时间：' + remind : '未设置提醒时间'}</span>
-    </div>
-  )
-}`
+  return `<TimePicker
+  label="提醒时间"
+  value={remind}
+  presets={[
+    { label: '上班 09:00', value: '09:00' },
+    { label: '午后 14:00', value: '14:00' },
+    { label: '日终 18:00', value: '18:00' },
+  ]}
+  onValueChange={setRemind}
+/>`
 }
 
 /* ---------- ColorPicker ---------- */
 
-const ACCENT_SWATCHES = ['#0f766e', '#0ea5e9', '#f59e0b', '#e11d48']
+const ACCENT_SWATCHES = ['#0f766e', '#10b981', '#0ea5e9', '#6366f1', '#f59e0b', '#e11d48', '#18181b']
 
 function ColorPickerDemo({ variant }: { variant: string }) {
-  const [primary, setPrimary] = useState('#1d4ed8')
-  const [accent, setAccent] = useState('#0f766e')
+  const [primary, setPrimary] = useState('#0f766e')
+  const [popoverColor, setPopoverColor] = useState('#1d4ed8cc')
+  const [accent, setAccent] = useState('#10b981')
 
+  if (variant === 'popover') {
+    return (
+      <div style={stackStyle}>
+        <span style={labelStyle}>弹层取色（含透明度）</span>
+        <ColorPicker
+          aria-label="弹层主题色"
+          triggerMode="popover"
+          showAlpha
+          value={popoverColor}
+          onValueChange={setPopoverColor}
+        />
+        <Status>当前色值：{popoverColor}</Status>
+      </div>
+    )
+  }
   if (variant === 'custom') {
     return (
       <div style={stackStyle}>
-        <span style={labelStyle}>强调色</span>
-        <div style={rowStyle}>
-          <ColorPicker
-            aria-label="强调色"
-            value={accent}
-            onValueChange={setAccent}
-            swatches={ACCENT_SWATCHES}
-          />
-          <span
-            aria-hidden="true"
-            style={{
-              width: 28,
-              height: 28,
-              borderRadius: 6,
-              background: accent,
-              border: '1px solid var(--wii-border)',
-            }}
-          />
-        </div>
+        <span style={labelStyle}>品牌色板与透明度</span>
+        <ColorPicker
+          aria-label="强调色"
+          showAlpha
+          value={accent}
+          onValueChange={setAccent}
+          swatches={ACCENT_SWATCHES}
+        />
         <Status>当前色值：{accent}</Status>
       </div>
     )
   }
   return (
     <div style={stackStyle}>
-      <span style={labelStyle}>主题色</span>
+      <span style={labelStyle}>2D 色谱与格式切换</span>
       <ColorPicker aria-label="主题色" value={primary} onValueChange={setPrimary} />
       <Status>当前色值：{primary}</Status>
     </div>
@@ -1311,34 +1382,25 @@ function ColorPickerDemo({ variant }: { variant: string }) {
 }
 
 function colorPickerCode(variant: string): string {
-  if (variant === 'custom') {
-    return `function Example() {
-  const swatches = ['#0f766e', '#0ea5e9', '#f59e0b', '#e11d48']
-  const [accent, setAccent] = useState('#0f766e')
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-      <span>强调色</span>
-      <ColorPicker
-        aria-label="强调色"
-        value={accent}
-        onValueChange={setAccent}
-        swatches={swatches}
-      />
-      <span>当前色值：{accent}</span>
-    </div>
-  )
-}`
+  if (variant === 'popover') {
+    return `<ColorPicker
+  aria-label="弹层主题色"
+  triggerMode="popover"
+  showAlpha
+  value={color}
+  onValueChange={setColor}
+/>`
   }
-  return `function Example() {
-  const [color, setColor] = useState('#1d4ed8')
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-      <span>主题色</span>
-      <ColorPicker aria-label="主题色" value={color} onValueChange={setColor} />
-      <span>当前色值：{color}</span>
-    </div>
-  )
-}`
+  if (variant === 'custom') {
+    return `<ColorPicker
+  aria-label="强调色"
+  showAlpha
+  value={accent}
+  onValueChange={setAccent}
+  swatches={['#0f766e', '#10b981', '#0ea5e9', '#6366f1', '#f59e0b', '#e11d48', '#18181b']}
+/>`
+  }
+  return `<ColorPicker aria-label="主题色" value={color} onValueChange={setColor} />`
 }
 
 /* ---------- TreeSelect ---------- */
@@ -2192,29 +2254,34 @@ export const uiControlsDemos: DemoRegistry = {
     code: variant => comboboxCode(variant),
   },
   DatePicker: {
-    summary: '选择单个日期，可限定可选日期范围。',
+    summary: '自绘弹出日历：支持日期、月份、年份、日期时间、快捷预设、范围与禁用日期。',
     variants: [
-      { id: 'default', label: '默认' },
-      { id: 'range', label: '限定范围' },
+      { id: 'default', label: '日期与预设' },
+      { id: 'datetime', label: '日期时间' },
+      { id: 'month', label: '月份与年份' },
+      { id: 'range', label: '禁用周末' },
       { id: 'disabled', label: '禁用' },
     ],
     render: variant => <DatePickerDemo key={variant} variant={variant} />,
     code: variant => datePickerCode(variant),
   },
   TimePicker: {
-    summary: '选择单个时间，可限定可选时间范围。',
+    summary: '自绘多列时间面板：支持时分秒、12 小时制 AM/PM、步长、时间范围与快捷预设。',
     variants: [
-      { id: 'default', label: '默认' },
-      { id: 'range', label: '限定范围' },
+      { id: 'default', label: '时分与预设' },
+      { id: 'seconds', label: '含秒选择' },
+      { id: 'ampm', label: '12 小时制' },
+      { id: 'range', label: '工作时段' },
       { id: 'disabled', label: '禁用' },
     ],
     render: variant => <TimePickerDemo key={variant} variant={variant} />,
     code: variant => timePickerCode(variant),
   },
   ColorPicker: {
-    summary: '通过取色器、色值输入或预设色板选择颜色。',
+    summary: '2D HSV 色谱、色相/透明度滑块、HEX/RGB/HSL 格式切换、弹层模式与预设色板。',
     variants: [
-      { id: 'default', label: '默认色板' },
+      { id: 'default', label: '2D 色谱面板' },
+      { id: 'popover', label: '弹层与透明度' },
       { id: 'custom', label: '自定义色板' },
     ],
     render: variant => <ColorPickerDemo key={variant} variant={variant} />,

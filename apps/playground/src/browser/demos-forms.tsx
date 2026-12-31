@@ -1,0 +1,699 @@
+import { useRef, useState } from 'react'
+import {
+  Button,
+  CheckboxGroup,
+  DateRangePicker,
+  Dropzone,
+  Form,
+  FormSubmitError,
+  Input,
+  MaskedInput,
+  MultiSelect,
+  NumberInput,
+  RangeSlider,
+  useFormState,
+  type DateRangeValue,
+  type FormSchema,
+  type FormFieldRenderProps,
+  type FormValues,
+  type MultiSelectOption,
+} from '@wii/ui'
+import type { DemoRegistry } from './types.js'
+
+/* ---------- Form kernel showcase ---------- */
+
+const formSchema: FormSchema = {
+  '~standard': {
+    version: 1,
+    vendor: 'wii-demo',
+    validate(values) {
+      const issues: Array<{ message: string; path: Array<string> }> = []
+      const record = values as FormValues
+      if (!String(record.email ?? '').trim()) issues.push({ message: '请输入联系邮箱', path: ['email'] })
+      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(record.email))) issues.push({ message: '请输入有效的邮箱地址', path: ['email'] })
+      if (!String(record.name ?? '').trim()) issues.push({ message: '请输入项目名称', path: ['name'] })
+      const members = Array.isArray(record.members) ? record.members : []
+      members.forEach((member, index) => {
+        const name = member && typeof member === 'object' ? (member as Record<string, unknown>).name : ''
+        if (!String(name ?? '').trim()) issues.push({ message: '请输入成员姓名', path: ['members', String(index), 'name'] })
+      })
+      return { value: values, issues: issues.length > 0 ? issues : undefined }
+    },
+  },
+}
+
+function FormDemoStatus({ submitted, onReset }: { submitted: string; onReset: () => void }) {
+  const form = useFormState()
+  return (
+    <div className="browser-form-demo-status" aria-live="polite">
+      <span>
+        {submitted || (form.dirty ? '有未保存修改' : form.draftRestored ? '已恢复本地草稿' : '等待填写')}
+        {form.submitError ? ` · ${form.submitError}` : ''}
+      </span>
+      <Button size="xs" variant="ghost" type="button" onClick={() => { form.reset(); onReset() }}>重置表单</Button>
+    </div>
+  )
+}
+
+function FormDemoInner({ submitted, onReset }: { submitted: string; onReset: () => void }) {
+  const fieldBind = (field: FormFieldRenderProps) => ({
+    id: field.id,
+    name: field.name,
+    invalid: field.invalid,
+    required: field.required,
+    disabled: field.disabled,
+    'aria-describedby': field['aria-describedby'],
+    'aria-errormessage': field['aria-errormessage'],
+    'aria-invalid': field['aria-invalid'],
+    'aria-required': field['aria-required'],
+  })
+  return (
+    <>
+      <div className="browser-form-grid">
+        <Form.Field
+          name="name"
+          label="项目名称"
+          required
+          hint="唯一名称，2–24 个字符；输入 admin 可看到异步占用校验"
+          validate={async value => {
+            const text = String(value ?? '').trim()
+            if (!text) return undefined
+            if (text.length < 2) return '名称至少 2 个字符'
+            await new Promise(resolve => setTimeout(resolve, 180))
+            return text.toLowerCase() === 'admin' ? '该项目名称已被占用，请换一个' : undefined
+          }}
+        >
+          {field => (
+            <Input
+              {...fieldBind(field)}
+              value={String(field.value ?? '')}
+              placeholder="例如：发布工作台"
+              clearable
+              onClear={() => field.onChange('')}
+              onChange={event => field.onChange(event.target.value)}
+              onBlur={field.onBlur}
+            />
+          )}
+        </Form.Field>
+        <Form.Field name="email" label="联系邮箱" required hint="用于接收发布通知">
+          {field => (
+            <Input
+              {...fieldBind(field)}
+              type="email"
+              value={String(field.value ?? '')}
+              placeholder="name@company.com"
+              onChange={event => field.onChange(event.target.value)}
+              onBlur={field.onBlur}
+            />
+          )}
+        </Form.Field>
+        <Form.Field name="seats" label="团队席位" required>
+          {field => (
+            <NumberInput
+              {...fieldBind(field)}
+              value={typeof field.value === 'number' ? field.value : null}
+              onValueChange={field.onChange}
+              onBlur={() => field.onBlur()}
+              min={1}
+              max={500}
+              step={1}
+              precision={0}
+              suffix="席"
+            />
+          )}
+        </Form.Field>
+        <Form.Field name="regions" label="部署地区" required hint="可多选，支持搜索与键盘操作">
+          {field => (
+            <MultiSelect
+              id={field.id}
+              invalid={field.invalid}
+              disabled={field.disabled}
+              aria-describedby={field['aria-describedby']}
+              options={REGION_OPTIONS}
+              value={Array.isArray(field.value) ? (field.value as string[]) : []}
+              onValueChange={field.onChange}
+              aria-label="部署地区"
+              maxSelected={3}
+              placeholder="选择地区"
+            />
+          )}
+        </Form.Field>
+        <Form.Field name="budget" label="灰度比例">
+          {field => (
+            <RangeSlider
+              min={0}
+              max={100}
+              step={5}
+              unit="%"
+              value={Array.isArray(field.value) ? (field.value as [number, number]) : [0, 10]}
+              onValueChange={field.onChange}
+              aria-label="灰度比例"
+            />
+          )}
+        </Form.Field>
+        <Form.Field name="channels" label="通知渠道">
+          {field => (
+            <CheckboxGroup
+              id={field.id}
+              invalid={field.invalid}
+              disabled={field.disabled}
+              aria-describedby={field['aria-describedby']}
+              label="通知渠道"
+              options={CHANNEL_OPTIONS}
+              value={Array.isArray(field.value) ? (field.value as string[]) : []}
+              onValueChange={field.onChange}
+              aria-label="通知渠道"
+            />
+          )}
+        </Form.Field>
+        <Form.Field name="range" label="上线窗口">
+          {field => (
+            <DateRangePicker
+              id={field.id}
+              invalid={field.invalid}
+              disabled={field.disabled}
+              aria-describedby={field['aria-describedby']}
+              value={field.value as DateRangeValue | undefined}
+              onValueChange={field.onChange}
+              min="2026-01-01"
+              max="2027-12-31"
+              aria-label="上线窗口日期范围"
+            />
+          )}
+        </Form.Field>
+      </div>
+
+      <Form.FieldArray name="members" label="项目成员" defaultItem={{ name: '' }} hint="动态增删成员行，错误会归属到对应成员">
+        {array => (
+          <div className="browser-form-array">
+            {array.items.map((_, index) => (
+              <div key={index} className="browser-form-array-row">
+                <Form.Field
+                  name={`members.${index}.name`}
+                  label={`成员 ${index + 1}`}
+                  required
+                  validate={value => (String(value ?? '').trim() ? undefined : '请输入成员姓名')}
+                >
+                  {field => (
+                    <Input
+                      {...fieldBind(field)}
+                      value={String(field.value ?? '')}
+                      placeholder="成员姓名"
+                      onChange={event => field.onChange(event.target.value)}
+                      onBlur={field.onBlur}
+                    />
+                  )}
+                </Form.Field>
+                <Button type="button" size="xs" variant="ghost" aria-label={`移除成员 ${index + 1}`} disabled={array.items.length <= 1} onClick={() => array.remove(index)}>
+                  移除
+                </Button>
+                <Button type="button" size="xs" variant="ghost" aria-label={`下移成员 ${index + 1}`} disabled={index === array.items.length - 1} onClick={() => array.move(index, index + 1)}>
+                  下移
+                </Button>
+              </div>
+            ))}
+            <Button type="button" size="sm" variant="outline" onClick={() => array.append({ name: '' })}>添加成员</Button>
+          </div>
+        )}
+      </Form.FieldArray>
+
+      <Form.Field label="附件" hint="拖拽、粘贴或选择文件；上传失败可单独重试">
+        {() => (
+          <Dropzone
+            label="上传项目附件"
+            hint="支持图片与文档，单个文件不超过 2 MB"
+            maxSize={2 * 1024 * 1024}
+            onUpload={async (_file, { onProgress, signal }) => {
+              for (const value of [0.25, 0.55, 0.85, 1]) {
+                if (signal.aborted) throw new DOMException('Aborted', 'AbortError')
+                await new Promise(resolve => setTimeout(resolve, 90))
+                onProgress(value)
+              }
+            }}
+          />
+        )}
+      </Form.Field>
+
+      <Form.Actions>
+        <Form.Submit>保存项目</Form.Submit>
+      </Form.Actions>
+      <FormDemoStatus submitted={submitted} onReset={onReset} />
+    </>
+  )
+}
+
+function FormDemo({ variant }: { variant: string }) {
+  const [submitted, setSubmitted] = useState('')
+  const resilient = variant === 'resilient'
+  const defaultValues: FormValues = {
+    name: '',
+    email: '',
+    seats: 5,
+    regions: ['cn'],
+    budget: [10, 50],
+    channels: ['email'],
+    range: { start: null, end: null },
+    members: [{ name: '' }],
+  }
+  return (
+    <div className="browser-form-demo">
+      <Form.Root
+        key={variant}
+        defaultValues={defaultValues}
+        schema={formSchema}
+        validateOn="blur"
+        reValidateOn="change"
+        draft={resilient ? { key: 'wii-form-demo-draft-v1', debounceMs: 250 } : undefined}
+        guardUnsavedChanges={resilient}
+        onSubmit={async (values, helpers) => {
+          await new Promise(resolve => setTimeout(resolve, 420))
+          if (helpers.signal.aborted) return
+          if (resilient && values.name === 'server-error') {
+            throw new FormSubmitError('保存失败，请检查标出的字段。', {
+              fieldErrors: { name: '服务端已存在同名项目，请换一个名称。' },
+              formError: '保存失败，请修正后重试。',
+            })
+          }
+          setSubmitted(`已保存 · 幂等键 ${helpers.idempotencyKey.slice(0, 8)}`)
+        }}
+        onInvalid={() => setSubmitted('')}
+        onDraftRestore={() => setSubmitted('已恢复本地草稿，继续编辑即可')}
+      >
+        <Form.ErrorSummary />
+        <FormDemoInner submitted={submitted} onReset={() => setSubmitted('')} />
+      </Form.Root>
+    </div>
+  )
+}
+
+/* ---------- Shared option fixtures ---------- */
+
+const REGION_OPTIONS: MultiSelectOption[] = [
+  { value: 'cn', label: '中国大陆', description: '上海 · 北京' },
+  { value: 'sg', label: '新加坡', description: 'ap-southeast' },
+  { value: 'jp', label: '日本东京', description: 'ap-northeast' },
+  { value: 'de', label: '德国法兰克福', description: 'eu-central' },
+  { value: 'us', label: '美国弗吉尼亚', description: 'us-east' },
+  { value: 'us-west', label: '美国俄勒冈', description: 'us-west' },
+]
+
+const CHANNEL_OPTIONS = [
+  { value: 'email', label: '邮件', description: '发布开始与完成摘要' },
+  { value: 'im', label: '即时消息', description: '失败与审批提醒' },
+  { value: 'sms', label: '短信', description: '仅在严重告警时发送' },
+  { value: 'webhook', label: 'Webhook', description: '推送到自有系统' },
+]
+
+const REMOTE_OPTIONS: MultiSelectOption[] = [
+  ...REGION_OPTIONS,
+  { value: 'gb', label: '英国伦敦', description: 'eu-west' },
+  { value: 'au', label: '澳大利亚悉尼', description: 'ap-southeast' },
+  { value: 'ca', label: '加拿大蒙特利尔', description: 'ca-central' },
+  { value: 'in', label: '印度孟买', description: 'ap-south' },
+]
+
+const asyncRegionSearch = async (query: string): Promise<MultiSelectOption[]> => {
+  await new Promise(resolve => setTimeout(resolve, 260))
+  const needle = query.trim().toLowerCase()
+  if (!needle) return REMOTE_OPTIONS
+  return REMOTE_OPTIONS.filter(option => `${option.label} ${option.value} ${option.description ?? ''}`.toLowerCase().includes(needle))
+}
+
+/* ---------- NumberInput ---------- */
+
+function NumberInputDemo({ variant }: { variant: string }) {
+  const currency = variant !== 'stepper'
+  const [value, setValue] = useState<number | null>(currency ? 1280.5 : 3)
+  return (
+    <div className="browser-form-control-stage">
+      <div className="browser-form-control-box">
+        {currency ? (
+          <NumberInput
+            key={variant}
+            value={value}
+            onValueChange={setValue}
+            min={0}
+            max={100000}
+            step={10}
+            precision={2}
+            prefix="¥"
+            suffix="CNY"
+            locale="zh-CN"
+            aria-label="预算金额"
+            placeholder="请输入金额"
+          />
+        ) : (
+          <NumberInput
+            key={variant}
+            value={value}
+            onValueChange={setValue}
+            min={1}
+            max={20}
+            step={1}
+            precision={0}
+            suffix="席"
+            aria-label="增加席位"
+          />
+        )}
+        <span className="browser-demo-feedback" aria-live="polite">
+          值：{value === null ? '空值' : value}；支持 ↑/↓、Shift+↑/↓、Home/End、Esc 还原
+        </span>
+      </div>
+    </div>
+  )
+}
+
+/* ---------- RangeSlider ---------- */
+
+function RangeSliderDemo({ variant }: { variant: string }) {
+  const seats = variant === 'seats'
+  const [value, setValue] = useState<[number, number]>(seats ? [5, 20] : [20, 60])
+  return (
+    <div className="browser-form-control-stage">
+      <div className="browser-form-control-box">
+        <RangeSlider
+          key={variant}
+          label={seats ? '团队席位范围' : '预算区间'}
+          min={seats ? 1 : 0}
+          max={seats ? 50 : 100}
+          step={seats ? 1 : 5}
+          unit={seats ? ' 席' : '%'}
+          value={value}
+          onValueChange={setValue}
+        />
+        <span className="browser-demo-feedback" aria-live="polite">
+          当前区间：{value[0]} – {value[1]}；两个滑块均可独立键盘调整
+        </span>
+      </div>
+    </div>
+  )
+}
+
+/* ---------- CheckboxGroup ---------- */
+
+function CheckboxGroupDemo({ variant }: { variant: string }) {
+  const horizontal = variant === 'horizontal'
+  const [value, setValue] = useState<string[]>(['email', 'im'])
+  return (
+    <div className="browser-form-control-stage">
+      <div className="browser-form-control-box">
+        <CheckboxGroup
+          key={variant}
+          label="通知渠道"
+          options={CHANNEL_OPTIONS}
+          orientation={horizontal ? 'horizontal' : 'vertical'}
+          selectAll
+          value={value}
+          onValueChange={setValue}
+          aria-label="通知渠道"
+        />
+        <span className="browser-demo-feedback" aria-live="polite">
+          已选：{value.length > 0 ? value.join('、') : '无'}
+        </span>
+      </div>
+    </div>
+  )
+}
+
+/* ---------- MultiSelect ---------- */
+
+function MultiSelectDemo({ variant }: { variant: string }) {
+  const asyncMode = variant === 'async'
+  const [value, setValue] = useState<string[]>(['cn'])
+  return (
+    <div className="browser-form-control-stage">
+      <div className="browser-form-control-box">
+        <label className="browser-form-demo-label" htmlFor={asyncMode ? 'demo-remote-regions' : 'demo-local-regions'}>部署地区</label>
+        <MultiSelect
+          key={variant}
+          id={asyncMode ? 'demo-remote-regions' : 'demo-local-regions'}
+          options={asyncMode ? [] : REGION_OPTIONS}
+          onSearch={asyncMode ? asyncRegionSearch : undefined}
+          value={value}
+          onValueChange={setValue}
+          placeholder="选择部署地区"
+          searchPlaceholder={asyncMode ? '输入地区名称远程搜索…' : '搜索地区…'}
+          maxSelected={asyncMode ? undefined : 3}
+          aria-label="部署地区"
+        />
+        <span className="browser-demo-feedback" aria-live="polite">
+          已选 {value.length} 项：{value.length > 0 ? value.join('、') : '无'}；支持搜索、↑/↓、Enter、Esc 与移除
+        </span>
+      </div>
+    </div>
+  )
+}
+
+/* ---------- DateRangePicker ---------- */
+
+function DateRangePickerDemo({ variant }: { variant: string }) {
+  const weekends = variant === 'disabled'
+  const [value, setValue] = useState<DateRangeValue>({ start: '2026-12-10', end: '2026-12-18' })
+  return (
+    <div className="browser-form-control-stage">
+      <div className="browser-form-control-box">
+        <label className="browser-form-demo-label" htmlFor="demo-date-range">上线窗口</label>
+        <DateRangePicker
+          key={variant}
+          id="demo-date-range"
+          value={value}
+          onValueChange={setValue}
+          min="2026-01-01"
+          max="2027-12-31"
+          disabledDates={weekends ? date => date.getDay() === 0 || date.getDay() === 6 : undefined}
+          locale="zh-CN"
+          aria-label="上线窗口"
+        />
+        <span className="browser-demo-feedback" aria-live="polite">
+          {value.start ? `${value.start} 至 ${value.end ?? '选择中'}` : '未选择日期'}；方向键移动、PageUp/PageDown 切换月份
+        </span>
+      </div>
+    </div>
+  )
+}
+
+/* ---------- Dropzone ---------- */
+
+function DropzoneDemo({ variant }: { variant: string }) {
+  const single = variant === 'single'
+  const attemptsRef = useRef<Map<string, number>>(new Map())
+  const [lastEvent, setLastEvent] = useState('等待上传')
+  const upload = async (file: File, { onProgress, signal }: { onProgress: (value: number) => void; signal: AbortSignal }) => {
+    const attempts = (attemptsRef.current.get(file.name) ?? 0) + 1
+    attemptsRef.current.set(file.name, attempts)
+    for (const value of [0.2, 0.45, 0.7, 0.9]) {
+      if (signal.aborted) throw new DOMException('Aborted', 'AbortError')
+      await new Promise(resolve => setTimeout(resolve, 110))
+      onProgress(value)
+    }
+    if (!single && file.name.includes('fail') && attempts === 1) throw new Error('网络中断，首次上传失败')
+    if (signal.aborted) throw new DOMException('Aborted', 'AbortError')
+    onProgress(1)
+    setLastEvent(`已上传 ${file.name}`)
+  }
+  return (
+    <div className="browser-form-control-stage">
+      <div className="browser-form-control-box browser-dropzone-demo">
+        <Dropzone
+          key={variant}
+          label={single ? '上传项目封面' : '上传项目附件'}
+          hint={single ? '单个文件，支持拖拽、粘贴或点击选择' : '支持多文件并发；文件名包含 fail 可体验首次失败后重试'}
+          multiple={!single}
+          maxSize={2 * 1024 * 1024}
+          onUpload={upload}
+        />
+        <span className="browser-demo-feedback" aria-live="polite">{lastEvent}</span>
+      </div>
+    </div>
+  )
+}
+
+/* ---------- Registry ---------- */
+
+export const formV2Demos: DemoRegistry = {
+  Form: {
+    summary: '表单内核：标准 Schema 校验、异步字段校验、错误摘要与首错聚焦、动态字段数组、草稿恢复、幂等提交与服务端错误落位。',
+    variants: [
+      { id: 'standard', label: '字段与校验' },
+      { id: 'resilient', label: '草稿与服务端错误' },
+    ],
+    render: variant => <FormDemo variant={variant} />,
+    code: () => `const schema = {
+  '~standard': {
+    version: 1,
+    vendor: 'app',
+    validate: values => ({ value: values, issues: validateIssues(values) }),
+  },
+}
+
+<Form.Root
+  defaultValues={defaults}
+  schema={schema}
+  validateOn="blur"
+  reValidateOn="change"
+  draft={{ key: 'project-draft', debounceMs: 400 }}
+  guardUnsavedChanges
+  onSubmit={async (values, { idempotencyKey, signal }) => {
+    await saveProject(values, { idempotencyKey, signal })
+  }}
+>
+  <Form.ErrorSummary />
+  <Form.Field name="email" label="联系邮箱" required>
+    {field => (
+      <Input
+        value={String(field.value ?? '')}
+        onChange={event => field.onChange(event.target.value)}
+        onBlur={field.onBlur}
+        id={field.id}
+        invalid={field.invalid}
+        aria-describedby={field['aria-describedby']}
+        aria-errormessage={field['aria-errormessage']}
+      />
+    )}
+  </Form.Field>
+  <Form.FieldArray name="members">
+    {array => array.items.map((_, index) => <MemberRow key={index} index={index} />)}
+  </Form.FieldArray>
+  <Form.Actions>
+    <Form.Submit>保存项目</Form.Submit>
+  </Form.Actions>
+</Form.Root>`,
+  },
+  NumberInput: {
+    summary: '本地化数字输入：千分位显示、小数精度、min/max/step、空值、增减按钮与完整 spinbutton 键盘操作。',
+    variants: [
+      { id: 'currency', label: '金额与小数' },
+      { id: 'stepper', label: '整数与步进' },
+    ],
+    render: variant => <NumberInputDemo variant={variant} />,
+    code: () => `<NumberInput
+  value={amount}
+  onValueChange={setAmount}
+  min={0}
+  max={100000}
+  step={10}
+  precision={2}
+  prefix="¥"
+  suffix="CNY"
+  locale="zh-CN"
+  aria-label="预算金额"
+/>`,
+  },
+  RangeSlider: {
+    summary: '双滑块范围选择，支持步长、单位、键盘独立调整与无效/禁用状态。',
+    variants: [
+      { id: 'percent', label: '预算区间' },
+      { id: 'seats', label: '席位范围' },
+    ],
+    render: variant => <RangeSliderDemo variant={variant} />,
+    code: () => `<RangeSlider
+  label="预算区间"
+  min={0}
+  max={100}
+  step={5}
+  unit="%"
+  value={range}
+  onValueChange={setRange}
+/>`,
+  },
+  CheckboxGroup: {
+    summary: '复选框组：全选与半选状态、说明文字、水平/垂直布局与受控数组值。',
+    variants: [
+      { id: 'vertical', label: '带说明列表' },
+      { id: 'horizontal', label: '水平排列' },
+    ],
+    render: variant => <CheckboxGroupDemo variant={variant} />,
+    code: () => `<CheckboxGroup
+  label="通知渠道"
+  options={channels}
+  selectAll
+  value={selected}
+  onValueChange={setSelected}
+/>`,
+  },
+  MultiSelect: {
+    summary: '可搜索多选：本地过滤或异步远程搜索、选项上限、芯片移除、键盘导航与大数据量窗口化渲染。',
+    variants: [
+      { id: 'local', label: '本地搜索多选' },
+      { id: 'async', label: '异步远程搜索' },
+    ],
+    render: variant => <MultiSelectDemo variant={variant} />,
+    code: () => `<MultiSelect
+  options={regions}
+  value={selected}
+  onValueChange={setSelected}
+  placeholder="选择部署地区"
+  maxSelected={3}
+  aria-label="部署地区"
+/>`,
+  },
+  DateRangePicker: {
+    summary: '自绘可访问日期范围日历：键盘网格导航、禁用日期、月份切换、悬停预览区间与清除。',
+    variants: [
+      { id: 'basic', label: '日期范围' },
+      { id: 'disabled', label: '禁用周末' },
+    ],
+    render: variant => <DateRangePickerDemo variant={variant} />,
+    code: () => `<DateRangePicker
+  value={range}
+  onValueChange={setRange}
+  min="2026-01-01"
+  max="2027-12-31"
+  locale="zh-CN"
+  aria-label="上线窗口"
+/>`,
+  },
+  Dropzone: {
+    summary: '拖拽/粘贴/点击上传：类型与大小校验、并发上传、进度、取消、失败重试与图片预览。',
+    variants: [
+      { id: 'single', label: '单文件上传' },
+      { id: 'multi', label: '多文件并发与重试' },
+    ],
+    render: variant => <DropzoneDemo variant={variant} />,
+    code: () => `<Dropzone
+  label="上传项目附件"
+  hint="支持拖拽、粘贴或点击选择"
+  maxSize={2 * 1024 * 1024}
+  maxConcurrent={3}
+  onUpload={async (file, { onProgress, signal }) => {
+    await uploadFile(file, { onProgress, signal })
+  }}
+/>`,
+  },
+  MaskedInput: {
+    summary: '格式掩码输入：支持数字（9）、字母（a）与字母数字（*）占位符，实时格式化并返回原始值。',
+    variants: [
+      { id: 'phone', label: '手机号掩码' },
+      { id: 'expiry', label: '有效期掩码' },
+    ],
+    render: variant => <MaskedInputDemo variant={variant} />,
+    code: variant =>
+      variant === 'expiry'
+        ? `<MaskedInput mask="99/99" placeholder="MM/YY" aria-label="有效期" />`
+        : `<MaskedInput mask="999-9999-9999" placeholder="138-0000-0000" aria-label="手机号" />`,
+  },
+}
+
+function MaskedInputDemo({ variant }: { variant: string }) {
+  const [masked, setMasked] = useState('')
+  const [raw, setRaw] = useState('')
+  const isExpiry = variant === 'expiry'
+  return (
+    <div style={{ display: 'grid', gap: 10, maxWidth: 320 }}>
+      <MaskedInput
+        key={variant}
+        mask={isExpiry ? '99/99' : '999-9999-9999'}
+        placeholder={isExpiry ? 'MM/YY' : '138-0000-0000'}
+        aria-label={isExpiry ? '有效期' : '手机号'}
+        value={masked}
+        onValueChange={(nextMasked, nextRaw) => {
+          setMasked(nextMasked)
+          setRaw(nextRaw)
+        }}
+      />
+      <p style={{ margin: 0, fontSize: 12, color: 'var(--wii-muted)' }}>
+        原始值：{raw || '（空）'}
+      </p>
+    </div>
+  )
+}

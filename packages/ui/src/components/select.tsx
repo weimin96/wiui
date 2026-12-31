@@ -4,10 +4,12 @@ import {
   useId,
   useRef,
   useState,
+  type FocusEvent,
   type KeyboardEvent as ReactKeyboardEvent,
+  type Ref,
 } from 'react'
 import { computeFloatingPosition, type FloatingPositionResult } from '@wii/interaction'
-import { cn } from './cn.js'
+import { assignRef, cn } from './cn.js'
 import {
   getOverlayIndex,
   isTopOverlay,
@@ -24,30 +26,46 @@ export type SelectOption = {
 
 export type SelectProps = {
   id?: string
+  name?: string
   options: SelectOption[]
   value?: string
   defaultValue?: string
   onValueChange?: (value: string) => void
+  onBlur?: (event: FocusEvent<HTMLButtonElement>) => void
   placeholder?: string
   disabled?: boolean
+  readOnly?: boolean
+  required?: boolean
   invalid?: boolean
   'aria-label'?: string
   'aria-describedby'?: string
+  'aria-errormessage'?: string
+  'aria-invalid'?: boolean
+  'aria-required'?: boolean
   className?: string
+  ref?: Ref<HTMLButtonElement>
 }
 
 export function Select({
   id,
+  name,
   options,
   value: controlledValue,
   defaultValue = '',
   onValueChange,
+  onBlur,
   placeholder = '请选择…',
   disabled = false,
+  readOnly = false,
+  required = false,
   invalid = false,
   'aria-label': ariaLabel,
   'aria-describedby': ariaDescribedBy,
+  'aria-errormessage': ariaErrorMessage,
+  'aria-invalid': ariaInvalid,
+  'aria-required': ariaRequired,
   className,
+  ref,
 }: SelectProps) {
   const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue)
   const isControlled = controlledValue !== undefined
@@ -87,7 +105,7 @@ export function Select({
   )
 
   const openMenu = () => {
-    if (disabled) return
+    if (disabled || readOnly) return
     const selectedIdx = options.findIndex(o => o.value === value && !o.disabled)
     const firstEnabled = options.findIndex(o => !o.disabled)
     setActiveIndex(selectedIdx !== -1 ? selectedIdx : Math.max(0, firstEnabled))
@@ -190,8 +208,12 @@ export function Select({
   return (
     <>
       <button
-        ref={triggerRef}
+        ref={node => {
+          triggerRef.current = node
+          assignRef(ref, node)
+        }}
         id={id}
+        name={name}
         type="button"
         role="combobox"
         aria-haspopup="listbox"
@@ -199,12 +221,16 @@ export function Select({
         aria-controls={open ? listId : undefined}
         aria-label={ariaLabel}
         aria-describedby={ariaDescribedBy}
-        aria-invalid={invalid || undefined}
+        aria-errormessage={ariaErrorMessage}
+        aria-invalid={invalid || ariaInvalid || undefined}
+        aria-required={required || ariaRequired || undefined}
+        aria-readonly={readOnly || undefined}
         disabled={disabled}
         data-wii-select=""
         data-invalid={invalid ? '' : undefined}
         className={cn('wii-select-trigger', className)}
         onClick={() => (open ? setOpen(false) : openMenu())}
+        onBlur={onBlur}
         onKeyDown={handleTriggerKeyDown}
       >
         <span className={cn('wii-select-value', !selectedOption && 'wii-select-placeholder')}>

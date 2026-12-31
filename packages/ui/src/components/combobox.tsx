@@ -5,10 +5,12 @@ import {
   useMemo,
   useRef,
   useState,
+  type FocusEvent,
   type KeyboardEvent as ReactKeyboardEvent,
+  type Ref,
 } from 'react'
 import { computeFloatingPosition, type FloatingPositionResult } from '@wii/interaction'
-import { cn } from './cn.js'
+import { assignRef, cn } from './cn.js'
 import { isImeComposing, scrollOptionIntoView } from './interaction-helpers.js'
 import {
   getOverlayIndex,
@@ -27,32 +29,48 @@ export type ComboboxOption = {
 
 export type ComboboxProps = {
   id?: string
+  name?: string
   options: ComboboxOption[]
   value?: string
   defaultValue?: string
   onValueChange?: (value: string) => void
+  onBlur?: (event: FocusEvent<HTMLInputElement>) => void
   placeholder?: string
   emptyText?: string
   disabled?: boolean
+  readOnly?: boolean
+  required?: boolean
   invalid?: boolean
   'aria-label'?: string
   'aria-describedby'?: string
+  'aria-errormessage'?: string
+  'aria-invalid'?: boolean
+  'aria-required'?: boolean
   className?: string
+  ref?: Ref<HTMLInputElement>
 }
 
 export function Combobox({
   id,
+  name,
   options,
   value: controlledValue,
   defaultValue = '',
   onValueChange,
+  onBlur,
   placeholder = '搜索并选择…',
   emptyText = '没有匹配项',
   disabled = false,
+  readOnly = false,
+  required = false,
   invalid = false,
   'aria-label': ariaLabel,
   'aria-describedby': ariaDescribedBy,
+  'aria-errormessage': ariaErrorMessage,
+  'aria-invalid': ariaInvalid,
+  'aria-required': ariaRequired,
   className,
+  ref,
 }: ComboboxProps) {
   const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue)
   const isControlled = controlledValue !== undefined
@@ -199,8 +217,12 @@ export function Combobox({
   return (
     <div className={cn('wii-combobox', className)} data-wii-combobox="">
       <input
-        ref={inputRef}
+        ref={node => {
+          inputRef.current = node
+          assignRef(ref, node)
+        }}
         id={id}
+        name={name}
         type="text"
         role="combobox"
         aria-autocomplete="list"
@@ -209,14 +231,18 @@ export function Combobox({
         aria-activedescendant={open && activeOpt ? `${listId}-${activeOpt.value}` : undefined}
         aria-label={ariaLabel}
         aria-describedby={ariaDescribedBy}
-        aria-invalid={invalid || undefined}
+        aria-errormessage={ariaErrorMessage}
+        aria-invalid={invalid || ariaInvalid || undefined}
+        aria-required={required || ariaRequired || undefined}
         disabled={disabled}
+        readOnly={readOnly}
+        required={required}
         placeholder={placeholder}
         value={displayValue}
         data-invalid={invalid ? '' : undefined}
         className="wii-input"
         onFocus={() => {
-          if (!disabled) setOpen(true)
+          if (!disabled && !readOnly) setOpen(true)
         }}
         onBlur={e => {
           const next = e.relatedTarget as Node | null
@@ -225,8 +251,10 @@ export function Combobox({
           }
           setOpen(false)
           setEditingQuery(null)
+          onBlur?.(e)
         }}
         onChange={e => {
+          if (readOnly) return
           setEditingQuery(e.target.value)
           setOpen(true)
           setActiveIndex(0)

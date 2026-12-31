@@ -1,6 +1,6 @@
 {
   "generatedFrom": "packages/ui/dist/index.d.ts",
-  "count": 135,
+  "count": 142,
   "components": [
     {
       "name": "Button",
@@ -160,6 +160,11 @@
       "propsType": "InputProps",
       "props": [
         {
+          "name": "ref",
+          "type": "Ref<HTMLInputElement>",
+          "required": false
+        },
+        {
           "name": "size",
           "type": "InputSize",
           "required": false
@@ -170,8 +175,43 @@
           "required": false
         },
         {
+          "name": "onValueChange",
+          "type": "(value: string) => void",
+          "required": false
+        },
+        {
           "name": "onEnter",
           "type": "(event: KeyboardEvent<HTMLInputElement>) => void",
+          "required": false
+        },
+        {
+          "name": "prefix",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "suffix",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "clearable",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "onClear",
+          "type": "() => void",
+          "required": false
+        },
+        {
+          "name": "showPasswordToggle",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "showCount",
+          "type": "boolean",
           "required": false
         }
       ]
@@ -1366,8 +1406,28 @@
           "required": false
         },
         {
+          "name": "onValueChange",
+          "type": "(value: string) => void",
+          "required": false
+        },
+        {
           "name": "onModEnter",
           "type": "(event: KeyboardEvent<HTMLTextAreaElement>) => void",
+          "required": false
+        },
+        {
+          "name": "autoGrow",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "maxRows",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "showCount",
+          "type": "boolean",
           "required": false
         }
       ]
@@ -1383,6 +1443,11 @@
       "props": [
         {
           "name": "id",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "name",
           "type": "string",
           "required": false
         },
@@ -1407,12 +1472,27 @@
           "required": false
         },
         {
+          "name": "onBlur",
+          "type": "(event: FocusEvent<HTMLButtonElement, Element>) => void",
+          "required": false
+        },
+        {
           "name": "placeholder",
           "type": "string",
           "required": false
         },
         {
           "name": "disabled",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "readOnly",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "required",
           "type": "boolean",
           "required": false
         },
@@ -1432,8 +1512,28 @@
           "required": false
         },
         {
+          "name": "aria-errormessage",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "aria-invalid",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "aria-required",
+          "type": "boolean",
+          "required": false
+        },
+        {
           "name": "className",
           "type": "string",
+          "required": false
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLButtonElement>",
           "required": false
         }
       ]
@@ -1455,6 +1555,16 @@
         {
           "name": "indeterminate",
           "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "invalid",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "onCheckedChange",
+          "type": "(checked: boolean) => void",
           "required": false
         }
       ]
@@ -1515,6 +1625,21 @@
           "name": "disabled",
           "type": "boolean",
           "required": false
+        },
+        {
+          "name": "readOnly",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "invalid",
+          "type": "boolean",
+          "required": false
         }
       ]
     },
@@ -1540,6 +1665,26 @@
         {
           "name": "onCheckedChange",
           "type": "(checked: boolean) => void",
+          "required": false
+        },
+        {
+          "name": "onValueChange",
+          "type": "(checked: boolean) => void",
+          "required": false
+        },
+        {
+          "name": "invalid",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "readOnly",
+          "type": "boolean",
           "required": false
         },
         {
@@ -1599,6 +1744,11 @@
           "required": false
         },
         {
+          "name": "invalid",
+          "type": "boolean",
+          "required": false
+        },
+        {
           "name": "onValueChange",
           "type": "(value: number) => void",
           "required": false
@@ -1630,8 +1780,58 @@
           "required": false
         },
         {
+          "name": "picker",
+          "type": "DatePickerMode",
+          "required": false
+        },
+        {
+          "name": "presets",
+          "type": "DatePickerPreset[]",
+          "required": false
+        },
+        {
+          "name": "min",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "max",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "disabledDates",
+          "type": "(date: Date) => boolean",
+          "required": false
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "weekStartsOn",
+          "type": "0 | 1",
+          "required": false
+        },
+        {
+          "name": "clearable",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "showToday",
+          "type": "boolean",
+          "required": false
+        },
+        {
           "name": "label",
           "type": "string",
+          "required": false
+        },
+        {
+          "name": "invalid",
+          "type": "boolean",
           "required": false
         }
       ]
@@ -1661,8 +1861,58 @@
           "required": false
         },
         {
+          "name": "showSeconds",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "use12Hours",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "hourStep",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "minuteStep",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "secondStep",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "minTime",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "maxTime",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "presets",
+          "type": "TimePickerPreset[]",
+          "required": false
+        },
+        {
+          "name": "clearable",
+          "type": "boolean",
+          "required": false
+        },
+        {
           "name": "label",
           "type": "string",
+          "required": false
+        },
+        {
+          "name": "invalid",
+          "type": "boolean",
           "required": false
         }
       ]
@@ -1676,6 +1926,16 @@
       "compoundMembers": [],
       "propsType": "ColorPickerProps",
       "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false
+        },
         {
           "name": "value",
           "type": "string",
@@ -1692,8 +1952,53 @@
           "required": false
         },
         {
+          "name": "onBlur",
+          "type": "(event: FocusEvent<HTMLInputElement, Element>) => void",
+          "required": false
+        },
+        {
+          "name": "triggerMode",
+          "type": "\"popover\" | \"inline\"",
+          "required": false
+        },
+        {
+          "name": "showAlpha",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "showFormatSwitch",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "defaultFormat",
+          "type": "ColorFormat",
+          "required": false
+        },
+        {
           "name": "swatches",
           "type": "string[]",
+          "required": false
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "readOnly",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "invalid",
+          "type": "boolean",
           "required": false
         },
         {
@@ -1702,8 +2007,33 @@
           "required": false
         },
         {
+          "name": "aria-describedby",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "aria-errormessage",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "aria-invalid",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "aria-required",
+          "type": "boolean",
+          "required": false
+        },
+        {
           "name": "className",
           "type": "string",
+          "required": false
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLInputElement>",
           "required": false
         }
       ]
@@ -1719,6 +2049,11 @@
       "props": [
         {
           "name": "id",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "name",
           "type": "string",
           "required": false
         },
@@ -1743,6 +2078,11 @@
           "required": false
         },
         {
+          "name": "onBlur",
+          "type": "(event: FocusEvent<HTMLInputElement, Element>) => void",
+          "required": false
+        },
+        {
           "name": "placeholder",
           "type": "string",
           "required": false
@@ -1754,6 +2094,16 @@
         },
         {
           "name": "disabled",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "readOnly",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "required",
           "type": "boolean",
           "required": false
         },
@@ -1773,8 +2123,28 @@
           "required": false
         },
         {
+          "name": "aria-errormessage",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "aria-invalid",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "aria-required",
+          "type": "boolean",
+          "required": false
+        },
+        {
           "name": "className",
           "type": "string",
+          "required": false
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLInputElement>",
           "required": false
         }
       ]
@@ -1788,6 +2158,16 @@
       "compoundMembers": [],
       "propsType": "TreeSelectProps",
       "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false
+        },
         {
           "name": "nodes",
           "type": "TreeNode[]",
@@ -1809,8 +2189,33 @@
           "required": false
         },
         {
+          "name": "onBlur",
+          "type": "(event: FocusEvent<HTMLButtonElement, Element>) => void",
+          "required": false
+        },
+        {
           "name": "placeholder",
           "type": "string",
+          "required": false
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "readOnly",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "invalid",
+          "type": "boolean",
           "required": false
         },
         {
@@ -1819,8 +2224,33 @@
           "required": true
         },
         {
+          "name": "aria-describedby",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "aria-errormessage",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "aria-invalid",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "aria-required",
+          "type": "boolean",
+          "required": false
+        },
+        {
           "name": "className",
           "type": "string",
+          "required": false
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLButtonElement>",
           "required": false
         }
       ]
@@ -2731,18 +3161,110 @@
       "compoundMembers": [
         "Root",
         "Field",
+        "Label",
+        "Control",
+        "Description",
+        "Error",
+        "FieldArray",
+        "ErrorSummary",
+        "Actions",
         "Submit"
       ],
       "propsType": "FormRootProps",
       "props": [
+        {
+          "name": "onInvalid",
+          "type": "ReactEventHandler<HTMLFormElement> & ((errors: FormErrors, values: Values) => void)",
+          "required": false
+        },
+        {
+          "name": "defaultValues",
+          "type": "Partial<Values>",
+          "required": false
+        },
         {
           "name": "submitting",
           "type": "boolean",
           "required": false
         },
         {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "validate",
+          "type": "FormValidator<Values>",
+          "required": false
+        },
+        {
+          "name": "schema",
+          "type": "FormSchema<unknown>",
+          "required": false
+        },
+        {
+          "name": "validateOn",
+          "type": "FormValidationTrigger",
+          "required": false
+        },
+        {
+          "name": "reValidateOn",
+          "type": "FormValidationTrigger",
+          "required": false
+        },
+        {
           "name": "onSubmit",
-          "type": "(event: FormEvent<HTMLFormElement>) => void",
+          "type": "(values: Values, helpers: FormSubmitHelpers) => void | Promise<void>",
+          "required": false
+        },
+        {
+          "name": "onValuesChange",
+          "type": "(values: Values) => void",
+          "required": false
+        },
+        {
+          "name": "serverErrors",
+          "type": "FormErrors",
+          "required": false
+        },
+        {
+          "name": "errorActions",
+          "type": "Record<string, FormErrorAction>",
+          "required": false
+        },
+        {
+          "name": "focusOnError",
+          "type": "\"summary\" | \"none\" | \"first-field\"",
+          "required": false
+        },
+        {
+          "name": "showErrorSummary",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "submitTimeoutMs",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "draft",
+          "type": "FormDraftOptions",
+          "required": false
+        },
+        {
+          "name": "guardUnsavedChanges",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "idempotencyKey",
+          "type": "() => string",
+          "required": false
+        },
+        {
+          "name": "onDraftRestore",
+          "type": "(values: Values) => void",
           "required": false
         }
       ]
@@ -5428,6 +5950,813 @@
         {
           "name": "className",
           "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "NumberInput",
+      "family": "form",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { NumberInput } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "NumberInputProps",
+      "props": [
+        {
+          "name": "ref",
+          "type": "Ref<HTMLInputElement>",
+          "required": false
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "prefix",
+          "type": "string & ReactNode",
+          "required": false
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "readOnly",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "value",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "defaultValue",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: number) => void",
+          "required": false
+        },
+        {
+          "name": "min",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "step",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "precision",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "formatStyle",
+          "type": "NumberInputFormatStyle",
+          "required": false
+        },
+        {
+          "name": "currency",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "preventWheelChange",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "suffix",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "showStepper",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "invalid",
+          "type": "boolean",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "RangeSlider",
+      "family": "form",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { RangeSlider } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "RangeSliderProps",
+      "props": [
+        {
+          "name": "value",
+          "type": "[number, number]",
+          "required": false
+        },
+        {
+          "name": "defaultValue",
+          "type": "[number, number]",
+          "required": false
+        },
+        {
+          "name": "min",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "step",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "unit",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "showValue",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "orientation",
+          "type": "\"horizontal\" | \"vertical\"",
+          "required": false
+        },
+        {
+          "name": "marks",
+          "type": "RangeSliderMark[]",
+          "required": false
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "readOnly",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "invalid",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: [number, number]) => void",
+          "required": false
+        },
+        {
+          "name": "onBlur",
+          "type": "(event: FocusEvent<HTMLInputElement, Element>) => void",
+          "required": false
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "aria-describedby",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "aria-errormessage",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "aria-invalid",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "aria-required",
+          "type": "boolean",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "CheckboxGroup",
+      "family": "form",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { CheckboxGroup } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "CheckboxGroupProps",
+      "props": [
+        {
+          "name": "options",
+          "type": "CheckboxGroupOption[]",
+          "required": true
+        },
+        {
+          "name": "value",
+          "type": "string[]",
+          "required": false
+        },
+        {
+          "name": "defaultValue",
+          "type": "string[]",
+          "required": false
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string[]) => void",
+          "required": false
+        },
+        {
+          "name": "onBlur",
+          "type": "(event: FocusEvent<HTMLInputElement, Element>) => void",
+          "required": false
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "orientation",
+          "type": "\"horizontal\" | \"vertical\"",
+          "required": false
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "readOnly",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "invalid",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "selectAll",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "selectAllLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "aria-describedby",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "aria-errormessage",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "aria-invalid",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "aria-required",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLInputElement>",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "MultiSelect",
+      "family": "form",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { MultiSelect } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "MultiSelectProps",
+      "props": [
+        {
+          "name": "options",
+          "type": "MultiSelectOption[]",
+          "required": true
+        },
+        {
+          "name": "value",
+          "type": "string[]",
+          "required": false
+        },
+        {
+          "name": "defaultValue",
+          "type": "string[]",
+          "required": false
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string[]) => void",
+          "required": false
+        },
+        {
+          "name": "onBlur",
+          "type": "(event: FocusEvent<HTMLButtonElement, Element>) => void",
+          "required": false
+        },
+        {
+          "name": "onSearch",
+          "type": "(query: string) => MultiSelectOption[] | Promise<MultiSelectOption[]>",
+          "required": false
+        },
+        {
+          "name": "searchable",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "clearable",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "creatable",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "createLabel",
+          "type": "(query: string) => string",
+          "required": false
+        },
+        {
+          "name": "onCreateOption",
+          "type": "(label: string) => void",
+          "required": false
+        },
+        {
+          "name": "hasMore",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "loadingMore",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "onLoadMore",
+          "type": "() => void | Promise<void>",
+          "required": false
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "searchPlaceholder",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "maxSelected",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "readOnly",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "invalid",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "DateRangePicker",
+      "family": "form",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { DateRangePicker } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "DateRangePickerProps",
+      "props": [
+        {
+          "name": "value",
+          "type": "DateRangeValue",
+          "required": false
+        },
+        {
+          "name": "defaultValue",
+          "type": "DateRangeValue",
+          "required": false
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: DateRangeValue) => void",
+          "required": false
+        },
+        {
+          "name": "onBlur",
+          "type": "(event: FocusEvent<HTMLButtonElement, Element>) => void",
+          "required": false
+        },
+        {
+          "name": "min",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "max",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "disabledDates",
+          "type": "(date: Date) => boolean",
+          "required": false
+        },
+        {
+          "name": "presets",
+          "type": "DateRangePreset[]",
+          "required": false
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "weekStartsOn",
+          "type": "0 | 1",
+          "required": false
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "clearable",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "readOnly",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "invalid",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "aria-describedby",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "aria-errormessage",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "aria-invalid",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "aria-required",
+          "type": "boolean",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "Dropzone",
+      "family": "form",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { Dropzone } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "DropzoneProps",
+      "props": [
+        {
+          "name": "onUpload",
+          "type": "(file: File, helpers: DropzoneUploadHelpers) => Promise<void>",
+          "required": false
+        },
+        {
+          "name": "value",
+          "type": "File[]",
+          "required": false
+        },
+        {
+          "name": "onValueChange",
+          "type": "(files: File[]) => void",
+          "required": false
+        },
+        {
+          "name": "onBlur",
+          "type": "(event: FocusEvent<HTMLButtonElement, Element>) => void",
+          "required": false
+        },
+        {
+          "name": "maxConcurrent",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "accept",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "multiple",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "maxSize",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "maxFiles",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "validateFile",
+          "type": "(file: File) => string",
+          "required": false
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "hint",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "readOnly",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "invalid",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "aria-describedby",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "aria-errormessage",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "aria-invalid",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "aria-required",
+          "type": "boolean",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "MaskedInput",
+      "family": "form",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { MaskedInput } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "MaskedInputProps",
+      "props": [
+        {
+          "name": "ref",
+          "type": "Ref<HTMLInputElement>",
+          "required": false
+        },
+        {
+          "name": "mask",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "onValueChange",
+          "type": "(masked: string, raw: string) => void",
+          "required": false
+        },
+        {
+          "name": "invalid",
+          "type": "boolean",
           "required": false
         }
       ]
