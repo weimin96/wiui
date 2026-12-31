@@ -446,6 +446,102 @@
   gap: 6px;
 }
 
+.browser-preview-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.browser-preview-workspace[data-inspector-open] {
+  grid-template-columns: minmax(0, 1fr) 292px;
+}
+
+@media (max-width: 1080px) {
+  .browser-preview-workspace[data-inspector-open] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.browser-props-inspector {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-height: 460px;
+  border-inline-start: 1px solid var(--wii-border-subtle);
+  background: var(--wii-surface-sunken);
+}
+
+@media (max-width: 1080px) {
+  .browser-props-inspector {
+    max-height: 280px;
+    border-inline-start: 0;
+    border-top: 1px solid var(--wii-border-subtle);
+  }
+}
+
+.browser-props-inspector-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--wii-border-subtle);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--wii-muted);
+}
+
+.browser-props-inspector-list {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 10px 14px;
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+
+.browser-props-inspector-row {
+  display: grid;
+  gap: 4px;
+}
+
+.browser-props-inspector-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.75rem;
+}
+
+.browser-props-inspector-label code {
+  font-weight: 600;
+  color: var(--wii-text);
+}
+
+.browser-props-inspector-desc {
+  margin: 0;
+  font-size: 0.6875rem;
+  line-height: 1.4;
+  color: var(--wii-muted);
+}
+
+.browser-props-inspector-control {
+  width: 100%;
+  box-sizing: border-box;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--wii-control-border);
+  border-radius: 8px;
+  background: var(--wii-surface);
+  color: var(--wii-text);
+  font: inherit;
+  font-size: 0.75rem;
+}
+
+.browser-props-inspector-control:focus-visible {
+  outline: 2px solid var(--wii-focus-outline);
+  outline-offset: 1px;
+}
+
 .browser-preview-stage {
   display: flex;
   flex-direction: column;

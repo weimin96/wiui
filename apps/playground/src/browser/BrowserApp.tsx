@@ -174,6 +174,7 @@ function BrowserShell({
   const [customPrimary, setCustomPrimary] = useState('')
   const [customRadius, setCustomRadius] = useState<number | null>(null)
   const [propOverrides, setPropOverrides] = useState<Record<string, unknown>>({})
+  const [propsInspectorOpen, setPropsInspectorOpen] = useState(true)
   const [demoState, setDemoState] = useState<DemoLoadState | null>(null)
   const [demoAttempt, setDemoAttempt] = useState(0)
   const searchRef = useRef<HTMLInputElement | null>(null)
@@ -218,6 +219,13 @@ function BrowserShell({
   const selectedEntry = catalog.find(entry => entry.name === selectedName) ?? catalog[0]!
   const activeName = selectedEntry.name
   const api = apiByName.get(selectedEntry.name)
+  const editableProps = useMemo(
+    () =>
+      (api?.props ?? [])
+        .map(prop => ({ prop, editable: parseEditableProp(prop.name, prop.type) }))
+        .filter((item): item is { prop: ApiProp; editable: NonNullable<ReturnType<typeof parseEditableProp>> } => item.editable !== null),
+    [api],
+  )
   const loadedDemo =
     demoState && demoState.name === activeName && demoState.attempt === demoAttempt
       ? demoState
@@ -597,7 +605,7 @@ function BrowserShell({
                   : undefined
               }
             >
-              {(demo && variants.length > 1) || Object.keys(propOverrides).length > 0 ? (
+              {(demo && variants.length > 1) || editableProps.length > 0 || Object.keys(propOverrides).length > 0 ? (
                 <div className="browser-panel-head">
                   {demo && variants.length > 1 ? (
                     <div className="browser-variant-group" role="group" aria-label="变体">
@@ -620,50 +628,169 @@ function BrowserShell({
                       ))}
                     </div>
                   ) : <span />}
-                  {Object.keys(propOverrides).length > 0 && (
-                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 12 }}>
-                      <span style={{ color: 'var(--wii-primary)', fontWeight: 600 }}>
-                        已实时调整 {Object.keys(propOverrides).length} 项参数
-                      </span>
-                      <Button size="xs" variant="ghost" onClick={() => setPropOverrides({})}>
-                        重置参数
+                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 12 }}>
+                    {Object.keys(propOverrides).length > 0 && (
+                      <>
+                        <span style={{ color: 'var(--wii-primary)', fontWeight: 600 }}>
+                          已改 {Object.keys(propOverrides).length} 项
+                        </span>
+                        <Button size="xs" variant="ghost" onClick={() => setPropOverrides({})}>
+                          重置参数
+                        </Button>
+                      </>
+                    )}
+                    {editableProps.length > 0 && (
+                      <Button
+                        size="xs"
+                        variant={propsInspectorOpen ? 'primary' : 'outline'}
+                        aria-pressed={propsInspectorOpen}
+                        onClick={() => setPropsInspectorOpen(v => !v)}
+                      >
+                        实时调参 ({editableProps.length})
                       </Button>
+                    )}
+                  </div>
+                </div>
+              ) : null}
+              <div
+                className="browser-preview-workspace"
+                data-inspector-open={propsInspectorOpen && editableProps.length > 0 ? '' : undefined}
+              >
+                <div className="browser-preview-stage" data-preview-stage="">
+                  {demoLoading ? (
+                    <div className="browser-demo-loading" role="status">
+                      正在加载示例…
+                    </div>
+                  ) : demoError ? (
+                    <div className="browser-demo-fallback" role="alert">
+                      <p>示例加载失败。</p>
+                      <Button size="xs" variant="outline" onClick={() => setDemoAttempt(value => value + 1)}>
+                        重试
+                      </Button>
+                    </div>
+                  ) : demo ? (
+                    <PreviewPropsContext.Provider
+                      value={{
+                        componentName: selectedEntry.name,
+                        overrides: propOverrides,
+                        hasOverrides: Object.keys(propOverrides).length > 0,
+                      }}
+                    >
+                      <PreviewErrorBoundary
+                        resetKey={`${selectedEntry.name}:${activeVariant}:${JSON.stringify(propOverrides)}`}
+                        onReset={() => setPropOverrides({})}
+                      >
+                        {demo.render(activeVariant)}
+                      </PreviewErrorBoundary>
+                    </PreviewPropsContext.Provider>
+                  ) : (
+                    <div className="browser-demo-fallback">
+                      <p>该组件暂无精选交互示例。</p>
+                      <code>{api?.importSnippet ?? selectedEntry.name}</code>
                     </div>
                   )}
                 </div>
-              ) : null}
-              <div className="browser-preview-stage" data-preview-stage="">
-                {demoLoading ? (
-                  <div className="browser-demo-loading" role="status">
-                    正在加载示例…
-                  </div>
-                ) : demoError ? (
-                  <div className="browser-demo-fallback" role="alert">
-                    <p>示例加载失败。</p>
-                    <Button size="xs" variant="outline" onClick={() => setDemoAttempt(value => value + 1)}>
-                      重试
-                    </Button>
-                  </div>
-                ) : demo ? (
-                  <PreviewPropsContext.Provider
-                    value={{
-                      componentName: selectedEntry.name,
-                      overrides: propOverrides,
-                      hasOverrides: Object.keys(propOverrides).length > 0,
-                    }}
-                  >
-                    <PreviewErrorBoundary
-                      resetKey={`${selectedEntry.name}:${activeVariant}:${JSON.stringify(propOverrides)}`}
-                      onReset={() => setPropOverrides({})}
-                    >
-                      {demo.render(activeVariant)}
-                    </PreviewErrorBoundary>
-                  </PreviewPropsContext.Provider>
-                ) : (
-                  <div className="browser-demo-fallback">
-                    <p>该组件暂无精选交互示例。</p>
-                    <code>{api?.importSnippet ?? selectedEntry.name}</code>
-                  </div>
+
+                {propsInspectorOpen && editableProps.length > 0 && (
+                  <aside className="browser-props-inspector" aria-label="实时参数面板">
+                    <div className="browser-props-inspector-head">
+                      <span>实时参数（{editableProps.length}）</span>
+                      {Object.keys(propOverrides).length > 0 && (
+                        <Button size="xs" variant="ghost" onClick={() => setPropOverrides({})}>
+                          重置
+                        </Button>
+                      )}
+                    </div>
+                    <div className="browser-props-inspector-list">
+                      {editableProps.map(({ prop, editable }) => {
+                        const hasOverride = Object.prototype.hasOwnProperty.call(propOverrides, prop.name)
+                        const currentVal = propOverrides[prop.name]
+                        const setOverride = (val: unknown) =>
+                          setPropOverrides(prev => ({ ...prev, [prop.name]: val }))
+                        const clearOverride = () =>
+                          setPropOverrides(prev => {
+                            const next = { ...prev }
+                            delete next[prop.name]
+                            return next
+                          })
+
+                        return (
+                          <div key={prop.name} className="browser-props-inspector-row">
+                            <label className="browser-props-inspector-label" htmlFor={`wii-live-prop-${prop.name}`}>
+                              <code>{prop.name}</code>
+                              {hasOverride && (
+                                <span style={{ color: 'var(--wii-primary)', fontSize: 11 }}>已修改</span>
+                              )}
+                            </label>
+                            {prop.description && (
+                              <p className="browser-props-inspector-desc">{prop.description}</p>
+                            )}
+                            {editable.kind === 'boolean' ? (
+                              <select
+                                id={`wii-live-prop-${prop.name}`}
+                                aria-label={`调试 ${prop.name}`}
+                                className="browser-props-inspector-control"
+                                value={hasOverride ? String(currentVal) : '__default__'}
+                                onChange={e => {
+                                  if (e.target.value === '__default__') clearOverride()
+                                  else setOverride(e.target.value === 'true')
+                                }}
+                              >
+                                <option value="__default__">默认</option>
+                                <option value="true">true</option>
+                                <option value="false">false</option>
+                              </select>
+                            ) : editable.kind === 'enum' ? (
+                              <select
+                                id={`wii-live-prop-${prop.name}`}
+                                aria-label={`调试 ${prop.name}`}
+                                className="browser-props-inspector-control"
+                                value={hasOverride ? String(currentVal) : '__default__'}
+                                onChange={e => {
+                                  if (e.target.value === '__default__') clearOverride()
+                                  else setOverride(e.target.value)
+                                }}
+                              >
+                                <option value="__default__">默认</option>
+                                {editable.options.map(opt => (
+                                  <option key={opt} value={opt}>{opt}</option>
+                                ))}
+                              </select>
+                            ) : editable.kind === 'number' ? (
+                              <input
+                                id={`wii-live-prop-${prop.name}`}
+                                type="number"
+                                aria-label={`调试 ${prop.name}`}
+                                placeholder="默认"
+                                className="browser-props-inspector-control"
+                                value={hasOverride ? String(currentVal) : ''}
+                                onChange={e => {
+                                  if (e.target.value === '') clearOverride()
+                                  else {
+                                    const num = Number(e.target.value)
+                                    if (!Number.isNaN(num)) setOverride(num)
+                                  }
+                                }}
+                              />
+                            ) : (
+                              <input
+                                id={`wii-live-prop-${prop.name}`}
+                                type="text"
+                                aria-label={`调试 ${prop.name}`}
+                                placeholder="默认"
+                                className="browser-props-inspector-control"
+                                value={hasOverride ? String(currentVal) : ''}
+                                onChange={e => {
+                                  if (e.target.value === '') clearOverride()
+                                  else setOverride(e.target.value)
+                                }}
+                              />
+                            )}
+                          </div>
+                        )
+                      })}
+                    </div>
+                  </aside>
                 )}
               </div>
             </section>
@@ -689,15 +816,8 @@ function BrowserShell({
             {api && (
               <section className="browser-panel browser-api-panel" aria-label="组件 API">
                 <div className="browser-panel-head">
-                  <h2>API 与实时参数调试</h2>
-                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                    {Object.keys(propOverrides).length > 0 && (
-                      <Button size="xs" variant="outline" onClick={() => setPropOverrides({})}>
-                        重置全部参数
-                      </Button>
-                    )}
-                    <code className="browser-import-snippet">{api.importSnippet}</code>
-                  </div>
+                  <h2>API 文档</h2>
+                  <code className="browser-import-snippet">{api.importSnippet}</code>
                 </div>
                 {api.compoundMembers.length > 0 && (
                   <p className="browser-api-meta">
@@ -713,93 +833,17 @@ function BrowserShell({
                           <th scope="col">类型</th>
                           <th scope="col">必填</th>
                           <th scope="col">说明</th>
-                          <th scope="col">实时调试</th>
                         </tr>
                       </thead>
                       <tbody>
-                        {api.props.map(prop => {
-                          const editable = parseEditableProp(prop.name, prop.type)
-                          const hasOverride = Object.prototype.hasOwnProperty.call(propOverrides, prop.name)
-                          const currentVal = propOverrides[prop.name]
-                          const setOverride = (val: unknown) =>
-                            setPropOverrides(prev => ({ ...prev, [prop.name]: val }))
-                          const clearOverride = () =>
-                            setPropOverrides(prev => {
-                              const next = { ...prev }
-                              delete next[prop.name]
-                              return next
-                            })
-
-                          return (
-                            <tr key={prop.name}>
-                              <td><code>{prop.name}</code></td>
-                              <td><code>{prop.type}</code></td>
-                              <td>{prop.required ? '是' : '否'}</td>
-                              <td>{prop.description ?? '—'}</td>
-                              <td>
-                                {editable?.kind === 'boolean' ? (
-                                  <select
-                                    aria-label={`调试 ${prop.name}`}
-                                    value={hasOverride ? String(currentVal) : '__default__'}
-                                    style={{ height: 28, padding: '0 8px', borderRadius: 8, border: '1px solid var(--wii-control-border)', background: 'var(--wii-surface)', color: 'var(--wii-text)', fontSize: 12 }}
-                                    onChange={e => {
-                                      if (e.target.value === '__default__') clearOverride()
-                                      else setOverride(e.target.value === 'true')
-                                    }}
-                                  >
-                                    <option value="__default__">默认</option>
-                                    <option value="true">true</option>
-                                    <option value="false">false</option>
-                                  </select>
-                                ) : editable?.kind === 'enum' ? (
-                                  <select
-                                    aria-label={`调试 ${prop.name}`}
-                                    value={hasOverride ? String(currentVal) : '__default__'}
-                                    style={{ height: 28, padding: '0 8px', borderRadius: 8, border: '1px solid var(--wii-control-border)', background: 'var(--wii-surface)', color: 'var(--wii-text)', fontSize: 12, maxWidth: 150 }}
-                                    onChange={e => {
-                                      if (e.target.value === '__default__') clearOverride()
-                                      else setOverride(e.target.value)
-                                    }}
-                                  >
-                                    <option value="__default__">默认</option>
-                                    {editable.options.map(opt => (
-                                      <option key={opt} value={opt}>{opt}</option>
-                                    ))}
-                                  </select>
-                                ) : editable?.kind === 'number' ? (
-                                  <input
-                                    type="number"
-                                    aria-label={`调试 ${prop.name}`}
-                                    placeholder="默认"
-                                    value={hasOverride ? String(currentVal) : ''}
-                                    style={{ width: 92, height: 28, padding: '0 8px', borderRadius: 8, border: '1px solid var(--wii-control-border)', background: 'var(--wii-surface)', color: 'var(--wii-text)', fontSize: 12 }}
-                                    onChange={e => {
-                                      if (e.target.value === '') clearOverride()
-                                      else {
-                                        const num = Number(e.target.value)
-                                        if (!Number.isNaN(num)) setOverride(num)
-                                      }
-                                    }}
-                                  />
-                                ) : editable?.kind === 'string' ? (
-                                  <input
-                                    type="text"
-                                    aria-label={`调试 ${prop.name}`}
-                                    placeholder="默认"
-                                    value={hasOverride ? String(currentVal) : ''}
-                                    style={{ width: 132, height: 28, padding: '0 8px', borderRadius: 8, border: '1px solid var(--wii-control-border)', background: 'var(--wii-surface)', color: 'var(--wii-text)', fontSize: 12 }}
-                                    onChange={e => {
-                                      if (e.target.value === '') clearOverride()
-                                      else setOverride(e.target.value)
-                                    }}
-                                  />
-                                ) : (
-                                  <span style={{ color: 'var(--wii-subtle)', fontSize: 12 }}>—</span>
-                                )}
-                              </td>
-                            </tr>
-                          )
-                        })}
+                        {api.props.map(prop => (
+                          <tr key={prop.name}>
+                            <td><code>{prop.name}</code></td>
+                            <td><code>{prop.type}</code></td>
+                            <td>{prop.required ? '是' : '否'}</td>
+                            <td>{prop.description ?? '—'}</td>
+                          </tr>
+                        ))}
                       </tbody>
                     </table>
                   </div>
