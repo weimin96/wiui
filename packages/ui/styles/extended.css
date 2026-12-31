@@ -1159,3 +1159,62 @@
     background-image: none;
   }
 }
+
+/* AI conversation upgrades: list search, previews, load-earlier history anchor */
+.wii-conversation-search {
+  padding: 4px 4px 6px;
+}
+
+.wii-conversation-search-input {
+  width: 100%;
+  box-sizing: border-box;
+  height: 2rem;
+  padding: 0 8px;
+  border: 1px solid var(--wii-border, #e4e4e7);
+  border-radius: 6px;
+  background: var(--wii-canvas, #f7f8fa);
+  color: var(--wii-text, #16211d);
+  font: inherit;
+  font-size: 0.8125rem;
+}
+
+.wii-conversation-search-input:focus-visible {
+  outline: 2px solid var(--wii-focus-outline, var(--wii-primary, #09765d));
+  outline-offset: 1px;
+}
+
+.wii-conversation-rows {
+  display: grid;
+  gap: 2px;
+}
+
+.wii-conversation-main {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+  text-align: start;
+}
+
+.wii-conversation-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.wii-conversation-preview {
+  font-size: 0.75rem;
+  color: var(--wii-muted, #52525b);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.wii-chat-load-earlier {
+  display: flex;
+  justify-content: center;
+  padding-bottom: 4px;
+}

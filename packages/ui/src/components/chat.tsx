@@ -1,7 +1,7 @@
 import {
   useCallback,
-  useEffect,
   useLayoutEffect,
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -1021,6 +1021,10 @@ export type ChatTranscriptProps = {
   dependency: unknown
   height?: number
   className?: string
+  /** Whether earlier history exists on the server; enables the load-earlier affordance. */
+  hasEarlier?: boolean
+  loadingEarlier?: boolean
+  onLoadEarlier?: () => void
 }
 
 export function ChatTranscript({
@@ -1028,10 +1032,16 @@ export function ChatTranscript({
   dependency,
   height = 280,
   className,
+  hasEarlier = false,
+  loadingEarlier = false,
+  onLoadEarlier,
 }: ChatTranscriptProps) {
   const text = useText()
   const ref = useRef<HTMLDivElement | null>(null)
   const [follow, setFollow] = useState(true)
+  const pendingPrependRef = useRef(false)
+  const previousHeightRef = useRef(0)
+  const topTriggeredRef = useRef(false)
 
   const scrollToBottom = useCallback(() => {
     const el = ref.current
@@ -1040,6 +1050,15 @@ export function ChatTranscript({
     setFollow(true)
   }, [])
 
+  const loadEarlier = useCallback(() => {
+    const el = ref.current
+    if (!el || !onLoadEarlier || loadingEarlier) return
+    previousHeightRef.current = el.scrollHeight
+    pendingPrependRef.current = true
+    setFollow(false)
+    onLoadEarlier()
+  }, [onLoadEarlier, loadingEarlier])
+
   useEffect(() => {
     if (!follow) return
     const el = ref.current
@@ -1047,15 +1066,47 @@ export function ChatTranscript({
     el.scrollTop = el.scrollHeight
   }, [dependency, follow])
 
+  // Preserve the reading anchor when older messages are prepended.
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el || !pendingPrependRef.current) return
+    const delta = el.scrollHeight - previousHeightRef.current
+    if (delta > 0.5) {
+      el.scrollTop += delta
+      pendingPrependRef.current = false
+    }
+  }, [dependency, children])
+
   const handleScroll = () => {
     const el = ref.current
     if (!el) return
     const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight
     setFollow(distanceFromBottom <= 24)
+    if (el.scrollTop <= 8) {
+      if (hasEarlier && onLoadEarlier && !loadingEarlier && !topTriggeredRef.current) {
+        topTriggeredRef.current = true
+        loadEarlier()
+      }
+    } else if (el.scrollTop > 24) {
+      topTriggeredRef.current = false
+    }
   }
 
   return (
     <div className={cn('wii-chat-transcript-wrap', className)}>
+      {hasEarlier && onLoadEarlier && (
+        <div className="wii-chat-load-earlier">
+          <Button
+            size="xs"
+            variant="ghost"
+            loading={loadingEarlier}
+            disabled={loadingEarlier}
+            onClick={loadEarlier}
+          >
+            {loadingEarlier ? text('loading') : text('loadEarlierMessages')}
+          </Button>
+        </div>
+      )}
       <div
         ref={ref}
         role="log"

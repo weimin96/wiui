@@ -306,3 +306,25 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* Virtualized row windowing keeps semantic table markup and sticky headers. */
+[data-wii] .wii-datatable-scroll[data-virtualized] {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+[data-wii] .wii-datatable-scroll[data-virtualized] .wii-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--wii-surface-hover);
+}
+
+[data-wii] .wii-datatable-scroll[data-virtualized] .wii-table tbody td {
+  height: var(--wii-row-height, 44px);
+}
+
+[data-wii] .wii-table-spacer-row td {
+  pointer-events: none;
+  border: 0;
+}

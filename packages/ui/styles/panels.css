@@ -458,3 +458,144 @@
   font-family: ui-monospace, monospace;
   font-size: 0.75rem;
 }
+
+/* Command palette: ranking highlights, group labels, descriptions and footer hints */
+.wii-command-group-label {
+  padding: 8px 10px 4px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--wii-muted, #5b6b64);
+}
+
+.wii-command-item-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.wii-command-item-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wii-command-item-description {
+  font-size: 0.75rem;
+  color: var(--wii-muted, #5b6b64);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 400;
+}
+
+.wii-command-item-reason {
+  font-size: 0.6875rem;
+  color: var(--wii-danger, #b42318);
+  font-weight: 500;
+}
+
+.wii-command-highlight {
+  border-radius: 3px;
+  padding: 0 1px;
+  background: color-mix(in srgb, var(--wii-primary, #09765d) 18%, transparent);
+  color: inherit;
+}
+
+.wii-command-item[data-disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.wii-command-item[data-disabled]:hover {
+  background: transparent;
+}
+
+.wii-command-footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 8px 14px;
+  border-top: 1px solid var(--wii-border-subtle, #edf1ef);
+  background: var(--wii-surface-sunken, #f7f8fa);
+  font-size: 0.6875rem;
+  color: var(--wii-muted, #5b6b64);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wii-command-item {
+    transition: none;
+  }
+}
+
+/* Dock resize handle: lies on the inner edge, supports pointer drag and keyboard arrows */
+[data-wii] .wii-dock {
+  position: relative;
+}
+
+[data-wii] .wii-dock-resizer {
+  position: absolute;
+  z-index: 1;
+  touch-action: none;
+  background: transparent;
+  transition: background-color 120ms ease;
+}
+
+[data-wii] .wii-dock-resizer::after {
+  content: "";
+  position: absolute;
+  border-radius: 999px;
+  background: transparent;
+  transition: background-color 120ms ease;
+}
+
+[data-wii] .wii-dock[data-side="left"] .wii-dock-resizer,
+[data-wii] .wii-dock[data-side="right"] .wii-dock-resizer {
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  cursor: col-resize;
+}
+
+[data-wii] .wii-dock[data-side="left"] .wii-dock-resizer {
+  right: 0;
+}
+
+[data-wii] .wii-dock[data-side="right"] .wii-dock-resizer {
+  left: 0;
+}
+
+[data-wii] .wii-dock[data-side="left"] .wii-dock-resizer::after,
+[data-wii] .wii-dock[data-side="right"] .wii-dock-resizer::after {
+  top: 8px;
+  bottom: 8px;
+  inset-inline-start: 3px;
+  width: 2px;
+}
+
+[data-wii] .wii-dock[data-side="bottom"] .wii-dock-resizer {
+  top: 0;
+  inset-inline: 0;
+  height: 8px;
+  cursor: row-resize;
+}
+
+[data-wii] .wii-dock[data-side="bottom"] .wii-dock-resizer::after {
+  inset-inline: 8px;
+  top: 3px;
+  height: 2px;
+}
+
+[data-wii] .wii-dock-resizer:hover::after,
+[data-wii] .wii-dock-resizer:focus-visible::after,
+[data-wii] .wii-dock[data-resizing] .wii-dock-resizer::after {
+  background: var(--wii-primary);
+}
+
+[data-wii] .wii-dock-resizer:focus-visible {
+  outline: 2px solid var(--wii-focus-outline, var(--wii-primary));
+  outline-offset: -2px;
+}

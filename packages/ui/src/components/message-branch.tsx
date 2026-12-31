@@ -1,6 +1,6 @@
-import { useState, type ComponentPropsWithRef, type ReactNode } from 'react'
+import { useState, type ComponentPropsWithRef, type KeyboardEvent, type ReactNode } from 'react'
 import { cn } from './cn.js'
-import { useText } from './locale.js'
+import { useLocale, useText } from './locale.js'
 
 export type MessageBranchItem = {
   id: string
@@ -24,6 +24,7 @@ export function MessageBranch({
   ...props
 }: MessageBranchProps) {
   const text = useText()
+  const { dir } = useLocale()
   const [uncontrolled, setUncontrolled] = useState(defaultIndex)
   const isControlled = controlledIndex !== undefined
   const rawIndex = isControlled ? controlledIndex : uncontrolled
@@ -41,7 +42,35 @@ export function MessageBranch({
   const current = branches[index]
 
   return (
-    <div {...props} data-wii-message-branch="" className={cn('wii-message-branch', className)}>
+    <div
+      {...props}
+      data-wii-message-branch=""
+      className={cn('wii-message-branch', className)}
+      onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
+        const target = event.target as HTMLElement | null
+        if (
+          target &&
+          target.closest(
+            'input, textarea, select, a, [contenteditable="true"], button:not(.wii-message-branch-btn), [role="slider"], [role="listbox"]',
+          )
+        ) {
+          return
+        }
+        if (event.key === 'ArrowLeft') {
+          event.preventDefault()
+          go(index + (dir === 'rtl' ? 1 : -1))
+        } else if (event.key === 'ArrowRight') {
+          event.preventDefault()
+          go(index + (dir === 'rtl' ? -1 : 1))
+        } else if (event.key === 'Home') {
+          event.preventDefault()
+          go(0)
+        } else if (event.key === 'End') {
+          event.preventDefault()
+          go(total - 1)
+        }
+      }}
+    >
       {current && <div className="wii-message-branch-body">{current.content}</div>}
       {total > 1 && (
         <div className="wii-message-branch-bar" role="navigation" aria-label={text('branchNav')}>

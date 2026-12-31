@@ -57,6 +57,25 @@
 
 `@wii/interaction` 新增 `cubicBezier(x1,y1,x2,y2)`（Newton-Raphson + 二分回退，支持 y 轴过冲）、`easings` 预设与纯函数 `stepSpring(state, target, dt, config)`（固定子步积分，避免帧间隔抖动）。这些工具供组件内部与消费端自定义动画复用，不绑定 React 或浏览器全局对象。
 
+## 第四阶段：专业旗舰组件增强
+
+本阶段不新增机器目录条目，而是在现有精品组件/组合上补足大数据、键盘、失败恢复与窗口管理能力：
+
+|组件|新增约定|
+|---|---|
+|VirtualList|`ref` 暴露 `VirtualListHandle`（`scrollToIndex` / `scrollToKey` / `getVisibleRange`），支持 `start` / `center` / `end` / `auto` 对齐与 `onRangeChange`。动态/变高与列表头部插入、中间删除时以首个可见行作为滚动锚点；ResizeObserver 测量行高并在帧后清理已移除键的测量缓存；键盘支持 Home/End/PageUp/PageDown。|
+|DataTable|`virtualized` + `maxHeight` + `rowHeight` + `overscan` 开启行窗口化，保留语义 `<table>`、粘性表头、`aria-rowcount` / `aria-rowindex` 与上下占位行；`onLoadMore` + `hasMore` + `loadingMore` 提供未知总数/游标增量加载入口；按住 Shift 点击行复选框按当前页顺序范围选择，并保持跨页选择合并规则。展开行模式不与行虚拟化叠加，此时退回完整渲染。|
+|PropertyGrid|新增 `range` / `textarea` / `date` 编辑器、`description` 提示、`error` 校验信息（`aria-invalid` + `role=alert`）、`readOnly` / `required` / `placeholder`，数字失焦时按 `min`/`max` 钳制；`collapsibleGroups` 与 `defaultCollapsedGroups` 支持分组折叠，搜索时自动展开匹配结果。|
+|CommandCenter|多词模糊匹配按标签命中优先排序（完全匹配 > 前缀 > 包含 > 子序列），标签内命中字符以 `<mark>` 高亮；按 `group` 渲染分组标题，新增 `description`、`disabledReason`（禁用项仍可见但不可执行且键盘跳过）；`trackRecent` / `maxRecent` / `recentItemIds` / `onRecentItemIdsChange` 在空查询时显示“最近使用”，并可通过 `onQueryChange` 受控监听。条目使用 roving active descendant，方向键、PageUp/PageDown、Home/End 与输入法组合态守卫保持不变。|
+|StreamingMarkdown|纯 React GFM 扩展：1–6 级标题、分隔线、引用换行、有序/无序/嵌套列表、任务列表复选框、管道表格（含对齐）、图片与安全协议过滤、删除线；`renderCodeBlock({ lang, text, closed })` 可替换代码块渲染，未闭合围栏仍按流式状态呈现，自定义渲染不会被执行 HTML。|
+|DiffViewer|`view="split"` 提供左右两栏配对视图（删除/新增按块配对，空位保留占位），`inlineDiff`（默认开启）对配对行做词级 LCS 并以 `mark` 标出变更片段；`inlineDiff={false}` 只保留行级背景。行级 Myers/patience 算法与既有 `computeLineDiff` 合同不变。|
+|Tree|无 `onSearch` 时 `searchable` 使用本地过滤并自动展开匹配路径；空结果显示“无匹配节点”；`aria-activedescendant`、`aria-posinset` / `aria-setsize` 与方向键聚焦滚动同步；子节点异步加载失败不会抛出未处理拒绝，节点显示重试入口并回调 `onLoadError(nodeId, error)`。RTL 下方向键与展开图标镜像。|
+|Dock|新增 `resizable`（默认开启）与 `onSizeChange`；内侧分隔条支持主指针拖动、双击复位默认尺寸、Home/End 与方向键步进（Shift 加大步长），`aria-valuemin/max/now` 与 `aria-orientation` 同步；物理左右/底部方向不随语言翻转，尺寸与折叠状态继续版本化持久化。|
+|FloatingWindow|新增可选 `minimizable` 与 `maximizable`：最小化折叠到标题栏并保留恢复，最大化填满 `boundsRef` 或视口并在还原时恢复原矩形；最大化/最小化期间禁用移动与缩放，不覆盖已持久化的浮动布局。|
+|AI 会话组合|`ConversationList` 增加搜索（标题/预览/时间）、预览文本与上下/Home/End 焦点移动；`MessageBranch` 支持左右方向键（RTL 翻转）、Home/End 切换；`ChatTranscript` 增加 `hasEarlier` / `loadingEarlier` / `onLoadEarlier`，顶部按钮或滚动至顶部触发加载更早消息，并在内容前置后按滚动高度差保持阅读锚点。|
+
+边界：万行虚拟化以固定行高为前提；动态变高行由 `ResizeObserver` 实测，未测量前使用估算值。真实读屏、触屏惯性滚动、Safari 弹性滚动与跨平台像素级差异仍需按 P5.16/P5.18 人工验收，不能以 jsdom/Chromium 结果替代。
+
 ## 验证约定
 
 单元测试覆盖 AsyncButton 宽度稳定与重试、Toast 双向/阈值/叠层、Dialog 动态内容、DropdownMenu 子菜单键盘与悬停、Tabs 动态测量、MorphCard 形状状态，以及五个组合组件的停靠、恢复、焦点和持久化。浏览器验收覆盖独立组件浏览站的预览、变体切换、代码复制、窄屏布局与真实交互路径；平台未测项按 [质量规范](quality.md) 标注。

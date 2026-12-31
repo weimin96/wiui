@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from 'react'
+import { useId, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Button } from './button.js'
 import { cn } from './cn.js'
 import { useLocale, useText } from './locale.js'
@@ -409,6 +409,7 @@ export type ConversationItem = {
   title: string
   updatedAt?: string
   unreadCount?: number
+  preview?: string
 }
 
 export type ConversationListProps = {
@@ -416,6 +417,10 @@ export type ConversationListProps = {
   activeId?: string
   onSelect: (id: string) => void
   onDelete?: (id: string) => void
+  searchable?: boolean
+  searchPlaceholder?: string
+  emptyText?: string
+  onSearchChange?: (query: string) => void
   className?: string
 }
 
@@ -424,43 +429,112 @@ export function ConversationList({
   activeId,
   onSelect,
   onDelete,
+  searchable = true,
+  searchPlaceholder,
+  emptyText,
+  onSearchChange,
   className,
 }: ConversationListProps) {
   const text = useText()
+  const [query, setQuery] = useState('')
+  const listRef = useRef<HTMLDivElement | null>(null)
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    if (!q) return items
+    return items.filter(item =>
+      [item.title, item.preview ?? '', item.updatedAt ?? ''].some(value =>
+        value.toLowerCase().includes(q),
+      ),
+    )
+  }, [items, query])
+
+  const moveFocus = (current: HTMLButtonElement, delta: number) => {
+    const buttons = Array.from(
+      listRef.current?.querySelectorAll<HTMLButtonElement>('.wii-conversation-btn') ?? [],
+    )
+    const index = buttons.indexOf(current)
+    if (index === -1 || buttons.length === 0) return
+    const next = buttons[Math.max(0, Math.min(buttons.length - 1, index + delta))]
+    next?.focus()
+  }
+
   return (
-    <nav aria-label={text('conversationList')} data-wii-conversation-list="" className={cn('wii-conversation-list', className)}>
-      {items.map(item => {
-        const active = item.id === activeId
-        return (
-          <div key={item.id} className="wii-conversation-row" data-active={active ? '' : undefined}>
-            <button
-              type="button"
-              className="wii-conversation-btn"
-              aria-current={active ? 'page' : undefined}
-              onClick={() => onSelect(item.id)}
-            >
-              <span className="wii-conversation-title">{item.title}</span>
-              {item.updatedAt && <span className="wii-conversation-time">{item.updatedAt}</span>}
-            </button>
-            {item.unreadCount !== undefined && item.unreadCount > 0 && (
-              <span className="wii-badge" data-tone="primary">
-                {item.unreadCount}
-              </span>
-            )}
-            {onDelete && (
-              <Button
-                size="xs"
-                variant="ghost"
-                aria-label={text('deleteConversation', item.title)}
-                onClick={() => onDelete(item.id)}
+    <nav
+      aria-label={text('conversationList')}
+      data-wii-conversation-list=""
+      className={cn('wii-conversation-list', className)}
+    >
+      {searchable && (
+        <div className="wii-conversation-search">
+          <input
+            type="search"
+            value={query}
+            placeholder={searchPlaceholder ?? text('searchConversationsPlaceholder')}
+            aria-label={text('searchConversations')}
+            className="wii-conversation-search-input"
+            onChange={event => {
+              setQuery(event.target.value)
+              onSearchChange?.(event.target.value)
+            }}
+          />
+        </div>
+      )}
+      <div ref={listRef} className="wii-conversation-rows">
+        {filtered.map(item => {
+          const active = item.id === activeId
+          return (
+            <div key={item.id} className="wii-conversation-row" data-active={active ? '' : undefined}>
+              <button
+                type="button"
+                className="wii-conversation-btn"
+                aria-current={active ? 'page' : undefined}
+                onClick={() => onSelect(item.id)}
+                onKeyDown={event => {
+                  if (event.key === 'ArrowDown') {
+                    event.preventDefault()
+                    moveFocus(event.currentTarget, 1)
+                  } else if (event.key === 'ArrowUp') {
+                    event.preventDefault()
+                    moveFocus(event.currentTarget, -1)
+                  } else if (event.key === 'Home') {
+                    event.preventDefault()
+                    moveFocus(event.currentTarget, -Infinity)
+                  } else if (event.key === 'End') {
+                    event.preventDefault()
+                    moveFocus(event.currentTarget, Infinity)
+                  }
+                }}
               >
-                ×
-              </Button>
-            )}
+                <span className="wii-conversation-main">
+                  <span className="wii-conversation-title">{item.title}</span>
+                  {item.preview && <span className="wii-conversation-preview">{item.preview}</span>}
+                </span>
+                {item.updatedAt && <span className="wii-conversation-time">{item.updatedAt}</span>}
+              </button>
+              {item.unreadCount !== undefined && item.unreadCount > 0 && (
+                <span className="wii-badge" data-tone="primary">
+                  {item.unreadCount}
+                </span>
+              )}
+              {onDelete && (
+                <Button
+                  size="xs"
+                  variant="ghost"
+                  aria-label={text('deleteConversation', item.title)}
+                  onClick={() => onDelete(item.id)}
+                >
+                  ×
+                </Button>
+              )}
+            </div>
+          )
+        })}
+        {filtered.length === 0 && (
+          <div className="wii-log-empty">
+            {items.length === 0 ? text('noConversations') : (emptyText ?? text('noMatchingConversations'))}
           </div>
-        )
-      })}
-      {items.length === 0 && <div className="wii-log-empty">{text('noConversations')}</div>}
+        )}
+      </div>
     </nav>
   )
 }

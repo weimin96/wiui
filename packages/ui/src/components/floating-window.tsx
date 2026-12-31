@@ -44,6 +44,10 @@ export type FloatingWindowProps = {
   onLayoutCommit?: (rect: Rect) => void
   onDock?: (side: FloatingDockSide) => void
   dockThreshold?: number
+  /** Show a minimize control that folds the window down to its title bar. */
+  minimizable?: boolean
+  /** Show a maximize/restore control that fills the current bounds. */
+  maximizable?: boolean
   className?: string
   children: ReactNode
 }
@@ -172,6 +176,8 @@ export function FloatingWindow({
   onLayoutCommit,
   onDock,
   dockThreshold = 28,
+  minimizable = false,
+  maximizable = false,
   className,
   children,
 }: FloatingWindowProps) {
@@ -197,6 +203,9 @@ export function FloatingWindow({
   const [guides, setGuides] = useState<SnapGuide[]>([])
   const [boundsWidth, setBoundsWidth] = useState(1024)
   const [dockPreview, setDockPreview] = useState<FloatingDockSide | null>(null)
+  const [minimized, setMinimized] = useState(false)
+  const [maximized, setMaximized] = useState(false)
+  const restoreRectRef = useRef<Rect | null>(null)
   const dockPreviewRef = useRef<FloatingDockSide | null>(null)
   const scopeStateRef = useRef<WindowScopeState | null>(null)
   const [stackRank, setStackRank] = useState<{ rank: number; isTop: boolean }>({ rank: 0, isTop: true })
@@ -296,6 +305,38 @@ export function FloatingWindow({
     }
   }, [cancelGesture])
 
+  const toggleMinimized = () => {
+    setMinimized(prev => {
+      if (!prev) {
+        setMaximized(false)
+        if (restoreRectRef.current) {
+          rectRef.current = restoreRectRef.current
+          setRect(restoreRectRef.current)
+          restoreRectRef.current = null
+        }
+      }
+      return !prev
+    })
+  }
+
+  const toggleMaximized = () => {
+    if (maximized) {
+      const restored = restoreRectRef.current ?? rectRef.current
+      restoreRectRef.current = null
+      rectRef.current = restored
+      setRect(restored)
+      setMaximized(false)
+    } else {
+      setMinimized(false)
+      restoreRectRef.current = rectRef.current
+      const bounds = getBounds()
+      const full: Rect = { x: 0, y: 0, width: Math.max(minWidth, bounds.width), height: Math.max(minHeight, bounds.height) }
+      rectRef.current = full
+      setRect(full)
+      setMaximized(true)
+    }
+  }
+
   if (!open) return null
 
   const startGesture = (
@@ -305,6 +346,7 @@ export function FloatingWindow({
   ) => {
     // Only activate drag/resize for primary button/pointer so right-click/middle-click never hijack host gestures
     if (!isPrimaryPointerDown(event)) return
+    if (maximized || minimized) return
     event.preventDefault()
     try {
       event.currentTarget.setPointerCapture?.(event.pointerId)
@@ -413,6 +455,7 @@ export function FloatingWindow({
   }
 
   const handleHeaderKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (maximized || minimized) return
     const step = event.shiftKey ? 32 : 16
     if (event.key === 'ArrowLeft') {
       event.preventDefault()
@@ -457,12 +500,14 @@ export function FloatingWindow({
         data-wii-floating-window=""
         data-window-id={id}
         data-active={stackRank.isTop ? 'true' : 'false'}
+        data-minimized={minimized ? '' : undefined}
+        data-maximized={maximized ? '' : undefined}
         className={cn('wii-floating-window', className)}
         style={{
           left: `${rect.x}px`,
           top: `${rect.y}px`,
           width: `${rect.width}px`,
-          height: `${rect.height}px`,
+          height: minimized ? 'auto' : `${rect.height}px`,
           zIndex: 20 + stackRank.rank,
         }}
         onPointerDownCapture={() => {
@@ -499,6 +544,32 @@ export function FloatingWindow({
                 {text('dock')}
               </button>
             )}
+            {minimizable && (
+              <button
+                type="button"
+                className="wii-button wii-icon-button"
+                data-variant="ghost"
+                data-size="xs"
+                aria-label={minimized ? text('restoreDownNamed', title) : text('minimizeNamed', title)}
+                aria-pressed={minimized || undefined}
+                onClick={toggleMinimized}
+              >
+                {minimized ? '▢' : '−'}
+              </button>
+            )}
+            {maximizable && (
+              <button
+                type="button"
+                className="wii-button wii-icon-button"
+                data-variant="ghost"
+                data-size="xs"
+                aria-label={maximized ? text('restoreDownNamed', title) : text('maximizeNamed', title)}
+                aria-pressed={maximized || undefined}
+                onClick={toggleMaximized}
+              >
+                {maximized ? '❐' : '□'}
+              </button>
+            )}
             <button
               type="button"
               className="wii-button"
@@ -522,8 +593,8 @@ export function FloatingWindow({
             )}
           </div>
         </div>
-        <div className="wii-floating-body">{children}</div>
-        {RESIZE_EDGES.map(edge => (
+        {!minimized && <div className="wii-floating-body">{children}</div>}
+        {!minimized && !maximized && RESIZE_EDGES.map(edge => (
           <div
             key={edge}
             role={edge === 'se' ? 'separator' : undefined}

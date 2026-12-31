@@ -419,6 +419,9 @@ export {
 export {
   VirtualList,
   type VirtualListProps,
+  type VirtualListHandle,
+  type VirtualListRange,
+  type VirtualListAlign,
 } from './components/virtual-list.js'
 
 export {
@@ -866,6 +869,11 @@ export {
 export {
   StreamingMarkdown,
   type StreamingMarkdownProps,
+  type StreamingMarkdownCodeBlock,
+  type MarkdownListItem,
+  type MarkdownListBlock,
+  type MarkdownTableBlock,
+  type MdBlock,
 } from './components/streaming-markdown.js'
 
 export {

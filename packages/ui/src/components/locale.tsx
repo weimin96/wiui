@@ -525,6 +525,18 @@ const phrases = {
   multipleValues: ['（多个值）', '(Multiple values)', '（複数の値）', '(قيم متعددة)'],
   multipleDifferentValues: ['多个不同值', 'Multiple different values', '複数の異なる値', 'قيم مختلفة متعددة'],
   resetField: ['重置 {0}', 'Reset {0}', '{0} をリセット', 'إعادة تعيين {0}'],
+  recentCommands: ['最近使用', 'Recently used', '最近使ったコマンド', 'الأوامر الأخيرة'],
+  commandNavigateHint: ['↑↓ 选择', '↑↓ to navigate', '↑↓ で選択', '↑↓ للتنقل'],
+  commandRunHint: ['Enter 执行', 'Enter to run', 'Enter で実行', 'Enter للتشغيل'],
+  commandCloseHint: ['Esc 关闭', 'Esc to close', 'Esc で閉じる', 'Esc للإغلاق'],
+  searchConversations: ['搜索会话', 'Search conversations', '会話を検索', 'بحث في المحادثات'],
+  searchConversationsPlaceholder: ['搜索会话…', 'Search conversations…', '会話を検索…', 'بحث في المحادثات…'],
+  noMatchingConversations: ['没有匹配的会话', 'No matching conversations', '一致する会話がありません', 'لا توجد محادثات مطابقة'],
+  loadEarlierMessages: ['加载更早消息', 'Load earlier messages', '以前のメッセージを読み込む', 'تحميل الرسائل الأقدم'],
+  treeLoadFailed: ['加载子节点失败', 'Failed to load children', '子ノードの読み込みに失敗しました', 'تعذر تحميل العناصر الفرعية'],
+  minimizeNamed: ['最小化 {0}', 'Minimize {0}', '{0} を最小化', 'تصغير {0}'],
+  maximizeNamed: ['最大化 {0}', 'Maximize {0}', '{0} を最大化', 'تكبير {0}'],
+  restoreDownNamed: ['还原 {0}', 'Restore {0}', '{0} を元に戻す', 'استعادة {0}'],
 } as const
 
 type PhraseTuple = readonly [string, string, string, string]

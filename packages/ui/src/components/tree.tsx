@@ -1,5 +1,6 @@
 import {
   useCallback,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -22,6 +23,8 @@ type FlatRow = {
   level: number
   parentId: string | null
   isBranch: boolean
+  posInSet: number
+  setSize: number
 }
 
 function flattenTree(
@@ -32,15 +35,50 @@ function flattenTree(
   parentId: string | null = null,
 ): FlatRow[] {
   const rows: FlatRow[] = []
-  for (const node of nodes) {
+  nodes.forEach((node, index) => {
     const children = loadedChildren[node.id] ?? node.children
     const isBranch = Boolean(node.hasChildren || (children && children.length > 0) || node.kind === 'folder')
-    rows.push({ node, level, parentId, isBranch })
+    rows.push({
+      node,
+      level,
+      parentId,
+      isBranch,
+      posInSet: index + 1,
+      setSize: nodes.length,
+    })
     if (isBranch && expanded.has(node.id) && children && children.length > 0) {
       rows.push(...flattenTree(children, expanded, loadedChildren, level + 1, node.id))
     }
-  }
+  })
   return rows
+}
+
+function filterTreeLocally(nodes: TreeNode[], query: string): TreeNode[] {
+  const q = query.trim().toLowerCase()
+  if (!q) return nodes
+  const result: TreeNode[] = []
+  for (const node of nodes) {
+    const selfMatch = node.label.toLowerCase().includes(q)
+    const filteredChildren = node.children ? filterTreeLocally(node.children, q) : []
+    if (selfMatch || filteredChildren.length > 0) {
+      result.push({
+        ...node,
+        children: selfMatch && node.children ? node.children : filteredChildren,
+        hasChildren: node.hasChildren || (selfMatch && (node.children?.length ?? 0) > 0) || filteredChildren.length > 0,
+      })
+    }
+  }
+  return result
+}
+
+function collectBranchIds(nodes: TreeNode[], acc = new Set<string>()): Set<string> {
+  for (const node of nodes) {
+    if (node.children && node.children.length > 0) {
+      acc.add(node.id)
+      collectBranchIds(node.children, acc)
+    }
+  }
+  return acc
 }
 
 export type TreeProps = {
@@ -48,6 +86,7 @@ export type TreeProps = {
   selectedId?: string
   onSelect?: (node: TreeNode) => void
   onLoadChildren?: (nodeId: string) => Promise<TreeNode[]>
+  onLoadError?: (nodeId: string, error: unknown) => void
   onSearch?: (query: string) => Promise<TreeNode[]>
   searchable?: boolean
   height?: number
@@ -61,6 +100,7 @@ export function Tree({
   selectedId,
   onSelect,
   onLoadChildren,
+  onLoadError,
   onSearch,
   searchable = false,
   height = 260,
@@ -70,12 +110,16 @@ export function Tree({
 }: TreeProps) {
   const text = useText()
   const { dir } = useLocale()
+  const baseId = useId()
   const resolvedAriaLabel = ariaLabel ?? text('treeLabel')
+  const safeItemHeight = Math.max(16, Math.floor(itemHeight))
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set())
   const [loadedChildren, setLoadedChildren] = useState<Record<string, TreeNode[]>>({})
   const [loadingIds, setLoadingIds] = useState<Set<string>>(() => new Set())
+  const [loadErrorIds, setLoadErrorIds] = useState<Set<string>>(() => new Set())
   const [focusedId, setFocusedId] = useState<string | null>(null)
   const [scrollTop, setScrollTop] = useState(0)
+  const treeRef = useRef<HTMLDivElement | null>(null)
 
   // Stale-query protection for async search
   const [searchQuery, setSearchQuery] = useState('')
@@ -90,17 +134,32 @@ export function Tree({
       return
     }
     if (onSearch) {
-      const res = await onSearch(value)
-      if (seq === querySeqRef.current) {
-        setSearchResults(res)
+      try {
+        const res = await onSearch(value)
+        if (seq === querySeqRef.current) setSearchResults(res)
+      } catch {
+        if (seq === querySeqRef.current) setSearchResults([])
       }
+    } else {
+      setSearchResults(null)
     }
   }
 
-  const activeNodes = searchResults ?? nodes
+  const localFiltering = searchable && Boolean(searchQuery.trim()) && !onSearch
+  const activeNodes = useMemo(() => {
+    if (searchResults !== null) return searchResults
+    if (localFiltering) return filterTreeLocally(nodes, searchQuery)
+    return nodes
+  }, [searchResults, localFiltering, nodes, searchQuery])
+
+  const effectiveExpanded = useMemo(() => {
+    if (!localFiltering) return expanded
+    return new Set([...expanded, ...collectBranchIds(activeNodes)])
+  }, [localFiltering, expanded, activeNodes])
+
   const flatRows = useMemo(
-    () => flattenTree(activeNodes, expanded, loadedChildren),
-    [activeNodes, expanded, loadedChildren],
+    () => flattenTree(activeNodes, effectiveExpanded, loadedChildren),
+    [activeNodes, effectiveExpanded, loadedChildren],
   )
 
   const toggleExpand = useCallback(
@@ -116,12 +175,22 @@ export function Tree({
         return
       }
       setExpanded(prev => new Set(prev).add(id))
+      if (loadErrorIds.has(id)) {
+        setLoadErrorIds(prev => {
+          const next = new Set(prev)
+          next.delete(id)
+          return next
+        })
+      }
       const existingChildren = loadedChildren[id] ?? row.node.children
       if ((!existingChildren || existingChildren.length === 0) && row.node.hasChildren && onLoadChildren) {
         setLoadingIds(prev => new Set(prev).add(id))
         try {
           const fetched = await onLoadChildren(id)
           setLoadedChildren(prev => ({ ...prev, [id]: fetched }))
+        } catch (error) {
+          setLoadErrorIds(prev => new Set(prev).add(id))
+          onLoadError?.(id, error)
         } finally {
           setLoadingIds(prev => {
             const next = new Set(prev)
@@ -131,57 +200,81 @@ export function Tree({
         }
       }
     },
-    [expanded, loadedChildren, onLoadChildren],
+    [expanded, loadedChildren, loadErrorIds, onLoadChildren, onLoadError],
   )
 
   const activeRowIndex = useMemo(() => {
     if (flatRows.length === 0) return -1
-    const idx = focusedId ? flatRows.findIndex(r => r.node.id === focusedId) : 0
+    const targetId = focusedId ?? selectedId
+    const idx = targetId ? flatRows.findIndex(r => r.node.id === targetId) : 0
     return idx === -1 ? 0 : idx
-  }, [flatRows, focusedId])
+  }, [flatRows, focusedId, selectedId])
+
+  const focusRow = useCallback(
+    (index: number) => {
+      const row = flatRows[index]
+      if (!row) return
+      setFocusedId(row.node.id)
+      const viewport = treeRef.current
+      if (!viewport) return
+      const rowTop = index * safeItemHeight
+      const rowBottom = rowTop + safeItemHeight
+      let next = viewport.scrollTop
+      if (rowTop < next) next = rowTop
+      else if (rowBottom > next + height) next = rowBottom - height
+      if (next !== viewport.scrollTop) {
+        viewport.scrollTop = Math.max(0, next)
+        setScrollTop(Math.max(0, next))
+      }
+    },
+    [flatRows, safeItemHeight, height],
+  )
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (flatRows.length === 0 || activeRowIndex === -1) return
     const current = flatRows[activeRowIndex]!
     if (event.key === 'ArrowDown') {
       event.preventDefault()
-      const next = flatRows[Math.min(flatRows.length - 1, activeRowIndex + 1)]
-      if (next) setFocusedId(next.node.id)
+      focusRow(Math.min(flatRows.length - 1, activeRowIndex + 1))
     } else if (event.key === 'ArrowUp') {
       event.preventDefault()
-      const prev = flatRows[Math.max(0, activeRowIndex - 1)]
-      if (prev) setFocusedId(prev.node.id)
+      focusRow(Math.max(0, activeRowIndex - 1))
     } else if (event.key === (dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight')) {
       event.preventDefault()
-      if (current.isBranch && !expanded.has(current.node.id)) {
+      if (current.isBranch && !effectiveExpanded.has(current.node.id)) {
         void toggleExpand(current)
       } else if (activeRowIndex + 1 < flatRows.length && flatRows[activeRowIndex + 1]!.parentId === current.node.id) {
-        setFocusedId(flatRows[activeRowIndex + 1]!.node.id)
+        focusRow(activeRowIndex + 1)
       }
     } else if (event.key === (dir === 'rtl' ? 'ArrowRight' : 'ArrowLeft')) {
       event.preventDefault()
-      if (current.isBranch && expanded.has(current.node.id)) {
+      if (current.isBranch && effectiveExpanded.has(current.node.id) && !localFiltering) {
         void toggleExpand(current)
       } else if (current.parentId) {
-        setFocusedId(current.parentId)
+        const parentIndex = flatRows.findIndex(r => r.node.id === current.parentId)
+        if (parentIndex !== -1) focusRow(parentIndex)
       }
     } else if (event.key === 'Home') {
       event.preventDefault()
-      setFocusedId(flatRows[0]!.node.id)
+      focusRow(0)
     } else if (event.key === 'End') {
       event.preventDefault()
-      setFocusedId(flatRows[flatRows.length - 1]!.node.id)
+      focusRow(flatRows.length - 1)
     } else if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault()
       onSelect?.(current.node)
     }
   }
 
-  const totalHeight = flatRows.length * itemHeight
-  const visibleCount = Math.ceil(height / Math.max(1, itemHeight))
-  const start = Math.max(0, Math.floor(scrollTop / Math.max(1, itemHeight)) - 4)
+  const totalHeight = flatRows.length * safeItemHeight
+  const visibleCount = Math.ceil(height / safeItemHeight)
+  const start = Math.max(0, Math.floor(scrollTop / safeItemHeight) - 4)
   const end = Math.min(flatRows.length, start + visibleCount + 8)
   const visibleRows = flatRows.slice(start, end)
+  const activeDescendant =
+    activeRowIndex >= start && activeRowIndex < end
+      ? `${baseId}-node-${activeRowIndex}`
+      : undefined
 
   return (
     <div className={cn('wii-tree-wrap', className)}>
@@ -195,66 +288,91 @@ export function Tree({
         />
       )}
       <div
+        ref={treeRef}
         role="tree"
         tabIndex={0}
         aria-label={resolvedAriaLabel}
+        aria-activedescendant={activeDescendant}
         data-wii-tree=""
+        data-empty={flatRows.length === 0 ? '' : undefined}
         className="wii-tree"
         style={{ height: `${height}px` }}
         onScroll={e => setScrollTop(e.currentTarget.scrollTop)}
         onKeyDown={handleKeyDown}
       >
-        <div style={{ position: 'relative', height: `${totalHeight}px`, width: '100%' }}>
-          {visibleRows.map((row, offset) => {
-            const index = start + offset
-            const isExpanded = expanded.has(row.node.id)
-            const isSelected = selectedId === row.node.id
-            const isFocused = index === activeRowIndex
-            const isLoading = loadingIds.has(row.node.id)
-            return (
-              <div
-                key={row.node.id}
-                role="treeitem"
-                aria-level={row.level}
-                aria-expanded={row.isBranch ? isExpanded : undefined}
-                aria-selected={isSelected}
-                data-wii-tree-item=""
-                data-selected={isSelected ? '' : undefined}
-                data-focused={isFocused ? '' : undefined}
-                className="wii-tree-item"
-                style={{
-                  position: 'absolute',
-                  top: `${index * itemHeight}px`,
-                  left: 0,
-                  right: 0,
-                  height: `${itemHeight}px`,
-                  paddingInlineStart: `${(row.level - 1) * 16 + 8}px`,
-                }}
-                onClick={() => {
-                  setFocusedId(row.node.id)
-                  onSelect?.(row.node)
-                }}
-              >
-                {row.isBranch ? (
-                  <button
-                    type="button"
-                    className="wii-tree-toggle"
-                    aria-label={isExpanded ? text('collapseNode', row.node.label) : text('expandNode', row.node.label)}
-                    onClick={e => {
-                      e.stopPropagation()
-                      void toggleExpand(row)
-                    }}
-                  >
-                    {isLoading ? '…' : isExpanded ? '▾' : '▸'}
-                  </button>
-                ) : (
-                  <span className="wii-tree-leaf-spacer" aria-hidden="true" />
-                )}
-                <span className="wii-tree-label">{row.node.label}</span>
-              </div>
-            )
-          })}
-        </div>
+        {flatRows.length === 0 ? (
+          <div className="wii-tree-empty" role="status">{text('noMatchingNodes')}</div>
+        ) : (
+          <div style={{ position: 'relative', height: `${totalHeight}px`, width: '100%' }}>
+            {visibleRows.map((row, offset) => {
+              const index = start + offset
+              const isExpanded = effectiveExpanded.has(row.node.id)
+              const isSelected = selectedId === row.node.id
+              const isFocused = index === activeRowIndex
+              const isLoading = loadingIds.has(row.node.id)
+              const hasError = loadErrorIds.has(row.node.id)
+              return (
+                <div
+                  key={row.node.id}
+                  id={`${baseId}-node-${index}`}
+                  role="treeitem"
+                  aria-level={row.level}
+                  aria-posinset={row.posInSet}
+                  aria-setsize={row.setSize}
+                  aria-expanded={row.isBranch ? isExpanded : undefined}
+                  aria-selected={isSelected}
+                  aria-busy={isLoading || undefined}
+                  data-wii-tree-item=""
+                  data-selected={isSelected ? '' : undefined}
+                  data-focused={isFocused ? '' : undefined}
+                  className="wii-tree-item"
+                  style={{
+                    position: 'absolute',
+                    top: `${index * safeItemHeight}px`,
+                    insetInline: 0,
+                    height: `${safeItemHeight}px`,
+                    paddingInlineStart: `${(row.level - 1) * 16 + 8}px`,
+                  }}
+                  onClick={() => {
+                    setFocusedId(row.node.id)
+                    onSelect?.(row.node)
+                  }}
+                >
+                  {row.isBranch ? (
+                    <button
+                      type="button"
+                      className="wii-tree-toggle"
+                      aria-busy={isLoading || undefined}
+                      aria-label={
+                        hasError
+                          ? text('retryLoad')
+                          : isExpanded
+                            ? text('collapseNode', row.node.label)
+                            : text('expandNode', row.node.label)
+                      }
+                      title={hasError ? text('treeLoadFailed') : undefined}
+                      onClick={e => {
+                        e.stopPropagation()
+                        void toggleExpand(row)
+                      }}
+                    >
+                      {isLoading ? (
+                        <span className="wii-tree-loading" aria-hidden="true">…</span>
+                      ) : (
+                        <span className="wii-tree-chevron" aria-hidden="true">
+                          {hasError ? '!' : isExpanded ? '▾' : '▸'}
+                        </span>
+                      )}
+                    </button>
+                  ) : (
+                    <span className="wii-tree-leaf-spacer" aria-hidden="true" />
+                  )}
+                  <span className="wii-tree-label">{row.node.label}</span>
+                </div>
+              )
+            })}
+          </div>
+        )}
       </div>
     </div>
   )

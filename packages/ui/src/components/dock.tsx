@@ -1,6 +1,16 @@
-import { useCallback, useState, type ComponentPropsWithRef, type ReactNode } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ComponentPropsWithRef,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
+  type ReactNode,
+} from 'react'
 import { readVersionedLayout, writeVersionedLayout } from '@wii/interaction'
 import { cn } from './cn.js'
+import { isPrimaryPointerDown } from './interaction-helpers.js'
 import { useText } from './locale.js'
 
 export type DockSide = 'left' | 'right' | 'bottom'
@@ -27,6 +37,9 @@ export type DockProps = ComponentPropsWithRef<'aside'> & {
   maxSize?: number
   defaultCollapsed?: boolean
   storageKey?: string
+  /** Allow pointer drag and keyboard resize on the dock's inner edge (default true). */
+  resizable?: boolean
+  onSizeChange?: (size: number) => void
   children: ReactNode
 }
 
@@ -38,34 +51,114 @@ export function Dock({
   maxSize = 480,
   defaultCollapsed = false,
   storageKey,
+  resizable = true,
+  onSizeChange,
   className,
   style,
   children,
   ...props
 }: DockProps) {
   const text = useText()
+  const clamp = useCallback(
+    (size: number) => Math.max(minSize, Math.min(maxSize, size)),
+    [minSize, maxSize],
+  )
   const [state, setState] = useState<PersistedDock>(() => {
     const saved = readVersionedLayout<PersistedDock>(storageKey, 1, validateDock)
     if (saved) {
       return {
-        size: Math.max(minSize, Math.min(maxSize, saved.size)),
+        size: clamp(saved.size),
         collapsed: saved.collapsed,
       }
     }
-    return { size: defaultSize, collapsed: defaultCollapsed }
+    return { size: clamp(defaultSize), collapsed: defaultCollapsed }
   })
+  const stateRef = useRef(state)
+  useEffect(() => {
+    stateRef.current = state
+  }, [state])
+  const dragRef = useRef<{ pointerId: number; startX: number; startY: number; startSize: number } | null>(null)
+  const [dragging, setDragging] = useState(false)
 
   const update = useCallback(
     (next: PersistedDock) => {
       const clamped: PersistedDock = {
-        size: Math.max(minSize, Math.min(maxSize, next.size)),
+        size: clamp(next.size),
         collapsed: next.collapsed,
       }
+      stateRef.current = clamped
       setState(clamped)
       writeVersionedLayout(storageKey, 1, clamped)
     },
-    [minSize, maxSize, storageKey],
+    [clamp, storageKey],
   )
+
+  const resizeTo = (size: number, persist: boolean) => {
+    const clamped = clamp(size)
+    if (clamped === stateRef.current.size) return
+    const next: PersistedDock = { ...stateRef.current, size: clamped }
+    stateRef.current = next
+    setState(next)
+    onSizeChange?.(clamped)
+    if (persist) writeVersionedLayout(storageKey, 1, next)
+  }
+
+  const deltaFromPointer = (event: ReactPointerEvent<HTMLElement>, drag: { startX: number; startY: number; startSize: number }) => {
+    if (side === 'bottom') return drag.startSize - (event.clientY - drag.startY)
+    const dx = event.clientX - drag.startX
+    return side === 'left' ? drag.startSize + dx : drag.startSize - dx
+  }
+
+  const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (!isPrimaryPointerDown(event)) return
+    event.preventDefault()
+    try {
+      event.currentTarget.setPointerCapture?.(event.pointerId)
+    } catch {
+      // Synthetic pointer events in tests
+    }
+    dragRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      startSize: stateRef.current.size,
+    }
+    setDragging(true)
+  }
+
+  const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current
+    if (!drag || drag.pointerId !== event.pointerId) return
+    resizeTo(deltaFromPointer(event, drag), false)
+  }
+
+  const finishDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current
+    if (!drag || drag.pointerId !== event.pointerId) return
+    dragRef.current = null
+    setDragging(false)
+    writeVersionedLayout(storageKey, 1, stateRef.current)
+  }
+
+  const handleResizeKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    const step = event.shiftKey ? 48 : 16
+    let next: number | null = null
+    if (event.key === 'Home') next = minSize
+    else if (event.key === 'End') next = maxSize
+    else if (side === 'bottom') {
+      if (event.key === 'ArrowUp') next = stateRef.current.size + step
+      else if (event.key === 'ArrowDown') next = stateRef.current.size - step
+    } else if (side === 'left') {
+      if (event.key === 'ArrowRight') next = stateRef.current.size + step
+      else if (event.key === 'ArrowLeft') next = stateRef.current.size - step
+    } else {
+      if (event.key === 'ArrowLeft') next = stateRef.current.size + step
+      else if (event.key === 'ArrowRight') next = stateRef.current.size - step
+    }
+    if (next === null) return
+    event.preventDefault()
+    resizeTo(next, true)
+  }
 
   const dimensionStyle =
     side === 'bottom'
@@ -79,6 +172,7 @@ export function Dock({
       data-wii-dock=""
       data-side={side}
       data-collapsed={state.collapsed ? '' : undefined}
+      data-resizing={dragging ? '' : undefined}
       className={cn('wii-dock', className)}
       style={{ ...dimensionStyle, ...style }}
     >
@@ -90,12 +184,31 @@ export function Dock({
           data-variant="ghost"
           data-size="xs"
           aria-expanded={!state.collapsed}
-          onClick={() => update({ ...state, collapsed: !state.collapsed })}
+          onClick={() => update({ ...stateRef.current, collapsed: !stateRef.current.collapsed })}
         >
           {state.collapsed ? text('expand') : text('collapse')}
         </button>
       </div>
       {!state.collapsed && <div className="wii-dock-body">{children}</div>}
+      {resizable && !state.collapsed && (
+        <div
+          role="separator"
+          tabIndex={0}
+          aria-label={text('resizeNamed', title)}
+          aria-orientation={side === 'bottom' ? 'horizontal' : 'vertical'}
+          aria-valuemin={minSize}
+          aria-valuemax={maxSize}
+          aria-valuenow={state.size}
+          data-wii-dock-resizer=""
+          className="wii-dock-resizer"
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={finishDrag}
+          onPointerCancel={finishDrag}
+          onDoubleClick={() => resizeTo(defaultSize, true)}
+          onKeyDown={handleResizeKeyDown}
+        />
+      )}
     </aside>
   )
 }

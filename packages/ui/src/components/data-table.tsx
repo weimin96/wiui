@@ -2,6 +2,7 @@ import { useLocale, useText } from './locale.js'
 import {
   Fragment,
   useCallback,
+  useEffect,
   useLayoutEffect,
   useRef,
   useMemo,
@@ -70,6 +71,20 @@ export type DataTableProps<T> = {
   renderExpandedRow?: (row: T) => ReactNode
   expandedRowKeys?: string[]
   onExpandedRowKeysChange?: (keys: string[]) => void
+  /** Window large pages: render only visible rows plus overscan inside a scroll viewport. */
+  virtualized?: boolean
+  /** Virtualized viewport max height in px (default 420). */
+  maxHeight?: number
+  /** Fixed row height used by row virtualization in px (default 44). */
+  rowHeight?: number
+  /** Extra rows rendered above/below the viewport when virtualized (default 4). */
+  overscan?: number
+  /** Render an incremental-load button in the footer (server cursor / infinite list protocol). */
+  onLoadMore?: () => void
+  /** Whether more rows can be loaded when `onLoadMore` is provided. */
+  hasMore?: boolean
+  /** Loading state for incremental row loading. */
+  loadingMore?: boolean
   /** Show skeleton placeholder rows while data is loading. */
   loading?: boolean
   /** Show inline error state with optional retry button. */
@@ -150,6 +165,13 @@ export function DataTable<T>({
   renderExpandedRow,
   expandedRowKeys: controlledExpandedKeys,
   onExpandedRowKeysChange,
+  virtualized = false,
+  maxHeight = 420,
+  rowHeight = 44,
+  overscan = 4,
+  onLoadMore,
+  hasMore = false,
+  loadingMore = false,
   loading = false,
   error = null,
   onRetry,
@@ -171,6 +193,9 @@ export function DataTable<T>({
   const [uncontrolledHiddenIds, setUncontrolledHiddenIds] = useState<string[]>([])
   const [uncontrolledExpandedKeys, setUncontrolledExpandedKeys] = useState<string[]>([])
   const [columnMenuOpen, setColumnMenuOpen] = useState(false)
+  const [virtualScroll, setVirtualScroll] = useState<{ key: string; top: number }>({ key: '', top: 0 })
+  const lastSelectedKeyRef = useRef<string | null>(null)
+  const skipShiftChangeRef = useRef(false)
 
   const sort = controlledSort !== undefined ? controlledSort : uncontrolledSort
   const selection = controlledSelection !== undefined ? controlledSelection : uncontrolledSelection
@@ -307,7 +332,22 @@ export function DataTable<T>({
     }
   }
 
+  const selectRange = (anchorKey: string, targetKey: string) => {
+    const anchorIdx = pageKeys.indexOf(anchorKey)
+    const targetIdx = pageKeys.indexOf(targetKey)
+    if (anchorIdx === -1 || targetIdx === -1) return
+    const start = Math.min(anchorIdx, targetIdx)
+    const end = Math.max(anchorIdx, targetIdx)
+    const next = new Set(effectiveSelectedKeys)
+    for (const k of pageKeys.slice(start, end + 1)) next.add(k)
+    const nextKeys = Array.from(next)
+    const spansPages = nextKeys.some(k => !pageKeySet.has(k))
+    setSelection({ scope: spansPages ? 'cross-page' : 'page', selectedKeys: nextKeys })
+    lastSelectedKeyRef.current = targetKey
+  }
+
   const toggleRow = (key: string) => {
+    lastSelectedKeyRef.current = key
     const next = new Set(effectiveSelectedKeys)
     if (next.has(key)) next.delete(key)
     else next.add(key)
@@ -418,6 +458,25 @@ export function DataTable<T>({
 
   const colSpanTotal = visibleColumns.length + 1 + (renderExpandedRow ? 1 : 0)
 
+  const virtualActive = virtualized && !renderExpandedRow && !loading && !error && pageRows.length > 0
+  const clampedRowHeight = Math.max(24, Math.floor(rowHeight))
+  const virtualViewport = Math.max(120, maxHeight)
+  const virtualScrollKey = `${currentPage}|${safePageSize}|${sort?.columnId ?? ''}|${sort?.direction ?? ''}|${filterQuery}`
+  const virtualScrollTop = virtualScroll.key === virtualScrollKey ? virtualScroll.top : 0
+  const virtualStart = virtualActive
+    ? Math.max(0, Math.floor(virtualScrollTop / clampedRowHeight) - Math.max(0, overscan))
+    : 0
+  const virtualEnd = virtualActive
+    ? Math.min(pageRows.length, virtualStart + Math.ceil((virtualViewport + Math.max(0, overscan) * clampedRowHeight) / clampedRowHeight))
+    : pageRows.length
+  const renderedRows = virtualActive ? pageRows.slice(virtualStart, virtualEnd) : pageRows
+  const topSpacer = virtualActive ? virtualStart * clampedRowHeight : 0
+  const bottomSpacer = virtualActive ? Math.max(0, (pageRows.length - virtualEnd) * clampedRowHeight) : 0
+
+  useEffect(() => {
+    if (scrollRef.current) scrollRef.current.scrollTop = 0
+  }, [virtualScrollKey])
+
   return (
     <div className={cn('wii-datatable', className)} data-wii-datatable="" data-loading={loading ? '' : undefined}>
       {showColumnToggle && (
@@ -498,10 +557,22 @@ export function DataTable<T>({
         </div>
       )}
 
-      <div ref={scrollRef} className="wii-datatable-scroll" data-unpinned={pinOffsets.overflow || undefined}>
-        <table className="wii-table" aria-label={ariaLabel} aria-busy={loading || undefined}>
+      <div
+        ref={scrollRef}
+        className="wii-datatable-scroll"
+        data-unpinned={pinOffsets.overflow || undefined}
+        data-virtualized={virtualActive ? '' : undefined}
+        style={virtualActive ? { maxHeight: `${virtualViewport}px`, overflowY: 'auto', ['--wii-row-height' as string]: `${clampedRowHeight}px` } : undefined}
+        onScroll={virtualActive ? event => setVirtualScroll({ key: virtualScrollKey, top: event.currentTarget.scrollTop }) : undefined}
+      >
+        <table
+          className="wii-table"
+          aria-label={ariaLabel}
+          aria-busy={loading || loadingMore || undefined}
+          aria-rowcount={virtualActive ? pageRows.length + 1 : undefined}
+        >
           <thead>
-            <tr>
+            <tr aria-rowindex={virtualActive ? 1 : undefined}>
               <th
                 className="wii-table-check-col"
                 data-pinned={hasLeftPinned ? 'left' : undefined}
@@ -615,13 +686,26 @@ export function DataTable<T>({
                 </td>
               </tr>
             )}
-            {!loading && !error && pageRows.map(row => {
+            {topSpacer > 0 && (
+              <tr aria-hidden="true" className="wii-table-spacer-row" data-spacer="top">
+                <td colSpan={colSpanTotal} style={{ height: `${topSpacer}px`, padding: 0, border: 0 }} />
+              </tr>
+            )}
+            {!loading && !error && renderedRows.map((row, renderedIndex) => {
+              const rowIndex = virtualActive ? virtualStart + renderedIndex : renderedIndex
               const key = getRowKey(row)
               const checked = selectedSet.has(key)
               const expanded = expandedSet.has(key)
               return (
                 <Fragment key={key}>
-                  <tr data-row-key={key} data-selected={checked ? '' : undefined} data-expanded={expanded ? '' : undefined}>
+                  <tr
+                    data-row-key={key}
+                    data-row-index={rowIndex}
+                    aria-rowindex={virtualActive ? rowIndex + 2 : undefined}
+                    data-selected={checked ? '' : undefined}
+                    data-expanded={expanded ? '' : undefined}
+                    style={virtualActive ? { height: `${clampedRowHeight}px` } : undefined}
+                  >
                     <td
                       className="wii-table-check-col"
                       data-pinned={hasLeftPinned ? 'left' : undefined}
@@ -631,7 +715,22 @@ export function DataTable<T>({
                         type="checkbox"
                         aria-label={text('selectRow', key)}
                         checked={checked}
-                        onChange={() => toggleRow(key)}
+                        onClick={event => {
+                          if (event.shiftKey && lastSelectedKeyRef.current) {
+                            event.preventDefault()
+                            skipShiftChangeRef.current = true
+                            selectRange(lastSelectedKeyRef.current, key)
+                          } else {
+                            skipShiftChangeRef.current = false
+                          }
+                        }}
+                        onChange={() => {
+                          if (skipShiftChangeRef.current) {
+                            skipShiftChangeRef.current = false
+                            return
+                          }
+                          toggleRow(key)
+                        }}
                       />
                     </td>
                     {renderExpandedRow && (
@@ -673,6 +772,11 @@ export function DataTable<T>({
                 </Fragment>
               )
             })}
+            {bottomSpacer > 0 && (
+              <tr aria-hidden="true" className="wii-table-spacer-row" data-spacer="bottom">
+                <td colSpan={colSpanTotal} style={{ height: `${bottomSpacer}px`, padding: 0, border: 0 }} />
+              </tr>
+            )}
             {!loading && !error && pageRows.length === 0 && (
               <tr>
                 <td colSpan={colSpanTotal} className="wii-table-empty">
@@ -697,6 +801,17 @@ export function DataTable<T>({
               {messages.nextPage}
             </Button>
           </div>
+        )}
+        {onLoadMore && hasMore && (
+          <Button
+            variant="outline"
+            size="sm"
+            loading={loadingMore}
+            disabled={loadingMore}
+            onClick={() => onLoadMore()}
+          >
+            {loadingMore ? text('loading') : text('loadMore')}
+          </Button>
         )}
       </div>
     </div>

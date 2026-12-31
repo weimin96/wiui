@@ -1,4 +1,4 @@
-import { useMemo, type ComponentPropsWithRef } from 'react'
+import { Fragment, useMemo, type ComponentPropsWithRef, type ReactNode } from 'react'
 import { cn } from './cn.js'
 import { useText } from './locale.js'
 
@@ -14,6 +14,10 @@ export type DiffViewerProps = ComponentPropsWithRef<'div'> & {
   after: string
   fileName?: string
   showLineNumbers?: boolean
+  /** Unified single-column diff (default) or side-by-side split diff. */
+  view?: 'unified' | 'split'
+  /** Highlight changed tokens inside paired remove/add lines (default true). */
+  inlineDiff?: boolean
 }
 
 const OP_EQ = 0
@@ -404,11 +408,161 @@ export function computeLineDiff(before: string, after: string): DiffLine[] {
   return result
 }
 
+type DiffSegment = { text: string; changed: boolean }
+
+function tokenizeLine(text: string): string[] {
+  return text.match(/\s+|[\p{L}\p{N}_]+|[^\s\p{L}\p{N}_]+/gu) ?? []
+}
+
+/**
+ * Token-level diff for a paired remove/add line. Falls back to whole-line changes for very
+ * long lines to keep the LCS table bounded.
+ */
+export function computeWordDiff(
+  before: string,
+  after: string,
+): { before: DiffSegment[]; after: DiffSegment[] } {
+  const a = tokenizeLine(before)
+  const b = tokenizeLine(after)
+  if (a.length === 0 || b.length === 0 || a.length * b.length > 90_000) {
+    return {
+      before: before ? [{ text: before, changed: true }] : [],
+      after: after ? [{ text: after, changed: true }] : [],
+    }
+  }
+  const dp: Uint32Array[] = Array.from({ length: a.length + 1 }, () => new Uint32Array(b.length + 1))
+  for (let i = a.length - 1; i >= 0; i -= 1) {
+    for (let j = b.length - 1; j >= 0; j -= 1) {
+      dp[i]![j] =
+        a[i] === b[j]
+          ? dp[i + 1]![j + 1]! + 1
+          : Math.max(dp[i + 1]![j]!, dp[i]![j + 1]!)
+    }
+  }
+  const beforeSegs: DiffSegment[] = []
+  const afterSegs: DiffSegment[] = []
+  const push = (list: DiffSegment[], text: string, changed: boolean) => {
+    if (!text) return
+    const last = list[list.length - 1]
+    if (last && last.changed === changed) last.text += text
+    else list.push({ text, changed })
+  }
+  let i = 0
+  let j = 0
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) {
+      push(beforeSegs, a[i]!, false)
+      push(afterSegs, b[j]!, false)
+      i += 1
+      j += 1
+    } else if (dp[i + 1]![j]! >= dp[i]![j + 1]!) {
+      push(beforeSegs, a[i]!, true)
+      i += 1
+    } else {
+      push(afterSegs, b[j]!, true)
+      j += 1
+    }
+  }
+  while (i < a.length) {
+    push(beforeSegs, a[i]!, true)
+    i += 1
+  }
+  while (j < b.length) {
+    push(afterSegs, b[j]!, true)
+    j += 1
+  }
+  return { before: beforeSegs, after: afterSegs }
+}
+
+function buildInlineSegments(lines: DiffLine[]): Map<number, DiffSegment[]> {
+  const segments = new Map<number, DiffSegment[]>()
+  let i = 0
+  while (i < lines.length) {
+    if (lines[i]!.type === 'context') {
+      i += 1
+      continue
+    }
+    const removes: number[] = []
+    const adds: number[] = []
+    while (i < lines.length && lines[i]!.type !== 'context') {
+      if (lines[i]!.type === 'remove') removes.push(i)
+      else adds.push(i)
+      i += 1
+    }
+    const pairs = Math.min(removes.length, adds.length)
+    for (let k = 0; k < pairs; k += 1) {
+      const diff = computeWordDiff(lines[removes[k]!]!.text, lines[adds[k]!]!.text)
+      segments.set(removes[k]!, diff.before)
+      segments.set(adds[k]!, diff.after)
+    }
+  }
+  return segments
+}
+
+type SplitCell = { line: DiffLine; segments?: DiffSegment[] }
+type SplitRow = { left?: SplitCell; right?: SplitCell }
+
+function buildSplitRows(lines: DiffLine[], inlineDiff: boolean): SplitRow[] {
+  const rows: SplitRow[] = []
+  let i = 0
+  while (i < lines.length) {
+    const line = lines[i]!
+    if (line.type === 'context') {
+      rows.push({ left: { line }, right: { line } })
+      i += 1
+      continue
+    }
+    const removes: DiffLine[] = []
+    const adds: DiffLine[] = []
+    while (i < lines.length && lines[i]!.type !== 'context') {
+      if (lines[i]!.type === 'remove') removes.push(lines[i]!)
+      else adds.push(lines[i]!)
+      i += 1
+    }
+    const count = Math.max(removes.length, adds.length)
+    for (let k = 0; k < count; k += 1) {
+      const left = removes[k]
+      const right = adds[k]
+      let leftSegments: DiffSegment[] | undefined
+      let rightSegments: DiffSegment[] | undefined
+      if (inlineDiff && left && right) {
+        const diff = computeWordDiff(left.text, right.text)
+        leftSegments = diff.before
+        rightSegments = diff.after
+      }
+      rows.push({
+        ...(left ? { left: { line: left, segments: leftSegments } } : {}),
+        ...(right ? { right: { line: right, segments: rightSegments } } : {}),
+      })
+    }
+  }
+  return rows
+}
+
+function renderCodeContent(line: DiffLine, segments?: DiffSegment[]): ReactNode {
+  if (!segments || line.type === 'context') return line.text || ' '
+  if (segments.length === 0) return ' '
+  return segments.map((segment, index) =>
+    segment.changed ? (
+      <mark
+        key={index}
+        className={`wii-diff-word wii-diff-word-${line.type}`}
+      >
+        {segment.text}
+      </mark>
+    ) : (
+      <Fragment key={index}>{segment.text}</Fragment>
+    ),
+  )
+}
+
 export function DiffViewer({
   before,
   after,
   fileName,
   showLineNumbers = true,
+  view = 'unified',
+  inlineDiff = true,
   className,
   ...props
 }: DiffViewerProps) {
@@ -416,11 +570,35 @@ export function DiffViewer({
   const lines = useMemo(() => computeLineDiff(before, after), [before, after])
   const added = useMemo(() => lines.filter(l => l.type === 'add').length, [lines])
   const removed = useMemo(() => lines.filter(l => l.type === 'remove').length, [lines])
+  const segments = useMemo(
+    () => (inlineDiff ? buildInlineSegments(lines) : new Map<number, DiffSegment[]>()),
+    [lines, inlineDiff],
+  )
+  const splitRows = useMemo(
+    () => (view === 'split' ? buildSplitRows(lines, inlineDiff) : []),
+    [lines, view, inlineDiff],
+  )
+
+  const renderLine = (line: DiffLine, index: number) => (
+    <div key={index} className="wii-diff-line" data-diff={line.type}>
+      {showLineNumbers && (
+        <>
+          <span className="wii-diff-ln" aria-hidden="true">{line.oldLine ?? ''}</span>
+          <span className="wii-diff-ln" aria-hidden="true">{line.newLine ?? ''}</span>
+        </>
+      )}
+      <span className="wii-diff-marker" aria-hidden="true">
+        {line.type === 'add' ? '+' : line.type === 'remove' ? '-' : ' '}
+      </span>
+      <code className="wii-diff-code">{renderCodeContent(line, segments.get(index))}</code>
+    </div>
+  )
 
   return (
     <div
       {...props}
       data-wii-diff-viewer=""
+      data-view={view}
       className={cn('wii-diff-viewer', className)}
     >
       <div className="wii-diff-header">
@@ -430,21 +608,46 @@ export function DiffViewer({
           <span className="wii-diff-stat-remove">-{removed}</span>
         </span>
       </div>
-      <div className="wii-diff-body" role="region" aria-label={fileName ? text('diffFileContent', fileName) : text('diffContent')} tabIndex={0}>
-        {lines.map((line, index) => (
-          <div key={index} className="wii-diff-line" data-diff={line.type}>
-            {showLineNumbers && (
-              <>
-                <span className="wii-diff-ln" aria-hidden="true">{line.oldLine ?? ''}</span>
-                <span className="wii-diff-ln" aria-hidden="true">{line.newLine ?? ''}</span>
-              </>
-            )}
-            <span className="wii-diff-marker" aria-hidden="true">
-              {line.type === 'add' ? '+' : line.type === 'remove' ? '-' : ' '}
-            </span>
-            <code className="wii-diff-code">{line.text || ' '}</code>
-          </div>
-        ))}
+      <div
+        className={cn('wii-diff-body', view === 'split' && 'wii-diff-body-split')}
+        role="region"
+        aria-label={fileName ? text('diffFileContent', fileName) : text('diffContent')}
+        tabIndex={0}
+      >
+        {view === 'split'
+          ? splitRows.map((row, index) => (
+              <div key={index} className="wii-diff-split-row">
+                {(['left', 'right'] as const).map(side => {
+                  const cell = row[side]
+                  const line = cell?.line
+                  return (
+                    <div
+                      key={side}
+                      className="wii-diff-split-cell"
+                      data-side={side}
+                      data-diff={line?.type ?? 'empty'}
+                    >
+                      {line ? (
+                        <>
+                          {showLineNumbers && (
+                            <span className="wii-diff-ln" aria-hidden="true">
+                              {side === 'left' ? (line.oldLine ?? '') : (line.newLine ?? '')}
+                            </span>
+                          )}
+                          <span className="wii-diff-marker" aria-hidden="true">
+                            {line.type === 'add' ? '+' : line.type === 'remove' ? '-' : ' '}
+                          </span>
+                          <code className="wii-diff-code">
+                            {renderCodeContent(line, cell?.segments)}
+                          </code>
+                        </>
+                      ) : null}
+                    </div>
+                  )
+                })}
+              </div>
+            ))
+          : lines.map((line, index) => renderLine(line, index))}
       </div>
     </div>
   )

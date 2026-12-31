@@ -28,4 +28,14 @@ type OpenProps =
 
 服务端已分页时传入 `manualPagination`、当前页 `rows` 和 `totalCount`，服务端已排序或过滤时分别启用 `manualSorting`、`manualFiltering`。跨页勾选按稳定行键合并，取消本页全选仅移除本页的键。未加载的键不能据此认定为已删除或被筛选隐藏。切换查询或权限范围时，宿主通过受控 `selection` 确认仍可执行的键。组件不把单页全选扩展为服务端全集。
 
+## 旗舰组件的大数据与工作台接口
+
+- `VirtualList` 通过 `ref` 暴露 `scrollToIndex(index, { align })`、`scrollToKey(key, { align })` 与 `getVisibleRange()`；`onRangeChange` 汇报可见与渲染范围。变高模式以 `getItemKey` 作为测量缓存身份，键消失后在下一帧回收。
+- `DataTable` 的 `virtualized` 需要固定 `rowHeight`，与 `renderExpandedRow` 同时传入时不启用窗口化；`aria-rowcount` 含表头，数据行使用 `aria-rowindex`。`onLoadMore` 仅负责发出请求，宿主通过 `loadingMore` 与更新后的 `rows`/`hasMore` 提交结果。
+- `PropertyGrid` 的字段值类型为 `string | number | boolean`；`range` 始终输出数字，`textarea`/`text`/`date` 输出字符串。`error` 由宿主校验后传入，组件不自行推断业务错误。
+- `StreamingMarkdown` 的 `renderCodeBlock` 返回值直接进入 React 树；仍不得将模型输出拼接为 HTML。未闭合表格/围栏按当前已到达内容降级渲染，不阻塞后续增量。
+- `DiffViewer` 的 `view` 与 `inlineDiff` 只改变展示，不改变 `computeLineDiff` 的行类型与行号；分栏模式为每个删除/新增行保留左右单元格，窄容器允许横向滚动。
+- `Dock` 的 `resizable` 分隔条是 `role="separator"` 的键盘可聚焦控件；拖动方向是物理方向，受 `side` 而非 `dir` 控制。
+- `ChatTranscript` 加载更早消息时，宿主需在数据到达后更新 `dependency`；组件通过滚动高度差补偿 `scrollTop`，并暂停自动跟随底部。
+
 同一文档内的弹窗、抽屉和菜单共享关闭顺序与滚动锁。开启 `isolatedOverlays` 可单独统计该区域的浮层。Portal 继承相同语言下的消息覆盖。DataTable、Pagination、VirtualList、CommandCenter 和 AsyncButton 的内置消息支持中、英、日、阿拉伯语，可通过 Provider 的 messages 覆盖。业务列名、内容和操作名称由调用方提供。
