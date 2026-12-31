@@ -1,0 +1,113 @@
+/* ---------- Form, FileUpload & BulkActions ---------- */
+.wii-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.wii-form {
+  display: grid;
+  gap: var(--wii-gap, 1rem);
+  min-width: 0;
+}
+
+.wii-form-field {
+  display: grid;
+  gap: 6px;
+}
+
+.wii-form-label {
+  font-weight: 500;
+  font-size: var(--wii-font, 0.875rem);
+}
+
+.wii-form-required {
+  color: var(--wii-danger, #b91c1c);
+}
+
+.wii-form-hint {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--wii-muted, #52525b);
+}
+
+.wii-form-error {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--wii-danger, #b91c1c);
+}
+
+.wii-upload,
+.wii-bulk-actions {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.wii-upload-bar,
+.wii-bulk-bar,
+.wii-bulk-report-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.wii-bulk-bar {
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--wii-radius-container, 12px);
+  border: 1px solid var(--wii-border, #e2e8e5);
+  background: var(--wii-surface, #fff);
+  box-shadow: var(--wii-shadow-xs);
+}
+
+.wii-bulk-btns {
+  display: inline-flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.wii-upload-summary {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--wii-muted, #52525b);
+}
+
+.wii-upload-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.wii-upload-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--wii-border, #e4e4e7);
+  background: var(--wii-surface, #fff);
+  font-size: 0.8125rem;
+}
+
+.wii-upload-item[data-status="failed"] {
+  border-color: var(--wii-danger, #b91c1c);
+}
+
+.wii-upload-item[data-status="success"] {
+  border-color: var(--wii-success, #166534);
+}
+
+.wii-upload-item-meta {
+  color: var(--wii-muted, #52525b);
+}

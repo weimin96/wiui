@@ -278,7 +278,7 @@ export function VirtualList<T>({
                 top: `${top}px`,
                 left: 0,
                 right: 0,
-                ...(dynamicHeight ? { minHeight: `${rowHeight}px` } : { height: `${rowHeight}px` }),
+                ...(dynamicHeight ? {} : { height: `${rowHeight}px` }),
               }}
               onClick={() => {
                 setActiveKey(key)

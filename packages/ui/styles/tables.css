@@ -1,0 +1,308 @@
+/* ---------- DataTable ---------- */
+.wii-datatable {
+  display: grid;
+  gap: 0.625rem;
+  min-width: 0;
+}
+
+.wii-datatable-selection-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  padding: 0.5rem 0.75rem 0.5rem 1rem;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--wii-primary, #0c8468) 32%, transparent);
+  background: var(--wii-surface-selected, #e7f3ee);
+  font-size: var(--wii-type-label, 0.8125rem);
+}
+
+.wii-datatable-selection-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.wii-datatable-scroll > table > :is(thead, tbody) > tr > :is(th, td) {
+  box-sizing: border-box;
+}
+
+[data-wii] .wii-datatable-scroll[data-unpinned] .wii-table [data-pinned] {
+  position: static;
+  box-shadow: none;
+}
+
+.wii-datatable-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--wii-border, #e2e8e5);
+  border-radius: var(--wii-radius-container, 12px);
+  background: var(--wii-surface, #fff);
+  box-shadow: var(--wii-shadow-xs);
+}
+
+.wii-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--wii-font, 0.875rem);
+  font-variant-numeric: tabular-nums;
+}
+
+.wii-table th,
+.wii-table td {
+  padding: 0 0.875rem;
+  height: var(--wii-row, 3rem);
+  text-align: start;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--wii-border-subtle, #edf1ef);
+  white-space: nowrap;
+}
+
+.wii-table th {
+  height: max(2.5rem, calc(var(--wii-row, 3rem) - 0.375rem));
+  background: var(--wii-surface-hover);
+  color: var(--wii-muted, #5b6b64);
+  font-size: var(--wii-type-caption, 0.75rem);
+  font-weight: 550;
+  letter-spacing: 0.01em;
+  border-bottom-color: var(--wii-border, #e2e8e5);
+}
+
+.wii-table tbody tr {
+  transition: background-color var(--wii-duration-fast, 140ms) var(--wii-ease-standard, ease);
+}
+
+.wii-table tbody tr:hover {
+  background: var(--wii-surface-hover, #f2f6f4);
+}
+
+.wii-table tbody tr[data-selected] {
+  background: var(--wii-surface-selected, #e7f3ee);
+}
+
+.wii-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.wii-table .wii-table-check-col {
+  width: 2.75rem;
+  padding-inline: 1.125rem 0;
+}
+
+.wii-table input[type="checkbox"] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: inline-block;
+  width: 1.0625rem;
+  height: 1.0625rem;
+  margin: 0;
+  padding: 0;
+  vertical-align: middle;
+  border: 1.5px solid var(--wii-control-border, #86978f);
+  border-radius: 5.5px;
+  background-color: var(--wii-surface, #fff);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 0.75rem 0.75rem;
+  cursor: pointer;
+  transition:
+    background-color var(--wii-motion-micro, 120ms) var(--wii-ease-standard, ease),
+    border-color var(--wii-motion-micro, 120ms) var(--wii-ease-standard, ease),
+    box-shadow var(--wii-motion-micro, 120ms) var(--wii-ease-standard, ease);
+}
+
+.wii-table input[type="checkbox"]:hover {
+  border-color: var(--wii-primary, #0c8468);
+}
+
+.wii-table input[type="checkbox"]:focus-visible {
+  outline: none;
+  border-color: var(--wii-primary, #0c8468);
+  box-shadow: 0 0 0 3px var(--wii-focus-ring, rgb(12 132 104 / 0.26));
+}
+
+.wii-table input[type="checkbox"]:checked,
+.wii-table input[type="checkbox"]:indeterminate {
+  border-color: var(--wii-primary, #0c8468);
+  background-color: var(--wii-primary, #0c8468);
+}
+
+.wii-table input[type="checkbox"]:checked {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M2.75 6.25 5 8.5 9.25 3.75' stroke='%23ffffff' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+.wii-table input[type="checkbox"]:indeterminate {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M3 6h6' stroke='%23ffffff' stroke-width='1.9' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+[data-wii-theme="dark"] .wii-table input[type="checkbox"]:checked {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M2.75 6.25 5 8.5 9.25 3.75' stroke='%2303241c' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+[data-wii-theme="dark"] .wii-table input[type="checkbox"]:indeterminate {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M3 6h6' stroke='%2303241c' stroke-width='1.9' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-wii-theme="system"] .wii-table input[type="checkbox"]:checked {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M2.75 6.25 5 8.5 9.25 3.75' stroke='%2303241c' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+
+  [data-wii-theme="system"] .wii-table input[type="checkbox"]:indeterminate {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M3 6h6' stroke='%2303241c' stroke-width='1.9' stroke-linecap='round'/%3E%3C/svg%3E");
+  }
+}
+
+.wii-table-th-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+}
+
+.wii-table-sort-btn,
+.wii-table-resize-btn {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  padding: 0.25rem 0.375rem;
+  margin-inline-start: -0.375rem;
+  border-radius: 6px;
+  transition: color var(--wii-duration-fast, 140ms) ease, background-color var(--wii-duration-fast, 140ms) ease;
+}
+
+.wii-table-sort-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.wii-table-sort-btn svg { opacity: .65 }
+.wii-table th:is([aria-sort="ascending"], [aria-sort="descending"]) .wii-table-sort-btn {
+  color: var(--wii-primary);
+}
+.wii-table-sort-btn:hover,
+.wii-table-sort-btn:focus-visible {
+  color: var(--wii-text, #16211d);
+  background: var(--wii-surface-sunken, #eef2f0);
+  outline: none;
+}
+
+.wii-table-resize-btn {
+  margin-inline-start: 0;
+  opacity: 0;
+  font-size: 0.75rem;
+  transition: opacity var(--wii-duration-fast, 140ms) ease, background-color var(--wii-duration-fast, 140ms) ease;
+}
+
+.wii-table th:hover .wii-table-resize-btn,
+.wii-table th:focus-within .wii-table-resize-btn {
+  opacity: 0.55;
+}
+
+@media (hover: none) {
+  .wii-table-resize-btn { opacity: 1; }
+}
+
+.wii-table-resize-btn:hover,
+.wii-table-resize-btn:focus-visible {
+  opacity: 1;
+  background: var(--wii-surface-sunken, #eef2f0);
+  outline: none;
+}
+
+.wii-table-empty {
+  text-align: center;
+  color: var(--wii-muted, #5b6b64);
+  padding: 2rem 1rem;
+}
+
+.wii-datatable-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  padding-inline: 0.25rem;
+  font-size: 0.8125rem;
+  color: var(--wii-muted, #5b6b64);
+}
+
+.wii-datatable-pager {
+  display: inline-flex;
+  gap: 0.375rem;
+}
+
+/* ---------- VirtualList, Tree & FileTree ---------- */
+.wii-virtual-list,
+.wii-tree {
+  overflow-y: auto;
+  border: 1px solid var(--wii-border, #e4e4e7);
+  border-radius: 8px;
+  background: var(--wii-surface, #fff);
+  outline: none;
+}
+
+.wii-virtual-list:focus-visible,
+.wii-tree:focus-visible {
+  outline: 2px solid var(--wii-primary, #1d4ed8);
+  outline-offset: 2px;
+}
+
+.wii-virtual-item,
+.wii-tree-item {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-inline: 10px;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wii-virtual-item[data-active],
+.wii-tree-item[data-focused] {
+  background: var(--wii-canvas, #f7f8fa);
+}
+
+.wii-tree-item[data-selected] {
+  background: color-mix(in srgb, var(--wii-primary, #1d4ed8) 12%, transparent);
+  color: var(--wii-primary, #1d4ed8);
+  font-weight: 600;
+}
+
+.wii-tree-wrap {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.wii-tree-toggle {
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.wii-tree-leaf-spacer {
+  width: 20px;
+  flex-shrink: 0;
+}
+
+.wii-tree-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

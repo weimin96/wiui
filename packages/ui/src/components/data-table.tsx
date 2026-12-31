@@ -1,6 +1,8 @@
 import {
   Fragment,
   useCallback,
+  useLayoutEffect,
+  useRef,
   useMemo,
   useState,
   type PointerEvent as ReactPointerEvent,
@@ -133,7 +135,7 @@ export function DataTable<T>({
   ariaLabel = '数据表格',
   className,
 }: DataTableProps<T>) {
-  const { locale } = useUIOptions()
+  const { locale, dir } = useUIOptions()
   const [uncontrolledPage, setUncontrolledPage] = useState(1)
   const [uncontrolledSort, setUncontrolledSort] = useState<SortState>(null)
   const [uncontrolledSelection, setUncontrolledSelection] = useState<SelectionState>({
@@ -231,9 +233,8 @@ export function DataTable<T>({
     manualPagination === true ||
     (manualPagination === undefined &&
       totalCount !== undefined &&
-      currentPage > 1 &&
-      sortedRows.length <= pageSize &&
-      sortedRows.length <= (currentPage - 1) * pageSize)
+      totalCount > rows.length &&
+      rows.length <= pageSize)
 
   const setPage = useCallback(
     (next: number) => {
@@ -251,8 +252,13 @@ export function DataTable<T>({
   }, [sortedRows, currentPage, pageSize, isServerPaginated])
 
   const { visibleSelectedKeys: effectiveSelectedKeys, hiddenSelectedKeys } = useMemo(
-    () => resolveEffectiveSelection(rows, getRowKey, selection.selectedKeys, filterQuery, filterPredicate),
-    [rows, getRowKey, selection.selectedKeys, filterQuery, filterPredicate],
+    () => {
+      // A server page cannot establish whether off-page IDs have been filtered out.
+      if (isServerPaginated) return { visibleSelectedKeys: selection.selectedKeys, hiddenSelectedKeys: [] }
+      return resolveEffectiveSelection(rows, getRowKey, selection.selectedKeys,
+        manualFiltering ? '' : filterQuery, filterPredicate)
+    },
+    [isServerPaginated, manualFiltering, rows, getRowKey, selection.selectedKeys, filterQuery, filterPredicate],
   )
   const selectedSet = useMemo(() => new Set(effectiveSelectedKeys), [effectiveSelectedKeys])
 
@@ -325,7 +331,7 @@ export function DataTable<T>({
     let moved = false
 
     const onMove = (moveEvt: PointerEvent) => {
-      const dx = moveEvt.clientX - startX
+      const dx = (moveEvt.clientX - startX) * (dir === 'rtl' ? -1 : 1)
       if (Math.abs(dx) > 3) moved = true
       if (!moved) return
       setWidths({ ...widths, [col.id]: Math.max(minW, Math.round(startW + dx)) })
@@ -338,15 +344,38 @@ export function DataTable<T>({
     window.addEventListener('pointerup', onUp)
   }
 
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const [geometry, setGeometry] = useState<{ viewport: number; cells: number[] }>()
+  const hasPins = visibleColumns.some(col => col.pinned)
+  useLayoutEffect(() => {
+    const viewport = scrollRef.current
+    if (!hasPins || !viewport || typeof ResizeObserver === 'undefined') return
+    const cells = Array.from(viewport.querySelectorAll<HTMLElement>(':scope > table > thead > tr > th'))
+    const measure = () => {
+      const sizes = cells.map(cell => cell.getBoundingClientRect().width)
+      const width = viewport.clientWidth
+      if (!width) return
+      setGeometry(prev => prev?.viewport === width && prev.cells.length === sizes.length &&
+        prev.cells.every((size, i) => size === sizes[i]) ? prev : { viewport: width, cells: sizes })
+    }
+    const observer = new ResizeObserver(measure)
+    observer.observe(viewport)
+    cells.forEach(cell => observer.observe(cell))
+    measure()
+    return () => observer.disconnect()
+  }, [visibleColumns, hasPins, renderExpandedRow])
+
   const hasLeftPinned = visibleColumns.some(col => col.pinned === 'left')
   const pinOffsets = useMemo(() => {
     const left: Record<string, number> = {}
     const right: Record<string, number> = {}
-    let accLeft = 40 + (renderExpandedRow ? 34 : 0)
-    for (const col of visibleColumns) {
+    const check = geometry?.cells[0] || 40
+    const first = renderExpandedRow ? 2 : 1
+    let accLeft = hasLeftPinned ? check + (renderExpandedRow ? geometry?.cells[1] || 34 : 0) : 0
+    for (const [i, col] of visibleColumns.entries()) {
       if (col.pinned === 'left') {
         left[col.id] = accLeft
-        accLeft += widths[col.id] ?? col.width ?? 140
+        accLeft += geometry?.cells[first + i] || widths[col.id] || col.width || 140
       }
     }
     let accRight = 0
@@ -354,11 +383,12 @@ export function DataTable<T>({
       const col = visibleColumns[i]!
       if (col.pinned === 'right') {
         right[col.id] = accRight
-        accRight += widths[col.id] ?? col.width ?? 140
+        accRight += geometry?.cells[first + i] || widths[col.id] || col.width || 140
       }
     }
-    return { left, right }
-  }, [visibleColumns, widths, renderExpandedRow])
+    const overflow = geometry && accLeft + accRight >= geometry.viewport
+    return { left, right, check, overflow }
+  }, [visibleColumns, widths, renderExpandedRow, geometry, hasLeftPinned])
 
   const colSpanTotal = visibleColumns.length + 1 + (renderExpandedRow ? 1 : 0)
 
@@ -417,7 +447,7 @@ export function DataTable<T>({
               </button>
             )}
             {allPageSelected &&
-              selection.scope !== 'all' &&
+              !isServerPaginated && selection.scope !== 'all' &&
               sortedRows.length > pageKeys.length && (
                 <button
                   type="button"
@@ -442,7 +472,7 @@ export function DataTable<T>({
         </div>
       )}
 
-      <div className="wii-datatable-scroll">
+      <div ref={scrollRef} className="wii-datatable-scroll" data-unpinned={pinOffsets.overflow || undefined}>
         <table className="wii-table" aria-label={ariaLabel} aria-busy={loading || undefined}>
           <thead>
             <tr>
@@ -466,7 +496,7 @@ export function DataTable<T>({
                   className="wii-table-expand-col"
                   aria-label="展开"
                   data-pinned={hasLeftPinned ? 'left' : undefined}
-                  style={hasLeftPinned ? { insetInlineStart: '40px', width: '34px', minWidth: '34px' } : undefined}
+                  style={hasLeftPinned ? { insetInlineStart: pinOffsets.check, width: '34px', minWidth: '34px' } : undefined}
                 />
               )}
               {visibleColumns.map(col => {
@@ -582,7 +612,7 @@ export function DataTable<T>({
                       <td
                         className="wii-table-expand-col"
                         data-pinned={hasLeftPinned ? 'left' : undefined}
-                        style={hasLeftPinned ? { insetInlineStart: '40px' } : undefined}
+                        style={hasLeftPinned ? { insetInlineStart: pinOffsets.check } : undefined}
                       >
                         <button
                           type="button"

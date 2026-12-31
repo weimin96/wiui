@@ -246,7 +246,7 @@ createRoot(document.getElementById('root')!).render(
   const server = spawn('pnpm', ['preview'], { cwd: appDir, stdio: 'ignore' })
   try {
     await waitForServer('http://127.0.0.1:4174')
-    const browser = await chromium.launch()
+    const browser = await chromium.launch({ args: ['--use-mock-keychain'] })
     try {
       const page = await browser.newPage()
       const errors = []
@@ -334,6 +334,40 @@ createRoot(document.getElementById('root')!).render(<StrictMode><ConsumerApp /><
   run('pnpm', ['typecheck'], appDir)
   run('pnpm', ['build'], appDir)
   const withComponents = measureAssets(join(appDir, 'dist'))
+
+  // Exercise the split entry points without host styles or a global box-sizing reset.
+  const main = join(appDir, 'src/main.tsx')
+  writeFileSync(main, readFileSync(main, 'utf8')
+    .replace("import '@wii/ui/styles.css'", "import '@wii/ui/styles/base.css'\nimport '@wii/ui/styles/data.css'")
+    .replace("columns={[{ id: 'name', header: '名称', cell: r => r.name }]}",
+      "columns={Array.from('abcdefg', id => ({ id, header: id, width: 180, pinned: id < 'c' ? 'left' : undefined, cell: (r: { name: string }) => r.name }))}"))
+  run('pnpm', ['typecheck'], appDir)
+  run('pnpm', ['build'], appDir)
+  const splitServer = spawn('pnpm', ['preview'], { cwd: appDir, stdio: 'ignore' })
+  try {
+    await waitForServer('http://127.0.0.1:4174')
+    const browser = await chromium.launch({ args: ['--use-mock-keychain'] })
+    try {
+      const page = await browser.newPage({ viewport: { width: 640, height: 800 } })
+      await page.goto('http://127.0.0.1:4174')
+      const scroll = page.locator('.wii-datatable-scroll')
+      await scroll.evaluate(el => { el.scrollLeft = el.scrollWidth })
+      const boxes = await scroll.locator('th[data-pinned]').evaluateAll(cells =>
+        cells.map(cell => cell.getBoundingClientRect().toJSON()))
+      assert.equal(boxes.length, 3)
+      assert(boxes.slice(1).every((box, i) => Math.abs(box.left - boxes[i].right) < 1))
+      assert.equal(await scroll.evaluate(el => getComputedStyle(el).overflowX), 'auto')
+      assert.equal(await page.locator('.wii-button').first().evaluate(el => getComputedStyle(el).display), 'inline-flex')
+      await page.setViewportSize({ width: 390, height: 780 })
+      await scroll.locator('th').first().waitFor()
+      await page.waitForFunction(() => document.querySelector('.wii-datatable-scroll[data-unpinned]'))
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+    } finally {
+      await browser.close()
+    }
+  } finally {
+    splitServer.kill('SIGTERM')
+  }
 
   console.log('Consumer tarball verification PASSED:')
   console.log(

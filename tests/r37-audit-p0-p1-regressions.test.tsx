@@ -134,6 +134,25 @@ describe('R37 Audit P0/P1 regression suite', () => {
     expect(screen.queryByText('没有匹配的数据')).toBeNull()
   })
 
+  it('preserves server selections across pages including select and deselect page', async () => {
+    const user = userEvent.setup()
+    const change = vi.fn()
+    const page = (n: number) => <DataTable manualPagination page={n} pageSize={2} totalCount={4}
+      rows={n === 1 ? [1, 2] : [3, 4]} getRowKey={String} onSelectionChange={change}
+      columns={[{ id: 'id', header: 'ID', cell: String }]} />
+    const { rerender } = render(page(1))
+    await user.click(screen.getByLabelText('选择行 1'))
+    rerender(page(2))
+    expect(screen.queryByText(/被筛选隐藏/)).toBeNull()
+    await user.click(screen.getByLabelText('选择行 3'))
+    expect(change).toHaveBeenLastCalledWith({ scope: 'cross-page', selectedKeys: ['1', '3'] })
+    await user.click(screen.getByLabelText('选择当前页'))
+    await user.click(screen.getByLabelText('选择当前页'))
+    expect(change.mock.lastCall?.[0].selectedKeys).toEqual(['1'])
+    rerender(page(1))
+    expect(screen.getByLabelText('选择行 1')).toBeChecked()
+  })
+
   it('2.7 VirtualList dynamicHeight uses ResizeObserver so post-mount height growth shifts subsequent rows without overlap', async () => {
     const callbacks: Array<ResizeObserverCallback> = []
     const observed = new Set<Element>()

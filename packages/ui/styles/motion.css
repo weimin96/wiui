@@ -1,4 +1,4 @@
-@import "@wii/tokens/theme.css";
+@import "./base.css";
 @import "./effects.css";
 @import "./reactbits.css";
 @import "./showcase.css";

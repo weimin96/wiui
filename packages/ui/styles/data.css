@@ -1,5 +1,6 @@
-@import "@wii/tokens/theme.css";
+@import "./base.css";
 @import "./feedback-display.css";
 @import "./extended.css";
 @import "./detail.css";
 @import "./general-v2.css";
+@import "./tables.css";
