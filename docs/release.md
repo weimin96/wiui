@@ -25,3 +25,9 @@
 |TypeScript|5.9.3（strict）|消费端无需源码别名直接解析 `.d.ts`|
 |Vite / Tailwind CSS|Vite 7.3.8 / Tailwind 4.3.5|消费端不强制 Tailwind，`@wii/ui/styles.css` 独立交付|
 |离线安装与回退|`pnpm check:release`|已验证 `0.0.0 → 0.1.0 → 0.0.0` 断网安装、升级、锁文件恢复与构建|
+
+## 设计变量和组件检索
+
+运行 `pnpm tokens:export` 更新两个 JSON 文件，`pnpm check:tokens` 校验它们与主题源码一致。尺寸和时长以数值和单位输出，色彩以 sRGB 分量输出。默认值在根组，预设、密度和减少动效覆盖放在 `modes` 下。Figma 交换文件以轴和模式作为变量路径，rem 按 16px 转换，时间以毫秒计。它只包含可映射的颜色和数值，复合阴影等沿用 CSS。旧版读取字符串的消费代码需适配新的结构。
+
+MCP 与 CLI 返回的 Registry 路径对应源码文件。只有包导出可以直接 import。validate_usage 校验属性名，无法确定时返回 valid 为 null，完整类型检查以调用方的 TypeScript 编译为准。

@@ -32,6 +32,14 @@ describe('R44: Designer & Developer Ecosystem Tooling', () => {
     expect(Object.keys(dtcg.color.light).length).toBeGreaterThanOrEqual(20)
     expect(Object.keys(dtcg.color.dark).length).toBe(Object.keys(dtcg.color.light).length)
     expect(Object.keys(dtcg.dimension).length).toBeGreaterThanOrEqual(10)
+    expect(new Set(figma.variables.map(v => v.name)).size).toBe(figma.variables.length)
+    expect(dtcg).toMatchObject({
+      dimension: { 'radius-control': { $value: { value: 12, unit: 'px' } } },
+      modes: {
+        preset: { studio: { dimension: { 'radius-control': { $value: { value: 8 } } } } },
+        density: { compact: { dimension: { control: { $value: { value: 1.75 } } } } },
+      },
+    })
     expect(figma.modes).toEqual(['Light', 'Dark'])
     expect(figma.variables.some(v => v.cssVar === '--wii-primary')).toBe(true)
   })

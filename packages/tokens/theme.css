@@ -46,7 +46,7 @@
   --wii-danger-hover: light-dark(#a53328, #ffb2a9);
   --wii-on-danger: light-dark(#ffffff, #2d0b07);
   --wii-success: light-dark(#14794e, #5fdc9f);
-  --wii-warning: light-dark(#93600a, #f3c35d);
+  --wii-warning: light-dark(#774b06, #f3c35d);
   --wii-info: light-dark(#2c64ad, #8fb9f2);
 
   --wii-switch-track: light-dark(#dfe2de, #3b423e);
@@ -146,7 +146,7 @@
     0 6px 18px light-dark(rgb(12 22 18 / 0.07), rgb(0 0 0 / 0.34));
 }
 
-[data-wii-preset="touch"] {
+[data-wii][data-wii-preset="touch"] {
   --wii-control: 2.75rem;
   --wii-touch-target: 44px;
   --wii-row: 3.5rem;

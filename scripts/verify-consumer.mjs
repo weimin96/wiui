@@ -361,7 +361,7 @@ createRoot(document.getElementById('root')!).render(<StrictMode><ConsumerApp /><
       await page.setViewportSize({ width: 390, height: 780 })
       await scroll.locator('th').first().waitFor()
       await page.waitForFunction(() => document.querySelector('.wii-datatable-scroll[data-unpinned]'))
-      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth))
     } finally {
       await browser.close()
     }
