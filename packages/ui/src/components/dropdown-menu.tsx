@@ -19,15 +19,8 @@ import {
 } from 'react'
 import { computeFloatingPosition, type FloatingPositionResult } from '@wii/interaction'
 import { assignRef, cn } from './cn.js'
-import {
-  getOverlayIndex,
-  isTopOverlay,
-  popOverlay,
-  pushOverlay,
-  type OpenChangeHandler,
-  type OpenChangeReason,
-} from './overlay-stack.js'
-import { UIPortal } from './provider.js'
+import { type OpenChangeHandler, type OpenChangeReason } from './overlay-stack.js'
+import { useOverlayManager, UIPortal } from './provider.js'
 
 type MenuContextValue = {
   open: boolean
@@ -198,6 +191,7 @@ function DropdownMenuContentPortal({
   children,
   ...props
 }: DropdownMenuContentOwnProps) {
+  const overlayManager = useOverlayManager()
   const { overlayId, menuId, triggerRef, requestOpenChange, menuElementsRef } =
     useMenuContext('DropdownMenu.Content')
   const menuRef = useRef<HTMLDivElement | null>(null)
@@ -228,9 +222,9 @@ function DropdownMenuContentPortal({
   }, [menuElementsRef])
 
   useEffect(() => {
-    pushOverlay(overlayId)
+    overlayManager.pushOverlay(overlayId)
     const update = () => {
-      setLayerIndex(getOverlayIndex(overlayId))
+      setLayerIndex(overlayManager.getOverlayIndex(overlayId))
       const anchorRect = triggerRef.current?.getBoundingClientRect()
       const menuRect = menuRef.current?.getBoundingClientRect()
       if (!anchorRect) return
@@ -251,7 +245,7 @@ function DropdownMenuContentPortal({
     window.addEventListener('resize', update)
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (!isTopOverlay(overlayId)) return
+      if (!overlayManager.isTopOverlay(overlayId)) return
       if (event.key === 'Escape') {
         event.preventDefault()
         event.stopPropagation()
@@ -287,7 +281,7 @@ function DropdownMenuContentPortal({
     }
 
     const onPointerDown = (event: PointerEvent) => {
-      if (!isTopOverlay(overlayId)) return
+      if (!overlayManager.isTopOverlay(overlayId)) return
       const target = event.target as Node | null
       if (!target) return
       for (const el of menuElementsRef.current) {
@@ -305,9 +299,9 @@ function DropdownMenuContentPortal({
       window.removeEventListener('resize', update)
       document.removeEventListener('keydown', onKeyDown, true)
       document.removeEventListener('pointerdown', onPointerDown, true)
-      popOverlay(overlayId)
+      overlayManager.popOverlay(overlayId)
     }
-  }, [overlayId, triggerRef, sideOffset, requestOpenChange, menuElementsRef, typeahead])
+  }, [overlayManager, overlayId, triggerRef, sideOffset, requestOpenChange, menuElementsRef, typeahead])
 
   return (
     <UIPortal>
@@ -657,6 +651,7 @@ function DropdownMenuSubContentPortal({
   children,
   ...props
 }: DropdownMenuSubContentOwnProps) {
+  const overlayManager = useOverlayManager()
   const root = useMenuContext('DropdownMenu.SubContent')
   const sub = useSubMenuContext('DropdownMenu.SubContent')
   const contentRef = useRef<HTMLDivElement | null>(null)
@@ -692,14 +687,14 @@ function DropdownMenuSubContentPortal({
   useEffect(() => {
     const el = contentRef.current
     if (!el) return
-    pushOverlay(overlayId)
+    overlayManager.pushOverlay(overlayId)
     const getItems = () =>
       Array.from(el.querySelectorAll<HTMLElement>('[role^="menuitem"]:not([aria-disabled="true"])'))
 
     const update = () => {
       const anchorRect = getTriggerRect()
       if (!anchorRect) return
-      setLayerIndex(getOverlayIndex(overlayId))
+      setLayerIndex(overlayManager.getOverlayIndex(overlayId))
       const rect = el.getBoundingClientRect()
       setPosition(
         computeSubmenuPosition(
@@ -711,7 +706,7 @@ function DropdownMenuSubContentPortal({
       )
     }
 
-    setLayerIndex(getOverlayIndex(overlayId))
+    setLayerIndex(overlayManager.getOverlayIndex(overlayId))
     update()
     if (consumeFocusFirst()) {
       requestAnimationFrame(() => getItems()[0]?.focus())
@@ -726,7 +721,7 @@ function DropdownMenuSubContentPortal({
     }
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (!isTopOverlay(overlayId)) return
+      if (!overlayManager.isTopOverlay(overlayId)) return
       if (event.key === 'Escape') {
         event.preventDefault()
         event.stopPropagation()
@@ -797,9 +792,9 @@ function DropdownMenuSubContentPortal({
       window.removeEventListener('scroll', update, true)
       document.removeEventListener('keydown', onKeyDown, true)
       document.removeEventListener('pointerdown', onPointerDown, true)
-      popOverlay(overlayId)
+      overlayManager.popOverlay(overlayId)
     }
-  }, [overlayId, contentRef, getTriggerRect, sub.triggerId, root, sideOffset, close, typeahead, consumeFocusFirst])
+  }, [overlayManager, overlayId, contentRef, getTriggerRect, sub.triggerId, root, sideOffset, close, typeahead, consumeFocusFirst])
 
   return (
     <UIPortal>

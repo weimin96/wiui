@@ -10,13 +10,7 @@ import {
 } from 'react'
 import { computeFloatingPosition, type FloatingPositionResult } from '@wii/interaction'
 import { assignRef, cn } from './cn.js'
-import {
-  getOverlayIndex,
-  isTopOverlay,
-  popOverlay,
-  pushOverlay,
-} from './overlay-stack.js'
-import { UIPortal } from './provider.js'
+import { useOverlayManager, UIPortal } from './provider.js'
 
 export type SelectOption = {
   value: string
@@ -67,6 +61,7 @@ export function Select({
   className,
   ref,
 }: SelectProps) {
+  const overlayManager = useOverlayManager()
   const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue)
   const isControlled = controlledValue !== undefined
   const value = isControlled ? controlledValue : uncontrolledValue
@@ -114,10 +109,10 @@ export function Select({
 
   useEffect(() => {
     if (!open) return
-    pushOverlay(overlayId)
+    overlayManager.pushOverlay(overlayId)
 
     const update = () => {
-      setLayerIndex(getOverlayIndex(overlayId))
+      setLayerIndex(overlayManager.getOverlayIndex(overlayId))
       const anchor = triggerRef.current?.getBoundingClientRect()
       const list = listRef.current?.getBoundingClientRect()
       if (!anchor) return
@@ -137,7 +132,7 @@ export function Select({
     window.addEventListener('resize', update)
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (!isTopOverlay(overlayId)) return
+      if (!overlayManager.isTopOverlay(overlayId)) return
       if (event.key === 'Escape') {
         event.preventDefault()
         event.stopPropagation()
@@ -179,7 +174,7 @@ export function Select({
     }
 
     const onPointerDown = (event: PointerEvent) => {
-      if (!isTopOverlay(overlayId)) return
+      if (!overlayManager.isTopOverlay(overlayId)) return
       const target = event.target as Node | null
       if (!target) return
       if (listRef.current?.contains(target) || triggerRef.current?.contains(target)) return
@@ -194,9 +189,9 @@ export function Select({
       window.removeEventListener('resize', update)
       document.removeEventListener('keydown', onKeyDown, true)
       document.removeEventListener('pointerdown', onPointerDown, true)
-      popOverlay(overlayId)
+      overlayManager.popOverlay(overlayId)
     }
-  }, [open, overlayId, options, commitValue])
+  }, [overlayManager, open, overlayId, options, commitValue])
 
   const handleTriggerKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>) => {
     if (!open && (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'Enter' || event.key === ' ')) {

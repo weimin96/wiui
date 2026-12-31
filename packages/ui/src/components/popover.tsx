@@ -16,15 +16,8 @@ import {
 import { computeFloatingPosition, type FloatingPositionResult } from '@wii/interaction'
 import { assignRef, cn } from './cn.js'
 import { usePresence } from './presence.js'
-import {
-  getOverlayIndex,
-  isTopOverlay,
-  popOverlay,
-  pushOverlay,
-  type OpenChangeHandler,
-  type OpenChangeReason,
-} from './overlay-stack.js'
-import { UIPortal } from './provider.js'
+import { type OpenChangeHandler, type OpenChangeReason } from './overlay-stack.js'
+import { useOverlayManager, UIPortal } from './provider.js'
 
 type PopoverContextValue = {
   open: boolean
@@ -131,6 +124,7 @@ function PopoverContent({
   children,
   ...props
 }: PopoverContentProps) {
+  const overlayManager = useOverlayManager()
   const { open, overlayId, contentId, triggerRef, requestOpenChange } =
     usePopoverContext('Popover.Content')
   const contentRef = useRef<HTMLDivElement | null>(null)
@@ -146,9 +140,9 @@ function PopoverContent({
 
   useEffect(() => {
     if (!open) return
-    pushOverlay(overlayId)
+    overlayManager.pushOverlay(overlayId)
     const update = () => {
-      setLayerIndex(getOverlayIndex(overlayId))
+      setLayerIndex(overlayManager.getOverlayIndex(overlayId))
       const anchorRect = triggerRef.current?.getBoundingClientRect()
       const floatingRect = contentRef.current?.getBoundingClientRect()
       if (!anchorRect) return
@@ -173,7 +167,7 @@ function PopoverContent({
     window.addEventListener('resize', update)
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (!isTopOverlay(overlayId)) return
+      if (!overlayManager.isTopOverlay(overlayId)) return
       if (event.key === 'Escape' && !event.isComposing && event.keyCode !== 229) {
         event.preventDefault()
         event.stopPropagation()
@@ -182,7 +176,7 @@ function PopoverContent({
     }
 
     const onPointerDown = (event: PointerEvent) => {
-      if (!isTopOverlay(overlayId)) return
+      if (!overlayManager.isTopOverlay(overlayId)) return
       const target = event.target as Node | null
       if (!target) return
       if (contentRef.current?.contains(target) || triggerRef.current?.contains(target)) return
@@ -198,9 +192,9 @@ function PopoverContent({
       window.removeEventListener('resize', update)
       document.removeEventListener('keydown', onKeyDown, true)
       document.removeEventListener('pointerdown', onPointerDown, true)
-      popOverlay(overlayId)
+      overlayManager.popOverlay(overlayId)
     }
-  }, [open, overlayId, triggerRef, sideOffset, requestOpenChange])
+  }, [overlayManager, open, overlayId, triggerRef, sideOffset, requestOpenChange])
 
   if (!presence.mounted) return null
 

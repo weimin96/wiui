@@ -40,7 +40,7 @@ export function createOverlayManager(defaultDoc?: Document): OverlayManager {
     const doc = getDoc(docOverride)
     if (!doc?.body) return
     const bodyChildren = Array.from(doc.body.children).filter(
-      (el): el is HTMLElement => el instanceof HTMLElement,
+      (el): el is HTMLElement => el instanceof (doc.defaultView?.HTMLElement ?? HTMLElement),
     )
 
     if (modalStack.length === 0) {
@@ -136,16 +136,35 @@ export function createOverlayManager(defaultDoc?: Document): OverlayManager {
 
 export const defaultOverlayManager = createOverlayManager()
 
-export const pushOverlay = (id: string) => defaultOverlayManager.pushOverlay(id)
-export const popOverlay = (id: string) => defaultOverlayManager.popOverlay(id)
-export const isTopOverlay = (id: string) => defaultOverlayManager.isTopOverlay(id)
-export const getOverlayIndex = (id: string) => defaultOverlayManager.getOverlayIndex(id)
-export const lockBodyScroll = (ownerId: string) => defaultOverlayManager.lockBodyScroll(ownerId)
-export const unlockBodyScroll = (ownerId: string) => defaultOverlayManager.unlockBodyScroll(ownerId)
-export const registerModalIsolation = (id: string, modalEl: HTMLElement) =>
-  defaultOverlayManager.registerModalIsolation(id, modalEl)
-export const unregisterModalIsolation = (id: string) =>
-  defaultOverlayManager.unregisterModalIsolation(id)
+const managers = new WeakMap<Document, OverlayManager>()
+
+export function documentOverlays(doc: Document): OverlayManager {
+  if (typeof document !== 'undefined' && doc === document) return defaultOverlayManager
+  let manager = managers.get(doc)
+  if (!manager) {
+    manager = createOverlayManager(doc)
+    managers.set(doc, manager)
+  }
+  return manager
+}
+
+// Scope membership is local. Escape order, inert and scrolling belong to the document.
+export function scopedOverlays(manager: OverlayManager): OverlayManager {
+  const ids = new Set<string>()
+  return {
+    ...manager,
+    pushOverlay(id) {
+      ids.add(id)
+      return manager.pushOverlay(id)
+    },
+    popOverlay(id) {
+      ids.delete(id)
+      manager.popOverlay(id)
+    },
+    getOverlayCount: () => ids.size,
+    isTopOverlay: id => ids.has(id) && manager.isTopOverlay(id),
+  }
+}
 
 const FOCUSABLE_SELECTOR = [
   'a[href]',

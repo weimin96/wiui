@@ -17,21 +17,8 @@ import {
 import { assignRef, cn } from './cn.js'
 import { isPrimaryPointerDown } from './interaction-helpers.js'
 import { usePresence } from './presence.js'
-import {
-  getFocusableElements,
-  getOverlayIndex,
-  isTopOverlay,
-  lockBodyScroll,
-  popOverlay,
-  pushOverlay,
-  registerModalIsolation,
-  trapFocusKeyDown,
-  unlockBodyScroll,
-  unregisterModalIsolation,
-  type OpenChangeHandler,
-  type OpenChangeReason,
-} from './overlay-stack.js'
-import { UIPortal } from './provider.js'
+import { getFocusableElements, trapFocusKeyDown, type OpenChangeHandler, type OpenChangeReason } from './overlay-stack.js'
+import { useOverlayManager, UIPortal } from './provider.js'
 
 export type DrawerSide = 'right' | 'left' | 'bottom'
 
@@ -130,6 +117,7 @@ function DrawerTrigger({ children }: { children: ReactElement<Record<string, unk
 }
 
 function DrawerContent({ className, style, children, ...props }: ComponentPropsWithRef<'div'>) {
+  const overlayManager = useOverlayManager()
   const { open, side, overlayId, titleId, triggerRef, requestOpenChange } =
     useDrawerContext('Drawer.Content')
   const contentRef = useRef<HTMLDivElement | null>(null)
@@ -145,19 +133,19 @@ function DrawerContent({ className, style, children, ...props }: ComponentPropsW
     previousFocusRef.current =
       triggerRef.current ?? (document.activeElement as HTMLElement | null)
 
-    pushOverlay(overlayId)
-    lockBodyScroll(overlayId)
+    overlayManager.pushOverlay(overlayId)
+    overlayManager.lockBodyScroll(overlayId)
     const raf = requestAnimationFrame(() => {
-      setLayerIndex(getOverlayIndex(overlayId))
+      setLayerIndex(overlayManager.getOverlayIndex(overlayId))
       const container = contentRef.current
       if (!container) return
-      registerModalIsolation(overlayId, container)
+      overlayManager.registerModalIsolation(overlayId, container)
       const target = getFocusableElements(container)[0] ?? container
       target.focus()
     })
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (!isTopOverlay(overlayId)) return
+      if (!overlayManager.isTopOverlay(overlayId)) return
       if (event.key === 'Escape' && !event.isComposing && event.keyCode !== 229) {
         event.preventDefault()
         event.stopPropagation()
@@ -170,7 +158,7 @@ function DrawerContent({ className, style, children, ...props }: ComponentPropsW
     }
 
     const onFocusIn = (event: FocusEvent) => {
-      if (!isTopOverlay(overlayId)) return
+      if (!overlayManager.isTopOverlay(overlayId)) return
       const container = contentRef.current
       const target = event.target as Node | null
       if (!container || !target || container.contains(target)) return
@@ -184,13 +172,13 @@ function DrawerContent({ className, style, children, ...props }: ComponentPropsW
       cancelAnimationFrame(raf)
       document.removeEventListener('keydown', onKeyDown, true)
       document.removeEventListener('focusin', onFocusIn, true)
-      unregisterModalIsolation(overlayId)
-      popOverlay(overlayId)
-      unlockBodyScroll(overlayId)
+      overlayManager.unregisterModalIsolation(overlayId)
+      overlayManager.popOverlay(overlayId)
+      overlayManager.unlockBodyScroll(overlayId)
       const restore = previousFocusRef.current
       if (restore && restore.isConnected) restore.focus()
     }
-  }, [open, overlayId, triggerRef, requestOpenChange])
+  }, [overlayManager, open, overlayId, triggerRef, requestOpenChange])
 
   if (!presence.mounted) return null
 
@@ -239,7 +227,7 @@ function DrawerContent({ className, style, children, ...props }: ComponentPropsW
         onPointerUp={e => {
           const startedOutside = backdropDownRef.current
           backdropDownRef.current = false
-          if (startedOutside && e.target === e.currentTarget && isTopOverlay(overlayId)) {
+          if (startedOutside && e.target === e.currentTarget && overlayManager.isTopOverlay(overlayId)) {
             requestOpenChange(false, 'outside')
           }
         }}

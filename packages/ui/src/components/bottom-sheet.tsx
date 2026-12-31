@@ -67,7 +67,9 @@ export function BottomSheet({
 
   useEffect(() => {
     if (!open) return
-    returnFocusRef.current = document.activeElement as HTMLElement | null
+    const doc = panelRef.current?.ownerDocument ?? document
+    const view = doc.defaultView ?? window
+    returnFocusRef.current = doc.activeElement as HTMLElement | null
     overlayManager.pushOverlay(id)
     overlayManager.lockBodyScroll(id)
 
@@ -79,7 +81,7 @@ export function BottomSheet({
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (!overlayManager.isTopOverlay(id)) return
-      if (event.key === 'Escape' && dismissable) {
+      if (event.key === 'Escape' && dismissable && !event.isComposing && !event.defaultPrevented) {
         event.preventDefault()
         setOpen(false, 'escape')
         return
@@ -89,9 +91,9 @@ export function BottomSheet({
       }
     }
 
-    window.addEventListener('keydown', onKeyDown)
+    view.addEventListener('keydown', onKeyDown)
     return () => {
-      window.removeEventListener('keydown', onKeyDown)
+      view.removeEventListener('keydown', onKeyDown)
       overlayManager.unregisterModalIsolation(id)
       overlayManager.unlockBodyScroll(id)
       overlayManager.popOverlay(id)

@@ -10,8 +10,7 @@ import {
 } from 'react'
 import { computeFloatingPosition, type FloatingPositionResult } from '@wii/interaction'
 import { assignRef, cn } from './cn.js'
-import { getOverlayIndex, isTopOverlay, popOverlay, pushOverlay } from './overlay-stack.js'
-import { UIPortal } from './provider.js'
+import { useOverlayManager, UIPortal } from './provider.js'
 
 export type DateRangeValue = { start: string | null; end: string | null }
 export type DateRangePreset = { label: string; value: DateRangeValue }
@@ -123,6 +122,7 @@ export function DateRangePicker({
   'aria-required': ariaRequired,
   ref,
 }: DateRangePickerProps) {
+  const overlayManager = useOverlayManager()
   const autoId = useId()
   const id = providedId ?? autoId
   const rootRef = useRef<HTMLDivElement | null>(null)
@@ -179,11 +179,11 @@ export function DateRangePicker({
 
   useEffect(() => {
     if (!open) return
-    pushOverlay(overlayId)
+    overlayManager.pushOverlay(overlayId)
     const update = () => {
       const anchor = rootRef.current?.getBoundingClientRect()
       if (!anchor) return
-      setLayerIndex(getOverlayIndex(overlayId))
+      setLayerIndex(overlayManager.getOverlayIndex(overlayId))
       const width = Math.min(320, window.innerWidth - 32)
       setPos(
         computeFloatingPosition(
@@ -203,7 +203,7 @@ export function DateRangePicker({
       close(false)
     }
     const onDocumentKeyDown = (event: globalThis.KeyboardEvent) => {
-      if (event.key !== 'Escape' || event.defaultPrevented || !isTopOverlay(overlayId)) return
+      if (event.key !== 'Escape' || event.defaultPrevented || !overlayManager.isTopOverlay(overlayId)) return
       event.preventDefault()
       event.stopPropagation()
       close(true)
@@ -214,13 +214,13 @@ export function DateRangePicker({
     document.addEventListener('keydown', onDocumentKeyDown, true)
     return () => {
       cancelAnimationFrame(raf)
-      popOverlay(overlayId)
+      overlayManager.popOverlay(overlayId)
       window.removeEventListener('scroll', update, true)
       window.removeEventListener('resize', update)
       document.removeEventListener('pointerdown', onPointerDown, true)
       document.removeEventListener('keydown', onDocumentKeyDown, true)
     }
-  }, [open, close, overlayId])
+  }, [overlayManager, open, close, overlayId])
 
   const focusDay = (date: Date) => {
     const iso = toISO(date)

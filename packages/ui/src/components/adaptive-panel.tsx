@@ -12,17 +12,8 @@ import {
 } from 'react'
 import { cn } from './cn.js'
 import { IconButton } from './icon-button.js'
-import {
-  getFocusableElements,
-  isTopOverlay,
-  lockBodyScroll,
-  popOverlay,
-  pushOverlay,
-  trapFocusKeyDown,
-  unlockBodyScroll,
-  type OpenChangeDetail,
-  type OpenChangeReason,
-} from './overlay-stack.js'
+import { getFocusableElements, trapFocusKeyDown, type OpenChangeDetail, type OpenChangeReason } from './overlay-stack.js'
+import { useOverlayManager } from './provider.js'
 
 export type AdaptivePanelProps = {
   title: string
@@ -56,6 +47,7 @@ function AdaptivePanel({
   closeOnOutsideClick = true,
   className,
 }: AdaptivePanelProps) {
+  const overlayManager = useOverlayManager()
   const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen)
   const isControlled = controlledOpen !== undefined
   const open = isControlled ? controlledOpen : uncontrolledOpen
@@ -126,8 +118,8 @@ function AdaptivePanel({
     if (!isOverlay) return
     const surface = surfaceRef.current
     if (!surface) return
-    pushOverlay(overlayId)
-    lockBodyScroll(overlayId)
+    overlayManager.pushOverlay(overlayId)
+    overlayManager.lockBodyScroll(overlayId)
 
     const raf = requestAnimationFrame(() => {
       if (!surface.contains(document.activeElement)) {
@@ -137,7 +129,7 @@ function AdaptivePanel({
     })
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (!isTopOverlay(overlayId)) return
+      if (!overlayManager.isTopOverlay(overlayId)) return
       if (event.key === 'Escape' && !event.isComposing && event.keyCode !== 229) {
         event.preventDefault()
         event.stopPropagation()
@@ -148,7 +140,7 @@ function AdaptivePanel({
     }
 
     const onFocusIn = (event: FocusEvent) => {
-      if (!isTopOverlay(overlayId)) return
+      if (!overlayManager.isTopOverlay(overlayId)) return
       const target = event.target as Node | null
       if (target && !surface.contains(target)) {
         const fallback = getFocusableElements(surface)[0] ?? surface
@@ -162,10 +154,10 @@ function AdaptivePanel({
       cancelAnimationFrame(raf)
       document.removeEventListener('keydown', onKeyDown, true)
       document.removeEventListener('focusin', onFocusIn, true)
-      popOverlay(overlayId)
-      unlockBodyScroll(overlayId)
+      overlayManager.popOverlay(overlayId)
+      overlayManager.unlockBodyScroll(overlayId)
     }
-  }, [isOverlay, overlayId, requestOpenChange])
+  }, [overlayManager, isOverlay, overlayId, requestOpenChange])
 
   const handleBackdropPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     backdropDownRef.current = event.target === event.currentTarget

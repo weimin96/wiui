@@ -9,15 +9,7 @@ import {
 } from 'react'
 import { cn } from './cn.js'
 import { Input } from './input.js'
-import {
-  getOverlayIndex,
-  isTopOverlay,
-  lockBodyScroll,
-  popOverlay,
-  pushOverlay,
-  unlockBodyScroll,
-} from './overlay-stack.js'
-import { UIPortal } from './provider.js'
+import { useOverlayManager, UIPortal } from './provider.js'
 
 export type CommandItem = {
   id: string
@@ -50,6 +42,7 @@ export function CommandCenter({
   emptyText = '没有匹配的命令',
   className,
 }: CommandCenterProps) {
+  const overlayManager = useOverlayManager()
   const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen)
   const isControlled = controlledOpen !== undefined
   const open = isControlled ? controlledOpen : uncontrolledOpen
@@ -115,15 +108,15 @@ export function CommandCenter({
   useEffect(() => {
     if (!open) return
     prevFocusRef.current = document.activeElement as HTMLElement | null
-    pushOverlay(overlayId)
-    lockBodyScroll(overlayId)
+    overlayManager.pushOverlay(overlayId)
+    overlayManager.lockBodyScroll(overlayId)
     const raf = requestAnimationFrame(() => {
-      setLayerIndex(getOverlayIndex(overlayId))
+      setLayerIndex(overlayManager.getOverlayIndex(overlayId))
       inputRef.current?.focus()
     })
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (!isTopOverlay(overlayId)) return
+      if (!overlayManager.isTopOverlay(overlayId)) return
       if (event.key === 'Escape' && !event.isComposing && event.keyCode !== 229) {
         event.preventDefault()
         event.stopPropagation()
@@ -134,12 +127,12 @@ export function CommandCenter({
     return () => {
       cancelAnimationFrame(raf)
       document.removeEventListener('keydown', onKeyDown, true)
-      popOverlay(overlayId)
-      unlockBodyScroll(overlayId)
+      overlayManager.popOverlay(overlayId)
+      overlayManager.unlockBodyScroll(overlayId)
       const restore = prevFocusRef.current
       if (restore && restore.isConnected) restore.focus()
     }
-  }, [open, overlayId, setOpen])
+  }, [overlayManager, open, overlayId, setOpen])
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()

@@ -17,21 +17,8 @@ import {
 } from 'react'
 import { assignRef, cn } from './cn.js'
 import { usePresence } from './presence.js'
-import {
-  getFocusableElements,
-  getOverlayIndex,
-  isTopOverlay,
-  lockBodyScroll,
-  popOverlay,
-  pushOverlay,
-  registerModalIsolation,
-  trapFocusKeyDown,
-  unlockBodyScroll,
-  unregisterModalIsolation,
-  type OpenChangeHandler,
-  type OpenChangeReason,
-} from './overlay-stack.js'
-import { UIPortal, useUIOptions } from './provider.js'
+import { getFocusableElements, trapFocusKeyDown, type OpenChangeHandler, type OpenChangeReason } from './overlay-stack.js'
+import { useOverlayManager, UIPortal, useUIOptions } from './provider.js'
 
 type DialogContextValue = {
   open: boolean
@@ -322,6 +309,7 @@ function DialogContent({
   children,
   ...props
 }: DialogContentProps) {
+  const overlayManager = useOverlayManager()
   const ctx = useDialogContext('Dialog.Content')
   const { open, overlayId, role, triggerRef, cancelRef, requestOpenChange } = ctx
   const contentRef = useRef<HTMLDivElement | null>(null)
@@ -333,21 +321,22 @@ function DialogContent({
 
   useEffect(() => {
     if (!open) return
+    const doc = contentRef.current?.ownerDocument ?? document
     previousFocusRef.current =
-      triggerRef.current ?? (document.activeElement as HTMLElement | null)
+      triggerRef.current ?? (doc.activeElement as HTMLElement | null)
 
-    pushOverlay(overlayId)
-    lockBodyScroll(overlayId)
+    overlayManager.pushOverlay(overlayId)
+    overlayManager.lockBodyScroll(overlayId)
     const raf = requestAnimationFrame(() => {
-      setLayerIndex(getOverlayIndex(overlayId))
+      setLayerIndex(overlayManager.getOverlayIndex(overlayId))
       const container = contentRef.current
       if (!container) return
-      registerModalIsolation(overlayId, container)
+      overlayManager.registerModalIsolation(overlayId, container)
       // Do not steal focus if the user or autoFocus already focused an element inside the dialog
       if (
-        document.activeElement &&
-        container.contains(document.activeElement) &&
-        document.activeElement !== container
+        doc.activeElement &&
+        container.contains(doc.activeElement) &&
+        doc.activeElement !== container
       ) {
         return
       }
@@ -360,7 +349,7 @@ function DialogContent({
     })
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (!isTopOverlay(overlayId)) return
+      if (!overlayManager.isTopOverlay(overlayId)) return
       if (event.key === 'Escape' && !event.isComposing && event.keyCode !== 229) {
         event.preventDefault()
         event.stopPropagation()
@@ -373,7 +362,7 @@ function DialogContent({
     }
 
     const onFocusIn = (event: FocusEvent) => {
-      if (!isTopOverlay(overlayId)) return
+      if (!overlayManager.isTopOverlay(overlayId)) return
       const container = contentRef.current
       const target = event.target as Node | null
       if (!container || !target || container.contains(target)) return
@@ -381,21 +370,21 @@ function DialogContent({
       fallback.focus()
     }
 
-    document.addEventListener('keydown', onKeyDown, true)
-    document.addEventListener('focusin', onFocusIn, true)
+    doc.addEventListener('keydown', onKeyDown, true)
+    doc.addEventListener('focusin', onFocusIn, true)
     return () => {
       cancelAnimationFrame(raf)
-      document.removeEventListener('keydown', onKeyDown, true)
-      document.removeEventListener('focusin', onFocusIn, true)
-      unregisterModalIsolation(overlayId)
-      popOverlay(overlayId)
-      unlockBodyScroll(overlayId)
+      doc.removeEventListener('keydown', onKeyDown, true)
+      doc.removeEventListener('focusin', onFocusIn, true)
+      overlayManager.unregisterModalIsolation(overlayId)
+      overlayManager.popOverlay(overlayId)
+      overlayManager.unlockBodyScroll(overlayId)
       const restore = previousFocusRef.current
       if (restore && restore.isConnected) {
         restore.focus()
       }
     }
-  }, [open, overlayId, role, triggerRef, cancelRef, requestOpenChange, initialFocusRef])
+  }, [overlayManager, open, overlayId, role, triggerRef, cancelRef, requestOpenChange, initialFocusRef])
 
   if (!presence.mounted) return null
 
@@ -410,7 +399,7 @@ function DialogContent({
       ctx.closeOnOutsideClick &&
       startedOutside &&
       event.target === event.currentTarget &&
-      isTopOverlay(ctx.overlayId)
+      overlayManager.isTopOverlay(ctx.overlayId)
     ) {
       ctx.requestOpenChange(false, 'outside')
     }

@@ -7,7 +7,8 @@ import {
   type UIMessages,
 } from './locale.js'
 import {
-  createOverlayManager,
+  documentOverlays,
+  scopedOverlays,
   defaultOverlayManager,
   type OverlayManager,
 } from './overlay-stack.js'
@@ -60,6 +61,7 @@ export function UIProvider({
   ...options
 }: UIProviderProps) {
   const parent = useContext(Scope)
+  const inherited = useContext(LocaleContext)
   const parentPortal = useContext(PortalContainerContext)
   const parentOverlayManager = useContext(OverlayManagerContext)
 
@@ -67,24 +69,29 @@ export function UIProvider({
   const density = options.density ?? parent.density
   const motion = options.motion ?? parent.motion
   const preset = options.preset ?? parent.preset
-  const locale = options.locale ?? parent.locale
-  const dir = options.dir ?? (options.locale ? getDefaultDirection(options.locale) : parent.dir)
+  const locale = options.locale ?? inherited.locale
+  const dir = options.dir ?? (options.locale ? getDefaultDirection(options.locale) : inherited.dir)
 
   const localeValue = useMemo(
     () => ({
       locale,
       dir,
-      messages: resolveLocaleMessages(locale, messages),
+      messages: inherited.locale === locale
+        ? { ...inherited.messages, ...messages }
+        : resolveLocaleMessages(locale, messages),
     }),
-    [locale, dir, messages],
-  )
-
-  const overlayManager = useMemo(
-    () => (isolatedOverlays ? createOverlayManager() : parentOverlayManager),
-    [isolatedOverlays, parentOverlayManager],
+    [locale, dir, messages, inherited],
   )
 
   const resolvedPortal = portalContainer !== undefined ? portalContainer : parentPortal
+  const doc = resolvedPortal?.ownerDocument
+  const manager = doc === parentPortal?.ownerDocument
+    ? parentOverlayManager
+    : doc ? documentOverlays(doc) : defaultOverlayManager
+  const overlayManager = useMemo(
+    () => isolatedOverlays ? scopedOverlays(manager) : manager,
+    [isolatedOverlays, manager],
+  )
 
   return (
     <Scope.Provider value={{ theme, density, motion, preset, locale, dir }}>

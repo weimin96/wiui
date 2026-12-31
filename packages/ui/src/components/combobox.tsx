@@ -12,13 +12,7 @@ import {
 import { computeFloatingPosition, type FloatingPositionResult } from '@wii/interaction'
 import { assignRef, cn } from './cn.js'
 import { isImeComposing, scrollOptionIntoView } from './interaction-helpers.js'
-import {
-  getOverlayIndex,
-  isTopOverlay,
-  popOverlay,
-  pushOverlay,
-} from './overlay-stack.js'
-import { UIPortal } from './provider.js'
+import { useOverlayManager, UIPortal } from './provider.js'
 
 export type ComboboxOption = {
   value: string
@@ -72,6 +66,7 @@ export function Combobox({
   className,
   ref,
 }: ComboboxProps) {
+  const overlayManager = useOverlayManager()
   const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue)
   const isControlled = controlledValue !== undefined
   const value = isControlled ? controlledValue : uncontrolledValue
@@ -124,10 +119,10 @@ export function Combobox({
 
   useEffect(() => {
     if (!open) return
-    pushOverlay(overlayId)
+    overlayManager.pushOverlay(overlayId)
 
     const update = () => {
-      setLayerIndex(getOverlayIndex(overlayId))
+      setLayerIndex(overlayManager.getOverlayIndex(overlayId))
       const anchor = inputRef.current?.getBoundingClientRect()
       const list = listRef.current?.getBoundingClientRect()
       if (!anchor) return
@@ -147,7 +142,7 @@ export function Combobox({
     window.addEventListener('resize', update)
 
     const onPointerDown = (event: PointerEvent) => {
-      if (!isTopOverlay(overlayId)) return
+      if (!overlayManager.isTopOverlay(overlayId)) return
       const target = event.target as Node | null
       if (!target) return
       if (listRef.current?.contains(target) || inputRef.current?.contains(target)) return
@@ -161,9 +156,9 @@ export function Combobox({
       window.removeEventListener('scroll', update, true)
       window.removeEventListener('resize', update)
       document.removeEventListener('pointerdown', onPointerDown, true)
-      popOverlay(overlayId)
+      overlayManager.popOverlay(overlayId)
     }
-  }, [open, overlayId])
+  }, [overlayManager, open, overlayId])
 
   const safeActiveIndex = filtered.length === 0 ? -1 : Math.min(activeIndex, filtered.length - 1)
   const activeOpt = safeActiveIndex >= 0 ? filtered[safeActiveIndex] : undefined

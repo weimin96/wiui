@@ -1,7 +1,10 @@
 import { describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { useState } from 'react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import {
   BottomSheet,
+  Button,
+  Dialog,
   createOverlayManager,
   Input,
   InputGroup,
@@ -129,6 +132,37 @@ describe('R39: i18n LocaleProvider, Touch Preset, Scoped OverlayManager & Core I
     expect(screen.getByText('https://')).toBeInTheDocument()
     expect(screen.getByText('.dev')).toBeInTheDocument()
     expect(screen.getByRole('textbox', { name: 'Domain' })).toHaveValue('wii')
+  })
+
+  it('closes isolated nested overlays one at a time and restores document state', async () => {
+    function Inner() {
+      const [open, setOpen] = useState(false)
+      return <>
+        <Button onClick={() => setOpen(true)}>Sheet</Button>
+        <BottomSheet open={open} onOpenChange={setOpen} title="Inner">body</BottomSheet>
+      </>
+    }
+    const { container } = render(
+      <UIProvider isolatedOverlays messages={{ close: 'Dismiss' }}>
+        <Dialog.Root>
+          <Dialog.Trigger><Button>Open</Button></Dialog.Trigger>
+          <Dialog.Content><Dialog.Title>Outer</Dialog.Title><Inner /></Dialog.Content>
+        </Dialog.Root>
+      </UIProvider>,
+    )
+    const trigger = screen.getByRole('button', { name: 'Open' })
+    fireEvent.click(trigger)
+    const inner = screen.getByRole('button', { name: 'Sheet' })
+    await waitFor(() => expect(inner).toHaveFocus())
+    fireEvent.click(inner)
+    expect(screen.getByRole('button', { name: 'Dismiss' })).toBeVisible()
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(screen.getByRole('dialog', { name: 'Outer' })).toBeVisible()
+    expect(document.body.style.overflow).toBe('hidden')
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(document.body.style.overflow).toBe('')
+    expect(container.inert).toBeFalsy()
+    expect(trigger).toHaveFocus()
   })
 
   it('BottomSheet opens as modal dialog, closes on Escape, and restores focus', () => {

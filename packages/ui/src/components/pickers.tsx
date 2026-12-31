@@ -25,8 +25,7 @@ import {
   type HsvaColor,
 } from './color-utils.js'
 import { isImeComposing, scrollOptionIntoView } from './interaction-helpers.js'
-import { getOverlayIndex, isTopOverlay, popOverlay, pushOverlay } from './overlay-stack.js'
-import { UIPortal } from './provider.js'
+import { useOverlayManager, UIPortal } from './provider.js'
 import type { TreeNode } from './tree.js'
 
 /* ---------- Shared date/time helpers ---------- */
@@ -147,6 +146,7 @@ export function DatePicker({
   ref,
   ...props
 }: DatePickerProps) {
+  const overlayManager = useOverlayManager()
   const autoId = useId()
   const id = providedId ?? autoId
   const overlayId = useId()
@@ -197,9 +197,9 @@ export function DatePicker({
 
   useEffect(() => {
     if (!open) return
-    pushOverlay(overlayId)
+    overlayManager.pushOverlay(overlayId)
     const update = () => {
-      setLayerIndex(getOverlayIndex(overlayId))
+      setLayerIndex(overlayManager.getOverlayIndex(overlayId))
       const anchor = rootRef.current?.getBoundingClientRect()
       const panel = panelRef.current?.getBoundingClientRect()
       if (!anchor) return
@@ -217,7 +217,7 @@ export function DatePicker({
     window.addEventListener('resize', update)
 
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
-      if (event.key === 'Escape' && isTopOverlay(overlayId)) {
+      if (event.key === 'Escape' && overlayManager.isTopOverlay(overlayId)) {
         event.preventDefault()
         event.stopPropagation()
         setOpen(false)
@@ -225,7 +225,7 @@ export function DatePicker({
       }
     }
     const onPointerDown = (event: globalThis.PointerEvent) => {
-      if (!isTopOverlay(overlayId)) return
+      if (!overlayManager.isTopOverlay(overlayId)) return
       const target = event.target as Node | null
       if (target && (rootRef.current?.contains(target) || panelRef.current?.contains(target))) return
       setOpen(false)
@@ -239,9 +239,9 @@ export function DatePicker({
       window.removeEventListener('resize', update)
       document.removeEventListener('keydown', onKeyDown, true)
       document.removeEventListener('pointerdown', onPointerDown, true)
-      popOverlay(overlayId)
+      overlayManager.popOverlay(overlayId)
     }
-  }, [open, overlayId])
+  }, [overlayManager, open, overlayId])
 
   const minDate = parseISODate(min)
   const maxDate = parseISODate(max)
@@ -644,6 +644,7 @@ export function TimePicker({
   ref,
   ...props
 }: TimePickerProps) {
+  const overlayManager = useOverlayManager()
   const autoId = useId()
   const id = providedId ?? autoId
   const overlayId = useId()
@@ -675,9 +676,9 @@ export function TimePicker({
 
   useEffect(() => {
     if (!open) return
-    pushOverlay(overlayId)
+    overlayManager.pushOverlay(overlayId)
     const update = () => {
-      setLayerIndex(getOverlayIndex(overlayId))
+      setLayerIndex(overlayManager.getOverlayIndex(overlayId))
       const anchor = rootRef.current?.getBoundingClientRect()
       const panel = panelRef.current?.getBoundingClientRect()
       if (!anchor) return
@@ -694,7 +695,7 @@ export function TimePicker({
     window.addEventListener('scroll', update, true)
     window.addEventListener('resize', update)
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
-      if (event.key === 'Escape' && isTopOverlay(overlayId)) {
+      if (event.key === 'Escape' && overlayManager.isTopOverlay(overlayId)) {
         event.preventDefault()
         event.stopPropagation()
         setOpen(false)
@@ -702,7 +703,7 @@ export function TimePicker({
       }
     }
     const onPointerDown = (event: globalThis.PointerEvent) => {
-      if (!isTopOverlay(overlayId)) return
+      if (!overlayManager.isTopOverlay(overlayId)) return
       const target = event.target as Node | null
       if (target && (rootRef.current?.contains(target) || panelRef.current?.contains(target))) return
       setOpen(false)
@@ -715,9 +716,9 @@ export function TimePicker({
       window.removeEventListener('resize', update)
       document.removeEventListener('keydown', onKeyDown, true)
       document.removeEventListener('pointerdown', onPointerDown, true)
-      popOverlay(overlayId)
+      overlayManager.popOverlay(overlayId)
     }
-  }, [open, overlayId])
+  }, [overlayManager, open, overlayId])
 
   const parsed = parseTimeParts(value) ?? { hour: 9, minute: 0, second: 0 }
   const isPM = parsed.hour >= 12
@@ -1057,6 +1058,7 @@ export function ColorPicker({
   className,
   ref,
 }: ColorPickerProps) {
+  const overlayManager = useOverlayManager()
   const [uncontrolled, setUncontrolled] = useState(defaultValue)
   const isControlled = controlledValue !== undefined
   const value = isControlled ? controlledValue : uncontrolled
@@ -1144,9 +1146,9 @@ export function ColorPicker({
 
   useEffect(() => {
     if (triggerMode !== 'popover' || !open) return
-    pushOverlay(overlayId)
+    overlayManager.pushOverlay(overlayId)
     const update = () => {
-      setLayerIndex(getOverlayIndex(overlayId))
+      setLayerIndex(overlayManager.getOverlayIndex(overlayId))
       const anchor = triggerRef.current?.getBoundingClientRect()
       const panel = panelRef.current?.getBoundingClientRect()
       if (!anchor) return
@@ -1163,7 +1165,7 @@ export function ColorPicker({
     window.addEventListener('scroll', update, true)
     window.addEventListener('resize', update)
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
-      if (event.key === 'Escape' && isTopOverlay(overlayId)) {
+      if (event.key === 'Escape' && overlayManager.isTopOverlay(overlayId)) {
         event.preventDefault()
         event.stopPropagation()
         setOpen(false)
@@ -1171,7 +1173,7 @@ export function ColorPicker({
       }
     }
     const onPointerDown = (event: globalThis.PointerEvent) => {
-      if (!isTopOverlay(overlayId)) return
+      if (!overlayManager.isTopOverlay(overlayId)) return
       const target = event.target as Node | null
       if (target && (triggerRef.current?.contains(target) || panelRef.current?.contains(target))) return
       setOpen(false)
@@ -1184,9 +1186,9 @@ export function ColorPicker({
       window.removeEventListener('resize', update)
       document.removeEventListener('keydown', onKeyDown, true)
       document.removeEventListener('pointerdown', onPointerDown, true)
-      popOverlay(overlayId)
+      overlayManager.popOverlay(overlayId)
     }
-  }, [triggerMode, open, overlayId])
+  }, [overlayManager, triggerMode, open, overlayId])
 
   const supportsEyeDropper = typeof window !== 'undefined' && 'EyeDropper' in window
 
@@ -1458,6 +1460,7 @@ export function TreeSelect({
   className,
   ref,
 }: TreeSelectProps) {
+  const overlayManager = useOverlayManager()
   const [uncontrolled, setUncontrolled] = useState(defaultValue)
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
@@ -1504,10 +1507,10 @@ export function TreeSelect({
 
   useEffect(() => {
     if (!open) return
-    pushOverlay(overlayId)
+    overlayManager.pushOverlay(overlayId)
 
     const update = () => {
-      setLayerIndex(getOverlayIndex(overlayId))
+      setLayerIndex(overlayManager.getOverlayIndex(overlayId))
       const anchor = triggerRef.current?.getBoundingClientRect()
       const panel = panelRef.current?.getBoundingClientRect()
       if (!anchor) return
@@ -1531,7 +1534,7 @@ export function TreeSelect({
 
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
       if (composingRef.current || isImeComposing(event)) return
-      if (event.key === 'Escape' && isTopOverlay(overlayId)) {
+      if (event.key === 'Escape' && overlayManager.isTopOverlay(overlayId)) {
         event.preventDefault()
         event.stopPropagation()
         setOpen(false)
@@ -1540,7 +1543,7 @@ export function TreeSelect({
       }
     }
     const onPointerDown = (event: globalThis.PointerEvent) => {
-      if (!isTopOverlay(overlayId)) return
+      if (!overlayManager.isTopOverlay(overlayId)) return
       const target = event.target as Node | null
       if (target && (rootRef.current?.contains(target) || panelRef.current?.contains(target))) return
       setOpen(false)
@@ -1555,9 +1558,9 @@ export function TreeSelect({
       window.removeEventListener('resize', update)
       document.removeEventListener('keydown', onKeyDown, true)
       document.removeEventListener('pointerdown', onPointerDown, true)
-      popOverlay(overlayId)
+      overlayManager.popOverlay(overlayId)
     }
-  }, [open, overlayId])
+  }, [overlayManager, open, overlayId])
 
   useEffect(() => {
     if (!open || !activeItem) return

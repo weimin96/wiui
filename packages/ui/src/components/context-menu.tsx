@@ -15,13 +15,7 @@ import {
   type ReactNode,
 } from 'react'
 import { cn } from './cn.js'
-import {
-  getOverlayIndex,
-  isTopOverlay,
-  popOverlay,
-  pushOverlay,
-} from './overlay-stack.js'
-import { UIPortal } from './provider.js'
+import { useOverlayManager, UIPortal } from './provider.js'
 
 type ContextMenuState = {
   open: boolean
@@ -95,6 +89,7 @@ function ContextMenuTrigger({ children }: { children: ReactElement<Record<string
 }
 
 function ContextMenuContent({ className, style, children, ...props }: ComponentPropsWithRef<'div'>) {
+  const overlayManager = useOverlayManager()
   const { open, coords, overlayId, close } = useContextMenuState('ContextMenu.Content')
   const menuRef = useRef<HTMLDivElement | null>(null)
   const [layerIndex, setLayerIndex] = useState(0)
@@ -106,12 +101,12 @@ function ContextMenuContent({ className, style, children, ...props }: ComponentP
 
   useEffect(() => {
     if (!open) return
-    pushOverlay(overlayId)
+    overlayManager.pushOverlay(overlayId)
     getItems()[0]?.focus()
-    const raf = requestAnimationFrame(() => setLayerIndex(getOverlayIndex(overlayId)))
+    const raf = requestAnimationFrame(() => setLayerIndex(overlayManager.getOverlayIndex(overlayId)))
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (!isTopOverlay(overlayId)) return
+      if (!overlayManager.isTopOverlay(overlayId)) return
       if (event.key === 'Escape') {
         event.preventDefault()
         event.stopPropagation()
@@ -137,7 +132,7 @@ function ContextMenuContent({ className, style, children, ...props }: ComponentP
     }
 
     const onPointerDown = (event: PointerEvent) => {
-      if (!isTopOverlay(overlayId)) return
+      if (!overlayManager.isTopOverlay(overlayId)) return
       const target = event.target as Node | null
       if (target && menuRef.current?.contains(target)) return
       close(false)
@@ -149,9 +144,9 @@ function ContextMenuContent({ className, style, children, ...props }: ComponentP
       cancelAnimationFrame(raf)
       document.removeEventListener('keydown', onKeyDown, true)
       document.removeEventListener('pointerdown', onPointerDown, true)
-      popOverlay(overlayId)
+      overlayManager.popOverlay(overlayId)
     }
-  }, [open, overlayId, close])
+  }, [overlayManager, open, overlayId, close])
 
   if (!open) return null
 
