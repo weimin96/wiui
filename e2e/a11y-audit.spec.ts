@@ -135,4 +135,19 @@ test.describe('Automated Accessibility & ARIA Contract Audit', () => {
     expect(Math.abs(panelBox!.width - triggerBox!.width)).toBeLessThanOrEqual(24)
     expect(Math.abs(panelBox!.x - triggerBox!.x)).toBeLessThanOrEqual(16)
   })
+
+  test('Playground API table live prop overrides update FlipCard preview in real time', async ({ page }) => {
+    await page.goto('/?c=FlipCard')
+    const flipCard = page.locator('[data-wii-flip-card]').first()
+    await expect(flipCard).toBeVisible()
+    await expect(flipCard).toHaveAttribute('aria-pressed', 'false')
+
+    // Flip the card live via the API table's boolean control
+    await page.getByLabel('调试 flipped').selectOption('true')
+    await expect(flipCard).toHaveAttribute('aria-pressed', 'true')
+
+    // Reset props restores original state
+    await page.getByRole('button', { name: '重置参数' }).click()
+    await expect(flipCard).toHaveAttribute('aria-pressed', 'false')
+  })
 })
