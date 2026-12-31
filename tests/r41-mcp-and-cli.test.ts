@@ -52,6 +52,7 @@ describe('R41: Wii UI Read-Only MCP Server & CLI', () => {
       'get_patterns',
       'get_accessibility',
       'get_compatibility',
+      'audit_code',
     ])
 
     const parseToolText = (idx: number) => {

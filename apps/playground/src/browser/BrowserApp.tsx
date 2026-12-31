@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react'
 import {
   Layers,
   Menu,
@@ -25,6 +25,7 @@ import { loadDemoForComponent, prefetchDemoForComponent } from './demo-loader.js
 import {
   parseEditableProp,
   PreviewErrorBoundary,
+  PreviewInstanceStore,
   PreviewPropsContext,
 } from './preview-props-context.js'
 import { applyPropOverridesToCode } from './preview-code.js'
@@ -240,6 +241,11 @@ function BrowserShell({
   const [urlPropsVersion, setUrlPropsVersion] = useState(0)
   const [undoByScope, setUndoByScope] = useState<Record<string, Array<Record<string, unknown>>>>({})
   const [propsInspectorOpen, setPropsInspectorOpen] = useState(true)
+  const [instanceStore] = useState(() => new PreviewInstanceStore())
+  const [instanceTargetState, setInstanceTargetState] = useState<{ scopeKey: string; value: string }>({
+    scopeKey: '',
+    value: 'all',
+  })
   const [demoState, setDemoState] = useState<DemoLoadState | null>(null)
   const [demoAttempt, setDemoAttempt] = useState(0)
   const [eventLogState, setEventLogState] = useState<{ scopeKey: string; items: PreviewEventLogItem[] }>({
@@ -316,30 +322,25 @@ function BrowserShell({
   const selectedEntry = catalog.find(entry => entry.name === selectedName) ?? catalog[0]!
   const activeName = selectedEntry.name
   const api = apiByName.get(selectedEntry.name)
-  const rootPropKeys = useMemo(() => (api?.props ?? []).map(prop => prop.name), [api])
-  const memberPropKeys = useMemo(() => {
-    const map: Record<string, string[]> = {}
-    for (const part of api?.parts ?? []) {
-      const shortName = part.name.includes('.') ? part.name.split('.').pop()! : part.name
-      map[shortName] = part.props.map(prop => prop.name)
-      if (part.name !== shortName) map[part.name] = map[shortName]!
-    }
-    return map
-  }, [api])
-  const propTargetMember = useMemo(() => {
-    if (api?.propTargetMember !== undefined) return api.propTargetMember
-    if (api?.compoundMembers.includes('Root')) return 'Root'
-    if (api?.compoundMembers.includes('Group')) return 'Group'
-    if (api?.compoundMembers.includes('Provider')) return 'Provider'
-    return null
-  }, [api])
-  const editableProps = useMemo(
-    () =>
-      (api?.props ?? [])
-        .map(prop => ({ prop, editable: parseEditableProp(prop.name, prop.type, prop.enumOptions) }))
-        .filter((item): item is { prop: ApiProp; editable: NonNullable<ReturnType<typeof parseEditableProp>> } => item.editable !== null),
-    [api],
-  )
+  const rootPropKeys = (api?.props ?? []).map(prop => prop.name)
+  const memberPropKeys: Record<string, string[]> = {}
+  for (const part of api?.parts ?? []) {
+    const shortName = part.name.includes('.') ? part.name.split('.').pop()! : part.name
+    memberPropKeys[shortName] = part.props.map(prop => prop.name)
+    if (part.name !== shortName) memberPropKeys[part.name] = memberPropKeys[shortName]!
+  }
+  const propTargetMember = api?.propTargetMember !== undefined
+    ? api.propTargetMember
+    : api?.compoundMembers.includes('Root')
+      ? 'Root'
+      : api?.compoundMembers.includes('Group')
+        ? 'Group'
+        : api?.compoundMembers.includes('Provider')
+          ? 'Provider'
+          : null
+  const editableProps = (api?.props ?? [])
+    .map(prop => ({ prop, editable: parseEditableProp(prop.name, prop.type, prop.enumOptions) }))
+    .filter((item): item is { prop: ApiProp; editable: NonNullable<ReturnType<typeof parseEditableProp>> } => item.editable !== null)
   const loadedDemo =
     demoState && demoState.name === activeName && demoState.attempt === demoAttempt
       ? demoState
@@ -376,6 +377,11 @@ function BrowserShell({
     activeName,
     scopeVariantKey(variantByComponent[selectedEntry.name], demo ? variants[0]?.id : undefined),
   )
+  useSyncExternalStore(instanceStore.subscribe, instanceStore.getVersion, instanceStore.getVersion)
+  const instanceCount = instanceStore.getInstances(selectedEntry.name).length
+  const targetInstance = instanceTargetState.scopeKey === scopeKey ? instanceTargetState.value : 'all'
+  const codeInstanceIndex: number | 'all' =
+    targetInstance !== 'all' && Number.isInteger(Number(targetInstance)) ? Number(targetInstance) : 'all'
   const propOverrides = overridesByScope[scopeKey] ?? EMPTY_OVERRIDES
   const scopeUndoStack = undoByScope[scopeKey] ?? []
   const codeTagCandidates = useMemo(() => {
@@ -393,7 +399,9 @@ function BrowserShell({
     : /^import\s/m.test(rawDemoCode)
       ? '可运行示例'
       : 'API 片段'
-  const codeText = demo ? applyPropOverridesToCode(rawDemoCode, propOverrides, codeTagCandidates) : ''
+  const codeText = demo
+    ? applyPropOverridesToCode(rawDemoCode, propOverrides, codeTagCandidates, codeInstanceIndex)
+    : ''
   const summary =
     demo?.summary ??
     selectedEntry.use ??
@@ -905,6 +913,8 @@ function BrowserShell({
                         rootPropKeys,
                         memberPropKeys,
                         propTargetMember,
+                        targetInstance,
+                        instanceStore,
                         onControlledChange: handleControlledChange,
                         onEvent: handlePreviewEvent,
                       }}
@@ -948,6 +958,9 @@ function BrowserShell({
                       eventBufferRef.current = []
                       setEventLogState({ scopeKey, items: [] })
                     }}
+                    instanceCount={instanceCount}
+                    targetInstance={targetInstance}
+                    onTargetInstanceChange={value => setInstanceTargetState({ scopeKey, value })}
                   />
                 )}
               </div>

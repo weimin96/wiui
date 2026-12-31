@@ -8,17 +8,20 @@ Playground 分为两个明确入口。
 
 - 真实可交互的独立预览与变体切换，覆盖成功、失败、空数据或禁用等状态。
 - 与当前预览参数同步的 TSX 代码，支持一键复制；按用途标注为 `可运行示例`（含 `pnpm wii add` 安装后的 `Registry 模板`）或 `API 片段`。`API 片段` 使用宿主组件作用域内的局部状态，可运行模块则包含完整导入与导出组件并通过独立 TypeScript 编译。
-- 来自公开类型声明的 API 表、组合成员（每个部件可展开查看独立 Props）与导入片段复制；实时参数面板支持类型别名联合枚举、数值上下限与单位、默认值展示、参数搜索、`仅已改` 过滤、单项/全部重置、撤销、事件日志与参数深链分享（`c`、`v`、`props` 查询参数）。
+- 来自公开类型声明的 API 表、组合成员（每个部件可展开查看独立 Props）与导入片段复制；实时参数面板支持类型别名联合枚举、数值上下限与单位、默认值展示、`string[]` 与简单对象 JSON 编辑（格式非法时不应用到预览）、参数搜索、`仅已改` 过滤、单项/全部重置、撤销、事件日志与参数深链分享（`c`、`v`、`props` 查询参数）。
+- 参数合法性保护：同时覆盖受控与非受控属性（如 `value` 与 `defaultValue`、`open` 与 `defaultOpen`、`checked` 与 `defaultChecked`）或出现 `min > max` 时会阻止写入并提示冲突，避免把组件推入受控切换警告或非法区间。
+- 多实例目标选择：当同一预览内挂载了多个被包装实例时显示 `目标实例` 选择器（`全部实例` 或 `实例 N`）。实例序号基于 React `useId` 稳定标识与挂载顺序注册表分配，StrictMode 下序号不漂移；预览注入和代码面板 JSX 同步均只作用于所选实例（`全部实例` 同步修改代码中全部匹配标签，示例片段缩略为单个代表标签时回退修改该代表标签）。
 - 主题、密度、减少动效切换；`/` 快捷键聚焦搜索；移动端侧栏转为可关闭的导航抽屉。
 
 实时调参桥接与状态边界：
 
 - Vite 插件（`apps/playground/preview-wrap-plugin.ts`）只通过 TypeScript AST 转换真实顶层 `ImportDeclaration`，示例字符串、模板字面量与注释中的 `import` 不会被替换，因此复制代码不会泄漏 `__wrapPreview` 等内部符号。
 - 包装器只包装组件本身或复合组件的 `Root`/`Group`/`Provider` 及清单主目标成员，保留子部件引用身份；参数按成员 Props 过滤注入。
+- 公共 API 兼容性由 `pnpm check:api` 基于已提交的 `scripts/api-baseline.json` 自动比对（`scripts/api-compat-lib.mjs`）：属性删除、可选变必填、类型收窄、枚举可选值删除、新增必填属性、部件或组件删除视为破坏性变更并阻断门禁；默认值变化给警告，新增可选属性或部件记为非破坏性新增。确认有意变更并完成迁移说明后用 `node scripts/check-api-compat.mjs --update-baseline` 更新基线。
 - `open`、`checked`、`value`、`flipped` 等受控覆盖会包装对应 `on*Change` 回调，组件通过 Escape、取消或点击改变状态时同步回参数面板，不会锁死模态弹窗；模态焦点隔离保持原实现。
 - 参数覆盖状态以 `组件 ID::变体 ID` 为作用域隔离，普通点击导航、搜索进入、浏览器前进/后退、刷新和分享链接进入共用同一 URL 解析逻辑，不会把 A 组件的参数串到 B 组件。
 
-运行 `pnpm check:examples`（已纳入 `pnpm check` 与 CI）会对全部 364 个变体执行内部符号泄漏与 TSX 语法检查，对全部可运行模块与 Registry 模板执行 TypeScript 语义编译，并在独立临时消费工程中编译打包复制/调参后的代码，再用 Chromium 实际渲染验证。
+运行 `pnpm check:examples`（已纳入 `pnpm check` 与 CI，加 `--no-render` 可跳过最后的消费端渲染用于快速检查）会对全部 364 个变体执行内部符号泄漏、TSX 语法与实时调参代码同步检查，并对全部变体执行 `strict: true`（含 `noImplicitAny`）TypeScript 语义编译：111 个可运行模块与 Registry 模板直接编译通过，其余 253 个依赖宿主作用域的 `API 片段` 由测试脚手架（`scripts/example-type-context.mjs`）基于 TypeScript AST 与 TypeChecker 推导宿主局部变量类型标注与声明（上下文推导绑定不向 `@wii/ui` 组件 props 值注入 `any`、不使用 `@ts-ignore`；宿主外部业务函数与业务子组件以显式注释的外部占位声明隔离计数），合计 364/364 个变体通过严格类型检查；默认还会把复制/调参后的示例放入独立临时消费工程中编译、经 Vite 打包并用 Chromium 实际渲染验证。
 
 预览内部使用真实组件与本地合成数据，不连接业务系统。`Toast`、`TaskNotifications` 等 Portal 反馈显示在视口边缘，移动端遵循安全区规则。组件无精选示例时只展示导入片段与 API，不伪造可操作预览。
 

@@ -159,7 +159,7 @@ export function applyPropOverridesToCode(
   source: string,
   overrides: Record<string, unknown>,
   tagCandidates: string[],
-  instanceIndex = 0,
+  instanceIndex: number | 'all' = 'all',
 ): string {
   const entries = Object.entries(overrides)
     .map(([key, value]) => serializePropAttribute(key, value))
@@ -169,42 +169,52 @@ export function applyPropOverridesToCode(
   for (const tagName of tagCandidates) {
     if (!tagName) continue
     const tags = findOpeningTags(source, tagName)
-    const tag = tags[instanceIndex]
-    if (!tag) continue
+    // Representative snippets may abbreviate multiple preview instances to one tag;
+    // fall back to that primary tag so code sync never silently drops an override.
+    const targets =
+      instanceIndex === 'all'
+        ? tags
+        : [tags[instanceIndex] ?? tags[0]!].filter(Boolean)
+    if (targets.length === 0) continue
 
-    const propName = (attr: string): string => attr.split('=')[0]!.trim()
-    const replaceMap = new Map<string, string>()
-    for (const serialized of entries) {
-      replaceMap.set(propName(serialized), serialized)
-    }
-
-    const replacedSpans: Array<{ start: number; end: number; text: string }> = []
-    for (const attr of tag.attrs) {
-      if (attr.name && replaceMap.has(attr.name)) {
-        replacedSpans.push({
-          start: attr.start,
-          end: attr.end,
-          text: replaceMap.get(attr.name)!,
-        })
-        replaceMap.delete(attr.name)
+    let result = source
+    // Patch from last match to first so earlier character offsets stay valid.
+    for (const tag of [...targets].sort((a, b) => b.start - a.start)) {
+      const propName = (attr: string): string => attr.split('=')[0]!.trim()
+      const replaceMap = new Map<string, string>()
+      for (const serialized of entries) {
+        replaceMap.set(propName(serialized), serialized)
       }
-    }
 
-    let inner = source.slice(tag.nameEnd, tag.end)
-    for (const span of replacedSpans.sort((a, b) => b.start - a.start)) {
-      const relStart = span.start - tag.nameEnd
-      const relEnd = span.end - tag.nameEnd
-      inner = inner.slice(0, relStart) + span.text + inner.slice(relEnd)
-    }
+      const replacedSpans: Array<{ start: number; end: number; text: string }> = []
+      for (const attr of tag.attrs) {
+        if (attr.name && replaceMap.has(attr.name)) {
+          replacedSpans.push({
+            start: attr.start,
+            end: attr.end,
+            text: replaceMap.get(attr.name)!,
+          })
+          replaceMap.delete(attr.name)
+        }
+      }
 
-    if (replaceMap.size > 0) {
-      const indentMatch = source.slice(tag.nameEnd, tag.end).match(/\n([ \t]+)/)
-      const indent = indentMatch ? indentMatch[1]! : '  '
-      const missing = Array.from(replaceMap.values())
-      inner = `\n${indent}${missing.join(`\n${indent}`)}\n` + inner.trimStart()
-    }
+      let inner = source.slice(tag.nameEnd, tag.end)
+      for (const span of replacedSpans.sort((a, b) => b.start - a.start)) {
+        const relStart = span.start - tag.nameEnd
+        const relEnd = span.end - tag.nameEnd
+        inner = inner.slice(0, relStart) + span.text + inner.slice(relEnd)
+      }
 
-    return source.slice(0, tag.nameEnd) + inner + source.slice(tag.end)
+      if (replaceMap.size > 0) {
+        const indentMatch = source.slice(tag.nameEnd, tag.end).match(/\n([ \t]+)/)
+        const indent = indentMatch ? indentMatch[1]! : '  '
+        const missing = Array.from(replaceMap.values())
+        inner = `\n${indent}${missing.join(`\n${indent}`)}\n` + inner.trimStart()
+      }
+
+      result = result.slice(0, tag.nameEnd) + inner + result.slice(tag.end)
+    }
+    return result
   }
 
   return source

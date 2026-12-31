@@ -22,6 +22,7 @@
     "check:release": "node scripts/verify-release-rollback.mjs",
     "check:registry": "node scripts/registry-preview.mjs",
     "check:catalog": "node scripts/check-catalog-exports.mjs",
+    "check:api": "node scripts/check-api-compat.mjs",
     "check:examples": "node scripts/verify-demo-examples.mjs",
     "check:tokens": "node scripts/export-design-tokens.mjs --check",
     "tokens:export": "node scripts/export-design-tokens.mjs",
@@ -30,7 +31,7 @@
     "changeset": "changeset",
     "version-packages": "changeset version",
     "build": "pnpm typecheck && pnpm --filter @wii/playground build && pnpm --filter @wii/demo build",
-    "check": "pnpm check:docs && pnpm lint && pnpm build && pnpm check:catalog && pnpm check:examples && pnpm check:tokens && pnpm check:contrast && pnpm check:ssr && pnpm check:registry && pnpm test && pnpm build:storybook && pnpm test:e2e && pnpm check:consumer && pnpm check:release"
+    "check": "pnpm check:docs && pnpm lint && pnpm build && pnpm check:catalog && pnpm check:api && pnpm check:examples && pnpm check:tokens && pnpm check:contrast && pnpm check:ssr && pnpm check:registry && pnpm test && pnpm build:storybook && pnpm test:e2e && pnpm check:consumer && pnpm check:release"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

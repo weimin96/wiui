@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Button } from '@wii/ui'
-import type { EditablePropKind } from './preview-props-context.js'
+import { findPropConflict, type EditablePropKind } from './preview-props-context.js'
 
 export type InspectorProp = {
   name: string
@@ -36,6 +36,80 @@ type PreviewPropsPanelProps = {
   onShare: () => void
   events: PreviewEventLogItem[]
   onClearEvents: () => void
+  instanceCount: number
+  targetInstance: string
+  onTargetInstanceChange: (next: string) => void
+}
+
+function JsonPropControl({
+  id,
+  label,
+  value,
+  hasOverride,
+  expected,
+  stringArray,
+  onCommit,
+  onClear,
+}: {
+  id: string
+  label: string
+  value: unknown
+  hasOverride: boolean
+  expected: 'array' | 'object'
+  stringArray?: boolean
+  onCommit: (next: unknown) => void
+  onClear: () => void
+}) {
+  const [draft, setDraft] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const displayValue = draft ?? (hasOverride ? JSON.stringify(value) : '')
+
+  return (
+    <div>
+      <textarea
+        id={id}
+        rows={2}
+        spellCheck={false}
+        aria-label={label}
+        aria-invalid={error ? true : undefined}
+        placeholder={expected === 'array' ? '["a","b"]' : '{"key":"value"}'}
+        className="browser-props-inspector-control browser-props-json-input"
+        value={displayValue}
+        onChange={event => {
+          const raw = event.target.value
+          setDraft(raw)
+          if (raw.trim() === '') {
+            setError(null)
+            onClear()
+            return
+          }
+          let parsed: unknown
+          try {
+            parsed = JSON.parse(raw)
+          } catch {
+            setError('JSON 格式无效，未应用到预览')
+            return
+          }
+          if (expected === 'array') {
+            if (!Array.isArray(parsed) || (stringArray && !parsed.every(item => typeof item === 'string'))) {
+              setError('请输入字符串数组 JSON')
+              return
+            }
+          } else if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+            setError('请输入对象 JSON')
+            return
+          }
+          setError(null)
+          onCommit(parsed)
+        }}
+      />
+      {error && (
+        <p className="browser-props-error" role="alert">
+          {error}
+        </p>
+      )}
+    </div>
+  )
 }
 
 function NumberPropControl({
@@ -192,6 +266,17 @@ function InspectorRow({
             <option key={String(opt)} value={String(opt)}>{String(opt)}</option>
           ))}
         </select>
+      ) : editable.kind === 'json' ? (
+        <JsonPropControl
+          id={controlId}
+          label={`调试 ${prop.name}`}
+          value={currentVal}
+          hasOverride={hasOverride}
+          expected={editable.expected}
+          stringArray={editable.stringArray}
+          onCommit={next => onSetProp(prop.name, next)}
+          onClear={() => onClearProp(prop.name)}
+        />
       ) : editable.kind === 'number' ? (
         <NumberPropControl
           id={controlId}
@@ -233,11 +318,35 @@ export function PreviewPropsPanel({
   onShare,
   events,
   onClearEvents,
+  instanceCount,
+  targetInstance,
+  onTargetInstanceChange,
 }: PreviewPropsPanelProps) {
   const [query, setQuery] = useState('')
   const [onlyModified, setOnlyModified] = useState(false)
   const [logOpen, setLogOpen] = useState(false)
+  const [conflictMsg, setConflictMsg] = useState<string | null>(null)
   const overrideCount = Object.keys(overrides).length
+
+  const handleSetProp = (name: string, value: unknown) => {
+    const conflict = findPropConflict(name, { ...overrides, [name]: value })
+    if (conflict) {
+      setConflictMsg(`${conflict}，已保留原参数`)
+      return
+    }
+    setConflictMsg(null)
+    onSetProp(name, value)
+  }
+
+  const handleClearProp = (name: string) => {
+    setConflictMsg(null)
+    onClearProp(name)
+  }
+
+  const handleResetAll = () => {
+    setConflictMsg(null)
+    onReset()
+  }
 
   const filteredItems = useMemo(() => {
     const needle = query.trim().toLowerCase()
@@ -256,7 +365,7 @@ export function PreviewPropsPanel({
           <Button size="xs" variant="ghost" disabled={!canUndo} onClick={onUndo}>
             撤销
           </Button>
-          <Button size="xs" variant="ghost" disabled={overrideCount === 0} onClick={onReset}>
+          <Button size="xs" variant="ghost" disabled={overrideCount === 0} onClick={handleResetAll}>
             重置
           </Button>
           <Button size="xs" variant="ghost" onClick={onShare}>
@@ -264,6 +373,23 @@ export function PreviewPropsPanel({
           </Button>
         </div>
       </div>
+      {instanceCount > 1 && (
+        <div className="browser-props-instance-bar">
+          <label htmlFor="wii-target-instance">目标实例</label>
+          <select
+            id="wii-target-instance"
+            aria-label="目标实例"
+            className="browser-props-inspector-control"
+            value={targetInstance}
+            onChange={event => onTargetInstanceChange(event.target.value)}
+          >
+            <option value="all">全部实例（{instanceCount}）</option>
+            {Array.from({ length: instanceCount }, (_, i) => (
+              <option key={i} value={String(i)}>实例 {i + 1}</option>
+            ))}
+          </select>
+        </div>
+      )}
       <div className="browser-props-toolbar">
         <input
           type="search"
@@ -312,6 +438,11 @@ export function PreviewPropsPanel({
           </div>
         </div>
       )}
+      {conflictMsg && (
+        <p className="browser-props-conflict" role="alert">
+          {conflictMsg}
+        </p>
+      )}
       <div className="browser-props-inspector-list">
         {filteredItems.length === 0 ? (
           <p className="browser-props-no-results">无匹配参数</p>
@@ -321,8 +452,8 @@ export function PreviewPropsPanel({
               key={item.prop.name}
               item={item}
               overrides={overrides}
-              onSetProp={onSetProp}
-              onClearProp={onClearProp}
+              onSetProp={handleSetProp}
+              onClearProp={handleClearProp}
             />
           ))
         )}

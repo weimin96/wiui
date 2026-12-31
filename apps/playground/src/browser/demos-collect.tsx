@@ -534,7 +534,7 @@ ${variant === 'overflow' ? "  { id: 'history', label: '变更历史', closable: 
       variant === 'indeterminate'
         ? `<ProgressRing\n  indeterminate\n  size={72}\n  thickness={7}\n  label="正在加载分析结果"\n/>`
         : variant === 'overview'
-          ? `<ProgressRing value={64} size={64} thickness={7} tone="warning" label="同步进度" />`
+          ? `<>\n  <ProgressRing value={25} size={40} thickness={5} label="解析进度" />\n  <ProgressRing value={64} size={64} thickness={7} tone="warning" label="同步进度" />\n  <ProgressRing value={100} size={92} thickness={9} tone="success" label="发布进度" />\n</>`
           : `<ProgressRing value={progress} size={104} thickness={9} label="导出进度" />`,
   },
 }

@@ -7,6 +7,7 @@ import ts from 'typescript'
 import { createServer, build, defaultClientConditions } from 'vite'
 import react from '@vitejs/plugin-react'
 import { chromium } from '@playwright/test'
+import { inferExamplesTypeContext } from './example-type-context.mjs'
 
 const rootDir = fileURLToPath(new URL('../', import.meta.url))
 const playgroundDir = resolve(rootDir, 'apps/playground')
@@ -24,6 +25,7 @@ const uiExportNames = new Set(Object.keys(uiNamespace))
 
 const FORBIDDEN_TOKENS = ['__wrapPreview', '__wii_raw_', 'preview-props-context']
 const reportOnly = process.argv.includes('--report-only')
+const noRender = process.argv.includes('--no-render')
 
 function syntaxDiagnostics(code, fileName) {
   const sf = ts.createSourceFile(fileName, code, ts.ScriptTarget.ES2022, true, ts.ScriptKind.TSX)
@@ -159,197 +161,35 @@ assert.deepEqual(syntaxErrors, [], `Example code has TypeScript syntax errors:\n
 
 // 3) Semantic TypeScript compilation for module examples and self-contained JSX snippets
 const cacheRoot = resolve(playgroundDir, 'node_modules/.cache/wii-example-check')
-rmSync(cacheRoot, { recursive: true, force: true })
-mkdirSync(resolve(cacheRoot, 'src/blocks'), { recursive: true })
-for (const file of readdirSync(resolve(rootDir, 'registry/blocks'))) {
-  if (file.endsWith('.tsx')) {
-    copyFileSync(resolve(rootDir, 'registry/blocks', file), resolve(cacheRoot, 'src/blocks', file))
-  }
-}
-
-const tsFiles = []
-const fileOwners = new Map()
-let moduleCount = 0
-let fragmentCount = 0
-
-for (let i = 0; i < records.length; i++) {
-  const rec = records[i]
-  if (hasTopLevelImport(rec.code)) {
-    moduleCount++
-    const filePath = resolve(cacheRoot, 'src', `mod_${i}.tsx`)
-    writeFileSync(filePath, rec.code, 'utf8')
-    tsFiles.push(filePath)
-    fileOwners.set(filePath, rec)
-  } else {
-    fragmentCount++
-  }
-}
-
-const program = ts.createProgram(tsFiles, {
-  target: ts.ScriptTarget.ES2022,
-  module: ts.ModuleKind.ESNext,
-  moduleResolution: ts.ModuleResolutionKind.Bundler,
-  jsx: ts.JsxEmit.ReactJSX,
-  strict: true,
-  skipLibCheck: true,
-  esModuleInterop: true,
-  allowSyntheticDefaultImports: true,
-  resolveJsonModule: true,
-  noEmit: true,
-  baseUrl: rootDir,
-  paths: {
-    '@wii/ui': ['packages/ui/dist/index.d.ts'],
-    '@wii/interaction': ['packages/interaction/dist/index.d.ts'],
-  },
-  typeRoots: [resolve(rootDir, 'node_modules/@types')],
-  types: ['react', 'react-dom'],
-  lib: ['lib.es2022.d.ts', 'lib.dom.d.ts', 'lib.dom.iterable.d.ts'],
-})
-
-const diagnostics = ts.getPreEmitDiagnostics(program)
-const hardModuleErrors = []
-for (const diag of diagnostics) {
-  if (!diag.file) continue
-  const owner = fileOwners.get(diag.file.fileName)
-  const label = owner ? `${owner.name}/${owner.variant}` : diag.file.fileName
-  const line = diag.file.getLineAndCharacterOfPosition(diag.start ?? 0).line + 1
-  const msg = `${label} (line ${line}): TS${diag.code} ${ts.flattenDiagnosticMessageText(diag.messageText, '\n')}`
-  hardModuleErrors.push(msg)
-}
-
-console.log(`Standalone module examples (可运行示例 / Registry 模板) typechecked with tsc: ${moduleCount} (errors: ${hardModuleErrors.length})`)
-console.log(`API snippets (最简 API 片段, host context expected): ${fragmentCount} — all passed TSX syntax & internal-symbol checks.`)
-
-if (hardModuleErrors.length > 0) {
-  console.error('Module example TS errors (first 40):\n' + hardModuleErrors.slice(0, 40).join('\n'))
-}
-
-// 4) Live prop -> code synchronization checks across all variants
-let patchedChangedCount = 0
-const patchedSyntaxErrors = []
-for (const rec of records) {
-  const candidateProp = rec.api?.props.find(p => !p.name.startsWith('on') && (p.type === 'boolean' || p.enumOptions?.length))
-  if (!candidateProp) continue
-  const value = candidateProp.enumOptions?.length ? candidateProp.enumOptions[0] : true
-  const candidates = []
-  const targetMember = rec.api?.propTargetMember ?? (rec.api?.compoundMembers.includes('Root') ? 'Root' : rec.api?.compoundMembers.includes('Group') ? 'Group' : null)
-  if (targetMember) candidates.push(`${rec.name}.${targetMember}`)
-  if (rec.api?.compoundMembers.includes('Root')) candidates.push(`${rec.name}.Root`)
-  candidates.push(rec.name)
-  const patched = applyPropOverridesToCode(rec.code, { [candidateProp.name]: value }, candidates)
-  if (patched !== rec.code) patchedChangedCount++
-  const toCheck = hasTopLevelImport(patched) ? patched : wrapSnippetAsFunctionBody(patched)
-  const syntax = syntaxDiagnostics(toCheck, `patched-${rec.name}.tsx`)
-  if (syntax.length > 0 || FORBIDDEN_TOKENS.some(t => patched.includes(t))) {
-    patchedSyntaxErrors.push(`${rec.name}/${rec.variant}: ${syntax.join('; ')}`)
-  }
-}
-assert.deepEqual(patchedSyntaxErrors, [], `Patched example code invalid:\n${patchedSyntaxErrors.join('\n')}`)
-console.log(`Code sync patches modified ${patchedChangedCount} variant examples without syntax/internal-symbol errors.`)
-
-if (!reportOnly) {
-  assert.deepEqual(hardModuleErrors, [], `Standalone module examples failed tsc (${hardModuleErrors.length})`)
-}
-
-// 5) Independent consumer TypeScript compile + Vite build + Chromium render of copied/patched code
-function wrapJsxOnlyFragment(code, exportName) {
-  const tags = new Set()
-  for (const m of code.matchAll(/<([A-Z][A-Za-z0-9]*)(?=[\s/>])/g)) {
-    if (uiExportNames.has(m[1])) tags.add(m[1])
-  }
-  for (const m of code.matchAll(/<([A-Z][A-Za-z0-9]*)\./g)) {
-    if (uiExportNames.has(m[1])) tags.add(m[1])
-  }
-  return `import { ${[...tags].join(', ')} } from '@wii/ui'\n\nexport function ${exportName}() {\n  return (\n<>\n${code}\n</>\n  )\n}\n`
-}
-
-const exportedModuleCases = []
-for (let i = 0; i < records.length; i++) {
-  const rec = records[i]
-  if (!hasTopLevelImport(rec.code)) continue
-  if (diagnostics.some(d => d.file?.fileName === resolve(cacheRoot, 'src', `mod_${i}.tsx`))) continue
-  const sf = ts.createSourceFile(`mod_${i}.tsx`, rec.code, ts.ScriptTarget.ES2022, true, ts.ScriptKind.TSX)
-  const exportFn = sf.statements.find(s => ts.isFunctionDeclaration(s) && s.modifiers?.some(m => m.kind === ts.SyntaxKind.ExportKeyword) && s.name)
-  if (exportFn && exportFn.name) exportedModuleCases.push({ rec, exportName: exportFn.name.text, code: rec.code })
-}
-
-if (!reportOnly) {
-  const consumerDir = resolve(rootDir, 'node_modules/.cache/wii-consumer-check')
-  rmSync(consumerDir, { recursive: true, force: true })
-  mkdirSync(resolve(consumerDir, 'src/blocks'), { recursive: true })
+let consumerDir = resolve(rootDir, 'node_modules/.cache/wii-consumer-check')
+try {
+  rmSync(cacheRoot, { recursive: true, force: true })
+  mkdirSync(resolve(cacheRoot, 'src/blocks'), { recursive: true })
   for (const file of readdirSync(resolve(rootDir, 'registry/blocks'))) {
     if (file.endsWith('.tsx')) {
-      copyFileSync(resolve(rootDir, 'registry/blocks', file), resolve(consumerDir, 'src/blocks', file))
-    }
-  }
-  mkdirSync(resolve(consumerDir, 'node_modules/@wii'), { recursive: true })
-  symlinkSync(resolve(rootDir, 'node_modules/react'), resolve(consumerDir, 'node_modules/react'))
-  symlinkSync(resolve(rootDir, 'node_modules/react-dom'), resolve(consumerDir, 'node_modules/react-dom'))
-  symlinkSync(resolve(rootDir, 'packages/ui'), resolve(consumerDir, 'node_modules/@wii/ui'))
-  symlinkSync(resolve(playgroundDir, 'node_modules/lucide-react'), resolve(consumerDir, 'node_modules/lucide-react'))
-
-  const consumerCaseFiles = []
-  const caseSpecs = []
-
-  // Dedicated live-prop-patched cases: FlipCard flipped=true and Button variant override
-  const toModuleCode = rec =>
-    hasTopLevelImport(rec.code) ? rec.code : wrapJsxOnlyFragment(rec.code, 'Example')
-
-  const flipCandidates = records.filter(r => r.name === 'FlipCard')
-  const flipRec = flipCandidates.find(r => !hasTopLevelImport(r.code)) ?? flipCandidates[0]
-  assert(flipRec, 'Expected a FlipCard example')
-  const flipCode = applyPropOverridesToCode(toModuleCode(flipRec), { flipped: true }, ['FlipCard', 'FlipCard.Root'])
-  caseSpecs.push({ label: `FlipCard-${caseSpecs.length}`, code: flipCode, rec: flipRec })
-
-  const buttonRec = records.find(r => r.name === 'Button' && r.variant === 'outline') ?? records.find(r => r.name === 'Button')
-  assert(buttonRec, 'Expected a Button example')
-  const variantProp = buttonRec.api?.props.find(p => p.name === 'variant' && p.enumOptions?.length)
-  const targetVariant = String(variantProp?.enumOptions?.[1] ?? 'secondary')
-  const buttonModuleCode = `import { useState } from 'react'\nimport { Button } from '@wii/ui'\n${buttonRec.code.replace(/^function\s+\w+/, 'export function ConsumerBtn')}`
-  const buttonCode = applyPropOverridesToCode(buttonModuleCode, { variant: targetVariant }, ['Button'])
-  caseSpecs.push({ label: `Button-${caseSpecs.length}`, code: buttonCode, rec: buttonRec, expectedVariant: targetVariant })
-
-  const extraNames = ['Tooltip', 'Badge', 'Alert', 'Progress', 'Card', 'Tag', 'Avatar', 'Pagination']
-  for (const name of extraNames) {
-    const match = exportedModuleCases.find(item => item.rec.name === name)
-    if (match && caseSpecs.length < 12) {
-      caseSpecs.push({ label: `${match.rec.name}-${caseSpecs.length}`, code: match.code, rec: match.rec })
+      copyFileSync(resolve(rootDir, 'registry/blocks', file), resolve(cacheRoot, 'src/blocks', file))
     }
   }
 
-  const imports = []
-  const elements = []
-  caseSpecs.forEach((spec, index) => {
-    const exportName = `ConsumerCase${index}`
-    const code = spec.code.replace(/export\s+(?:default\s+)?function\s+\w+/, `export function ${exportName}`)
-    const filePath = resolve(consumerDir, 'src', `case${index}.tsx`)
-    writeFileSync(filePath, code, 'utf8')
-    consumerCaseFiles.push(filePath)
-    imports.push(`import { ${exportName} } from './case${index}'`)
-    elements.push(`<section data-case="${spec.label}"><${exportName} /></section>`)
-    spec.exportName = exportName
-  })
+  const tsFiles = []
+  const fileOwners = new Map()
+  let moduleCount = 0
+  let fragmentCount = 0
 
-  writeFileSync(
-    resolve(consumerDir, 'tsconfig.json'),
-    JSON.stringify({ compilerOptions: { target: 'ES2022', module: 'ESNext', moduleResolution: 'bundler', jsx: 'react-jsx', strict: true, skipLibCheck: true, esModuleInterop: true, noEmit: true }, include: ['src'] }, null, 2),
-  )
-  writeFileSync(resolve(consumerDir, 'index.html'), '<!doctype html><html><head><meta charset="utf-8"><title>Consumer Check</title></head><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>')
-  writeFileSync(
-    resolve(consumerDir, 'src/main.tsx'),
-    [
-      "import * as React from 'react'",
-      "import { createRoot } from 'react-dom/client'",
-      "import { UIProvider } from '@wii/ui'",
-      "import '@wii/ui/styles.css'",
-      ...imports,
-      `createRoot(document.getElementById('root')!).render(<UIProvider>${elements.join('')}</UIProvider>)`,
-    ].join('\n'),
-    'utf8',
-  )
+  for (let i = 0; i < records.length; i++) {
+    const rec = records[i]
+    if (hasTopLevelImport(rec.code)) {
+      moduleCount++
+      const filePath = resolve(cacheRoot, 'src', `mod_${i}.tsx`)
+      writeFileSync(filePath, rec.code, 'utf8')
+      tsFiles.push(filePath)
+      fileOwners.set(filePath, rec)
+    } else {
+      fragmentCount++
+    }
+  }
 
-  // 1. TypeScript semantic check of copied patched code in consumer project
-  const consumerProgram = ts.createProgram([...consumerCaseFiles, resolve(consumerDir, 'src/main.tsx')], {
+  const program = ts.createProgram(tsFiles, {
     target: ts.ScriptTarget.ES2022,
     module: ts.ModuleKind.ESNext,
     moduleResolution: ts.ModuleResolutionKind.Bundler,
@@ -357,62 +197,258 @@ if (!reportOnly) {
     strict: true,
     skipLibCheck: true,
     esModuleInterop: true,
+    allowSyntheticDefaultImports: true,
+    resolveJsonModule: true,
     noEmit: true,
+    baseUrl: rootDir,
+    paths: {
+      '@wii/ui': ['packages/ui/dist/index.d.ts'],
+      '@wii/interaction': ['packages/interaction/dist/index.d.ts'],
+    },
     typeRoots: [resolve(rootDir, 'node_modules/@types')],
     types: ['react', 'react-dom'],
     lib: ['lib.es2022.d.ts', 'lib.dom.d.ts', 'lib.dom.iterable.d.ts'],
   })
-  const consumerTsErrors = ts.getPreEmitDiagnostics(consumerProgram).map(d =>
-    `${d.file ? d.file.fileName + ':' + (d.file.getLineAndCharacterOfPosition(d.start ?? 0).line + 1) : ''} TS${d.code} ${ts.flattenDiagnosticMessageText(d.messageText, '\n')}`,
-  )
-  assert.deepEqual(consumerTsErrors, [], `Consumer copied code failed tsc:\n${consumerTsErrors.join('\n')}`)
 
-  // 2. Bundle as an independent consumer Vite application (using package dist exports)
-  await build({
-    root: consumerDir,
-    configFile: false,
-    logLevel: 'error',
-    esbuild: { jsx: 'automatic' },
-    resolve: { dedupe: ['react', 'react-dom'] },
-  })
-
-  const distDir = resolve(consumerDir, 'dist')
-  const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' }
-  const server = http.createServer((req, res) => {
-    const urlPath = decodeURIComponent((req.url ?? '/').split('?')[0])
-    const rel = urlPath === '/' ? 'index.html' : urlPath.replace(/^\/+/, '')
-    const filePath = resolve(distDir, rel)
-    if (!filePath.startsWith(distDir) || !existsSync(filePath)) {
-      res.statusCode = 404
-      res.end('not found')
-      return
-    }
-    res.setHeader('content-type', mime[extname(filePath)] ?? 'application/octet-stream')
-    res.end(readFileSync(filePath))
-  })
-  await new Promise(resolveListen => server.listen(0, '127.0.0.1', resolveListen))
-  const port = server.address().port
-
-  let browser
-  try {
-    browser = await chromium.launch()
-    const page = await browser.newPage()
-    const pageErrors = []
-    page.on('pageerror', err => pageErrors.push(err.message))
-    await page.goto(`http://127.0.0.1:${port}/`)
-    await page.waitForSelector('[data-case]', { timeout: 15000 })
-    const renderedCount = await page.locator('[data-case]').count()
-    assert.equal(renderedCount, caseSpecs.length, 'All bundled example cases must mount')
-    assert.deepEqual(pageErrors, [], `Consumer page runtime errors: ${pageErrors.join('; ')}`)
-    const pressed = await page.locator('[data-case^="FlipCard-"] [data-wii-flip-card]').first().getAttribute('aria-pressed')
-    assert.equal(pressed, 'true', 'Copied patched FlipCard code must render flipped=true')
-    await page.locator(`[data-case^="Button-"] .wii-button[data-variant="${targetVariant}"]`).first().waitFor()
-    console.log(`Independent consumer tsc + Vite build + Chromium render passed for ${caseSpecs.length} patched/copy-pasted examples (0 tsc errors, 0 page errors).`)
-  } finally {
-    await browser?.close()
-    await new Promise(resolveClose => server.close(resolveClose))
-    rmSync(consumerDir, { recursive: true, force: true })
+  const diagnostics = ts.getPreEmitDiagnostics(program)
+  const hardModuleErrors = []
+  for (const diag of diagnostics) {
+    if (!diag.file) continue
+    const owner = fileOwners.get(diag.file.fileName)
+    const label = owner ? `${owner.name}/${owner.variant}` : diag.file.fileName
+    const line = diag.file.getLineAndCharacterOfPosition(diag.start ?? 0).line + 1
+    const msg = `${label} (line ${line}): TS${diag.code} ${ts.flattenDiagnosticMessageText(diag.messageText, '\n')}`
+    hardModuleErrors.push(msg)
   }
-}
 
-rmSync(cacheRoot, { recursive: true, force: true })
+  console.log(`Standalone module examples (可运行示例 / Registry 模板) typechecked with tsc: ${moduleCount} (errors: ${hardModuleErrors.length})`)
+
+  if (hardModuleErrors.length > 0) {
+    console.error('Module example TS errors (first 40):\n' + hardModuleErrors.slice(0, 40).join('\n'))
+  }
+
+  // Context-inferred strict semantic check for all API snippets (API 片段)
+  const snippetRecords = records.filter(rec => !hasTopLevelImport(rec.code))
+  const snippetContextResults = inferExamplesTypeContext(
+    snippetRecords.map(rec => ({ code: rec.code, name: rec.name })),
+    { rootDir },
+  )
+  let contextInferredBindings = 0
+  let externalFunctionPlaceholders = 0
+  let externalComponentPlaceholders = 0
+  const snippetSemanticErrors = []
+  snippetContextResults.forEach((res, idx) => {
+    const rec = snippetRecords[idx]
+    contextInferredBindings += res.metadata.inferredVariableCount
+    externalFunctionPlaceholders += res.metadata.externalFunctionCount
+    externalComponentPlaceholders += res.metadata.externalComponentCount
+    for (const d of res.diagnostics) {
+      snippetSemanticErrors.push(`${rec.name}/${rec.variant} (line ${d.line}): TS${d.code} ${d.message}`)
+    }
+  })
+  const snippetPassedCount = snippetContextResults.filter(res => res.passed).length
+  const moduleErrorFiles = new Set(diagnostics.filter(d => d.file && fileOwners.has(d.file.fileName)).map(d => d.file.fileName))
+  const moduleFilesPassed = moduleCount - moduleErrorFiles.size
+  console.log(
+    `API snippets context-inferred strict tsc: ${snippetPassedCount}/${fragmentCount} passed (context-inferred bindings ${contextInferredBindings}, external function placeholders ${externalFunctionPlaceholders}, external component placeholders ${externalComponentPlaceholders})`,
+  )
+  console.log(`Total variants passing strict tsc semantic check: ${moduleFilesPassed + snippetPassedCount}/${records.length}`)
+  if (snippetSemanticErrors.length > 0) {
+    console.error('API snippet context-inferred TS errors (first 40):\n' + snippetSemanticErrors.slice(0, 40).join('\n'))
+  }
+
+  // 4) Live prop -> code synchronization checks across all variants
+  let patchedChangedCount = 0
+  const patchedSyntaxErrors = []
+  for (const rec of records) {
+    const candidateProp = rec.api?.props.find(p => !p.name.startsWith('on') && (p.type === 'boolean' || p.enumOptions?.length))
+    if (!candidateProp) continue
+    const value = candidateProp.enumOptions?.length ? candidateProp.enumOptions[0] : true
+    const candidates = []
+    const targetMember = rec.api?.propTargetMember ?? (rec.api?.compoundMembers.includes('Root') ? 'Root' : rec.api?.compoundMembers.includes('Group') ? 'Group' : null)
+    if (targetMember) candidates.push(`${rec.name}.${targetMember}`)
+    if (rec.api?.compoundMembers.includes('Root')) candidates.push(`${rec.name}.Root`)
+    candidates.push(rec.name)
+    const patched = applyPropOverridesToCode(rec.code, { [candidateProp.name]: value }, candidates)
+    if (patched !== rec.code) patchedChangedCount++
+    const toCheck = hasTopLevelImport(patched) ? patched : wrapSnippetAsFunctionBody(patched)
+    const syntax = syntaxDiagnostics(toCheck, `patched-${rec.name}.tsx`)
+    if (syntax.length > 0 || FORBIDDEN_TOKENS.some(t => patched.includes(t))) {
+      patchedSyntaxErrors.push(`${rec.name}/${rec.variant}: ${syntax.join('; ')}`)
+    }
+  }
+  assert.deepEqual(patchedSyntaxErrors, [], `Patched example code invalid:\n${patchedSyntaxErrors.join('\n')}`)
+  console.log(`Code sync patches modified ${patchedChangedCount} variant examples without syntax/internal-symbol errors.`)
+
+  if (!reportOnly) {
+    assert.deepEqual(hardModuleErrors, [], `Standalone module examples failed tsc (${hardModuleErrors.length})`)
+    assert.deepEqual(snippetSemanticErrors, [], `API snippets failed context-inferred strict tsc (${snippetSemanticErrors.length})`)
+  }
+
+  // 5) Independent consumer TypeScript compile + Vite build + Chromium render of copied/patched code
+  function wrapJsxOnlyFragment(code, exportName) {
+    const tags = new Set()
+    for (const m of code.matchAll(/<([A-Z][A-Za-z0-9]*)(?=[\s/>])/g)) {
+      if (uiExportNames.has(m[1])) tags.add(m[1])
+    }
+    for (const m of code.matchAll(/<([A-Z][A-Za-z0-9]*)\./g)) {
+      if (uiExportNames.has(m[1])) tags.add(m[1])
+    }
+    return `import { ${[...tags].join(', ')} } from '@wii/ui'\n\nexport function ${exportName}() {\n  return (\n<>\n${code}\n</>\n  )\n}\n`
+  }
+
+  const exportedModuleCases = []
+  for (let i = 0; i < records.length; i++) {
+    const rec = records[i]
+    if (!hasTopLevelImport(rec.code)) continue
+    if (diagnostics.some(d => d.file?.fileName === resolve(cacheRoot, 'src', `mod_${i}.tsx`))) continue
+    const sf = ts.createSourceFile(`mod_${i}.tsx`, rec.code, ts.ScriptTarget.ES2022, true, ts.ScriptKind.TSX)
+    const exportFn = sf.statements.find(s => ts.isFunctionDeclaration(s) && s.modifiers?.some(m => m.kind === ts.SyntaxKind.ExportKeyword) && s.name)
+    if (exportFn && exportFn.name) exportedModuleCases.push({ rec, exportName: exportFn.name.text, code: rec.code })
+  }
+
+  if (!reportOnly && !noRender) {
+    consumerDir = resolve(rootDir, 'node_modules/.cache/wii-consumer-check')
+    rmSync(consumerDir, { recursive: true, force: true })
+    mkdirSync(resolve(consumerDir, 'src/blocks'), { recursive: true })
+    for (const file of readdirSync(resolve(rootDir, 'registry/blocks'))) {
+      if (file.endsWith('.tsx')) {
+        copyFileSync(resolve(rootDir, 'registry/blocks', file), resolve(consumerDir, 'src/blocks', file))
+      }
+    }
+    mkdirSync(resolve(consumerDir, 'node_modules/@wii'), { recursive: true })
+    symlinkSync(resolve(rootDir, 'node_modules/react'), resolve(consumerDir, 'node_modules/react'))
+    symlinkSync(resolve(rootDir, 'node_modules/react-dom'), resolve(consumerDir, 'node_modules/react-dom'))
+    symlinkSync(resolve(rootDir, 'packages/ui'), resolve(consumerDir, 'node_modules/@wii/ui'))
+    symlinkSync(resolve(playgroundDir, 'node_modules/lucide-react'), resolve(consumerDir, 'node_modules/lucide-react'))
+
+    const consumerCaseFiles = []
+    const caseSpecs = []
+
+    // Dedicated live-prop-patched cases: FlipCard flipped=true and Button variant override
+    const toModuleCode = rec =>
+      hasTopLevelImport(rec.code) ? rec.code : wrapJsxOnlyFragment(rec.code, 'Example')
+
+    const flipCandidates = records.filter(r => r.name === 'FlipCard')
+    const flipRec = flipCandidates.find(r => !hasTopLevelImport(r.code)) ?? flipCandidates[0]
+    assert(flipRec, 'Expected a FlipCard example')
+    const flipCode = applyPropOverridesToCode(toModuleCode(flipRec), { flipped: true }, ['FlipCard', 'FlipCard.Root'])
+    caseSpecs.push({ label: `FlipCard-${caseSpecs.length}`, code: flipCode, rec: flipRec })
+
+    const buttonRec = records.find(r => r.name === 'Button' && r.variant === 'outline') ?? records.find(r => r.name === 'Button')
+    assert(buttonRec, 'Expected a Button example')
+    const variantProp = buttonRec.api?.props.find(p => p.name === 'variant' && p.enumOptions?.length)
+    const targetVariant = String(variantProp?.enumOptions?.[1] ?? 'secondary')
+    const buttonModuleCode = `import { useState } from 'react'\nimport { Button } from '@wii/ui'\n${buttonRec.code.replace(/^function\s+\w+/, 'export function ConsumerBtn')}`
+    const buttonCode = applyPropOverridesToCode(buttonModuleCode, { variant: targetVariant }, ['Button'])
+    caseSpecs.push({ label: `Button-${caseSpecs.length}`, code: buttonCode, rec: buttonRec, expectedVariant: targetVariant })
+
+    const extraNames = ['Tooltip', 'Badge', 'Alert', 'Progress', 'Card', 'Tag', 'Avatar', 'Pagination']
+    for (const name of extraNames) {
+      const match = exportedModuleCases.find(item => item.rec.name === name)
+      if (match && caseSpecs.length < 12) {
+        caseSpecs.push({ label: `${match.rec.name}-${caseSpecs.length}`, code: match.code, rec: match.rec })
+      }
+    }
+
+    const imports = []
+    const elements = []
+    caseSpecs.forEach((spec, index) => {
+      const exportName = `ConsumerCase${index}`
+      const code = spec.code.replace(/export\s+(?:default\s+)?function\s+\w+/, `export function ${exportName}`)
+      const filePath = resolve(consumerDir, 'src', `case${index}.tsx`)
+      writeFileSync(filePath, code, 'utf8')
+      consumerCaseFiles.push(filePath)
+      imports.push(`import { ${exportName} } from './case${index}'`)
+      elements.push(`<section data-case="${spec.label}"><${exportName} /></section>`)
+      spec.exportName = exportName
+    })
+
+    writeFileSync(
+      resolve(consumerDir, 'tsconfig.json'),
+      JSON.stringify({ compilerOptions: { target: 'ES2022', module: 'ESNext', moduleResolution: 'bundler', jsx: 'react-jsx', strict: true, skipLibCheck: true, esModuleInterop: true, noEmit: true }, include: ['src'] }, null, 2),
+    )
+    writeFileSync(resolve(consumerDir, 'index.html'), '<!doctype html><html><head><meta charset="utf-8"><title>Consumer Check</title></head><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>')
+    writeFileSync(
+      resolve(consumerDir, 'src/main.tsx'),
+      [
+        "import * as React from 'react'",
+        "import { createRoot } from 'react-dom/client'",
+        "import { UIProvider } from '@wii/ui'",
+        "import '@wii/ui/styles.css'",
+        ...imports,
+        `createRoot(document.getElementById('root')!).render(<UIProvider>${elements.join('')}</UIProvider>)`,
+      ].join('\n'),
+      'utf8',
+    )
+
+    // 1. TypeScript semantic check of copied patched code in consumer project
+    const consumerProgram = ts.createProgram([...consumerCaseFiles, resolve(consumerDir, 'src/main.tsx')], {
+      target: ts.ScriptTarget.ES2022,
+      module: ts.ModuleKind.ESNext,
+      moduleResolution: ts.ModuleResolutionKind.Bundler,
+      jsx: ts.JsxEmit.ReactJSX,
+      strict: true,
+      skipLibCheck: true,
+      esModuleInterop: true,
+      noEmit: true,
+      typeRoots: [resolve(rootDir, 'node_modules/@types')],
+      types: ['react', 'react-dom'],
+      lib: ['lib.es2022.d.ts', 'lib.dom.d.ts', 'lib.dom.iterable.d.ts'],
+    })
+    const consumerTsErrors = ts.getPreEmitDiagnostics(consumerProgram).map(d =>
+      `${d.file ? d.file.fileName + ':' + (d.file.getLineAndCharacterOfPosition(d.start ?? 0).line + 1) : ''} TS${d.code} ${ts.flattenDiagnosticMessageText(d.messageText, '\n')}`,
+    )
+    assert.deepEqual(consumerTsErrors, [], `Consumer copied code failed tsc:\n${consumerTsErrors.join('\n')}`)
+
+    // 2. Bundle as an independent consumer Vite application (using package dist exports)
+    await build({
+      root: consumerDir,
+      configFile: false,
+      logLevel: 'error',
+      esbuild: { jsx: 'automatic' },
+      resolve: { dedupe: ['react', 'react-dom'] },
+    })
+
+    const distDir = resolve(consumerDir, 'dist')
+    const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' }
+    const server = http.createServer((req, res) => {
+      const urlPath = decodeURIComponent((req.url ?? '/').split('?')[0])
+      const rel = urlPath === '/' ? 'index.html' : urlPath.replace(/^\/+/, '')
+      const filePath = resolve(distDir, rel)
+      if (!filePath.startsWith(distDir) || !existsSync(filePath)) {
+        res.statusCode = 404
+        res.end('not found')
+        return
+      }
+      res.setHeader('content-type', mime[extname(filePath)] ?? 'application/octet-stream')
+      res.end(readFileSync(filePath))
+    })
+    await new Promise(resolveListen => server.listen(0, '127.0.0.1', resolveListen))
+    const port = server.address().port
+
+    let browser
+    try {
+      browser = await chromium.launch()
+      const page = await browser.newPage()
+      const pageErrors = []
+      page.on('pageerror', err => pageErrors.push(err.message))
+      await page.goto(`http://127.0.0.1:${port}/`)
+      await page.waitForSelector('[data-case]', { timeout: 15000 })
+      const renderedCount = await page.locator('[data-case]').count()
+      assert.equal(renderedCount, caseSpecs.length, 'All bundled example cases must mount')
+      assert.deepEqual(pageErrors, [], `Consumer page runtime errors: ${pageErrors.join('; ')}`)
+      const pressed = await page.locator('[data-case^="FlipCard-"] [data-wii-flip-card]').first().getAttribute('aria-pressed')
+      assert.equal(pressed, 'true', 'Copied patched FlipCard code must render flipped=true')
+      await page.locator(`[data-case^="Button-"] .wii-button[data-variant="${targetVariant}"]`).first().waitFor()
+      console.log(`Independent consumer tsc + Vite build + Chromium render passed for ${caseSpecs.length} patched/copy-pasted examples (0 tsc errors, 0 page errors).`)
+    } finally {
+      await browser?.close()
+      await new Promise(resolveClose => server.close(resolveClose))
+      rmSync(consumerDir, { recursive: true, force: true })
+    }
+  }
+} finally {
+  rmSync(cacheRoot, { recursive: true, force: true })
+  rmSync(consumerDir, { recursive: true, force: true })
+}

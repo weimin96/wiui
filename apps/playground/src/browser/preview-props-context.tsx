@@ -3,9 +3,78 @@ import {
   createContext,
   createElement,
   useContext,
+  useEffect,
+  useId,
+  useSyncExternalStore,
   type ComponentType,
   type ReactNode,
 } from 'react'
+
+/**
+ * Tracks mounted instances of a wrapped component export with stable identity (React useId)
+ * and stable ordinal numbers that survive StrictMode effect replays. External store pattern
+ * lets React components subscribe without calling setState inside effects.
+ */
+export class PreviewInstanceStore {
+  private orderByKey = new Map<string, number>()
+  private activeByName = new Map<string, Set<string>>()
+  private nextOrder = 1
+  private version = 0
+  private listeners = new Set<() => void>()
+  private cacheByName = new Map<string, Array<{ index: number; key: string }>>()
+
+  subscribe = (listener: () => void) => {
+    this.listeners.add(listener)
+    return () => {
+      this.listeners.delete(listener)
+    }
+  }
+
+  getVersion = () => this.version
+
+  register(exportName: string, key: string) {
+    if (!this.orderByKey.has(key)) this.orderByKey.set(key, this.nextOrder++)
+    const set = this.activeByName.get(exportName) ?? new Set<string>()
+    if (set.has(key)) return
+    set.add(key)
+    this.activeByName.set(exportName, set)
+    this.bump()
+  }
+
+  unregister(exportName: string, key: string) {
+    const set = this.activeByName.get(exportName)
+    if (!set || !set.has(key)) return
+    set.delete(key)
+    this.bump()
+  }
+
+  getInstanceIndex(exportName: string, key: string): number {
+    const list = this.getInstances(exportName)
+    const found = list.findIndex(item => item.key === key)
+    return found === -1 ? 0 : found
+  }
+
+  getInstances(exportName: string): Array<{ index: number; key: string }> {
+    return this.cacheByName.get(exportName) ?? []
+  }
+
+  private bump() {
+    this.version += 1
+    const nextCache = new Map<string, Array<{ index: number; key: string }>>()
+    for (const [name, set] of this.activeByName) {
+      const sorted = [...set]
+        .map(key => ({ key, order: this.orderByKey.get(key) ?? 0 }))
+        .sort((a, b) => a.order - b.order)
+        .map((entry, index) => ({ index, key: entry.key }))
+      nextCache.set(name, sorted)
+    }
+    this.cacheByName = nextCache
+    for (const listener of this.listeners) listener()
+  }
+}
+
+const noopSubscribe = () => () => {}
+const zeroVersion = () => 0
 
 export type PreviewPropsState = {
   componentName: string
@@ -17,6 +86,10 @@ export type PreviewPropsState = {
   memberPropKeys?: Record<string, string[]>
   /** Which compound member owns top-level `props` when known. */
   propTargetMember?: string | null
+  /** Instance target: `'all'` (default) or 0-based instance index as string. */
+  targetInstance?: string
+  /** External instance registry shared with the parameter panel. */
+  instanceStore?: PreviewInstanceStore
   /** Sync component-initiated controlled changes (e.g. Dialog Escape -> onOpenChange(false)) back to the panel. */
   onControlledChange?: (propName: string, value: string | number | boolean) => void
   /** Observe callback invocations for the event monitor. */
@@ -106,11 +179,28 @@ function wrapComponent<P extends Record<string, unknown>>(
 ): ComponentType<P> {
   const Wrapped = function WiiPreviewWrapped(props: P) {
     const ctx = useContext(PreviewPropsContext)
+    const instanceId = useId()
+    const instanceStore = ctx?.instanceStore
+    useEffect(() => {
+      if (!instanceStore) return
+      instanceStore.register(exportName, instanceId)
+      return () => instanceStore.unregister(exportName, instanceId)
+    }, [instanceStore, instanceId])
+    useSyncExternalStore(
+      instanceStore?.subscribe ?? noopSubscribe,
+      instanceStore?.getVersion ?? zeroVersion,
+      instanceStore?.getVersion ?? zeroVersion,
+    )
+
     if (!ctx || ctx.componentName !== exportName) {
       return createElement(Comp, props)
     }
 
-    const activeOverrides = ctx.hasOverrides ? pickOverrides(ctx, memberName) : {}
+    const instanceIndex = instanceStore ? instanceStore.getInstanceIndex(exportName, instanceId) : 0
+    const instanceCount = instanceStore ? instanceStore.getInstances(exportName).length : 1
+    const isOverrideTarget =
+      !ctx.targetInstance || ctx.targetInstance === 'all' || ctx.targetInstance === String(instanceIndex)
+    const activeOverrides = ctx.hasOverrides && isOverrideTarget ? pickOverrides(ctx, memberName) : {}
     const merged: Record<string, unknown> = { ...props, ...activeOverrides }
     const memberAllowed = allowedKeysForMember(ctx, memberName) ?? []
     const memberAllowedSet = new Set(memberAllowed)
@@ -163,7 +253,8 @@ function wrapComponent<P extends Record<string, unknown>>(
         if (key === 'onMouseMove' || key === 'onPointerMove' || key === 'onScroll') continue
         const handler = merged[key] as (...args: unknown[]) => unknown
         merged[key] = (...args: unknown[]) => {
-          ctx.onEvent?.(key, args.map(summarizeArg).join(', '))
+          const prefix = instanceCount > 1 ? `#${instanceIndex + 1} ` : ''
+          ctx.onEvent?.(key, `${prefix}${args.map(summarizeArg).join(', ')}`)
           return handler(...args)
         }
       }
@@ -224,7 +315,38 @@ export type EditablePropKind =
   | { kind: 'enum'; options: Array<string | number> }
   | { kind: 'number' }
   | { kind: 'string' }
+  | { kind: 'json'; expected: 'array' | 'object'; stringArray?: boolean }
   | null
+
+const CONTROLLED_PAIRS: Array<[string, string]> = [
+  ['value', 'defaultValue'],
+  ['open', 'defaultOpen'],
+  ['checked', 'defaultChecked'],
+  ['flipped', 'defaultFlipped'],
+]
+
+export function findPropConflict(
+  propName: string,
+  nextOverrides: Record<string, unknown>,
+): string | null {
+  for (const [a, b] of CONTROLLED_PAIRS) {
+    if (
+      (propName === a || propName === b) &&
+      Object.prototype.hasOwnProperty.call(nextOverrides, a) &&
+      Object.prototype.hasOwnProperty.call(nextOverrides, b)
+    ) {
+      return `${a} 与 ${b} 不能同时覆盖`
+    }
+  }
+  if (propName === 'min' || propName === 'max') {
+    const min = nextOverrides.min
+    const max = nextOverrides.max
+    if (typeof min === 'number' && typeof max === 'number' && min > max) {
+      return `min (${min}) 不能大于 max (${max})`
+    }
+  }
+  return null
+}
 
 const NON_EDITABLE_NAMES = new Set(['ref', 'key', 'children', '...props', 'style', 'dangerouslySetInnerHTML'])
 const TEXT_NODE_PROPS = new Set(['title', 'label', 'description', 'caption', 'emptyText'])
@@ -250,6 +372,21 @@ export function parseEditableProp(
   if (cleaned === 'number') return { kind: 'number' }
   if (cleaned === 'string') return { kind: 'string' }
   if (cleaned.includes('ReactNode') && TEXT_NODE_PROPS.has(name)) return { kind: 'string' }
+
+  // Editable plain string arrays and data objects (never function-bearing configs or DOM refs).
+  if (
+    !cleaned.includes('=>') &&
+    !cleaned.includes('ReactNode') &&
+    !cleaned.includes('HTMLElement') &&
+    !cleaned.includes('Ref')
+  ) {
+    if (cleaned === 'string[]' || cleaned === 'Array<string>') {
+      return { kind: 'json', expected: 'array', stringArray: true }
+    }
+    if (cleaned.startsWith('{') || cleaned.startsWith('Record<') || cleaned === 'object') {
+      return { kind: 'json', expected: 'object' }
+    }
+  }
 
   // String literal unions like: "click" | "hover" or 'sm' | 'md' | 'lg'
   const parts = cleaned.split('|').map(p => p.trim()).filter(Boolean)

@@ -538,6 +538,40 @@
   margin: 0;
 }
 
+.browser-props-instance-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--wii-border-subtle);
+  background: var(--wii-surface);
+  font-size: 0.75rem;
+  color: var(--wii-text);
+}
+
+.browser-props-instance-bar label {
+  white-space: nowrap;
+}
+
+.browser-props-json-input {
+  height: auto;
+  min-height: 52px;
+  padding: 6px 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  line-height: 1.4;
+  resize: vertical;
+}
+
+.browser-props-conflict {
+  margin: 0;
+  padding: 6px 12px;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--wii-danger, #b42318);
+  background: color-mix(in srgb, var(--wii-danger, #b42318) 6%, var(--wii-surface));
+  border-bottom: 1px solid var(--wii-border-subtle);
+}
+
 .browser-props-events {
   border-bottom: 1px solid var(--wii-border);
   background: var(--wii-surface);

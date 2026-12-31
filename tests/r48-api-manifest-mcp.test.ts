@@ -211,6 +211,10 @@ describe('R48: API manifest quality, enumOptions, compound parts and MCP validat
     const list = rows[0] as { result: { tools: Array<{ name: string; inputSchema: Record<string, unknown> }> } }
     const names = list.result.tools.map(t => t.name)
     expect(names).toContain('validate_props')
+    expect(names.filter(n => n === 'audit_code')).toHaveLength(1)
+    const audit = list.result.tools.find(t => t.name === 'audit_code')!
+    expect(audit.inputSchema.required).toEqual(['code'])
+    expect(Object.keys(audit.inputSchema.properties as Record<string, unknown>).sort()).toEqual(['code', 'filePath'])
     const vp = list.result.tools.find(t => t.name === 'validate_props')!
     expect(vp.inputSchema.required).toEqual(['component'])
     expect(Object.keys(vp.inputSchema.properties as Record<string, unknown>).sort()).toEqual(
