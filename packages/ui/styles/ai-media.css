@@ -962,7 +962,7 @@
 [data-wii] .wii-image-gallery-close {
   position: absolute;
   top: 12px;
-  right: 12px;
+  inset-inline-end: 12px;
   z-index: 3;
 }
 
@@ -1028,8 +1028,9 @@
   color: #171a18;
 }
 
-[data-wii] .wii-image-gallery-nav-prev { left: 12px; }
-[data-wii] .wii-image-gallery-nav-next { right: 12px; }
+[data-wii] .wii-image-gallery-nav-prev { inset-inline-start: 12px; }
+[data-wii] .wii-image-gallery-nav-next { inset-inline-end: 12px; }
+[dir="rtl"] .wii-image-gallery-nav svg { transform: scaleX(-1); }
 
 /* ---------- AudioPlayer ---------- */
 [data-wii] .wii-audio-player {

@@ -1,5 +1,6 @@
 import { useMemo, useState, type ComponentPropsWithRef } from 'react'
 import { cn } from './cn.js'
+import { useText } from './locale.js'
 
 export type PropertyFieldType = 'text' | 'number' | 'boolean' | 'select' | 'color'
 
@@ -32,10 +33,12 @@ export function PropertyGrid({
   onFieldChange,
   onFieldReset,
   searchable = true,
-  emptyText = '没有匹配的属性',
+  emptyText,
   className,
   ...props
 }: PropertyGridProps) {
+  const text = useText()
+  const resolvedEmptyText = emptyText ?? text('noMatchingProperties')
   const [query, setQuery] = useState('')
 
   const grouped = useMemo(() => {
@@ -51,13 +54,13 @@ export function PropertyGrid({
 
     const map = new Map<string, PropertyGridField[]>()
     for (const field of filtered) {
-      const groupName = field.group ?? '常规'
+      const groupName = field.group ?? text('general')
       const list = map.get(groupName) ?? []
       list.push(field)
       map.set(groupName, list)
     }
     return Array.from(map.entries())
-  }, [fields, query])
+  }, [fields, query, text])
 
   return (
     <div {...props} data-wii-property-grid="" className={cn('wii-property-grid', className)}>
@@ -66,15 +69,15 @@ export function PropertyGrid({
           <input
             type="search"
             value={query}
-            placeholder="筛选属性…"
-            aria-label="筛选属性"
+            placeholder={text('filterPropertiesPlaceholder')}
+            aria-label={text('filterProperties')}
             className="wii-property-grid-search-input"
             onChange={e => setQuery(e.target.value)}
           />
         </div>
       )}
       {grouped.length === 0 ? (
-        <div className="wii-property-grid-empty">{emptyText}</div>
+        <div className="wii-property-grid-empty">{resolvedEmptyText}</div>
       ) : (
         grouped.map(([groupName, groupFields]) => (
           <section key={groupName} className="wii-property-grid-group" aria-label={groupName}>
@@ -89,7 +92,7 @@ export function PropertyGrid({
                   <div key={field.id} className="wii-property-grid-row" data-modified={isModified ? '' : undefined}>
                     <label className="wii-property-grid-label" htmlFor={`wii-pg-${field.id}`}>
                       <span>{field.label}</span>
-                      {field.mixed && <span className="wii-property-grid-mixed">多值</span>}
+                      {field.mixed && <span className="wii-property-grid-mixed">{text('mixedValue')}</span>}
                     </label>
                     <div className="wii-property-grid-editor">
                       {field.type === 'boolean' ? (
@@ -108,7 +111,7 @@ export function PropertyGrid({
                           className="wii-property-grid-input"
                           onChange={e => onFieldChange?.(field.id, e.target.value)}
                         >
-                          {field.mixed && <option value="">（多个值）</option>}
+                          {field.mixed && <option value="">{text('multipleValues')}</option>}
                           {(field.options ?? []).map(opt => (
                             <option key={opt.value} value={opt.value}>{opt.label}</option>
                           ))}
@@ -119,7 +122,7 @@ export function PropertyGrid({
                             id={`wii-pg-${field.id}`}
                             type="number"
                             value={field.mixed ? '' : Number(field.value)}
-                            placeholder={field.mixed ? '多值' : undefined}
+                            placeholder={field.mixed ? text('mixedValue') : undefined}
                             min={field.min}
                             max={field.max}
                             step={field.step}
@@ -146,7 +149,7 @@ export function PropertyGrid({
                           id={`wii-pg-${field.id}`}
                           type="text"
                           value={field.mixed ? '' : String(field.value)}
-                          placeholder={field.mixed ? '多个不同值' : undefined}
+                          placeholder={field.mixed ? text('multipleDifferentValues') : undefined}
                           disabled={field.disabled}
                           className="wii-property-grid-input"
                           onChange={e => onFieldChange?.(field.id, e.target.value)}
@@ -156,7 +159,7 @@ export function PropertyGrid({
                         <button
                           type="button"
                           className="wii-property-grid-reset"
-                          aria-label={`重置 ${field.label}`}
+                          aria-label={text('resetField', field.label)}
                           onClick={() => onFieldReset(field.id)}
                         >
                           ↺

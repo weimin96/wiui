@@ -2,6 +2,7 @@ import { useCallback, useRef, useState, type CSSProperties, type ReactNode } fro
 import { readVersionedLayout, writeVersionedLayout, type Rect } from '@wii/interaction'
 import { Button } from './button.js'
 import { cn } from './cn.js'
+import { useText } from './locale.js'
 import { FloatingWindow, type FloatingDockSide } from './floating-window.js'
 import { Workspace } from './workbench.js'
 
@@ -53,10 +54,10 @@ export type MagneticWorkspaceProps = {
   className?: string
 }
 
-const SIDE_LABEL: Record<FloatingDockSide, string> = {
-  left: '左侧',
-  right: '右侧',
-  bottom: '底部',
+const SIDE_LABEL: Record<FloatingDockSide, 'sideLeft' | 'sideRight' | 'sideBottom'> = {
+  left: 'sideLeft',
+  right: 'sideRight',
+  bottom: 'sideBottom',
 }
 
 function initialLayout(panels: MagneticPanelDef[], key?: string): Record<string, PersistedPanelState> {
@@ -81,6 +82,7 @@ export function MagneticWorkspace({
   dockWidth = 280,
   className,
 }: MagneticWorkspaceProps) {
+  const text = useText()
   const layoutKey = storageKey ? `${storageKey}:magnetic-panels` : undefined
   const [layout, setLayout] = useState(() => initialLayout(panels, layoutKey))
   const [announcement, setAnnouncement] = useState('')
@@ -100,13 +102,13 @@ export function MagneticWorkspace({
   const dockPanel = (panel: MagneticPanelDef, side: FloatingDockSide) => {
     const current = getState(panel.id)
     commit({ ...layout, [panel.id]: { ...current, dock: side, collapsed: false } })
-    setAnnouncement(`「${panel.title}」已磁吸停靠到${SIDE_LABEL[side]}`)
+    setAnnouncement(text('dockedAnnouncement', panel.title, text(SIDE_LABEL[side])))
   }
 
   const floatPanel = (panel: MagneticPanelDef) => {
     const current = getState(panel.id)
     commit({ ...layout, [panel.id]: { ...current, dock: 'floating', collapsed: false } })
-    setAnnouncement(`「${panel.title}」已恢复为浮动窗口`)
+    setAnnouncement(text('restoredFloating', panel.title))
   }
 
   const toggleCollapsed = (panel: MagneticPanelDef) => {
@@ -134,10 +136,10 @@ export function MagneticWorkspace({
               aria-expanded={!state.collapsed}
               onClick={() => toggleCollapsed(panel)}
             >
-              {state.collapsed ? '展开' : '收起'}
+              {state.collapsed ? text('expand') : text('collapse')}
             </Button>
             <Button size="xs" variant="ghost" onClick={() => floatPanel(panel)}>
-              浮动
+              {text('floating')}
             </Button>
           </div>
         </div>
@@ -162,7 +164,7 @@ export function MagneticWorkspace({
     >
       <div className="wii-magnetic-row">
         {left.length > 0 && (
-          <div className="wii-magnetic-rail" data-side="left" aria-label="左侧停靠区">
+          <div className="wii-magnetic-rail" data-side="left" aria-label={text('leftDock')}>
             {left.map(panel => renderDocked(panel, 'left'))}
           </div>
         )}
@@ -193,13 +195,13 @@ export function MagneticWorkspace({
           ))}
         </div>
         {right.length > 0 && (
-          <div className="wii-magnetic-rail" data-side="right" aria-label="右侧停靠区">
+          <div className="wii-magnetic-rail" data-side="right" aria-label={text('rightDock')}>
             {right.map(panel => renderDocked(panel, 'right'))}
           </div>
         )}
       </div>
       {bottom.length > 0 && (
-        <div className="wii-magnetic-rail wii-magnetic-bottom-rail" data-side="bottom" aria-label="底部停靠区">
+        <div className="wii-magnetic-rail wii-magnetic-bottom-rail" data-side="bottom" aria-label={text('bottomDock')}>
           {bottom.map(panel => renderDocked(panel, 'bottom'))}
         </div>
       )}

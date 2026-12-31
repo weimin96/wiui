@@ -528,8 +528,8 @@
 [data-orientation="vertical"] > .wii-tabs-list > .wii-tabs-indicator {
   top: 0;
   bottom: auto;
-  right: -1px;
-  left: auto;
+  inset-inline-end: -1px;
+  inset-inline-start: auto;
   width: 2px;
   transition:
     transform var(--wii-duration-normal, 180ms) var(--wii-ease-standard, ease),

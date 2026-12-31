@@ -13,6 +13,7 @@ import {
 } from 'react'
 import { Button } from './button.js'
 import { cn } from './cn.js'
+import { useText } from './locale.js'
 import type { AIRole } from './ai-protocol.js'
 
 export type ChatMessageStatus = 'pending' | 'streaming' | 'completed' | 'stopped' | 'failed'
@@ -56,6 +57,7 @@ export function StreamingText({
   status,
   className,
 }: StreamingTextProps) {
+  const t = useText()
   const state = resolveMessageState(status, streaming, stopped)
   return (
     <div
@@ -67,8 +69,8 @@ export function StreamingText({
     >
       <span>{text}</span>
       {state.isStreaming && <span className="wii-streaming-cursor" aria-hidden="true" />}
-      {state.isStopped && <span className="wii-streaming-stopped">（已停止）</span>}
-      {state.isFailed && <span className="wii-streaming-failed">（生成失败）</span>}
+      {state.isStopped && <span className="wii-streaming-stopped">{t('streamingStopped')}</span>}
+      {state.isFailed && <span className="wii-streaming-failed">{t('streamingFailed')}</span>}
     </div>
   )
 }
@@ -92,11 +94,12 @@ export function ChatMessage({
   children,
   className,
 }: ChatMessageProps) {
-  const roleLabel = role === 'user' ? '用户' : role === 'assistant' ? '助手' : '系统'
+  const text = useText()
+  const roleLabel = role === 'user' ? text('roleUser') : role === 'assistant' ? text('roleAssistant') : text('roleSystem')
   const state = resolveMessageState(status, streaming, stopped)
   return (
     <article
-      aria-label={`${roleLabel}消息`}
+      aria-label={text('messageAria', roleLabel)}
       data-wii-chat-message=""
       data-role={role}
       data-streaming={state.isStreaming ? '' : undefined}
@@ -109,10 +112,10 @@ export function ChatMessage({
         {state.isStreaming && (
           <span className="wii-chat-streaming-badge">
             <span className="wii-chat-streaming-dot" aria-hidden="true" />
-            生成中…
+            {text('generatingEllipsis')}
           </span>
         )}
-        {state.isFailed && <span className="wii-chat-failed-badge">生成失败</span>}
+        {state.isFailed && <span className="wii-chat-failed-badge">{text('generationFailed')}</span>}
       </div>
       <StreamingText
         text={content}
@@ -260,7 +263,7 @@ export function ChatComposer({
   onAttach,
   streaming = false,
   disabled = false,
-  placeholder = '输入问题，Enter 发送，Shift+Enter 换行，输入 / 唤起快捷指令…',
+  placeholder,
   suggestions,
   slashCommands,
   onSelectCommand,
@@ -285,6 +288,8 @@ export function ChatComposer({
   onFilesRejected,
   className,
 }: ChatComposerProps) {
+  const text = useText()
+  const resolvedPlaceholder = placeholder ?? text('composerPlaceholder')
   const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue)
   const value = controlledValue !== undefined ? controlledValue : uncontrolledValue
 
@@ -437,13 +442,13 @@ export function ChatComposer({
         commitAttachments(prev =>
           prev.map(a =>
             a.id === entry.id
-              ? { ...a, status: 'failed', error: err instanceof Error ? err.message : '附件上传失败' }
+              ? { ...a, status: 'failed', error: err instanceof Error ? err.message : text('attachmentUploadFailed') }
               : a,
           ),
         )
       }
     },
-    [onAttach, commitAttachments],
+    [onAttach, commitAttachments, text],
   )
 
   const addFiles = useCallback(
@@ -460,11 +465,11 @@ export function ChatComposer({
       for (const file of arr) {
         let reason: string | undefined
         if (!matchesAccept(file, accept)) {
-          reason = '文件类型不支持'
+          reason = text('unsupportedFileType')
         } else if (maxSize !== undefined && file.size > maxSize) {
-          reason = `超出大小限制（最大 ${formatBytes(maxSize)}）`
+          reason = text('exceedsMaxSize', formatBytes(maxSize))
         } else if (maxFiles !== undefined && currentCount + acceptedCount >= maxFiles) {
-          reason = `超出数量限制（最多 ${maxFiles} 个）`
+          reason = text('exceedsMaxFiles', maxFiles)
         }
 
         if (reason) {
@@ -512,7 +517,7 @@ export function ChatComposer({
         void uploadAttachment(item)
       }
     },
-    [disabled, accept, maxSize, maxFiles, onFilesRejected, uploadAttachment, commitAttachments],
+    [disabled, accept, maxSize, maxFiles, onFilesRejected, uploadAttachment, commitAttachments, text],
   )
 
   const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -617,7 +622,7 @@ export function ChatComposer({
         const result = await onSend(snapshot.payload)
         if (!mountedRef.current) return
         if (result === false) {
-          handleSendFailure(snapshot, new Error('发送失败'))
+          handleSendFailure(snapshot, new Error(text('sendFailed')))
           return
         }
         if (isRetry) {
@@ -752,7 +757,7 @@ export function ChatComposer({
   return (
     <div className={cn('wii-chat-composer-shell', className)}>
       {suggestions && suggestions.length > 0 && value.length === 0 && (
-        <div className="wii-chat-suggestions" role="group" aria-label="快捷提问建议">
+        <div className="wii-chat-suggestions" role="group" aria-label={text('suggestions')}>
           {suggestions.map(item => (
             <button
               key={item}
@@ -780,7 +785,7 @@ export function ChatComposer({
         onDrop={handleDrop}
       >
         {showSlashMenu && (
-          <ul className="wii-chat-slash-menu" role="listbox" aria-label="快捷指令">
+          <ul className="wii-chat-slash-menu" role="listbox" aria-label={text('slashCommands')}>
             {matchedCommands.map((cmd, idx) => (
               <li
                 key={cmd.id}
@@ -805,13 +810,13 @@ export function ChatComposer({
         {quotedText && (
           <div className="wii-chat-quote-bar">
             <span className="wii-chat-quote-text" title={quotedText}>
-              引用：{quotedText}
+              {text('quotedPrefix', quotedText)}
             </span>
             {onClearQuote && (
               <button
                 type="button"
                 className="wii-chat-quote-clear"
-                aria-label="取消引用"
+                aria-label={text('cancelQuote')}
                 onClick={onClearQuote}
               >
                 ×
@@ -832,19 +837,19 @@ export function ChatComposer({
                   <span className="wii-chat-attachment-size">{formatBytes(att.file.size)}</span>
                 </div>
                 <span className="wii-chat-attachment-status">
-                  {att.status === 'uploading' && '上传中…'}
-                  {att.status === 'ready' && '就绪'}
-                  {att.status === 'failed' && `失败：${att.error ?? '请重试'}`}
+                  {att.status === 'uploading' && text('uploading')}
+                  {att.status === 'ready' && text('attachmentReady')}
+                  {att.status === 'failed' && text('attachmentFailed', att.error ?? text('pleaseRetry'))}
                 </span>
                 {att.status === 'failed' && (
                   <Button size="xs" variant="outline" onClick={() => void uploadAttachment(att)}>
-                    重试附件
+                    {text('retryAttachment')}
                   </Button>
                 )}
                 <Button
                   size="xs"
                   variant="ghost"
-                  aria-label={`移除 ${att.file.name}`}
+                  aria-label={text('removeNamed', att.file.name)}
                   onClick={() => removeAttachment(att.id)}
                 >
                   ×
@@ -860,7 +865,7 @@ export function ChatComposer({
               className="wii-chat-send-error-text"
               title={sendFailure.error instanceof Error ? sendFailure.error.message : undefined}
             >
-              发送失败
+              {text('sendFailed')}
             </span>
             <div className="wii-chat-send-error-actions">
               <Button
@@ -869,7 +874,7 @@ export function ChatComposer({
                 disabled={disabled}
                 onClick={() => retryFailed(sendFailure)}
               >
-                重试
+                {text('retrySend')}
               </Button>
               {value !== sendFailure.snapshot.draftText && (
                 <Button
@@ -878,7 +883,7 @@ export function ChatComposer({
                   disabled={disabled}
                   onClick={() => restoreFailedDraft(sendFailure)}
                 >
-                  恢复草稿
+                  {text('restoreDraft')}
                 </Button>
               )}
             </div>
@@ -897,12 +902,12 @@ export function ChatComposer({
 
         <textarea
           ref={textareaRef}
-          aria-label="输入消息"
+          aria-label={text('inputMessage')}
           className="wii-chat-textarea"
           rows={2}
           disabled={disabled}
           maxLength={maxLength}
-          placeholder={placeholder}
+          placeholder={resolvedPlaceholder}
           value={value}
           onChange={e => setValue(e.target.value)}
           onPaste={handlePaste}
@@ -922,7 +927,7 @@ export function ChatComposer({
               type="file"
               multiple
               accept={accept}
-              aria-label="添加附件"
+              aria-label={text('addAttachment')}
               className="wii-sr-only"
               onChange={handleFileChange}
             />
@@ -932,12 +937,12 @@ export function ChatComposer({
               disabled={disabled}
               onClick={() => fileRef.current?.click()}
             >
-              添加附件
+              {text('addAttachment')}
             </Button>
 
             {models && models.length > 0 && (
               <select
-                aria-label="选择模型"
+                aria-label={text('chooseModel')}
                 disabled={disabled}
                 className="wii-chat-model-select"
                 value={activeModelId}
@@ -955,7 +960,7 @@ export function ChatComposer({
             )}
 
             {modes && modes.length > 0 && (
-              <div className="wii-chat-modes" role="group" aria-label="能力开关">
+              <div className="wii-chat-modes" role="group" aria-label={text('capabilityModes')}>
                 {modes.map(mode => {
                   const active = activeModes.includes(mode.id)
                   return (
@@ -989,19 +994,19 @@ export function ChatComposer({
                 variant={voiceActive ? 'primary' : 'ghost'}
                 disabled={disabled}
                 aria-pressed={voiceActive}
-                aria-label={voiceActive ? '停止语音输入' : '语音输入'}
+                aria-label={voiceActive ? text('stopVoice') : text('voiceInput')}
                 onClick={() => onVoiceToggle?.()}
               >
-                {voiceActive ? '听写中…' : '语音'}
+                {voiceActive ? text('dictating') : text('voice')}
               </Button>
             )}
             {streaming ? (
               <Button size="sm" variant="danger" onClick={() => onStop?.()}>
-                停止生成
+                {text('stopGenerating')}
               </Button>
             ) : (
               <Button size="sm" variant="primary" disabled={!canSend} onClick={submit}>
-                发送
+                {text('send')}
               </Button>
             )}
           </div>
@@ -1024,6 +1029,7 @@ export function ChatTranscript({
   height = 280,
   className,
 }: ChatTranscriptProps) {
+  const text = useText()
   const ref = useRef<HTMLDivElement | null>(null)
   const [follow, setFollow] = useState(true)
 
@@ -1069,7 +1075,7 @@ export function ChatTranscript({
           className="wii-chat-jump-bottom"
           onClick={scrollToBottom}
         >
-          回到底部
+          {text('backToBottom')}
         </Button>
       )}
     </div>

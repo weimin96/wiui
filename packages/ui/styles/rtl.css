@@ -1,0 +1,10 @@
+/*
+ * RTL refinements. Layout uses CSS logical properties across components;
+ * these rules only mirror directional glyphs and non-layout animation offsets.
+ */
+[dir="rtl"] .wii-date-range-nav svg,
+[dir="rtl"] .wii-image-gallery-nav svg,
+[dir="rtl"] .wii-workspace-tabs-scroll-btn svg,
+[dir="rtl"] .wii-menu-sub-caret {
+  transform: scaleX(-1);
+}

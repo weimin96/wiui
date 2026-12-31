@@ -76,3 +76,5 @@
 
 - [x] P5.13 补齐 AI 工作台与媒体组件：PromptComposer、ChatTurn、SidebarNav、ImageGallery、AudioPlayer。
 - [x] P5.14 新增展示布局与动效原语：BentoGrid、BorderBeam、OrbitingCircles、AnimatedBeam、AuroraBackground、LampEffect、TextureCard、FlipCard。
+- [x] P5.15 第三阶段设计与交互系统：四语言全量组件文案与 `Intl` 格式化 API、`check:i18n` 文案门禁、逻辑属性与方向键/浮层/图标 RTL 适配、Studio/Touch 预设增强、高对比度 Token 与系统偏好/强制颜色支持、四模式 Figma 变量导出、视觉契约基线与 Chromium 截图附件。
+- [ ] P5.16 真机读屏（VoiceOver / NVDA / TalkBack）、iOS / Android 触屏与 Figma 实文件导入验收；记录设备、系统版本与缺陷修复后再提升对应组件成熟度。

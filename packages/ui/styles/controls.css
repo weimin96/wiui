@@ -2,6 +2,8 @@
   color: var(--wii-text);
   font-size: var(--wii-font);
   font-family: var(--wii-font-sans, ui-sans-serif, system-ui, sans-serif);
+  font-variant-numeric: var(--wii-font-numeric, normal);
+  line-height: var(--wii-leading-normal, 1.5);
 }
 
 /* ---------- Button & IconButton ---------- */
@@ -205,7 +207,7 @@
   height: 1em;
   border-radius: 9999px;
   border: 2px solid currentColor;
-  border-right-color: transparent;
+  border-inline-end-color: transparent;
   animation: wii-spin 0.7s linear infinite;
 }
 
@@ -217,14 +219,14 @@
 
 [data-wii-motion="reduced"] .wii-button-spinner {
   animation: none;
-  border-right-color: currentColor;
+  border-inline-end-color: currentColor;
   opacity: 0.65;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .wii-button-spinner {
     animation: none;
-    border-right-color: currentColor;
+    border-inline-end-color: currentColor;
     opacity: 0.65;
   }
 }
@@ -470,7 +472,7 @@
 /* ---------- Toast ---------- */
 .wii-toast-viewport {
   position: fixed;
-  right: 20px;
+  inset-inline-end: 20px;
   bottom: 20px;
   z-index: 80;
   display: flex;

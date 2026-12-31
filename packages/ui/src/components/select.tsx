@@ -10,6 +10,7 @@ import {
 } from 'react'
 import { computeFloatingPosition, type FloatingPositionResult } from '@wii/interaction'
 import { assignRef, cn } from './cn.js'
+import { useLocale, useText } from './locale.js'
 import { useOverlayManager, UIPortal } from './provider.js'
 
 export type SelectOption = {
@@ -48,7 +49,7 @@ export function Select({
   defaultValue = '',
   onValueChange,
   onBlur,
-  placeholder = '请选择…',
+  placeholder,
   disabled = false,
   readOnly = false,
   required = false,
@@ -61,7 +62,10 @@ export function Select({
   className,
   ref,
 }: SelectProps) {
+  const text = useText()
+  const { dir } = useLocale()
   const overlayManager = useOverlayManager()
+  const resolvedPlaceholder = placeholder ?? text('selectPlaceholderShort')
   const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue)
   const isControlled = controlledValue !== undefined
   const value = isControlled ? controlledValue : uncontrolledValue
@@ -122,7 +126,7 @@ export function Select({
           anchor,
           { width: Math.max(anchor.width, list?.width || 180), height: list?.height || 180 },
           { width: window.innerWidth, height: window.innerHeight },
-          { preferredSide: 'bottom', align: 'start', sideOffset: 4, padding: 8 },
+          { preferredSide: 'bottom', align: 'start', sideOffset: 4, padding: 8, direction: dir },
         ),
       )
     }
@@ -191,7 +195,7 @@ export function Select({
       document.removeEventListener('pointerdown', onPointerDown, true)
       overlayManager.popOverlay(overlayId)
     }
-  }, [overlayManager, open, overlayId, options, commitValue])
+  }, [overlayManager, open, overlayId, options, commitValue, dir])
 
   const handleTriggerKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>) => {
     if (!open && (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'Enter' || event.key === ' ')) {
@@ -229,7 +233,7 @@ export function Select({
         onKeyDown={handleTriggerKeyDown}
       >
         <span className={cn('wii-select-value', !selectedOption && 'wii-select-placeholder')}>
-          {selectedOption ? selectedOption.label : placeholder}
+          {selectedOption ? selectedOption.label : resolvedPlaceholder}
         </span>
         <span className="wii-select-caret" aria-hidden="true">
           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">

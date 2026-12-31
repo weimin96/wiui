@@ -249,7 +249,7 @@
 /* TaskNotifications */
 .wii-task-notifications {
   position: fixed;
-  right: 20px;
+  inset-inline-end: 20px;
   bottom: 20px;
   z-index: 82;
   display: flex;
@@ -404,10 +404,8 @@
 @media (max-width: 600px) {
   .wii-task-notifications {
     top: max(12px, env(safe-area-inset-top));
-    right: auto;
     bottom: auto;
-    left: 16px;
-    right: 16px;
+    inset-inline: 16px;
     width: auto;
     margin-inline: auto;
   }
@@ -464,9 +462,8 @@
 }
 
 .wii-adaptive-panel-surface[data-mode="overlay"][data-placement="bottom"] {
-  right: 0;
+  inset-inline: 0;
   bottom: 0;
-  left: 0;
   width: 100%;
   max-height: min(86dvh, 720px);
   border-radius: 18px 18px 0 0;

@@ -23,7 +23,9 @@
     "./styles/data.css": "./styles/data.css",
     "./styles/workspace.css": "./styles/workspace.css",
     "./styles/ai.css": "./styles/ai.css",
-    "./styles/motion.css": "./styles/motion.css"
+    "./styles/motion.css": "./styles/motion.css",
+    "./styles/rtl.css": "./styles/rtl.css",
+    "./styles/a11y.css": "./styles/a11y.css"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json"

@@ -1,5 +1,6 @@
 import { useState, type ComponentPropsWithRef, type ReactNode } from 'react'
 import { cn } from './cn.js'
+import { useText } from './locale.js'
 
 export type AlertVariant = 'info' | 'success' | 'warning' | 'danger'
 
@@ -52,12 +53,14 @@ export function Alert({
   action,
   icon = true,
   dismissible = false,
-  dismissLabel = '关闭提示',
+  dismissLabel,
   onDismiss,
   className,
   children,
   ...props
 }: AlertProps) {
+  const text = useText()
+  const resolvedDismissLabel = dismissLabel ?? text('dismissAlert')
   const [dismissed, setDismissed] = useState(false)
   if (dismissed) return null
   const isUrgent = variant === 'danger'
@@ -83,7 +86,7 @@ export function Alert({
         <button
           type="button"
           className="wii-alert-dismiss"
-          aria-label={dismissLabel}
+          aria-label={resolvedDismissLabel}
           onClick={() => {
             setDismissed(true)
             onDismiss?.()
@@ -121,10 +124,12 @@ export function Progress({
   tone = 'primary',
   striped = false,
   segments,
-  label = '进度',
+  label,
   showValue = false,
   className,
 }: ProgressProps) {
+  const text = useText()
+  const resolvedLabel = label ?? text('progressLabel')
   const safeMax = Math.max(1, max)
   const hasSegments = Boolean(segments && segments.length > 0)
   const segmentTotal = hasSegments
@@ -145,7 +150,7 @@ export function Progress({
     >
       <div
         role="progressbar"
-        aria-label={label}
+        aria-label={resolvedLabel}
         aria-valuemin={0}
         aria-valuemax={safeMax}
         aria-valuenow={indeterminate ? undefined : clamped}
@@ -184,11 +189,12 @@ export type SpinnerProps = {
   className?: string
 }
 
-export function Spinner({ size = 'md', label = '加载中', className }: SpinnerProps) {
+export function Spinner({ size = 'md', label, className }: SpinnerProps) {
+  const text = useText()
   return (
     <span
       role="status"
-      aria-label={label}
+      aria-label={label ?? text('spinnerLoading')}
       data-wii-spinner-standalone=""
       data-size={size}
       className={cn('wii-spinner', className)}

@@ -1,6 +1,7 @@
 import { useId, useState, type ReactNode } from 'react'
 import { Button } from './button.js'
 import { cn } from './cn.js'
+import { useLocale, useText } from './locale.js'
 import type { AICitation, AIToolStatus } from './ai-protocol.js'
 
 /* ---------- ReasoningPanel ---------- */
@@ -13,12 +14,13 @@ export type ReasoningPanelProps = {
 }
 
 export function ReasoningPanel({
-  summary = '思考过程',
+  summary,
   content,
   defaultOpen = false,
   durationMs,
   className,
 }: ReasoningPanelProps) {
+  const text = useText()
   const [open, setOpen] = useState(defaultOpen)
   const panelId = useId()
   return (
@@ -30,7 +32,7 @@ export function ReasoningPanel({
         aria-controls={panelId}
         onClick={() => setOpen(v => !v)}
       >
-        <span>{summary}</span>
+        <span>{summary ?? text('reasoningSummary')}</span>
         <span className="wii-reasoning-meta">
           {durationMs !== undefined ? `${(durationMs / 1000).toFixed(1)}s ` : ''}
           {open ? '▾' : '▸'}
@@ -63,9 +65,10 @@ export function ToolResult({
   durationMs,
   className,
 }: ToolResultProps) {
+  const text = useText()
   return (
     <section
-      aria-label={`工具结果 ${name}`}
+      aria-label={text('toolResult', name)}
       data-wii-tool-result=""
       data-status={status}
       className={cn('wii-tool-result', className)}
@@ -107,6 +110,7 @@ export function TaskProgress({
   onRetry,
   className,
 }: TaskProgressProps) {
+  const text = useText()
   const safeTotal = Math.max(1, total)
   const pct = Math.max(0, Math.min(100, Math.round((completed / safeTotal) * 100)))
   return (
@@ -131,12 +135,12 @@ export function TaskProgress({
         <div className="wii-task-progress-actions">
           {status === 'running' && onCancel && (
             <Button size="xs" variant="outline" onClick={onCancel}>
-              取消任务
+              {text('cancelTask')}
             </Button>
           )}
           {status === 'failed' && onRetry && (
             <Button size="xs" variant="primary" onClick={onRetry}>
-              重试任务
+              {text('retryTask')}
             </Button>
           )}
         </div>
@@ -153,6 +157,7 @@ export type SourcePreviewProps = {
 }
 
 export function SourcePreview({ citation, onOpen, className }: SourcePreviewProps) {
+  const text = useText()
   return (
     <article data-wii-source-preview="" className={cn('wii-source-preview', className)}>
       <div className="wii-source-preview-head">
@@ -162,7 +167,7 @@ export function SourcePreview({ citation, onOpen, className }: SourcePreviewProp
         </div>
         {onOpen && (
           <Button size="xs" variant="outline" onClick={() => onOpen(citation)}>
-            查看来源
+            {text('viewSources')}
           </Button>
         )}
       </div>
@@ -191,6 +196,7 @@ export function FileAttachment({
   onRetry,
   className,
 }: FileAttachmentProps) {
+  const text = useText()
   return (
     <div data-wii-file-attachment="" data-status={status} className={cn('wii-file-attachment', className)}>
       <div className="wii-file-attachment-info">
@@ -201,11 +207,11 @@ export function FileAttachment({
       <div className="wii-file-attachment-actions">
         {status === 'failed' && onRetry && (
           <Button size="xs" variant="outline" onClick={onRetry}>
-            重试
+            {text('retry')}
           </Button>
         )}
         {onRemove && (
-          <Button size="xs" variant="ghost" aria-label={`移除附件 ${name}`} onClick={onRemove}>
+          <Button size="xs" variant="ghost" aria-label={text('removeAttachmentName', name)} onClick={onRemove}>
             ×
           </Button>
         )}
@@ -228,20 +234,22 @@ export function TokenUsage({
   limit,
   className,
 }: TokenUsageProps) {
+  const text = useText()
+  const { formatNumber } = useLocale()
   const total = promptTokens + completionTokens
   const pct = limit ? Math.min(100, Math.round((total / Math.max(1, limit)) * 100)) : undefined
   return (
     <div data-wii-token-usage="" className={cn('wii-token-usage', className)}>
       <div className="wii-token-usage-row">
-        <span>输入: {promptTokens.toLocaleString()}</span>
-        <span>输出: {completionTokens.toLocaleString()}</span>
-        <strong>总计: {total.toLocaleString()}</strong>
-        {limit !== undefined && <span>/ {limit.toLocaleString()} ({pct}%)</span>}
+        <span>{text('tokenInput', formatNumber(promptTokens))}</span>
+        <span>{text('tokenOutput', formatNumber(completionTokens))}</span>
+        <strong>{text('tokenTotal', formatNumber(total))}</strong>
+        {limit !== undefined && <span>/ {formatNumber(limit)} ({pct}%)</span>}
       </div>
       {pct !== undefined && (
         <div
           role="progressbar"
-          aria-label="Token 配额使用率"
+          aria-label={text('tokenQuota')}
           aria-valuenow={pct}
           aria-valuemin={0}
           aria-valuemax={100}
@@ -282,6 +290,7 @@ export function CodeBlock({
   onCopyError,
   className,
 }: CodeBlockProps) {
+  const text = useText()
   const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'failed'>('idle')
   const [wrap, setWrap] = useState(false)
   const [collapsed, setCollapsed] = useState(defaultCollapsed)
@@ -308,7 +317,7 @@ export function CodeBlock({
 
   return (
     <section
-      aria-label={filename ? `代码块 ${filename}` : `代码块 ${language}`}
+      aria-label={text('codeBlockName', filename ?? language)}
       data-wii-code-block=""
       data-collapsed={collapsed ? '' : undefined}
       className={cn('wii-code-block', className)}
@@ -318,12 +327,12 @@ export function CodeBlock({
         <div className="wii-code-actions">
           {collapsible && (
             <Button size="xs" variant="ghost" aria-expanded={!collapsed} onClick={() => setCollapsed(v => !v)}>
-              {collapsed ? `展开 (${lines.length} 行)` : '收起'}
+              {collapsed ? text('expandLines', lines.length) : text('collapse')}
             </Button>
           )}
           {!collapsed && (
             <Button size="xs" variant="ghost" onClick={() => setWrap(v => !v)}>
-              {wrap ? '取消换行' : '自动换行'}
+              {wrap ? text('wrapOff') : text('wrapOn')}
             </Button>
           )}
           <Button
@@ -332,7 +341,7 @@ export function CodeBlock({
             data-copy-status={copyStatus}
             onClick={handleCopy}
           >
-            {copyStatus === 'copied' ? '已复制' : copyStatus === 'failed' ? '复制失败' : '复制代码'}
+            {copyStatus === 'copied' ? text('copied') : copyStatus === 'failed' ? text('copyFailed') : text('copyCode')}
           </Button>
         </div>
       </div>
@@ -417,8 +426,9 @@ export function ConversationList({
   onDelete,
   className,
 }: ConversationListProps) {
+  const text = useText()
   return (
-    <nav aria-label="会话列表" data-wii-conversation-list="" className={cn('wii-conversation-list', className)}>
+    <nav aria-label={text('conversationList')} data-wii-conversation-list="" className={cn('wii-conversation-list', className)}>
       {items.map(item => {
         const active = item.id === activeId
         return (
@@ -441,7 +451,7 @@ export function ConversationList({
               <Button
                 size="xs"
                 variant="ghost"
-                aria-label={`删除会话 ${item.title}`}
+                aria-label={text('deleteConversation', item.title)}
                 onClick={() => onDelete(item.id)}
               >
                 ×
@@ -450,7 +460,7 @@ export function ConversationList({
           </div>
         )
       })}
-      {items.length === 0 && <div className="wii-log-empty">暂无会话</div>}
+      {items.length === 0 && <div className="wii-log-empty">{text('noConversations')}</div>}
     </nav>
   )
 }

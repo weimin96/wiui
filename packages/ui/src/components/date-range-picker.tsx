@@ -10,6 +10,7 @@ import {
 } from 'react'
 import { computeFloatingPosition, type FloatingPositionResult } from '@wii/interaction'
 import { assignRef, cn } from './cn.js'
+import { useLocale, useText } from './locale.js'
 import { useOverlayManager, UIPortal } from './provider.js'
 
 export type DateRangeValue = { start: string | null; end: string | null }
@@ -106,7 +107,7 @@ export function DateRangePicker({
   presets,
   locale,
   weekStartsOn = 1,
-  placeholder = '选择日期范围',
+  placeholder,
   clearable = true,
   disabled = false,
   readOnly = false,
@@ -122,6 +123,8 @@ export function DateRangePicker({
   'aria-required': ariaRequired,
   ref,
 }: DateRangePickerProps) {
+  const text = useText()
+  const { locale: contextLocale, dir } = useLocale()
   const overlayManager = useOverlayManager()
   const autoId = useId()
   const id = providedId ?? autoId
@@ -141,7 +144,8 @@ export function DateRangePicker({
   const [layerIndex, setLayerIndex] = useState(0)
   const [pos, setPos] = useState<FloatingPositionResult>({ top: 8, left: 8, side: 'bottom', maxHeight: 420, transformOrigin: 'top left' })
 
-  const effectiveLocale = locale ?? (typeof navigator !== 'undefined' ? navigator.language : 'zh-CN')
+  const effectiveLocale = locale ?? contextLocale
+  const resolvedPlaceholder = placeholder ?? text('dateRangePlaceholder')
   const todayISO = toISO(new Date())
 
   const isDayDisabled = useCallback((date: Date) => {
@@ -190,7 +194,7 @@ export function DateRangePicker({
           anchor,
           { width, height: 392 },
           { width: window.innerWidth, height: window.innerHeight },
-          { preferredSide: 'bottom', align: 'start', sideOffset: 6, padding: 8 },
+          { preferredSide: 'bottom', align: 'start', sideOffset: 6, padding: 8, direction: dir },
         ),
       )
     }
@@ -220,7 +224,7 @@ export function DateRangePicker({
       document.removeEventListener('pointerdown', onPointerDown, true)
       document.removeEventListener('keydown', onDocumentKeyDown, true)
     }
-  }, [overlayManager, open, close, overlayId])
+  }, [overlayManager, open, close, overlayId, dir])
 
   const focusDay = (date: Date) => {
     const iso = toISO(date)
@@ -243,8 +247,10 @@ export function DateRangePicker({
 
   const handleDayKeyDown = (event: KeyboardEvent<HTMLButtonElement>, date: Date) => {
     let next: Date | null = null
-    if (event.key === 'ArrowLeft') next = addDays(date, -1)
-    else if (event.key === 'ArrowRight') next = addDays(date, 1)
+    const prevDayKey = dir === 'rtl' ? 'ArrowRight' : 'ArrowLeft'
+    const nextDayKey = dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight'
+    if (event.key === prevDayKey) next = addDays(date, -1)
+    else if (event.key === nextDayKey) next = addDays(date, 1)
     else if (event.key === 'ArrowUp') next = addDays(date, -7)
     else if (event.key === 'ArrowDown') next = addDays(date, 7)
     else if (event.key === 'Home') next = addDays(date, -((date.getDay() - weekStartsOn + 7) % 7))
@@ -300,8 +306,8 @@ export function DateRangePicker({
   const displayText = startDate
     ? endDate
       ? `${dateFormatter.format(startDate)} – ${dateFormatter.format(endDate)}`
-      : `${dateFormatter.format(startDate)} – 选择结束日期`
-    : placeholder
+      : text('dateRangeOpen', dateFormatter.format(startDate))
+    : resolvedPlaceholder
   const focusedISO = toISO(focusedDate)
   const rangeStart = pendingStart ?? value.start
   const rangeEnd = pendingStart ? (hoverDate && hoverDate >= pendingStart ? hoverDate : pendingStart) : value.end
@@ -325,7 +331,7 @@ export function DateRangePicker({
           name={name}
           type="button"
           className="wii-date-range-trigger"
-          aria-label={ariaLabel ? `${ariaLabel}：${displayText}` : `日期范围：${displayText}`}
+          aria-label={ariaLabel ? text('compositeLabel', ariaLabel, displayText) : text('dateRangeAria', displayText)}
           aria-haspopup="dialog"
           aria-expanded={open}
           aria-describedby={ariaDescribedBy}
@@ -345,7 +351,7 @@ export function DateRangePicker({
           <span className="wii-date-range-value" data-placeholder={!startDate ? '' : undefined}>{displayText}</span>
         </button>
         {clearable && startDate && !disabled && !readOnly && (
-          <button type="button" className="wii-date-range-clear" aria-label="清除日期范围" onClick={clearValue}>
+          <button type="button" className="wii-date-range-clear" aria-label={text('clearDateRange')} onClick={clearValue}>
             <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
               <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
             </svg>
@@ -360,7 +366,7 @@ export function DateRangePicker({
             data-wii-date-range-panel=""
             className="wii-date-range-panel"
             role="dialog"
-            aria-label="选择日期范围"
+            aria-label={text('dateRangePlaceholder')}
             style={{
               position: 'fixed',
               top: `${pos.top}px`,
@@ -372,7 +378,7 @@ export function DateRangePicker({
             }}
           >
           {presets && presets.length > 0 && (
-            <div className="wii-date-range-presets" role="group" aria-label="快捷日期范围">
+            <div className="wii-date-range-presets" role="group" aria-label={text('quickDateRange')}>
               {presets.map(preset => (
                 <button
                   key={preset.label}
@@ -389,7 +395,7 @@ export function DateRangePicker({
             </div>
           )}
           <div className="wii-date-range-head">
-            <button type="button" className="wii-date-range-nav" aria-label="上一月" onClick={() => {
+            <button type="button" className="wii-date-range-nav" aria-label={text('previousMonth')} onClick={() => {
               const next = addMonths(month, -1)
               setMonth(next)
               setFocusedDate(next)
@@ -397,7 +403,7 @@ export function DateRangePicker({
               <Chevron direction="left" />
             </button>
             <div className="wii-date-range-month" aria-live="polite">{monthTitle}</div>
-            <button type="button" className="wii-date-range-nav" aria-label="下一月" onClick={() => {
+            <button type="button" className="wii-date-range-nav" aria-label={text('nextMonth')} onClick={() => {
               const next = addMonths(month, 1)
               setMonth(next)
               setFocusedDate(next)
@@ -448,9 +454,9 @@ export function DateRangePicker({
           </div>
           <div className="wii-date-range-foot">
             <span className="wii-date-range-hint">
-              {pendingStart ? '选择结束日期' : value.start && value.end ? `${value.start} 至 ${value.end}` : '请选择开始日期'}
+              {pendingStart ? text('pickEndDate') : value.start && value.end ? text('rangeTo', value.start, value.end) : text('selectStartDate')}
             </span>
-            <button type="button" className="wii-date-range-cancel" onClick={() => close(true)}>关闭</button>
+            <button type="button" className="wii-date-range-cancel" onClick={() => close(true)}>{text('close')}</button>
           </div>
           </div>
         </UIPortal>

@@ -1,0 +1,141 @@
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+import { expect, test, type Page, type TestInfo } from '@playwright/test'
+
+const BASELINE = resolve(process.cwd(), 'e2e/visual-baselines/design-system.json')
+const UPDATE = process.env.UPDATE_VISUAL === '1'
+
+
+async function captureStyle(page: Page, selector: string): Promise<Record<string, string>> {
+  const locator = page.locator(`[data-preview-stage] ${selector}`).first()
+  await expect(locator).toBeVisible()
+  return locator.evaluate(el => {
+    const style = getComputedStyle(el)
+    return {
+      color: style.color,
+      backgroundColor: style.backgroundColor,
+      borderColor: style.borderColor,
+      borderWidth: style.borderWidth,
+      borderRadius: style.borderRadius,
+      boxShadow: style.boxShadow,
+      fontFamily: style.fontFamily,
+      fontSize: style.fontSize,
+      fontWeight: style.fontWeight,
+      lineHeight: style.lineHeight,
+      paddingInlineStart: style.paddingInlineStart,
+      paddingInlineEnd: style.paddingInlineEnd,
+      minHeight: style.minHeight,
+      height: style.height,
+    }
+  })
+}
+
+async function captureRoot(page: Page): Promise<Record<string, string>> {
+  return page.locator('[data-wii]').first().evaluate(el => {
+    const style = getComputedStyle(el)
+    return {
+      direction: style.direction,
+      color: style.color,
+      fontVariantNumeric: style.fontVariantNumeric,
+      backgroundColor: style.backgroundColor,
+    }
+  })
+}
+
+async function mount(page: Page, name: string) {
+  await page.goto(`/?c=${name}`)
+  await expect(page.locator('[data-preview-stage]')).toBeVisible()
+  await expect(page.locator('.browser-demo-loading, .browser-demo-fallback')).toHaveCount(0)
+}
+
+async function choose(page: Page, trigger: RegExp, option: string) {
+  await page.getByRole('button', { name: trigger }).click()
+  await page.getByRole('menuitem', { name: option }).click()
+}
+
+async function attachPreview(page: Page, testInfo: TestInfo, name: string) {
+  const shot = await page.locator('[data-preview-stage]').screenshot({ animations: 'disabled' })
+  await testInfo.attach(`visual-${name}.png`, { body: shot, contentType: 'image/png' })
+}
+
+async function scenario(page: Page, testInfo: TestInfo, name: string, build: () => Promise<Record<string, Record<string, string>>>) {
+  const snapshot = await build()
+  await attachPreview(page, testInfo, name)
+  return { name, snapshot }
+}
+
+test.describe('Phase 3 visual regression contracts (Chromium baseline)', () => {
+  test.skip(({ browserName }) => browserName !== 'chromium', 'Visual token baselines are tracked in Chromium.')
+
+  test('design-system computed style snapshots match committed baseline', async ({ page }, testInfo) => {
+    const results: Record<string, { name: string; snapshot: Record<string, Record<string, string>> }> = {}
+
+    results.lightClean = await scenario(page, testInfo, 'light-clean', async () => {
+      await mount(page, 'Button')
+      return {
+        root: await captureRoot(page),
+        primary: await captureStyle(page, 'button.wii-button[data-variant="primary"]'),
+      }
+    })
+
+    results.darkClean = await scenario(page, testInfo, 'dark-clean', async () => {
+      await mount(page, 'Card')
+      await page.getByRole('button', { name: '深色' }).click()
+      return {
+        root: await captureRoot(page),
+        card: await captureStyle(page, '.wii-card'),
+      }
+    })
+
+    results.highContrast = await scenario(page, testInfo, 'high-contrast', async () => {
+      await mount(page, 'Button')
+      await page.getByRole('button', { name: '高对比度' }).click()
+      return {
+        root: await captureRoot(page),
+        primary: await captureStyle(page, 'button.wii-button[data-variant="primary"]'),
+      }
+    })
+
+    results.studio = await scenario(page, testInfo, 'studio', async () => {
+      await mount(page, 'Button')
+      await choose(page, /视觉预设/, 'Studio')
+      return {
+        root: await captureRoot(page),
+        primary: await captureStyle(page, 'button.wii-button[data-variant="primary"]'),
+      }
+    })
+
+    results.touchCompact = await scenario(page, testInfo, 'touch', async () => {
+      await mount(page, 'Input')
+      await choose(page, /视觉预设/, 'Touch')
+      return {
+        root: await captureRoot(page),
+        input: await captureStyle(page, '.wii-input'),
+      }
+    })
+
+    results.compact = await scenario(page, testInfo, 'compact-density', async () => {
+      await mount(page, 'Button')
+      await choose(page, /信息密度/, '紧凑')
+      return {
+        primary: await captureStyle(page, 'button.wii-button[data-variant="primary"]'),
+      }
+    })
+
+    results.rtl = await scenario(page, testInfo, 'rtl-arabic', async () => {
+      await mount(page, 'Button')
+      await choose(page, /语言与方向/, 'العربية (RTL)')
+      return {
+        root: await captureRoot(page),
+        primary: await captureStyle(page, 'button.wii-button[data-variant="primary"]'),
+      }
+    })
+
+    if (UPDATE) {
+      mkdirSync(dirname(BASELINE), { recursive: true })
+      writeFileSync(BASELINE, JSON.stringify(results, null, 2) + '\n')
+    }
+    const baseline = JSON.parse(readFileSync(BASELINE, 'utf8')) as typeof results
+    expect(results).toEqual(baseline)
+  })
+})

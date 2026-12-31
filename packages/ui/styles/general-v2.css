@@ -384,7 +384,7 @@
 
 .wii-avatar-status {
   position: absolute;
-  right: -1px;
+  inset-inline-end: -1px;
   bottom: -1px;
   width: 9px;
   height: 9px;

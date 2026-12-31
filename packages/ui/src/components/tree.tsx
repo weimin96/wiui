@@ -6,6 +6,7 @@ import {
   type KeyboardEvent,
 } from 'react'
 import { cn } from './cn.js'
+import { useLocale, useText } from './locale.js'
 import { Input } from './input.js'
 
 export type TreeNode = {
@@ -64,9 +65,12 @@ export function Tree({
   searchable = false,
   height = 260,
   itemHeight = 32,
-  ariaLabel = '目录树',
+  ariaLabel,
   className,
 }: TreeProps) {
+  const text = useText()
+  const { dir } = useLocale()
+  const resolvedAriaLabel = ariaLabel ?? text('treeLabel')
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set())
   const [loadedChildren, setLoadedChildren] = useState<Record<string, TreeNode[]>>({})
   const [loadingIds, setLoadingIds] = useState<Set<string>>(() => new Set())
@@ -147,14 +151,14 @@ export function Tree({
       event.preventDefault()
       const prev = flatRows[Math.max(0, activeRowIndex - 1)]
       if (prev) setFocusedId(prev.node.id)
-    } else if (event.key === 'ArrowRight') {
+    } else if (event.key === (dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight')) {
       event.preventDefault()
       if (current.isBranch && !expanded.has(current.node.id)) {
         void toggleExpand(current)
       } else if (activeRowIndex + 1 < flatRows.length && flatRows[activeRowIndex + 1]!.parentId === current.node.id) {
         setFocusedId(flatRows[activeRowIndex + 1]!.node.id)
       }
-    } else if (event.key === 'ArrowLeft') {
+    } else if (event.key === (dir === 'rtl' ? 'ArrowRight' : 'ArrowLeft')) {
       event.preventDefault()
       if (current.isBranch && expanded.has(current.node.id)) {
         void toggleExpand(current)
@@ -184,8 +188,8 @@ export function Tree({
       {searchable && (
         <Input
           type="search"
-          aria-label="搜索目录"
-          placeholder="搜索目录…"
+          aria-label={text('searchDirectory')}
+          placeholder={text('searchDirectoryPlaceholder')}
           value={searchQuery}
           onChange={e => void handleSearchChange(e.target.value)}
         />
@@ -193,7 +197,7 @@ export function Tree({
       <div
         role="tree"
         tabIndex={0}
-        aria-label={ariaLabel}
+        aria-label={resolvedAriaLabel}
         data-wii-tree=""
         className="wii-tree"
         style={{ height: `${height}px` }}
@@ -235,7 +239,7 @@ export function Tree({
                   <button
                     type="button"
                     className="wii-tree-toggle"
-                    aria-label={isExpanded ? `折叠 ${row.node.label}` : `展开 ${row.node.label}`}
+                    aria-label={isExpanded ? text('collapseNode', row.node.label) : text('expandNode', row.node.label)}
                     onClick={e => {
                       e.stopPropagation()
                       void toggleExpand(row)
@@ -258,6 +262,7 @@ export function Tree({
 
 export type FileTreeProps = TreeProps
 
-export function FileTree({ ariaLabel = '文件目录树', ...props }: FileTreeProps) {
-  return <Tree {...props} ariaLabel={ariaLabel} />
+export function FileTree({ ariaLabel, ...props }: FileTreeProps) {
+  const text = useText()
+  return <Tree {...props} ariaLabel={ariaLabel ?? text('fileTreeLabel')} />
 }

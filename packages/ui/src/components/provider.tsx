@@ -1,6 +1,7 @@
 import { createContext, useContext, useMemo, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import {
+  createLocaleValue,
   getDefaultDirection,
   LocaleContext,
   resolveLocaleMessages,
@@ -15,6 +16,7 @@ import {
 
 export type UIPreset = 'clean' | 'studio' | 'expressive' | 'touch'
 export type UIDirection = 'ltr' | 'rtl'
+export type UIContrast = 'system' | 'more'
 
 export type UIOptions = {
   theme: 'system' | 'light' | 'dark'
@@ -23,6 +25,7 @@ export type UIOptions = {
   preset: UIPreset
   locale: string
   dir: UIDirection
+  contrast: UIContrast
 }
 
 const ModalAncestors = createContext<readonly string[]>([])
@@ -34,6 +37,7 @@ const Scope = createContext<UIOptions>({
   preset: 'clean',
   locale: 'zh-CN',
   dir: 'ltr',
+  contrast: 'system',
 })
 
 const PortalContainerContext = createContext<Element | null>(null)
@@ -79,17 +83,19 @@ export function UIProvider({
   const density = options.density ?? parent.density
   const motion = options.motion ?? parent.motion
   const preset = options.preset ?? parent.preset
+  const contrast = options.contrast ?? parent.contrast
   const locale = options.locale ?? inherited.locale
   const dir = options.dir ?? (options.locale ? getDefaultDirection(options.locale) : inherited.dir)
 
   const localeValue = useMemo(
-    () => ({
-      locale,
-      dir,
-      messages: inherited.locale === locale
-        ? { ...inherited.messages, ...messages }
-        : resolveLocaleMessages(locale, messages),
-    }),
+    () =>
+      createLocaleValue(
+        locale,
+        dir,
+        inherited.locale === locale
+          ? { ...inherited.messages, ...messages }
+          : resolveLocaleMessages(locale, messages),
+      ),
     [locale, dir, messages, inherited],
   )
 
@@ -104,7 +110,7 @@ export function UIProvider({
   )
 
   return (
-    <Scope.Provider value={{ theme, density, motion, preset, locale, dir }}>
+    <Scope.Provider value={{ theme, density, motion, preset, locale, dir, contrast }}>
       <LocaleContext.Provider value={localeValue}>
         <OverlayManagerContext.Provider value={overlayManager}>
           <PortalContainerContext.Provider value={resolvedPortal}>
@@ -114,6 +120,7 @@ export function UIProvider({
               data-wii-density={density}
               data-wii-motion={motion}
               data-wii-preset={preset}
+              data-wii-contrast={contrast}
               lang={locale}
               dir={dir}
             >

@@ -1,5 +1,6 @@
 import { useId, useState, type ReactNode } from 'react'
 import { cn } from './cn.js'
+import { useText } from './locale.js'
 import { IconButton } from './icon-button.js'
 import { ProgressRing } from './progress-ring.js'
 
@@ -48,7 +49,7 @@ function ChevronIcon({ collapsed }: { collapsed: boolean }) {
 }
 
 export function SetupChecklist({
-  title = '设置向导',
+  title,
   items,
   collapsible = true,
   collapsed: controlledCollapsed,
@@ -59,6 +60,8 @@ export function SetupChecklist({
   footer,
   className,
 }: SetupChecklistProps) {
+  const text = useText()
+  const resolvedTitle = title ?? text('setupGuide')
   const [uncontrolledCollapsed, setUncontrolledCollapsed] = useState(defaultCollapsed)
   const isControlled = controlledCollapsed !== undefined
   const collapsed = collapsible && (isControlled ? controlledCollapsed : uncontrolledCollapsed)
@@ -90,15 +93,15 @@ export function SetupChecklist({
           max={Math.max(1, total)}
           size={44}
           thickness={5}
-          label={`${title}进度`}
+          label={text('setupProgress', resolvedTitle)}
           tone={complete ? 'success' : 'primary'}
         />
         <div className="wii-checklist-title-group">
           <strong id={titleId} className="wii-checklist-title">
-            {title}
+            {resolvedTitle}
           </strong>
           <span className="wii-checklist-count">
-            {doneCount} / {total} 已完成
+            {text('setupCompletedCount', doneCount, total)}
           </span>
         </div>
         <div className="wii-checklist-head-actions">
@@ -106,7 +109,7 @@ export function SetupChecklist({
             <IconButton
               size="xs"
               variant="ghost"
-              aria-label={collapsed ? `展开${title}` : `收起${title}`}
+              aria-label={collapsed ? text('expandNamed', resolvedTitle) : text('collapseNamed', resolvedTitle)}
               aria-expanded={!collapsed}
               aria-controls={bodyId}
               onClick={toggleCollapsed}
@@ -118,7 +121,7 @@ export function SetupChecklist({
             <IconButton
               size="xs"
               variant="ghost"
-              aria-label={dismissLabel ?? `关闭${title}`}
+              aria-label={dismissLabel ?? text('closeNamed', resolvedTitle)}
               onClick={onDismiss}
             >
               <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -151,7 +154,7 @@ export function SetupChecklist({
                     {item.done ? <CheckIcon /> : index + 1}
                   </span>
                   <span className="wii-sr-only">
-                    {item.done ? '已完成：' : active ? '当前步骤：' : '待完成：'}
+                    {item.done ? text('statusDoneColon') : active ? text('statusCurrentColon') : text('statusTodoColon')}
                   </span>
                   <div className="wii-checklist-item-body">
                     <span className="wii-checklist-item-title">{item.title}</span>

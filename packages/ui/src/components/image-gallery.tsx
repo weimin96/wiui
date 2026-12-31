@@ -9,6 +9,7 @@ import {
 import { Dialog } from './dialog.js'
 import { IconButton } from './icon-button.js'
 import { cn } from './cn.js'
+import { useLocale, useText } from './locale.js'
 
 export type ImageGalleryItem = {
   id: string
@@ -60,8 +61,11 @@ export function ImageGallery({
   columns = 3,
   gap = 12,
   className,
-  'aria-label': ariaLabel = '图片画廊',
+  'aria-label': ariaLabel,
 }: ImageGalleryProps) {
+  const text = useText()
+  const { dir } = useLocale()
+  const resolvedAriaLabel = ariaLabel ?? text('galleryLabel')
   const [activeId, setActiveId] = useState<string | null>(null)
   const [errorIds, setErrorIds] = useState<Set<string>>(() => new Set())
   const triggerRef = useRef<HTMLButtonElement | null>(null)
@@ -105,20 +109,20 @@ export function ImageGallery({
       }
       if (activeIndex < 0 || galleryable.length === 0) return
       event.preventDefault()
-      const delta = event.key === 'ArrowRight' ? 1 : -1
+      const delta = (event.key === 'ArrowRight' ? 1 : -1) * (dir === 'rtl' ? -1 : 1)
       const next = galleryable[(activeIndex + delta + galleryable.length) % galleryable.length]
       if (next) setActiveId(next.id)
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [activeId, activeIndex, galleryable])
+  }, [activeId, activeIndex, galleryable, dir])
 
   return (
     <>
       <div
         data-wii-image-gallery=""
         className={cn('wii-image-gallery', className)}
-        aria-label={ariaLabel}
+        aria-label={resolvedAriaLabel}
         role="group"
         style={
           {
@@ -140,20 +144,20 @@ export function ImageGallery({
                 data-kind={pending ? 'pending' : 'error'}
                 style={aspect}
                 role="img"
-                aria-label={pending ? `${item.alt}，生成中` : `${item.alt}，加载失败`}
+                aria-label={pending ? text('imageGenerating', item.alt) : text('imageFailed', item.alt)}
               >
                 {pending ? (
                   <>
                     <span className="wii-image-gallery-shimmer" aria-hidden="true" />
                     <span className="wii-image-gallery-placeholder-status">
                       <span className="wii-image-gallery-spinner" aria-hidden="true" />
-                      生成中
+                      {text('generating')}
                     </span>
                   </>
                 ) : (
                   <span className="wii-image-gallery-placeholder-status">
                     <BrokenImageIcon />
-                    图片加载失败
+                    {text('imageLoadFailed')}
                   </span>
                 )}
               </div>
@@ -164,7 +168,7 @@ export function ImageGallery({
               key={item.id}
               type="button"
               className="wii-image-gallery-item wii-image-gallery-trigger"
-              aria-label={`查看大图：${item.caption ?? item.alt}`}
+              aria-label={text('viewImage', item.caption ?? item.alt)}
               title={item.caption ?? item.alt}
               style={aspect}
               onClick={event => open(item, event)}
@@ -206,7 +210,7 @@ export function ImageGallery({
             <>
               <div className="wii-image-gallery-close">
                 <Dialog.Close>
-                  <IconButton variant="secondary" size="sm" aria-label="关闭图片预览">
+                  <IconButton variant="secondary" size="sm" aria-label={text('closePreview')}>
                     <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                       <path d="m5 5 10 10M15 5 5 15" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
                     </svg>
@@ -244,7 +248,7 @@ export function ImageGallery({
                       size="lg"
                       variant="secondary"
                       className="wii-image-gallery-nav wii-image-gallery-nav-prev"
-                      aria-label="上一张"
+                      aria-label={text('previousImage')}
                       onClick={() => step(-1)}
                     >
                       <ChevronIcon direction="left" />
@@ -253,7 +257,7 @@ export function ImageGallery({
                       size="lg"
                       variant="secondary"
                       className="wii-image-gallery-nav wii-image-gallery-nav-next"
-                      aria-label="下一张"
+                      aria-label={text('nextImage')}
                       onClick={() => step(1)}
                     >
                       <ChevronIcon direction="right" />

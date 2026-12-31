@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Button, type ButtonProps } from './button.js'
 import { cn } from './cn.js'
+import { useText } from './locale.js'
 import { Tooltip } from './tooltip.js'
 
 export type CopyButtonState = 'idle' | 'copied' | 'error'
@@ -94,9 +95,9 @@ function CopyGlyph({ state }: { state: CopyButtonState }) {
 export function CopyButton({
   value,
   html,
-  label = '复制',
-  copiedLabel = '已复制',
-  errorLabel = '复制失败',
+  label,
+  copiedLabel,
+  errorLabel,
   resetAfterMs = 1600,
   showLabel = true,
   onCopy,
@@ -106,6 +107,10 @@ export function CopyButton({
   className,
   ...props
 }: CopyButtonProps) {
+  const text = useText()
+  const resolvedLabel = label ?? text('copy')
+  const resolvedCopiedLabel = copiedLabel ?? text('copied')
+  const resolvedErrorLabel = errorLabel ?? text('copyFailed')
   const [state, setState] = useState<CopyButtonState>('idle')
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const mountedRef = useRef(true)
@@ -144,12 +149,12 @@ export function CopyButton({
   }
 
   const labels: Array<{ state: CopyButtonState; text: string }> = [
-    { state: 'idle', text: label },
-    { state: 'copied', text: copiedLabel },
-    { state: 'error', text: errorLabel },
+    { state: 'idle', text: resolvedLabel },
+    { state: 'copied', text: resolvedCopiedLabel },
+    { state: 'error', text: resolvedErrorLabel },
   ]
-  const announcement = state === 'copied' ? '已复制到剪贴板' : state === 'error' ? '复制失败，请手动复制' : ''
-  const tooltipLabel = state === 'copied' ? copiedLabel : state === 'error' ? errorLabel : label
+  const announcement = state === 'copied' ? text('copiedToast') : state === 'error' ? text('copyFailedToast') : ''
+  const tooltipLabel = state === 'copied' ? resolvedCopiedLabel : state === 'error' ? resolvedErrorLabel : resolvedLabel
 
   const button = (
     <Button
@@ -157,7 +162,7 @@ export function CopyButton({
       type="button"
       variant={state === 'error' ? 'danger' : variant}
       size={size}
-      aria-label={showLabel ? props['aria-label'] : (props['aria-label'] ?? label)}
+      aria-label={showLabel ? props['aria-label'] : (props['aria-label'] ?? resolvedLabel)}
       data-wii-copy-button=""
       data-state={state}
       data-icon-only={showLabel ? undefined : ''}

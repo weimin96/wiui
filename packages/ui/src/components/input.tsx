@@ -9,6 +9,7 @@ import {
   type Ref,
 } from 'react'
 import { assignRef, cn } from './cn.js'
+import { useText } from './locale.js'
 
 export type InputSize = 'sm' | 'md' | 'lg'
 
@@ -67,6 +68,7 @@ export function Input({
   maxLength,
   ...props
 }: InputProps) {
+  const text = useText()
   const composingRef = useRef(false)
   const inputRef = useRef<HTMLInputElement | null>(null)
   const [passwordVisible, setPasswordVisible] = useState(false)
@@ -154,7 +156,7 @@ export function Input({
           <button
             type="button"
             className="wii-input-action"
-            aria-label="清空输入"
+            aria-label={text('clearInput')}
             disabled={disabled}
             onClick={() => {
               onClear()
@@ -170,7 +172,7 @@ export function Input({
           <button
             type="button"
             className="wii-input-action"
-            aria-label={passwordVisible ? '隐藏密码' : '显示密码'}
+            aria-label={passwordVisible ? text('hidePassword') : text('showPassword')}
             aria-pressed={passwordVisible}
             disabled={disabled}
             onClick={() => setPasswordVisible(current => !current)}
@@ -179,7 +181,7 @@ export function Input({
           </button>
         )}
         {showCount && (
-          <span className="wii-input-count" aria-label={`已输入 ${count}${maxLength ? ` / ${maxLength}` : ''} 个字符`}>
+          <span className="wii-input-count" aria-label={maxLength ? text('charCountLimit', count, maxLength) : text('charCount', count)}>
             {count}{maxLength ? `/${maxLength}` : ''}
           </span>
         )}

@@ -1,6 +1,7 @@
 import { useRef, useState, type ChangeEvent } from 'react'
 import { Button } from './button.js'
 import { cn } from './cn.js'
+import { useText } from './locale.js'
 
 export type UploadOutcome = {
   status: 'success' | 'skipped' | 'failed'
@@ -26,9 +27,11 @@ export function FileUpload({
   accept,
   multiple = true,
   onUpload,
-  label = '选择文件上传',
+  label,
   className,
 }: FileUploadProps) {
+  const text = useText()
+  const resolvedLabel = label ?? text('chooseFilesUpload')
   const [entries, setEntries] = useState<UploadEntry[]>([])
   const [busy, setBusy] = useState(false)
   const seqRef = useRef(0)
@@ -54,7 +57,7 @@ export function FileUpload({
             ),
           )
         } catch (err) {
-          const message = err instanceof Error ? err.message : '上传失败'
+          const message = err instanceof Error ? err.message : text('uploadFailedShort')
           setEntries(prev =>
             prev.map(item =>
               item.id === entry.id ? { ...item, status: 'failed', message } : item,
@@ -92,7 +95,7 @@ export function FileUpload({
           type="file"
           accept={accept}
           multiple={multiple}
-          aria-label={label}
+          aria-label={resolvedLabel}
           className="wii-sr-only"
           onChange={handleChange}
         />
@@ -102,7 +105,7 @@ export function FileUpload({
           loading={busy}
           onClick={() => inputRef.current?.click()}
         >
-          {label}
+          {resolvedLabel}
         </Button>
         {failedEntries.length > 0 && (
           <Button
@@ -111,7 +114,7 @@ export function FileUpload({
             loading={busy}
             onClick={() => void runUploadList(failedEntries)}
           >
-            仅重试失败项 ({failedEntries.length})
+            {text('retryFailedOnly', failedEntries.length)}
           </Button>
         )}
       </div>
@@ -119,17 +122,17 @@ export function FileUpload({
       {entries.length > 0 && (
         <>
           <p className="wii-upload-summary" role="status" aria-live="polite" data-testid="upload-summary">
-            共 {entries.length} 项：成功 {successCount}，跳过 {skippedCount}，失败 {failedEntries.length}
+            {text('uploadResultSummary', entries.length, successCount, skippedCount, failedEntries.length)}
           </p>
           <ul className="wii-upload-list">
             {entries.map(entry => (
               <li key={entry.id} className="wii-upload-item" data-status={entry.status}>
                 <span>{entry.file.name}</span>
                 <span className="wii-upload-item-meta">
-                  {entry.status === 'uploading' && '上传中…'}
-                  {entry.status === 'success' && '成功'}
-                  {entry.status === 'skipped' && `跳过${entry.message ? `：${entry.message}` : ''}`}
-                  {entry.status === 'failed' && `失败${entry.message ? `：${entry.message}` : ''}`}
+                  {entry.status === 'uploading' && text('uploading')}
+                  {entry.status === 'success' && text('statusSuccess')}
+                  {entry.status === 'skipped' && (entry.message ? text('skippedWithReason', entry.message) : text('statusSkipped'))}
+                  {entry.status === 'failed' && (entry.message ? text('failedWithReason', entry.message) : text('statusFailed'))}
                 </span>
               </li>
             ))}

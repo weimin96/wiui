@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from 'react'
 import { cn } from './cn.js'
+import { useText } from './locale.js'
 import { isPrimaryPointerDown } from './interaction-helpers.js'
 import { UIPortal } from './provider.js'
 
@@ -70,9 +71,11 @@ export function Sortable<T extends SortableItemBase>({
   onReorder,
   getLabel,
   renderItem,
-  ariaLabel = '可排序列表',
+  ariaLabel,
   className,
 }: SortableProps<T>) {
+  const text = useText()
+  const resolvedAriaLabel = ariaLabel ?? text('sortableList')
   const [grabbedId, setGrabbedId] = useState<string | null>(null)
   const [dragOrigin, setDragOrigin] = useState<T[] | null>(null)
   const [lastUndoSnapshot, setLastUndoSnapshot] = useState<T[] | null>(null)
@@ -88,24 +91,24 @@ export function Sortable<T extends SortableItemBase>({
       setLastUndoSnapshot(items)
       const next = moveItem(items, from, to)
       onReorder(next)
-      setAnnouncement(`已将「${itemLabel}」移动到第 ${to + 1} 位`)
+      setAnnouncement(text('movedToPosition', itemLabel, to + 1))
     },
-    [items, onReorder],
+    [items, onReorder, text],
   )
 
   const handleUndo = useCallback(() => {
     if (!lastUndoSnapshot) return
     onReorder(lastUndoSnapshot)
     setLastUndoSnapshot(null)
-    setAnnouncement('已撤销排序')
-  }, [lastUndoSnapshot, onReorder])
+    setAnnouncement(text('sortUndone'))
+  }, [lastUndoSnapshot, onReorder, text])
 
   const cancelPointerDrag = useCallback((announce = true) => {
     if (!gestureRef.current) return
     gestureRef.current = null
     setPointerDrag(null)
-    if (announce) setAnnouncement('已取消拖动排序')
-  }, [])
+    if (announce) setAnnouncement(text('sortCancelled'))
+  }, [text])
 
   useEffect(() => {
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
@@ -128,7 +131,7 @@ export function Sortable<T extends SortableItemBase>({
       if (!isGrabbed) {
         setGrabbedId(item.id)
         setDragOrigin(items)
-        setAnnouncement(`已抓取「${label}」，当前第 ${index + 1} 位。使用上下方向键移动，回车确认，Esc 取消。`)
+        setAnnouncement(text('grabbedItem', label, index + 1))
       } else {
         setGrabbedId(null)
         if (dragOrigin) {
@@ -136,7 +139,7 @@ export function Sortable<T extends SortableItemBase>({
           if (changed) setLastUndoSnapshot(dragOrigin)
         }
         setDragOrigin(null)
-        setAnnouncement(`已确认「${label}」位于第 ${index + 1} 位`)
+        setAnnouncement(text('confirmedPosition', label, index + 1))
       }
       return
     }
@@ -148,7 +151,7 @@ export function Sortable<T extends SortableItemBase>({
       }
       setGrabbedId(null)
       setDragOrigin(null)
-      setAnnouncement(`已取消移动「${label}」`)
+      setAnnouncement(text('cancelledMove', label))
       return
     }
 
@@ -156,12 +159,12 @@ export function Sortable<T extends SortableItemBase>({
       event.preventDefault()
       const next = moveItem(items, index, index - 1)
       onReorder(next)
-      setAnnouncement(`「${label}」移至第 ${index} 位`)
+      setAnnouncement(text('movedToIndex', label, index))
     } else if (isGrabbed && event.key === 'ArrowDown' && index < items.length - 1) {
       event.preventDefault()
       const next = moveItem(items, index, index + 1)
       onReorder(next)
-      setAnnouncement(`「${label}」移至第 ${index + 2} 位`)
+      setAnnouncement(text('movedToIndex', label, index + 2))
     }
   }
 
@@ -209,7 +212,7 @@ export function Sortable<T extends SortableItemBase>({
       gesture.activated = true
       const item = items[gesture.fromIndex]
       if (item) {
-        setAnnouncement(`已抓取「${getLabel(item)}」，拖动到目标位置后松开，Esc 取消。`)
+        setAnnouncement(text('grabbedDrag', getLabel(item)))
       }
     }
     const rects = itemRectsRef.current
@@ -227,7 +230,7 @@ export function Sortable<T extends SortableItemBase>({
     if (overIndex !== gesture.lastAnnouncedIndex) {
       gesture.lastAnnouncedIndex = overIndex
       const item = items[gesture.fromIndex]
-      if (item) setAnnouncement(`将「${getLabel(item)}」移动到第 ${overIndex + 1} 位`)
+      if (item) setAnnouncement(text('moveToPosition', getLabel(item), overIndex + 1))
     }
     setPointerDrag({
       itemId: gesture.itemId,
@@ -260,7 +263,7 @@ export function Sortable<T extends SortableItemBase>({
     if (!gestureRef.current) return
     gestureRef.current = null
     setPointerDrag(null)
-    setAnnouncement('已取消拖动排序')
+    setAnnouncement(text('sortCancelled'))
   }
 
   const draggedItem = pointerDrag
@@ -300,7 +303,7 @@ export function Sortable<T extends SortableItemBase>({
     <div className={cn('wii-sortable', className)} data-wii-sortable="">
       <div className="wii-sortable-bar">
         <span className="wii-sortable-live" role="status" aria-live="polite" data-testid="sortable-live">
-          {announcement || '支持拖拽、点击上移/下移或键盘空格抓取排序'}
+          {announcement || text('sortHint')}
         </span>
         {lastUndoSnapshot && (
           <button
@@ -310,12 +313,12 @@ export function Sortable<T extends SortableItemBase>({
             data-size="xs"
             onClick={handleUndo}
           >
-            撤销排序
+            {text('undoSort')}
           </button>
         )}
       </div>
 
-      <ul className="wii-sortable-list" aria-label={ariaLabel} data-dragging={pointerDrag ? '' : undefined}>
+      <ul className="wii-sortable-list" aria-label={resolvedAriaLabel} data-dragging={pointerDrag ? '' : undefined}>
         {items.map((item, index) => {
           const label = getLabel(item)
           const isGrabbed = grabbedId === item.id
@@ -340,7 +343,7 @@ export function Sortable<T extends SortableItemBase>({
                 className="wii-button wii-sortable-handle"
                 data-variant={isGrabbed ? 'primary' : 'ghost'}
                 data-size="xs"
-                aria-label={`排序 ${label}`}
+                aria-label={text('sortNamed', label)}
                 aria-pressed={isGrabbed}
                 onKeyDown={e => handleKeyDown(e, item, index)}
                 onPointerDown={e => handleHandlePointerDown(e, item, index)}
@@ -361,10 +364,10 @@ export function Sortable<T extends SortableItemBase>({
                   data-variant="ghost"
                   data-size="xs"
                   disabled={index === 0}
-                  aria-label={`上移 ${label}`}
+                  aria-label={text('moveUpNamed', label)}
                   onClick={() => commitMove(index, index - 1, label)}
                 >
-                  上移
+                  {text('moveUp')}
                 </button>
                 <button
                   type="button"
@@ -372,10 +375,10 @@ export function Sortable<T extends SortableItemBase>({
                   data-variant="ghost"
                   data-size="xs"
                   disabled={index === items.length - 1}
-                  aria-label={`下移 ${label}`}
+                  aria-label={text('moveDownNamed', label)}
                   onClick={() => commitMove(index, index + 1, label)}
                 >
-                  下移
+                  {text('moveDown')}
                 </button>
               </div>
             </li>

@@ -1,5 +1,6 @@
 import type { ComponentPropsWithRef, CSSProperties, ReactNode } from 'react'
 import { cn } from './cn.js'
+import { useText } from './locale.js'
 
 export type StepStatus = 'upcoming' | 'current' | 'complete' | 'error' | 'disabled'
 
@@ -59,6 +60,7 @@ export function Stepper({
   style,
   ...props
 }: StepperProps) {
+  const text = useText()
   const resolvedCurrentId = currentStepId ?? steps.find(step => !step.status)?.id ?? steps[0]?.id
   const currentIndex = steps.findIndex(step => step.id === resolvedCurrentId)
   const count = Math.max(1, steps.length)
@@ -85,7 +87,7 @@ export function Stepper({
             <span className="wii-stepper-body">
               <span className="wii-stepper-title-row">
                 <span className="wii-stepper-title">{step.title}</span>
-                {step.optional && <span className="wii-stepper-optional">可选</span>}
+                {step.optional && <span className="wii-stepper-optional">{text('optional')}</span>}
               </span>
               {step.description && <span className="wii-stepper-desc">{step.description}</span>}
             </span>

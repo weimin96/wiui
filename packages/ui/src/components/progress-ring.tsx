@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { cn } from './cn.js'
+import { useText } from './locale.js'
 
 export type ProgressRingTone = 'primary' | 'success' | 'warning' | 'danger'
 
@@ -22,13 +23,15 @@ export function ProgressRing({
   max = 100,
   size = 56,
   thickness = 6,
-  label = '进度',
+  label,
   showValue = true,
   tone = 'primary',
   indeterminate = false,
   className,
   children,
 }: ProgressRingProps) {
+  const text = useText()
+  const resolvedLabel = label ?? text('progressLabel')
   const safeMax = Number.isFinite(max) && max > 0 ? max : 100
   const safeSize = Math.max(24, Number.isFinite(size) ? size : 56)
   const safeThickness = Math.max(2, Number.isFinite(thickness) ? thickness : 6)
@@ -45,11 +48,11 @@ export function ProgressRing({
   return (
     <div
       role="progressbar"
-      aria-label={label}
+      aria-label={resolvedLabel}
       aria-valuemin={0}
       aria-valuemax={safeMax}
       aria-valuenow={indeterminate ? undefined : clamped}
-      aria-valuetext={indeterminate ? '进行中' : undefined}
+      aria-valuetext={indeterminate ? text('statusInProgress') : undefined}
       data-wii-progress-ring=""
       data-tone={tone}
       data-indeterminate={indeterminate ? '' : undefined}

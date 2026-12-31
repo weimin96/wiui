@@ -231,7 +231,7 @@
 
 .wii-textarea-count {
   position: absolute;
-  right: 12px;
+  inset-inline-end: 12px;
   bottom: 8px;
   pointer-events: none;
 }
@@ -379,8 +379,7 @@
 }
 
 .wii-range-slider-track {
-  right: 0;
-  left: 0;
+  inset-inline: 0;
   background: color-mix(in srgb, var(--wii-text) 10%, transparent);
 }
 
@@ -788,7 +787,7 @@
 [data-wii] .wii-date-range-clear {
   position: absolute;
   top: 50%;
-  right: 10px;
+  inset-inline-end: 10px;
   display: inline-grid;
   place-items: center;
   width: 24px;
@@ -815,7 +814,7 @@
 [data-wii] .wii-date-range-panel {
   position: absolute;
   top: calc(100% + 6px);
-  left: 0;
+  inset-inline-start: 0;
   z-index: 45;
   width: min(320px, calc(100vw - 32px));
   padding: 14px;

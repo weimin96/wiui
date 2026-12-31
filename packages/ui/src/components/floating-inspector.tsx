@@ -3,6 +3,7 @@ import { readVersionedLayout, writeVersionedLayout, type Rect } from '@wii/inter
 import { Button } from './button.js'
 import { cn } from './cn.js'
 import { FloatingWindow, type FloatingDockSide } from './floating-window.js'
+import { useText } from './locale.js'
 
 export type FloatingInspectorProps = {
   title: string
@@ -30,10 +31,10 @@ function validatePersisted(raw: unknown): PersistedInspector | null {
   return null
 }
 
-const DOCK_LABEL: Record<FloatingDockSide, string> = {
-  left: '左侧',
-  right: '右侧',
-  bottom: '底部',
+const DOCK_LABEL: Record<FloatingDockSide, 'sideLeft' | 'sideRight' | 'sideBottom'> = {
+  left: 'sideLeft',
+  right: 'sideRight',
+  bottom: 'sideBottom',
 }
 
 export function FloatingInspector({
@@ -48,6 +49,7 @@ export function FloatingInspector({
   dockWidth = 300,
   className,
 }: FloatingInspectorProps) {
+  const text = useText()
   const generatedId = useId()
   const dockKey = storageKey ? `${storageKey}:inspector-dock` : undefined
   const [dock, setDock] = useState<FloatingDockSide | null>(() => {
@@ -86,10 +88,10 @@ export function FloatingInspector({
                 aria-expanded={!collapsed}
                 onClick={() => setCollapsed(value => !value)}
               >
-                {collapsed ? '展开' : '收起'}
+                {collapsed ? text('expand') : text('collapse')}
               </Button>
               <Button size="xs" variant="ghost" onClick={() => commitDock(null)}>
-                浮动
+                {text('floating')}
               </Button>
             </div>
           </div>
@@ -98,7 +100,7 @@ export function FloatingInspector({
           )}
         </aside>
         <span className="wii-sr-only" aria-live="polite">
-          已停靠到{DOCK_LABEL[dock]}
+          {text('dockedTo', text(DOCK_LABEL[dock]))}
         </span>
       </>
     )
@@ -120,7 +122,7 @@ export function FloatingInspector({
         <div className="wii-inspector-body">{children}</div>
       </FloatingWindow>
       <span className="wii-sr-only" aria-live="polite">
-        {dock ? `已停靠到${DOCK_LABEL[dock]}` : ''}
+        {dock ? text('dockedTo', text(DOCK_LABEL[dock])) : ''}
       </span>
     </>
   )

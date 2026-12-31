@@ -175,7 +175,7 @@
 .wii-hover-card-content {
   position: absolute;
   top: calc(100% + 6px);
-  left: 0;
+  inset-inline-start: 0;
   z-index: 60;
   min-width: 220px;
   padding: 12px 14px;
@@ -305,7 +305,7 @@
 .wii-simple-table td {
   padding: 8px 12px;
   border-bottom: 1px solid var(--wii-border, #e4e4e7);
-  text-align: left;
+  text-align: start;
 }
 
 .wii-simple-table th {
@@ -630,8 +630,8 @@
 
 .wii-source-preview-excerpt {
   margin: 0;
-  padding-left: 10px;
-  border-left: 2px solid var(--wii-primary, #1d4ed8);
+  padding-inline-start: 10px;
+  border-inline-start: 2px solid var(--wii-primary, #1d4ed8);
   font-size: 0.8125rem;
   color: var(--wii-muted, #52525b);
 }
@@ -696,7 +696,7 @@
 .wii-code-ln {
   user-select: none;
   color: var(--wii-muted, #71717a);
-  text-align: right;
+  text-align: end;
   min-width: 20px;
 }
 
@@ -731,7 +731,7 @@
   padding: 6px;
   border: 0;
   background: transparent;
-  text-align: left;
+  text-align: start;
   font: inherit;
   font-size: 0.875rem;
   color: inherit;
@@ -791,7 +791,7 @@
   padding: 14px 16px;
   border: 0;
   background: transparent;
-  text-align: left;
+  text-align: start;
   font: inherit;
   color: inherit;
   cursor: pointer;

@@ -2,9 +2,825 @@
   "collection": "Wii UI Semantic Tokens",
   "modes": [
     "Light",
-    "Dark"
+    "Dark",
+    "High Contrast Light",
+    "High Contrast Dark"
   ],
   "variables": [
+    {
+      "name": "dimension/radius",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 12,
+        "Dark": 12,
+        "High Contrast Light": 12,
+        "High Contrast Dark": 12
+      },
+      "cssVar": "--wii-radius"
+    },
+    {
+      "name": "dimension/radius-xs",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 6,
+        "Dark": 6,
+        "High Contrast Light": 6,
+        "High Contrast Dark": 6
+      },
+      "cssVar": "--wii-radius-xs"
+    },
+    {
+      "name": "dimension/radius-control",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 12,
+        "Dark": 12,
+        "High Contrast Light": 12,
+        "High Contrast Dark": 12
+      },
+      "cssVar": "--wii-radius-control"
+    },
+    {
+      "name": "dimension/radius-container",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 16,
+        "Dark": 16,
+        "High Contrast Light": 16,
+        "High Contrast Dark": 16
+      },
+      "cssVar": "--wii-radius-container"
+    },
+    {
+      "name": "dimension/radius-overlay",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 24,
+        "Dark": 24,
+        "High Contrast Light": 24,
+        "High Contrast Dark": 24
+      },
+      "cssVar": "--wii-radius-overlay"
+    },
+    {
+      "name": "dimension/radius-pill",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 9999,
+        "Dark": 9999,
+        "High Contrast Light": 9999,
+        "High Contrast Dark": 9999
+      },
+      "cssVar": "--wii-radius-pill"
+    },
+    {
+      "name": "dimension/type-display",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 30,
+        "Dark": 30,
+        "High Contrast Light": 30,
+        "High Contrast Dark": 30
+      },
+      "cssVar": "--wii-type-display"
+    },
+    {
+      "name": "dimension/type-title",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 18,
+        "Dark": 18,
+        "High Contrast Light": 18,
+        "High Contrast Dark": 18
+      },
+      "cssVar": "--wii-type-title"
+    },
+    {
+      "name": "dimension/type-label",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 13,
+        "Dark": 13,
+        "High Contrast Light": 13,
+        "High Contrast Dark": 13
+      },
+      "cssVar": "--wii-type-label"
+    },
+    {
+      "name": "dimension/type-caption",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 12,
+        "Dark": 12,
+        "High Contrast Light": 12,
+        "High Contrast Dark": 12
+      },
+      "cssVar": "--wii-type-caption"
+    },
+    {
+      "name": "duration/motion-instant",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 0,
+        "Dark": 0,
+        "High Contrast Light": 0,
+        "High Contrast Dark": 0
+      },
+      "cssVar": "--wii-motion-instant"
+    },
+    {
+      "name": "duration/motion-press",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 100,
+        "Dark": 100,
+        "High Contrast Light": 100,
+        "High Contrast Dark": 100
+      },
+      "cssVar": "--wii-motion-press"
+    },
+    {
+      "name": "duration/motion-micro",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 120,
+        "Dark": 120,
+        "High Contrast Light": 120,
+        "High Contrast Dark": 120
+      },
+      "cssVar": "--wii-motion-micro"
+    },
+    {
+      "name": "duration/motion-fast",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 140,
+        "Dark": 140,
+        "High Contrast Light": 140,
+        "High Contrast Dark": 140
+      },
+      "cssVar": "--wii-motion-fast"
+    },
+    {
+      "name": "duration/motion-normal",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 180,
+        "Dark": 180,
+        "High Contrast Light": 180,
+        "High Contrast Dark": 180
+      },
+      "cssVar": "--wii-motion-normal"
+    },
+    {
+      "name": "duration/motion-smooth",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 240,
+        "Dark": 240,
+        "High Contrast Light": 240,
+        "High Contrast Dark": 240
+      },
+      "cssVar": "--wii-motion-smooth"
+    },
+    {
+      "name": "duration/motion-spatial",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 320,
+        "Dark": 320,
+        "High Contrast Light": 320,
+        "High Contrast Dark": 320
+      },
+      "cssVar": "--wii-motion-spatial"
+    },
+    {
+      "name": "preset/clean/dimension/radius-control",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 12,
+        "Dark": 12,
+        "High Contrast Light": 12,
+        "High Contrast Dark": 12
+      },
+      "cssVar": "--wii-radius-control"
+    },
+    {
+      "name": "preset/clean/dimension/radius-container",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 16,
+        "Dark": 16,
+        "High Contrast Light": 16,
+        "High Contrast Dark": 16
+      },
+      "cssVar": "--wii-radius-container"
+    },
+    {
+      "name": "preset/clean/dimension/radius-overlay",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 24,
+        "Dark": 24,
+        "High Contrast Light": 24,
+        "High Contrast Dark": 24
+      },
+      "cssVar": "--wii-radius-overlay"
+    },
+    {
+      "name": "preset/studio/dimension/radius",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 6,
+        "Dark": 6,
+        "High Contrast Light": 6,
+        "High Contrast Dark": 6
+      },
+      "cssVar": "--wii-radius"
+    },
+    {
+      "name": "preset/studio/dimension/radius-control",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 8,
+        "Dark": 8,
+        "High Contrast Light": 8,
+        "High Contrast Dark": 8
+      },
+      "cssVar": "--wii-radius-control"
+    },
+    {
+      "name": "preset/studio/dimension/radius-container",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 12,
+        "Dark": 12,
+        "High Contrast Light": 12,
+        "High Contrast Dark": 12
+      },
+      "cssVar": "--wii-radius-container"
+    },
+    {
+      "name": "preset/studio/dimension/radius-overlay",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 16,
+        "Dark": 16,
+        "High Contrast Light": 16,
+        "High Contrast Dark": 16
+      },
+      "cssVar": "--wii-radius-overlay"
+    },
+    {
+      "name": "preset/studio/dimension/control",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 32,
+        "Dark": 32,
+        "High Contrast Light": 32,
+        "High Contrast Dark": 32
+      },
+      "cssVar": "--wii-control"
+    },
+    {
+      "name": "preset/studio/dimension/row",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 40,
+        "Dark": 40,
+        "High Contrast Light": 40,
+        "High Contrast Dark": 40
+      },
+      "cssVar": "--wii-row"
+    },
+    {
+      "name": "preset/studio/dimension/card-pad",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 16,
+        "Dark": 16,
+        "High Contrast Light": 16,
+        "High Contrast Dark": 16
+      },
+      "cssVar": "--wii-card-pad"
+    },
+    {
+      "name": "preset/studio/dimension/icon",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 15,
+        "Dark": 15,
+        "High Contrast Light": 15,
+        "High Contrast Dark": 15
+      },
+      "cssVar": "--wii-icon"
+    },
+    {
+      "name": "preset/expressive/dimension/radius",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 14,
+        "Dark": 14,
+        "High Contrast Light": 14,
+        "High Contrast Dark": 14
+      },
+      "cssVar": "--wii-radius"
+    },
+    {
+      "name": "preset/expressive/dimension/radius-control",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 14,
+        "Dark": 14,
+        "High Contrast Light": 14,
+        "High Contrast Dark": 14
+      },
+      "cssVar": "--wii-radius-control"
+    },
+    {
+      "name": "preset/expressive/dimension/radius-container",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 20,
+        "Dark": 20,
+        "High Contrast Light": 20,
+        "High Contrast Dark": 20
+      },
+      "cssVar": "--wii-radius-container"
+    },
+    {
+      "name": "preset/expressive/dimension/radius-overlay",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 28,
+        "Dark": 28,
+        "High Contrast Light": 28,
+        "High Contrast Dark": 28
+      },
+      "cssVar": "--wii-radius-overlay"
+    },
+    {
+      "name": "preset/touch/dimension/control",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 44,
+        "Dark": 44,
+        "High Contrast Light": 44,
+        "High Contrast Dark": 44
+      },
+      "cssVar": "--wii-control"
+    },
+    {
+      "name": "preset/touch/dimension/touch-target",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 44,
+        "Dark": 44,
+        "High Contrast Light": 44,
+        "High Contrast Dark": 44
+      },
+      "cssVar": "--wii-touch-target"
+    },
+    {
+      "name": "preset/touch/dimension/row",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 56,
+        "Dark": 56,
+        "High Contrast Light": 56,
+        "High Contrast Dark": 56
+      },
+      "cssVar": "--wii-row"
+    },
+    {
+      "name": "preset/touch/dimension/gap",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 20,
+        "Dark": 20,
+        "High Contrast Light": 20,
+        "High Contrast Dark": 20
+      },
+      "cssVar": "--wii-gap"
+    },
+    {
+      "name": "preset/touch/dimension/font",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 15,
+        "Dark": 15,
+        "High Contrast Light": 15,
+        "High Contrast Dark": 15
+      },
+      "cssVar": "--wii-font"
+    },
+    {
+      "name": "preset/touch/dimension/icon",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 18,
+        "Dark": 18,
+        "High Contrast Light": 18,
+        "High Contrast Dark": 18
+      },
+      "cssVar": "--wii-icon"
+    },
+    {
+      "name": "preset/touch/dimension/type-label",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 14,
+        "Dark": 14,
+        "High Contrast Light": 14,
+        "High Contrast Dark": 14
+      },
+      "cssVar": "--wii-type-label"
+    },
+    {
+      "name": "preset/touch/dimension/type-caption",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 13,
+        "Dark": 13,
+        "High Contrast Light": 13,
+        "High Contrast Dark": 13
+      },
+      "cssVar": "--wii-type-caption"
+    },
+    {
+      "name": "preset/touch/dimension/radius-control",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 14,
+        "Dark": 14,
+        "High Contrast Light": 14,
+        "High Contrast Dark": 14
+      },
+      "cssVar": "--wii-radius-control"
+    },
+    {
+      "name": "preset/touch/dimension/radius-container",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 18,
+        "Dark": 18,
+        "High Contrast Light": 18,
+        "High Contrast Dark": 18
+      },
+      "cssVar": "--wii-radius-container"
+    },
+    {
+      "name": "preset/touch/dimension/radius-overlay",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 26,
+        "Dark": 26,
+        "High Contrast Light": 26,
+        "High Contrast Dark": 26
+      },
+      "cssVar": "--wii-radius-overlay"
+    },
+    {
+      "name": "preset/touch/duration/motion-press",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 80,
+        "Dark": 80,
+        "High Contrast Light": 80,
+        "High Contrast Dark": 80
+      },
+      "cssVar": "--wii-motion-press"
+    },
+    {
+      "name": "preset/touch/duration/motion-fast",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 120,
+        "Dark": 120,
+        "High Contrast Light": 120,
+        "High Contrast Dark": 120
+      },
+      "cssVar": "--wii-motion-fast"
+    },
+    {
+      "name": "density/default/dimension/control",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 36,
+        "Dark": 36,
+        "High Contrast Light": 36,
+        "High Contrast Dark": 36
+      },
+      "cssVar": "--wii-control"
+    },
+    {
+      "name": "density/default/dimension/row",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 48,
+        "Dark": 48,
+        "High Contrast Light": 48,
+        "High Contrast Dark": 48
+      },
+      "cssVar": "--wii-row"
+    },
+    {
+      "name": "density/default/dimension/font",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 14,
+        "Dark": 14,
+        "High Contrast Light": 14,
+        "High Contrast Dark": 14
+      },
+      "cssVar": "--wii-font"
+    },
+    {
+      "name": "density/default/dimension/icon",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 16,
+        "Dark": 16,
+        "High Contrast Light": 16,
+        "High Contrast Dark": 16
+      },
+      "cssVar": "--wii-icon"
+    },
+    {
+      "name": "density/default/dimension/gap",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 16,
+        "Dark": 16,
+        "High Contrast Light": 16,
+        "High Contrast Dark": 16
+      },
+      "cssVar": "--wii-gap"
+    },
+    {
+      "name": "density/default/dimension/card-pad",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 20,
+        "Dark": 20,
+        "High Contrast Light": 20,
+        "High Contrast Dark": 20
+      },
+      "cssVar": "--wii-card-pad"
+    },
+    {
+      "name": "density/compact/dimension/control",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 28,
+        "Dark": 28,
+        "High Contrast Light": 28,
+        "High Contrast Dark": 28
+      },
+      "cssVar": "--wii-control"
+    },
+    {
+      "name": "density/compact/dimension/row",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 36,
+        "Dark": 36,
+        "High Contrast Light": 36,
+        "High Contrast Dark": 36
+      },
+      "cssVar": "--wii-row"
+    },
+    {
+      "name": "density/compact/dimension/font",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 13,
+        "Dark": 13,
+        "High Contrast Light": 13,
+        "High Contrast Dark": 13
+      },
+      "cssVar": "--wii-font"
+    },
+    {
+      "name": "density/compact/dimension/icon",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 14,
+        "Dark": 14,
+        "High Contrast Light": 14,
+        "High Contrast Dark": 14
+      },
+      "cssVar": "--wii-icon"
+    },
+    {
+      "name": "density/compact/dimension/gap",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 12,
+        "Dark": 12,
+        "High Contrast Light": 12,
+        "High Contrast Dark": 12
+      },
+      "cssVar": "--wii-gap"
+    },
+    {
+      "name": "density/compact/dimension/card-pad",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 12,
+        "Dark": 12,
+        "High Contrast Light": 12,
+        "High Contrast Dark": 12
+      },
+      "cssVar": "--wii-card-pad"
+    },
+    {
+      "name": "density/comfortable/dimension/control",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 44,
+        "Dark": 44,
+        "High Contrast Light": 44,
+        "High Contrast Dark": 44
+      },
+      "cssVar": "--wii-control"
+    },
+    {
+      "name": "density/comfortable/dimension/row",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 60,
+        "Dark": 60,
+        "High Contrast Light": 60,
+        "High Contrast Dark": 60
+      },
+      "cssVar": "--wii-row"
+    },
+    {
+      "name": "density/comfortable/dimension/font",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 15,
+        "Dark": 15,
+        "High Contrast Light": 15,
+        "High Contrast Dark": 15
+      },
+      "cssVar": "--wii-font"
+    },
+    {
+      "name": "density/comfortable/dimension/icon",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 18,
+        "Dark": 18,
+        "High Contrast Light": 18,
+        "High Contrast Dark": 18
+      },
+      "cssVar": "--wii-icon"
+    },
+    {
+      "name": "density/comfortable/dimension/gap",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 24,
+        "Dark": 24,
+        "High Contrast Light": 24,
+        "High Contrast Dark": 24
+      },
+      "cssVar": "--wii-gap"
+    },
+    {
+      "name": "density/comfortable/dimension/card-pad",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 24,
+        "Dark": 24,
+        "High Contrast Light": 24,
+        "High Contrast Dark": 24
+      },
+      "cssVar": "--wii-card-pad"
+    },
+    {
+      "name": "motion/reduced/duration/duration",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 0,
+        "Dark": 0,
+        "High Contrast Light": 0,
+        "High Contrast Dark": 0
+      },
+      "cssVar": "--wii-duration"
+    },
+    {
+      "name": "motion/reduced/duration/duration-fast",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 0,
+        "Dark": 0,
+        "High Contrast Light": 0,
+        "High Contrast Dark": 0
+      },
+      "cssVar": "--wii-duration-fast"
+    },
+    {
+      "name": "motion/reduced/duration/duration-normal",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 0,
+        "Dark": 0,
+        "High Contrast Light": 0,
+        "High Contrast Dark": 0
+      },
+      "cssVar": "--wii-duration-normal"
+    },
+    {
+      "name": "motion/reduced/duration/duration-smooth",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 0,
+        "Dark": 0,
+        "High Contrast Light": 0,
+        "High Contrast Dark": 0
+      },
+      "cssVar": "--wii-duration-smooth"
+    },
+    {
+      "name": "motion/reduced/duration/duration-spatial",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 0,
+        "Dark": 0,
+        "High Contrast Light": 0,
+        "High Contrast Dark": 0
+      },
+      "cssVar": "--wii-duration-spatial"
+    },
+    {
+      "name": "motion/reduced/duration/motion-press",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 0,
+        "Dark": 0,
+        "High Contrast Light": 0,
+        "High Contrast Dark": 0
+      },
+      "cssVar": "--wii-motion-press"
+    },
+    {
+      "name": "motion/reduced/duration/motion-micro",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 0,
+        "Dark": 0,
+        "High Contrast Light": 0,
+        "High Contrast Dark": 0
+      },
+      "cssVar": "--wii-motion-micro"
+    },
+    {
+      "name": "motion/reduced/duration/motion-fast",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 0,
+        "Dark": 0,
+        "High Contrast Light": 0,
+        "High Contrast Dark": 0
+      },
+      "cssVar": "--wii-motion-fast"
+    },
+    {
+      "name": "motion/reduced/duration/motion-normal",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 0,
+        "Dark": 0,
+        "High Contrast Light": 0,
+        "High Contrast Dark": 0
+      },
+      "cssVar": "--wii-motion-normal"
+    },
+    {
+      "name": "motion/reduced/duration/motion-smooth",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 0,
+        "Dark": 0,
+        "High Contrast Light": 0,
+        "High Contrast Dark": 0
+      },
+      "cssVar": "--wii-motion-smooth"
+    },
+    {
+      "name": "motion/reduced/duration/motion-spatial",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 0,
+        "Dark": 0,
+        "High Contrast Light": 0,
+        "High Contrast Dark": 0
+      },
+      "cssVar": "--wii-motion-spatial"
+    },
     {
       "name": "color/canvas",
       "type": "COLOR",
@@ -24,6 +840,24 @@
             0.07058823529411765,
             0.0784313725490196,
             0.07450980392156863
+          ],
+          "alpha": 1
+        },
+        "High Contrast Light": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9686274509803922,
+            0.9725490196078431,
+            0.9647058823529412
+          ],
+          "alpha": 1
+        },
+        "High Contrast Dark": {
+          "colorSpace": "srgb",
+          "components": [
+            0.043137254901960784,
+            0.050980392156862744,
+            0.047058823529411764
           ],
           "alpha": 1
         }
@@ -51,6 +885,24 @@
             0.10980392156862745
           ],
           "alpha": 1
+        },
+        "High Contrast Light": {
+          "colorSpace": "srgb",
+          "components": [
+            1,
+            1,
+            1
+          ],
+          "alpha": 1
+        },
+        "High Contrast Dark": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0784313725490196,
+            0.09019607843137255,
+            0.08627450980392157
+          ],
+          "alpha": 1
         }
       },
       "cssVar": "--wii-surface"
@@ -74,6 +926,24 @@
             0.13725490196078433,
             0.14901960784313725,
             0.1450980392156863
+          ],
+          "alpha": 1
+        },
+        "High Contrast Light": {
+          "colorSpace": "srgb",
+          "components": [
+            1,
+            1,
+            1
+          ],
+          "alpha": 1
+        },
+        "High Contrast Dark": {
+          "colorSpace": "srgb",
+          "components": [
+            0.10980392156862745,
+            0.12549019607843137,
+            0.11764705882352941
           ],
           "alpha": 1
         }
@@ -101,6 +971,24 @@
             0.0784313725490196
           ],
           "alpha": 1
+        },
+        "High Contrast Light": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9333333333333333,
+            0.9411764705882353,
+            0.9294117647058824
+          ],
+          "alpha": 1
+        },
+        "High Contrast Dark": {
+          "colorSpace": "srgb",
+          "components": [
+            0.06274509803921569,
+            0.07450980392156863,
+            0.07058823529411765
+          ],
+          "alpha": 1
         }
       },
       "cssVar": "--wii-surface-sunken"
@@ -124,6 +1012,24 @@
             0.1411764705882353,
             0.1568627450980392,
             0.14901960784313725
+          ],
+          "alpha": 1
+        },
+        "High Contrast Light": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9137254901960784,
+            0.9294117647058824,
+            0.9137254901960784
+          ],
+          "alpha": 1
+        },
+        "High Contrast Dark": {
+          "colorSpace": "srgb",
+          "components": [
+            0.15294117647058825,
+            0.17647058823529413,
+            0.16470588235294117
           ],
           "alpha": 1
         }
@@ -151,6 +1057,24 @@
             0.17647058823529413
           ],
           "alpha": 1
+        },
+        "High Contrast Light": {
+          "colorSpace": "srgb",
+          "components": [
+            0.8666666666666667,
+            0.8941176470588236,
+            0.8705882352941177
+          ],
+          "alpha": 1
+        },
+        "High Contrast Dark": {
+          "colorSpace": "srgb",
+          "components": [
+            0.18823529411764706,
+            0.2196078431372549,
+            0.2
+          ],
+          "alpha": 1
         }
       },
       "cssVar": "--wii-surface-active"
@@ -176,6 +1100,24 @@
             0
           ],
           "alpha": 0.62
+        },
+        "High Contrast Light": {
+          "colorSpace": "srgb",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.55
+        },
+        "High Contrast Dark": {
+          "colorSpace": "srgb",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.8
         }
       },
       "cssVar": "--wii-backdrop"
@@ -199,6 +1141,24 @@
             0.9568627450980393,
             0.9686274509803922,
             0.9568627450980393
+          ],
+          "alpha": 1
+        },
+        "High Contrast Light": {
+          "colorSpace": "srgb",
+          "components": [
+            0.043137254901960784,
+            0.054901960784313725,
+            0.047058823529411764
+          ],
+          "alpha": 1
+        },
+        "High Contrast Dark": {
+          "colorSpace": "srgb",
+          "components": [
+            1,
+            1,
+            1
           ],
           "alpha": 1
         }
@@ -226,6 +1186,24 @@
             0.6745098039215687
           ],
           "alpha": 1
+        },
+        "High Contrast Light": {
+          "colorSpace": "srgb",
+          "components": [
+            0.18823529411764706,
+            0.21568627450980393,
+            0.19607843137254902
+          ],
+          "alpha": 1
+        },
+        "High Contrast Dark": {
+          "colorSpace": "srgb",
+          "components": [
+            0.8862745098039215,
+            0.9137254901960784,
+            0.8941176470588236
+          ],
+          "alpha": 1
         }
       },
       "cssVar": "--wii-muted"
@@ -251,6 +1229,24 @@
             0.596078431372549
           ],
           "alpha": 1
+        },
+        "High Contrast Light": {
+          "colorSpace": "srgb",
+          "components": [
+            0.21176470588235294,
+            0.24313725490196078,
+            0.2196078431372549
+          ],
+          "alpha": 1
+        },
+        "High Contrast Dark": {
+          "colorSpace": "srgb",
+          "components": [
+            0.8431372549019608,
+            0.8784313725490196,
+            0.8549019607843137
+          ],
+          "alpha": 1
         }
       },
       "cssVar": "--wii-subtle"
@@ -269,6 +1265,24 @@
           "alpha": 1
         },
         "Dark": {
+          "colorSpace": "srgb",
+          "components": [
+            0.047058823529411764,
+            0.0784313725490196,
+            0.06274509803921569
+          ],
+          "alpha": 1
+        },
+        "High Contrast Light": {
+          "colorSpace": "srgb",
+          "components": [
+            1,
+            1,
+            1
+          ],
+          "alpha": 1
+        },
+        "High Contrast Dark": {
           "colorSpace": "srgb",
           "components": [
             0.047058823529411764,
@@ -301,6 +1315,24 @@
             0.19607843137254902
           ],
           "alpha": 1
+        },
+        "High Contrast Light": {
+          "colorSpace": "srgb",
+          "components": [
+            0.4392156862745098,
+            0.47058823529411764,
+            0.4470588235294118
+          ],
+          "alpha": 1
+        },
+        "High Contrast Dark": {
+          "colorSpace": "srgb",
+          "components": [
+            0.615686274509804,
+            0.6588235294117647,
+            0.6313725490196078
+          ],
+          "alpha": 1
         }
       },
       "cssVar": "--wii-border"
@@ -324,6 +1356,24 @@
             0.1450980392156863,
             0.16862745098039217,
             0.15294117647058825
+          ],
+          "alpha": 1
+        },
+        "High Contrast Light": {
+          "colorSpace": "srgb",
+          "components": [
+            0.4823529411764706,
+            0.5137254901960784,
+            0.49019607843137253
+          ],
+          "alpha": 1
+        },
+        "High Contrast Dark": {
+          "colorSpace": "srgb",
+          "components": [
+            0.5450980392156862,
+            0.5882352941176471,
+            0.5607843137254902
           ],
           "alpha": 1
         }
@@ -351,6 +1401,24 @@
             0.28627450980392155
           ],
           "alpha": 1
+        },
+        "High Contrast Light": {
+          "colorSpace": "srgb",
+          "components": [
+            0.17254901960784313,
+            0.2,
+            0.1803921568627451
+          ],
+          "alpha": 1
+        },
+        "High Contrast Dark": {
+          "colorSpace": "srgb",
+          "components": [
+            0.8627450980392157,
+            0.8941176470588236,
+            0.8705882352941177
+          ],
+          "alpha": 1
         }
       },
       "cssVar": "--wii-border-strong"
@@ -374,6 +1442,24 @@
             0.40784313725490196,
             0.4588235294117647,
             0.42745098039215684
+          ],
+          "alpha": 1
+        },
+        "High Contrast Light": {
+          "colorSpace": "srgb",
+          "components": [
+            0.17254901960784313,
+            0.2,
+            0.1803921568627451
+          ],
+          "alpha": 1
+        },
+        "High Contrast Dark": {
+          "colorSpace": "srgb",
+          "components": [
+            0.8862745098039215,
+            0.9176470588235294,
+            0.8941176470588236
           ],
           "alpha": 1
         }
@@ -401,6 +1487,24 @@
             0.5843137254901961
           ],
           "alpha": 1
+        },
+        "High Contrast Light": {
+          "colorSpace": "srgb",
+          "components": [
+            0.043137254901960784,
+            0.054901960784313725,
+            0.047058823529411764
+          ],
+          "alpha": 1
+        },
+        "High Contrast Dark": {
+          "colorSpace": "srgb",
+          "components": [
+            1,
+            1,
+            1
+          ],
+          "alpha": 1
         }
       },
       "cssVar": "--wii-control-border-hover"
@@ -424,6 +1528,24 @@
             0.27450980392156865,
             0.8392156862745098,
             0.6666666666666666
+          ],
+          "alpha": 1
+        },
+        "High Contrast Light": {
+          "colorSpace": "srgb",
+          "components": [
+            0.027450980392156862,
+            0.32941176470588235,
+            0.24705882352941178
+          ],
+          "alpha": 1
+        },
+        "High Contrast Dark": {
+          "colorSpace": "srgb",
+          "components": [
+            0.5607843137254902,
+            0.9686274509803922,
+            0.8274509803921568
           ],
           "alpha": 1
         }
@@ -451,6 +1573,24 @@
             0.7411764705882353
           ],
           "alpha": 1
+        },
+        "High Contrast Light": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0196078431372549,
+            0.27058823529411763,
+            0.20784313725490197
+          ],
+          "alpha": 1
+        },
+        "High Contrast Dark": {
+          "colorSpace": "srgb",
+          "components": [
+            0.6588235294117647,
+            1,
+            0.8862745098039215
+          ],
+          "alpha": 1
         }
       },
       "cssVar": "--wii-primary-hover"
@@ -474,6 +1614,24 @@
             0.19607843137254902,
             0.7803921568627451,
             0.6
+          ],
+          "alpha": 1
+        },
+        "High Contrast Light": {
+          "colorSpace": "srgb",
+          "components": [
+            0.01568627450980392,
+            0.2196078431372549,
+            0.16862745098039217
+          ],
+          "alpha": 1
+        },
+        "High Contrast Dark": {
+          "colorSpace": "srgb",
+          "components": [
+            0.43529411764705883,
+            0.9058823529411765,
+            0.7372549019607844
           ],
           "alpha": 1
         }
@@ -501,6 +1659,24 @@
             0.11372549019607843
           ],
           "alpha": 1
+        },
+        "High Contrast Light": {
+          "colorSpace": "srgb",
+          "components": [
+            1,
+            1,
+            1
+          ],
+          "alpha": 1
+        },
+        "High Contrast Dark": {
+          "colorSpace": "srgb",
+          "components": [
+            0,
+            0.1411764705882353,
+            0.09803921568627451
+          ],
+          "alpha": 1
         }
       },
       "cssVar": "--wii-on-primary"
@@ -524,6 +1700,24 @@
             1,
             0.615686274509804,
             0.5725490196078431
+          ],
+          "alpha": 1
+        },
+        "High Contrast Light": {
+          "colorSpace": "srgb",
+          "components": [
+            0.5882352941176471,
+            0.10980392156862745,
+            0.07450980392156863
+          ],
+          "alpha": 1
+        },
+        "High Contrast Dark": {
+          "colorSpace": "srgb",
+          "components": [
+            1,
+            0.7529411764705882,
+            0.7254901960784313
           ],
           "alpha": 1
         }
@@ -551,6 +1745,24 @@
             0.6627450980392157
           ],
           "alpha": 1
+        },
+        "High Contrast Light": {
+          "colorSpace": "srgb",
+          "components": [
+            0.4980392156862745,
+            0.08627450980392157,
+            0.054901960784313725
+          ],
+          "alpha": 1
+        },
+        "High Contrast Dark": {
+          "colorSpace": "srgb",
+          "components": [
+            1,
+            0.8313725490196079,
+            0.8117647058823529
+          ],
+          "alpha": 1
         }
       },
       "cssVar": "--wii-danger-hover"
@@ -574,6 +1786,24 @@
             0.17647058823529413,
             0.043137254901960784,
             0.027450980392156862
+          ],
+          "alpha": 1
+        },
+        "High Contrast Light": {
+          "colorSpace": "srgb",
+          "components": [
+            1,
+            1,
+            1
+          ],
+          "alpha": 1
+        },
+        "High Contrast Dark": {
+          "colorSpace": "srgb",
+          "components": [
+            0.22745098039215686,
+            0.0392156862745098,
+            0.01568627450980392
           ],
           "alpha": 1
         }
@@ -601,6 +1831,24 @@
             0.6235294117647059
           ],
           "alpha": 1
+        },
+        "High Contrast Light": {
+          "colorSpace": "srgb",
+          "components": [
+            0.03529411764705882,
+            0.35294117647058826,
+            0.21568627450980393
+          ],
+          "alpha": 1
+        },
+        "High Contrast Dark": {
+          "colorSpace": "srgb",
+          "components": [
+            0.5411764705882353,
+            0.9490196078431372,
+            0.7333333333333333
+          ],
+          "alpha": 1
         }
       },
       "cssVar": "--wii-success"
@@ -624,6 +1872,24 @@
             0.9529411764705882,
             0.7647058823529411,
             0.36470588235294116
+          ],
+          "alpha": 1
+        },
+        "High Contrast Light": {
+          "colorSpace": "srgb",
+          "components": [
+            0.3411764705882353,
+            0.19215686274509805,
+            0
+          ],
+          "alpha": 1
+        },
+        "High Contrast Dark": {
+          "colorSpace": "srgb",
+          "components": [
+            1,
+            0.8509803921568627,
+            0.5254901960784314
           ],
           "alpha": 1
         }
@@ -651,9 +1917,371 @@
             0.9490196078431372
           ],
           "alpha": 1
+        },
+        "High Contrast Light": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0784313725490196,
+            0.2784313725490196,
+            0.5450980392156862
+          ],
+          "alpha": 1
+        },
+        "High Contrast Dark": {
+          "colorSpace": "srgb",
+          "components": [
+            0.7137254901960784,
+            0.8235294117647058,
+            1
+          ],
+          "alpha": 1
         }
       },
       "cssVar": "--wii-info"
+    },
+    {
+      "name": "color/chart-1",
+      "type": "COLOR",
+      "valuesByMode": {
+        "Light": {
+          "colorSpace": "srgb",
+          "components": [
+            0.043137254901960784,
+            0.4980392156862745,
+            0.38823529411764707
+          ],
+          "alpha": 1
+        },
+        "Dark": {
+          "colorSpace": "srgb",
+          "components": [
+            0.27450980392156865,
+            0.8392156862745098,
+            0.6666666666666666
+          ],
+          "alpha": 1
+        },
+        "High Contrast Light": {
+          "colorSpace": "srgb",
+          "components": [
+            0.027450980392156862,
+            0.32941176470588235,
+            0.24705882352941178
+          ],
+          "alpha": 1
+        },
+        "High Contrast Dark": {
+          "colorSpace": "srgb",
+          "components": [
+            0.5607843137254902,
+            0.9686274509803922,
+            0.8274509803921568
+          ],
+          "alpha": 1
+        }
+      },
+      "cssVar": "--wii-chart-1"
+    },
+    {
+      "name": "color/chart-2",
+      "type": "COLOR",
+      "valuesByMode": {
+        "Light": {
+          "colorSpace": "srgb",
+          "components": [
+            0.17254901960784313,
+            0.39215686274509803,
+            0.6784313725490196
+          ],
+          "alpha": 1
+        },
+        "Dark": {
+          "colorSpace": "srgb",
+          "components": [
+            0.5607843137254902,
+            0.7254901960784313,
+            0.9490196078431372
+          ],
+          "alpha": 1
+        },
+        "High Contrast Light": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0784313725490196,
+            0.2784313725490196,
+            0.5450980392156862
+          ],
+          "alpha": 1
+        },
+        "High Contrast Dark": {
+          "colorSpace": "srgb",
+          "components": [
+            0.7137254901960784,
+            0.8235294117647058,
+            1
+          ],
+          "alpha": 1
+        }
+      },
+      "cssVar": "--wii-chart-2"
+    },
+    {
+      "name": "color/chart-3",
+      "type": "COLOR",
+      "valuesByMode": {
+        "Light": {
+          "colorSpace": "srgb",
+          "components": [
+            0.4666666666666667,
+            0.29411764705882354,
+            0.023529411764705882
+          ],
+          "alpha": 1
+        },
+        "Dark": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9529411764705882,
+            0.7647058823529411,
+            0.36470588235294116
+          ],
+          "alpha": 1
+        },
+        "High Contrast Light": {
+          "colorSpace": "srgb",
+          "components": [
+            0.3411764705882353,
+            0.19215686274509805,
+            0
+          ],
+          "alpha": 1
+        },
+        "High Contrast Dark": {
+          "colorSpace": "srgb",
+          "components": [
+            1,
+            0.8509803921568627,
+            0.5254901960784314
+          ],
+          "alpha": 1
+        }
+      },
+      "cssVar": "--wii-chart-3"
+    },
+    {
+      "name": "color/chart-4",
+      "type": "COLOR",
+      "valuesByMode": {
+        "Light": {
+          "colorSpace": "srgb",
+          "components": [
+            0.7254901960784313,
+            0.23137254901960785,
+            0.1843137254901961
+          ],
+          "alpha": 1
+        },
+        "Dark": {
+          "colorSpace": "srgb",
+          "components": [
+            1,
+            0.615686274509804,
+            0.5725490196078431
+          ],
+          "alpha": 1
+        },
+        "High Contrast Light": {
+          "colorSpace": "srgb",
+          "components": [
+            0.5882352941176471,
+            0.10980392156862745,
+            0.07450980392156863
+          ],
+          "alpha": 1
+        },
+        "High Contrast Dark": {
+          "colorSpace": "srgb",
+          "components": [
+            1,
+            0.7529411764705882,
+            0.7254901960784313
+          ],
+          "alpha": 1
+        }
+      },
+      "cssVar": "--wii-chart-4"
+    },
+    {
+      "name": "color/chart-5",
+      "type": "COLOR",
+      "valuesByMode": {
+        "Light": {
+          "colorSpace": "srgb",
+          "components": [
+            0.4196078431372549,
+            0.30980392156862746,
+            0.6823529411764706
+          ],
+          "alpha": 1
+        },
+        "Dark": {
+          "colorSpace": "srgb",
+          "components": [
+            0.7647058823529411,
+            0.6901960784313725,
+            1
+          ],
+          "alpha": 1
+        },
+        "High Contrast Light": {
+          "colorSpace": "srgb",
+          "components": [
+            0.30196078431372547,
+            0.20784313725490197,
+            0.5607843137254902
+          ],
+          "alpha": 1
+        },
+        "High Contrast Dark": {
+          "colorSpace": "srgb",
+          "components": [
+            0.8392156862745098,
+            0.7843137254901961,
+            1
+          ],
+          "alpha": 1
+        }
+      },
+      "cssVar": "--wii-chart-5"
+    },
+    {
+      "name": "color/chart-6",
+      "type": "COLOR",
+      "valuesByMode": {
+        "Light": {
+          "colorSpace": "srgb",
+          "components": [
+            0,
+            0.4588235294117647,
+            0.49019607843137253
+          ],
+          "alpha": 1
+        },
+        "Dark": {
+          "colorSpace": "srgb",
+          "components": [
+            0.3843137254901961,
+            0.8470588235294118,
+            0.8784313725490196
+          ],
+          "alpha": 1
+        },
+        "High Contrast Light": {
+          "colorSpace": "srgb",
+          "components": [
+            0,
+            0.35294117647058826,
+            0.3803921568627451
+          ],
+          "alpha": 1
+        },
+        "High Contrast Dark": {
+          "colorSpace": "srgb",
+          "components": [
+            0.5490196078431373,
+            0.9176470588235294,
+            0.9411764705882353
+          ],
+          "alpha": 1
+        }
+      },
+      "cssVar": "--wii-chart-6"
+    },
+    {
+      "name": "color/data-positive",
+      "type": "COLOR",
+      "valuesByMode": {
+        "Light": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0784313725490196,
+            0.4745098039215686,
+            0.3058823529411765
+          ],
+          "alpha": 1
+        },
+        "Dark": {
+          "colorSpace": "srgb",
+          "components": [
+            0.37254901960784315,
+            0.8627450980392157,
+            0.6235294117647059
+          ],
+          "alpha": 1
+        },
+        "High Contrast Light": {
+          "colorSpace": "srgb",
+          "components": [
+            0.03529411764705882,
+            0.35294117647058826,
+            0.21568627450980393
+          ],
+          "alpha": 1
+        },
+        "High Contrast Dark": {
+          "colorSpace": "srgb",
+          "components": [
+            0.5411764705882353,
+            0.9490196078431372,
+            0.7333333333333333
+          ],
+          "alpha": 1
+        }
+      },
+      "cssVar": "--wii-data-positive"
+    },
+    {
+      "name": "color/data-negative",
+      "type": "COLOR",
+      "valuesByMode": {
+        "Light": {
+          "colorSpace": "srgb",
+          "components": [
+            0.7254901960784313,
+            0.23137254901960785,
+            0.1843137254901961
+          ],
+          "alpha": 1
+        },
+        "Dark": {
+          "colorSpace": "srgb",
+          "components": [
+            1,
+            0.615686274509804,
+            0.5725490196078431
+          ],
+          "alpha": 1
+        },
+        "High Contrast Light": {
+          "colorSpace": "srgb",
+          "components": [
+            0.5882352941176471,
+            0.10980392156862745,
+            0.07450980392156863
+          ],
+          "alpha": 1
+        },
+        "High Contrast Dark": {
+          "colorSpace": "srgb",
+          "components": [
+            1,
+            0.7529411764705882,
+            0.7254901960784313
+          ],
+          "alpha": 1
+        }
+      },
+      "cssVar": "--wii-data-negative"
     },
     {
       "name": "color/switch-track",
@@ -669,6 +2297,24 @@
           "alpha": 1
         },
         "Dark": {
+          "colorSpace": "srgb",
+          "components": [
+            0.23137254901960785,
+            0.25882352941176473,
+            0.24313725490196078
+          ],
+          "alpha": 1
+        },
+        "High Contrast Light": {
+          "colorSpace": "srgb",
+          "components": [
+            0.8745098039215686,
+            0.8862745098039215,
+            0.8705882352941177
+          ],
+          "alpha": 1
+        },
+        "High Contrast Dark": {
           "colorSpace": "srgb",
           "components": [
             0.23137254901960785,
@@ -701,6 +2347,24 @@
             0.10588235294117647
           ],
           "alpha": 1
+        },
+        "High Contrast Light": {
+          "colorSpace": "srgb",
+          "components": [
+            1,
+            1,
+            1
+          ],
+          "alpha": 1
+        },
+        "High Contrast Dark": {
+          "colorSpace": "srgb",
+          "components": [
+            0.01568627450980392,
+            0.13725490196078433,
+            0.10588235294117647
+          ],
+          "alpha": 1
         }
       },
       "cssVar": "--wii-switch-thumb-on"
@@ -726,585 +2390,27 @@
             0.9372549019607843
           ],
           "alpha": 1
+        },
+        "High Contrast Light": {
+          "colorSpace": "srgb",
+          "components": [
+            1,
+            1,
+            1
+          ],
+          "alpha": 1
+        },
+        "High Contrast Dark": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9333333333333333,
+            0.9529411764705882,
+            0.9372549019607843
+          ],
+          "alpha": 1
         }
       },
       "cssVar": "--wii-switch-thumb-off"
-    },
-    {
-      "name": "dimension/radius",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 12,
-        "Dark": 12
-      },
-      "cssVar": "--wii-radius"
-    },
-    {
-      "name": "dimension/radius-xs",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 6,
-        "Dark": 6
-      },
-      "cssVar": "--wii-radius-xs"
-    },
-    {
-      "name": "dimension/radius-control",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 12,
-        "Dark": 12
-      },
-      "cssVar": "--wii-radius-control"
-    },
-    {
-      "name": "dimension/radius-container",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 16,
-        "Dark": 16
-      },
-      "cssVar": "--wii-radius-container"
-    },
-    {
-      "name": "dimension/radius-overlay",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 24,
-        "Dark": 24
-      },
-      "cssVar": "--wii-radius-overlay"
-    },
-    {
-      "name": "dimension/radius-pill",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 9999,
-        "Dark": 9999
-      },
-      "cssVar": "--wii-radius-pill"
-    },
-    {
-      "name": "dimension/type-display",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 30,
-        "Dark": 30
-      },
-      "cssVar": "--wii-type-display"
-    },
-    {
-      "name": "dimension/type-title",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 18,
-        "Dark": 18
-      },
-      "cssVar": "--wii-type-title"
-    },
-    {
-      "name": "dimension/type-label",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 13,
-        "Dark": 13
-      },
-      "cssVar": "--wii-type-label"
-    },
-    {
-      "name": "dimension/type-caption",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 12,
-        "Dark": 12
-      },
-      "cssVar": "--wii-type-caption"
-    },
-    {
-      "name": "duration/motion-instant",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 0,
-        "Dark": 0
-      },
-      "cssVar": "--wii-motion-instant"
-    },
-    {
-      "name": "duration/motion-press",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 100,
-        "Dark": 100
-      },
-      "cssVar": "--wii-motion-press"
-    },
-    {
-      "name": "duration/motion-micro",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 120,
-        "Dark": 120
-      },
-      "cssVar": "--wii-motion-micro"
-    },
-    {
-      "name": "duration/motion-fast",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 140,
-        "Dark": 140
-      },
-      "cssVar": "--wii-motion-fast"
-    },
-    {
-      "name": "duration/motion-normal",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 180,
-        "Dark": 180
-      },
-      "cssVar": "--wii-motion-normal"
-    },
-    {
-      "name": "duration/motion-smooth",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 240,
-        "Dark": 240
-      },
-      "cssVar": "--wii-motion-smooth"
-    },
-    {
-      "name": "duration/motion-spatial",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 320,
-        "Dark": 320
-      },
-      "cssVar": "--wii-motion-spatial"
-    },
-    {
-      "name": "preset/clean/dimension/radius-control",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 12,
-        "Dark": 12
-      },
-      "cssVar": "--wii-radius-control"
-    },
-    {
-      "name": "preset/clean/dimension/radius-container",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 16,
-        "Dark": 16
-      },
-      "cssVar": "--wii-radius-container"
-    },
-    {
-      "name": "preset/clean/dimension/radius-overlay",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 24,
-        "Dark": 24
-      },
-      "cssVar": "--wii-radius-overlay"
-    },
-    {
-      "name": "preset/studio/dimension/radius",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 8,
-        "Dark": 8
-      },
-      "cssVar": "--wii-radius"
-    },
-    {
-      "name": "preset/studio/dimension/radius-control",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 8,
-        "Dark": 8
-      },
-      "cssVar": "--wii-radius-control"
-    },
-    {
-      "name": "preset/studio/dimension/radius-container",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 12,
-        "Dark": 12
-      },
-      "cssVar": "--wii-radius-container"
-    },
-    {
-      "name": "preset/studio/dimension/radius-overlay",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 16,
-        "Dark": 16
-      },
-      "cssVar": "--wii-radius-overlay"
-    },
-    {
-      "name": "preset/expressive/dimension/radius",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 14,
-        "Dark": 14
-      },
-      "cssVar": "--wii-radius"
-    },
-    {
-      "name": "preset/expressive/dimension/radius-control",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 14,
-        "Dark": 14
-      },
-      "cssVar": "--wii-radius-control"
-    },
-    {
-      "name": "preset/expressive/dimension/radius-container",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 20,
-        "Dark": 20
-      },
-      "cssVar": "--wii-radius-container"
-    },
-    {
-      "name": "preset/expressive/dimension/radius-overlay",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 28,
-        "Dark": 28
-      },
-      "cssVar": "--wii-radius-overlay"
-    },
-    {
-      "name": "preset/touch/dimension/control",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 44,
-        "Dark": 44
-      },
-      "cssVar": "--wii-control"
-    },
-    {
-      "name": "preset/touch/dimension/touch-target",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 44,
-        "Dark": 44
-      },
-      "cssVar": "--wii-touch-target"
-    },
-    {
-      "name": "preset/touch/dimension/row",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 56,
-        "Dark": 56
-      },
-      "cssVar": "--wii-row"
-    },
-    {
-      "name": "preset/touch/dimension/gap",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 20,
-        "Dark": 20
-      },
-      "cssVar": "--wii-gap"
-    },
-    {
-      "name": "preset/touch/dimension/radius-control",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 14,
-        "Dark": 14
-      },
-      "cssVar": "--wii-radius-control"
-    },
-    {
-      "name": "preset/touch/dimension/radius-container",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 18,
-        "Dark": 18
-      },
-      "cssVar": "--wii-radius-container"
-    },
-    {
-      "name": "preset/touch/dimension/radius-overlay",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 26,
-        "Dark": 26
-      },
-      "cssVar": "--wii-radius-overlay"
-    },
-    {
-      "name": "density/default/dimension/control",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 36,
-        "Dark": 36
-      },
-      "cssVar": "--wii-control"
-    },
-    {
-      "name": "density/default/dimension/row",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 48,
-        "Dark": 48
-      },
-      "cssVar": "--wii-row"
-    },
-    {
-      "name": "density/default/dimension/font",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 14,
-        "Dark": 14
-      },
-      "cssVar": "--wii-font"
-    },
-    {
-      "name": "density/default/dimension/icon",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 16,
-        "Dark": 16
-      },
-      "cssVar": "--wii-icon"
-    },
-    {
-      "name": "density/default/dimension/gap",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 16,
-        "Dark": 16
-      },
-      "cssVar": "--wii-gap"
-    },
-    {
-      "name": "density/default/dimension/card-pad",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 20,
-        "Dark": 20
-      },
-      "cssVar": "--wii-card-pad"
-    },
-    {
-      "name": "density/compact/dimension/control",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 28,
-        "Dark": 28
-      },
-      "cssVar": "--wii-control"
-    },
-    {
-      "name": "density/compact/dimension/row",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 36,
-        "Dark": 36
-      },
-      "cssVar": "--wii-row"
-    },
-    {
-      "name": "density/compact/dimension/font",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 13,
-        "Dark": 13
-      },
-      "cssVar": "--wii-font"
-    },
-    {
-      "name": "density/compact/dimension/icon",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 14,
-        "Dark": 14
-      },
-      "cssVar": "--wii-icon"
-    },
-    {
-      "name": "density/compact/dimension/gap",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 12,
-        "Dark": 12
-      },
-      "cssVar": "--wii-gap"
-    },
-    {
-      "name": "density/compact/dimension/card-pad",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 12,
-        "Dark": 12
-      },
-      "cssVar": "--wii-card-pad"
-    },
-    {
-      "name": "density/comfortable/dimension/control",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 44,
-        "Dark": 44
-      },
-      "cssVar": "--wii-control"
-    },
-    {
-      "name": "density/comfortable/dimension/row",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 60,
-        "Dark": 60
-      },
-      "cssVar": "--wii-row"
-    },
-    {
-      "name": "density/comfortable/dimension/font",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 15,
-        "Dark": 15
-      },
-      "cssVar": "--wii-font"
-    },
-    {
-      "name": "density/comfortable/dimension/icon",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 18,
-        "Dark": 18
-      },
-      "cssVar": "--wii-icon"
-    },
-    {
-      "name": "density/comfortable/dimension/gap",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 24,
-        "Dark": 24
-      },
-      "cssVar": "--wii-gap"
-    },
-    {
-      "name": "density/comfortable/dimension/card-pad",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 24,
-        "Dark": 24
-      },
-      "cssVar": "--wii-card-pad"
-    },
-    {
-      "name": "motion/reduced/duration/duration",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 0,
-        "Dark": 0
-      },
-      "cssVar": "--wii-duration"
-    },
-    {
-      "name": "motion/reduced/duration/duration-fast",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 0,
-        "Dark": 0
-      },
-      "cssVar": "--wii-duration-fast"
-    },
-    {
-      "name": "motion/reduced/duration/duration-normal",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 0,
-        "Dark": 0
-      },
-      "cssVar": "--wii-duration-normal"
-    },
-    {
-      "name": "motion/reduced/duration/duration-smooth",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 0,
-        "Dark": 0
-      },
-      "cssVar": "--wii-duration-smooth"
-    },
-    {
-      "name": "motion/reduced/duration/duration-spatial",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 0,
-        "Dark": 0
-      },
-      "cssVar": "--wii-duration-spatial"
-    },
-    {
-      "name": "motion/reduced/duration/motion-press",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 0,
-        "Dark": 0
-      },
-      "cssVar": "--wii-motion-press"
-    },
-    {
-      "name": "motion/reduced/duration/motion-micro",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 0,
-        "Dark": 0
-      },
-      "cssVar": "--wii-motion-micro"
-    },
-    {
-      "name": "motion/reduced/duration/motion-fast",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 0,
-        "Dark": 0
-      },
-      "cssVar": "--wii-motion-fast"
-    },
-    {
-      "name": "motion/reduced/duration/motion-normal",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 0,
-        "Dark": 0
-      },
-      "cssVar": "--wii-motion-normal"
-    },
-    {
-      "name": "motion/reduced/duration/motion-smooth",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 0,
-        "Dark": 0
-      },
-      "cssVar": "--wii-motion-smooth"
-    },
-    {
-      "name": "motion/reduced/duration/motion-spatial",
-      "type": "FLOAT",
-      "valuesByMode": {
-        "Light": 0,
-        "Dark": 0
-      },
-      "cssVar": "--wii-motion-spatial"
     }
   ]
 }

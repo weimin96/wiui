@@ -8,6 +8,7 @@ import {
 import { cn } from './cn.js'
 import { IconButton } from './icon-button.js'
 import { Input } from './input.js'
+import { useText } from './locale.js'
 
 export type InlineEditProps = {
   value: string
@@ -28,6 +29,7 @@ export function InlineEdit({
   disabled = false,
   className,
 }: InlineEditProps) {
+  const text = useText()
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(value)
   const [validationError, setValidationError] = useState<string | null>(null)
@@ -99,7 +101,7 @@ export function InlineEdit({
       setSaveError(
         error instanceof Error && error.message
           ? error.message
-          : '保存失败，修改已保留。请重试。',
+          : text('saveFailedKeep'),
       )
       requestAnimationFrame(() => inputRef.current?.focus())
     }
@@ -148,7 +150,7 @@ export function InlineEdit({
               <IconButton
                 size="xs"
                 variant="primary"
-                aria-label={`保存${label}`}
+                aria-label={text('saveNamed', label)}
                 loading={saving}
                 disabled={disabled}
                 onClick={() => void submit()}
@@ -160,7 +162,7 @@ export function InlineEdit({
               <IconButton
                 size="xs"
                 variant="ghost"
-                aria-label={`取消编辑${label}`}
+                aria-label={text('cancelEditNamed', label)}
                 disabled={saving}
                 onClick={cancelEdit}
               >
@@ -181,7 +183,7 @@ export function InlineEdit({
           ref={triggerRef}
           type="button"
           className="wii-inline-edit-trigger"
-          aria-label={`编辑${label}，当前值 ${value || placeholder || '空'}`}
+          aria-label={text('editCurrent', label, value || placeholder || text('emptyValue'))}
           disabled={disabled}
           onClick={beginEdit}
         >
@@ -197,7 +199,7 @@ export function InlineEdit({
       )}
       {justSaved && !editing && (
         <span className="wii-inline-edit-saved" role="status">
-          已保存
+          {text('statusSaved')}
         </span>
       )}
     </div>

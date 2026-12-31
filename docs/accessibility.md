@@ -1,6 +1,14 @@
 # 无障碍与输入合同
 
-以 WCAG 2.2 AA 为设计目标。普通文字对比度目标至少 4.5:1，大字和关键控件边界至少 3:1。焦点环建议 2px、外距 2px，检查亮暗底色、强制颜色和裁切容器。优先原生语义，交互节点有稳定名称，描述与错误用唯一 ID 关联。
+以 WCAG 2.2 AA 为设计目标，并提供高对比度增强模式（文字与关键控件达到 AAA 目标）。普通文字对比度目标至少 4.5:1，大字和关键控件边界至少 3:1。焦点环建议 2px、外距 2px，检查亮暗底色、强制颜色和裁切容器。优先原生语义，交互节点有稳定名称，描述与错误用唯一 ID 关联。
+
+## 高对比度与输入方式
+
+- `UIProvider` 支持 `contrast="system" | "more"`，输出 `data-wii-contrast`；显式 `more` 与系统 `prefers-contrast: more` 都会启用更深的文字、边框、主色与图表色 Token，文字与状态色对比度达到 7:1，控件边界达到 4.5:1。
+- `packages/ui/styles/a11y.css` 在高对比度下把焦点轮廓提升到 3px；`forced-colors: active` 下使用系统高亮色并保留原生边框；`prefers-reduced-transparency: reduce` 下移除玻璃表面模糊。
+- `UIProvider` 的 `preset="touch"` 输出 44px 触摸目标 Token，并在按钮、输入、选择器、开关与表格行上使用 `max(控件尺寸, 触摸目标)` 计算最小高度；`preset="studio"` 使用更紧凑的 8px 控件圆角、表格等宽数字与 32px 控件高度。
+- RTL 方向通过 `dir` 与 CSS 逻辑属性处理，方向键导航在 Tabs、SegmentedControl、Tree、Toolbar、OTPInput 等组件中随视觉方向翻转，详见 [国际化与 RTL](i18n.md)。
+- `pnpm check:contrast` 同时验证基础与高对比度两套 Token 的亮暗对比度；`tests/r57-rtl-themes.test.tsx` 验证 RTL 浮层对齐、键盘翻转与属性透传。
 
 |对象|键盘与读屏预期|
 |---|---|

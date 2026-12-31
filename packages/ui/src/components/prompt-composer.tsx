@@ -10,6 +10,7 @@ import { Button } from './button.js'
 import { IconButton } from './icon-button.js'
 import { DropdownMenu } from './dropdown-menu.js'
 import { cn } from './cn.js'
+import { useText } from './locale.js'
 
 export type PromptTool = {
   id: string
@@ -116,8 +117,8 @@ export function PromptComposer({
   onSubmit,
   onStop,
   streaming = false,
-  placeholder = '描述你想完成的任务…',
-  label = '输入提示词',
+  placeholder,
+  label,
   disabled = false,
   maxLength,
   maxHeight = 180,
@@ -133,6 +134,9 @@ export function PromptComposer({
   footer,
   className,
 }: PromptComposerProps) {
+  const text = useText()
+  const resolvedPlaceholder = placeholder ?? text('promptPlaceholder')
+  const resolvedLabel = label ?? text('promptLabel')
   const [innerValue, setInnerValue] = useState(defaultValue)
   const value = controlledValue !== undefined ? controlledValue : innerValue
   const textareaRef = useRef<HTMLTextAreaElement | null>(null)
@@ -175,7 +179,7 @@ export function PromptComposer({
       className={cn('wii-prompt-composer', className)}
     >
       {attachments && attachments.length > 0 && (
-        <ul className="wii-prompt-attachments" aria-label="已添加附件">
+        <ul className="wii-prompt-attachments" aria-label={text('promptAttachments')}>
           {attachments.map(attachment => (
             <li key={attachment.id} className="wii-prompt-attachment" data-kind={attachment.kind ?? 'file'}>
               {attachment.kind === 'image' && attachment.thumbnail ? (
@@ -190,7 +194,7 @@ export function PromptComposer({
                 <button
                   type="button"
                   className="wii-prompt-attachment-remove"
-                  aria-label={`移除附件 ${attachment.name}`}
+                  aria-label={text('removeAttachmentName', attachment.name)}
                   onClick={attachment.onRemove}
                   disabled={disabled}
                 >
@@ -207,8 +211,8 @@ export function PromptComposer({
       <textarea
         ref={textareaRef}
         className="wii-prompt-textarea"
-        aria-label={label}
-        placeholder={placeholder}
+        aria-label={resolvedLabel}
+        placeholder={resolvedPlaceholder}
         value={value}
         rows={1}
         maxLength={maxLength}
@@ -226,7 +230,7 @@ export function PromptComposer({
             <span />
             <span />
           </span>
-          正在听写…
+          {text('promptDictating')}
         </div>
       )}
 
@@ -237,7 +241,7 @@ export function PromptComposer({
               variant="ghost"
               size="sm"
               className="wii-prompt-icon-action"
-              aria-label="添加附件"
+              aria-label={text('addAttachment')}
               disabled={disabled}
               onClick={onAttach}
             >
@@ -272,7 +276,7 @@ export function PromptComposer({
                   variant="ghost"
                   size="sm"
                   className="wii-prompt-model"
-                  aria-label={`选择模型：${currentModel.label}`}
+                  aria-label={text('chooseModelLabel', currentModel.label)}
                   disabled={disabled}
                 >
                   {currentModel.icon && (
@@ -317,7 +321,7 @@ export function PromptComposer({
               size="sm"
               variant={voiceActive ? 'primary' : 'ghost'}
               className="wii-prompt-voice"
-              aria-label={voiceActive ? '停止语音输入' : '开始语音输入'}
+              aria-label={voiceActive ? text('stopVoice') : text('startVoice')}
               aria-pressed={voiceActive}
               disabled={disabled}
               onClick={onVoiceToggle}
@@ -331,7 +335,7 @@ export function PromptComposer({
               variant="secondary"
               size="md"
               className="wii-prompt-send"
-              aria-label="停止生成"
+              aria-label={text('stopGenerating')}
               onClick={onStop}
             >
               <StopIcon />
@@ -341,7 +345,7 @@ export function PromptComposer({
               variant="primary"
               size="md"
               className="wii-prompt-send"
-              aria-label="发送"
+              aria-label={text('send')}
               disabled={!canSend || streaming}
               onClick={submit}
             >

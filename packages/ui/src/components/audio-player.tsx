@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNod
 import { Button } from './button.js'
 import { IconButton } from './icon-button.js'
 import { cn } from './cn.js'
+import { useText } from './locale.js'
 
 export type AudioPlayerProps = {
   src: string
@@ -69,6 +70,7 @@ export function AudioPlayer({
   onError,
   className,
 }: AudioPlayerProps) {
+  const text = useText()
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const [playing, setPlaying] = useState(false)
   const [currentTime, setCurrentTime] = useState(0)
@@ -122,7 +124,7 @@ export function AudioPlayer({
       audio.playbackRate = rate
       await audio.play()
     } catch {
-      const message = '当前环境无法播放此音频，请重试。'
+      const message = text('audioUnsupported')
       setError(message)
       onError?.(message)
     }
@@ -198,7 +200,7 @@ export function AudioPlayer({
           onEnded?.()
         }}
         onError={() => {
-          const message = '音频加载失败，请检查文件或网络。'
+          const message = text('audioLoadFailed')
           setError(message)
           setPlaying(false)
           onError?.(message)
@@ -219,7 +221,7 @@ export function AudioPlayer({
         <div className="wii-audio-error" role="alert">
           <span>{error}</span>
           <button type="button" className="wii-audio-retry" onClick={retry}>
-            重新加载
+            {text('reload')}
           </button>
         </div>
       )}
@@ -229,7 +231,7 @@ export function AudioPlayer({
           size="lg"
           variant="primary"
           className="wii-audio-play"
-          aria-label={playing ? '暂停' : '播放'}
+          aria-label={playing ? text('pause') : text('play')}
           aria-pressed={playing}
           disabled={Boolean(error) || !src}
           onClick={() => void toggle()}
@@ -252,7 +254,7 @@ export function AudioPlayer({
             <input
               type="range"
               className="wii-audio-seek"
-              aria-label="播放进度"
+              aria-label={text('playbackProgress')}
               aria-valuetext={`${formatTime(currentTime)} / ${formatTime(effectiveDuration)}`}
               min={0}
               max={effectiveDuration || 1}
@@ -271,7 +273,7 @@ export function AudioPlayer({
                 variant="ghost"
                 size="xs"
                 className="wii-audio-rate"
-                aria-label={`播放速度 ${rate} 倍，点击切换`}
+                aria-label={text('playbackRate', rate)}
                 onClick={cycleRate}
               >
                 {rate}×

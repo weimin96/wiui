@@ -1,5 +1,6 @@
 import { useState, type ComponentPropsWithRef, type ReactNode } from 'react'
 import { cn } from './cn.js'
+import { useText } from './locale.js'
 
 export type MessageBranchItem = {
   id: string
@@ -22,6 +23,7 @@ export function MessageBranch({
   className,
   ...props
 }: MessageBranchProps) {
+  const text = useText()
   const [uncontrolled, setUncontrolled] = useState(defaultIndex)
   const isControlled = controlledIndex !== undefined
   const rawIndex = isControlled ? controlledIndex : uncontrolled
@@ -42,12 +44,12 @@ export function MessageBranch({
     <div {...props} data-wii-message-branch="" className={cn('wii-message-branch', className)}>
       {current && <div className="wii-message-branch-body">{current.content}</div>}
       {total > 1 && (
-        <div className="wii-message-branch-bar" role="navigation" aria-label="回复版本切换">
+        <div className="wii-message-branch-bar" role="navigation" aria-label={text('branchNav')}>
           <button
             type="button"
             className="wii-message-branch-btn"
             disabled={index <= 0}
-            aria-label="上一个版本"
+            aria-label={text('previousVersion')}
             onClick={() => go(index - 1)}
           >
             ‹
@@ -60,7 +62,7 @@ export function MessageBranch({
             type="button"
             className="wii-message-branch-btn"
             disabled={index >= total - 1}
-            aria-label="下一个版本"
+            aria-label={text('nextVersion')}
             onClick={() => go(index + 1)}
           >
             ›

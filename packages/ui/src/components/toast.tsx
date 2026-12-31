@@ -15,6 +15,7 @@ import { Button } from './button.js'
 import { IconButton } from './icon-button.js'
 import { cn } from './cn.js'
 import { isPrimaryPointerDown } from './interaction-helpers.js'
+import { useText } from './locale.js'
 import { UIPortal, useUIOptions } from './provider.js'
 
 export type ToastVariant = 'info' | 'success' | 'warning' | 'danger' | 'loading'
@@ -132,6 +133,7 @@ function ToastCard({
   onPauseChange: (id: string, reason: 'hover' | 'focus', active: boolean) => void
   registerSlot: (id: string, el: HTMLDivElement | null) => void
 }) {
+  const text = useText()
   const cardRef = useRef<HTMLDivElement | null>(null)
   const [dragX, setDragX] = useState(0)
   const [swiping, setSwiping] = useState(false)
@@ -333,7 +335,7 @@ function ToastCard({
           <IconButton
             variant="ghost"
             size="xs"
-            aria-label="关闭通知"
+            aria-label={text('closeNotification')}
             onClick={() => onDismiss(item.id)}
           >
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
@@ -353,6 +355,7 @@ function ToastProvider({
   dedupeWindowMs = 2000,
   stacked = false,
 }: ToastProviderProps) {
+  const text = useText()
   const [items, setItems] = useState<ToastItem[]>([])
   const [stackExpanded, setStackExpanded] = useState(false)
   const [heights, setHeights] = useState<Record<string, number>>({})
@@ -724,7 +727,7 @@ function ToastProvider({
             data-wii-toast-viewport=""
             data-stacked={stacked ? '' : undefined}
             data-expanded={!isStackedCollapsed ? 'true' : 'false'}
-            aria-label="通知列表"
+            aria-label={text('notificationList')}
             onPointerEnter={() => stacked && setStackExpanded(true)}
             onPointerLeave={event => {
               if (!event.currentTarget.contains(document.activeElement)) setStackExpanded(false)

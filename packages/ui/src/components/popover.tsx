@@ -17,6 +17,7 @@ import { computeFloatingPosition, type FloatingPositionResult } from '@wii/inter
 import { assignRef, cn } from './cn.js'
 import { usePresence } from './presence.js'
 import { type OpenChangeHandler, type OpenChangeReason } from './overlay-stack.js'
+import { useLocale } from './locale.js'
 import { useOverlayManager, UIPortal } from './provider.js'
 
 type PopoverContextValue = {
@@ -124,6 +125,7 @@ function PopoverContent({
   children,
   ...props
 }: PopoverContentProps) {
+  const { dir } = useLocale()
   const overlayManager = useOverlayManager()
   const { open, overlayId, contentId, triggerRef, requestOpenChange } =
     usePopoverContext('Popover.Content')
@@ -153,7 +155,7 @@ function PopoverContent({
           height: floatingRect?.height || 120,
         },
         { width: window.innerWidth, height: window.innerHeight },
-        { preferredSide: 'bottom', align: 'start', sideOffset, padding: 8 },
+        { preferredSide: 'bottom', align: 'start', sideOffset, padding: 8, direction: dir },
       )
       setPos(next)
     }
@@ -194,7 +196,7 @@ function PopoverContent({
       document.removeEventListener('pointerdown', onPointerDown, true)
       overlayManager.popOverlay(overlayId)
     }
-  }, [overlayManager, open, overlayId, triggerRef, sideOffset, requestOpenChange])
+  }, [overlayManager, open, overlayId, triggerRef, sideOffset, requestOpenChange, dir])
 
   if (!presence.mounted) return null
 

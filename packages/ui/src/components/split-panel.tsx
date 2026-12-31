@@ -14,6 +14,7 @@ import {
   type ReactNode,
 } from 'react'
 import { cn } from './cn.js'
+import { useText } from './locale.js'
 import { isPrimaryPointerDown } from './interaction-helpers.js'
 
 export type SplitLayout = Record<string, number>
@@ -189,10 +190,12 @@ export type SplitPanelHandleProps = ComponentPropsWithRef<'div'> & {
 function SplitPanelHandle({
   before,
   after,
-  'aria-label': ariaLabel = '调整分栏尺寸',
+  'aria-label': ariaLabel,
   className,
   ...props
 }: SplitPanelHandleProps) {
+  const text = useText()
+  const resolvedAriaLabel = ariaLabel ?? text('resizeSplit')
   const {
     orientation,
     isNarrow,
@@ -308,7 +311,7 @@ function SplitPanelHandle({
       {...props}
       role="separator"
       tabIndex={0}
-      aria-label={ariaLabel}
+      aria-label={resolvedAriaLabel}
       aria-orientation={orientation === 'horizontal' ? 'vertical' : 'horizontal'}
       aria-controls={`wii-pane-${before} wii-pane-${after}`}
       aria-valuemin={10}
@@ -344,6 +347,7 @@ function SplitPanelGroup({
   children,
   ...props
 }: SplitPanelGroupProps) {
+  const text = useText()
   const panes = useMemo<PaneConfig[]>(() => {
     const list: PaneConfig[] = []
     Children.forEach(children, child => {
@@ -521,7 +525,7 @@ function SplitPanelGroup({
         className={cn('wii-split-group', className)}
       >
         {isNarrow && panes.length > 1 && (
-          <div className="wii-split-narrow-tabs" role="tablist" aria-label="切换工作区面板">
+          <div className="wii-split-narrow-tabs" role="tablist" aria-label={text('switchWorkspacePanel')}>
             {panes.map(pane => (
               <button
                 key={pane.id}
@@ -546,10 +550,11 @@ function SplitPanelGroup({
 }
 
 function SplitPanelResetButton({
-  children = '复位分栏',
+  children,
   className,
   ...props
 }: ComponentPropsWithRef<'button'>) {
+  const text = useText()
   const { resetLayout } = useSplitContext('SplitPanel.ResetButton')
   return (
     <button
@@ -560,15 +565,15 @@ function SplitPanelResetButton({
       data-size="sm"
       onClick={() => resetLayout()}
     >
-      {children}
+      {children ?? text('resetSplit')}
     </button>
   )
 }
 
 function SplitPanelCollapseButton({
   paneId,
-  collapseLabel = '折叠侧栏',
-  expandLabel = '展开侧栏',
+  collapseLabel,
+  expandLabel,
   className,
   ...props
 }: ComponentPropsWithRef<'button'> & {
@@ -576,6 +581,7 @@ function SplitPanelCollapseButton({
   collapseLabel?: string
   expandLabel?: string
 }) {
+  const text = useText()
   const { collapsed, toggleCollapse } = useSplitContext('SplitPanel.CollapseButton')
   const isCollapsed = Boolean(collapsed[paneId])
   return (
@@ -589,7 +595,7 @@ function SplitPanelCollapseButton({
       data-size="sm"
       onClick={() => toggleCollapse(paneId)}
     >
-      {isCollapsed ? expandLabel : collapseLabel}
+      {isCollapsed ? (expandLabel ?? text('expandSidePane')) : (collapseLabel ?? text('collapseSidePane'))}
     </button>
   )
 }

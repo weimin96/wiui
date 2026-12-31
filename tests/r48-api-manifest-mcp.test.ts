@@ -122,10 +122,10 @@ describe('R48: API manifest quality, enumOptions, compound parts and MCP validat
     const button = getEntry('Button')
     const byName = new Map(button.props.map(p => [p.name, p]))
 
-    expect(byName.get('variant')?.enumOptions).toEqual(['primary', 'secondary', 'soft', 'outline', 'ghost', 'danger'])
-    expect(byName.get('size')?.enumOptions).toEqual(['xs', 'sm', 'md', 'lg'])
+    expect(byName.get('variant')?.enumOptions).toEqual(['danger', 'ghost', 'outline', 'primary', 'secondary', 'soft'])
+    expect(byName.get('size')?.enumOptions).toEqual(['lg', 'md', 'sm', 'xs'])
     expect(byName.get('shape')?.enumOptions).toEqual(['pill', 'rounded', 'square'])
-    expect(byName.get('type')?.enumOptions).toEqual(['button', 'submit', 'reset'])
+    expect(byName.get('type')?.enumOptions).toEqual(['button', 'reset', 'submit'])
 
     // spinnerDelay 按 button.tsx 源码核实：默认 150ms、<=0 时下一轮任务尽快显示、loading 期间即阻止激活
     const spinnerDelay = byName.get('spinnerDelay')!

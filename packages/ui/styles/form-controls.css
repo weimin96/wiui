@@ -70,7 +70,7 @@
 .wii-checkbox-input,
 .wii-radio-input {
   position: absolute;
-  left: 0;
+  inset-inline-start: 0;
   top: 50%;
   width: 1.125rem;
   height: 1.125rem;
@@ -105,7 +105,7 @@
 .wii-checkbox-label::after {
   content: "";
   position: absolute;
-  left: 0.34rem;
+  inset-inline-start: 0.34rem;
   top: 50%;
   box-sizing: border-box;
   width: 0.3rem;
@@ -139,7 +139,7 @@
 }
 
 .wii-checkbox-label:has(.wii-checkbox-input:indeterminate)::after {
-  left: 0.28rem;
+  inset-inline-start: 0.28rem;
   top: 50%;
   width: 0.56rem;
   height: 0;
@@ -166,7 +166,7 @@
 .wii-radio-label::after {
   content: "";
   position: absolute;
-  left: 0.25rem;
+  inset-inline-start: 0.25rem;
   top: 50%;
   width: 0.625rem;
   height: 0.625rem;

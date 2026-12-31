@@ -1,5 +1,6 @@
 import { useMemo, type ComponentPropsWithRef } from 'react'
 import { cn } from './cn.js'
+import { useText } from './locale.js'
 
 export type DiffLine = {
   type: 'context' | 'add' | 'remove'
@@ -411,6 +412,7 @@ export function DiffViewer({
   className,
   ...props
 }: DiffViewerProps) {
+  const text = useText()
   const lines = useMemo(() => computeLineDiff(before, after), [before, after])
   const added = useMemo(() => lines.filter(l => l.type === 'add').length, [lines])
   const removed = useMemo(() => lines.filter(l => l.type === 'remove').length, [lines])
@@ -422,13 +424,13 @@ export function DiffViewer({
       className={cn('wii-diff-viewer', className)}
     >
       <div className="wii-diff-header">
-        <span className="wii-diff-filename">{fileName ?? '差异对比'}</span>
-        <span className="wii-diff-stats" aria-label={`新增 ${added} 行，删除 ${removed} 行`}>
+        <span className="wii-diff-filename">{fileName ?? text('diffDefaultTitle')}</span>
+        <span className="wii-diff-stats" aria-label={text('diffStats', added, removed)}>
           <span className="wii-diff-stat-add">+{added}</span>
           <span className="wii-diff-stat-remove">-{removed}</span>
         </span>
       </div>
-      <div className="wii-diff-body" role="region" aria-label={fileName ? `${fileName} 变更内容` : '代码变更内容'} tabIndex={0}>
+      <div className="wii-diff-body" role="region" aria-label={fileName ? text('diffFileContent', fileName) : text('diffContent')} tabIndex={0}>
         {lines.map((line, index) => (
           <div key={index} className="wii-diff-line" data-diff={line.type}>
             {showLineNumbers && (

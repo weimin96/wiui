@@ -1,0 +1,51 @@
+/*
+ * Accessibility enhancement layer: enhanced contrast focus, forced-colors and
+ * reduced-data/motion guards. Components keep owning their normal interaction styles.
+ */
+[data-wii][data-wii-contrast="more"] :focus-visible {
+  outline: 3px solid var(--wii-focus-outline, var(--wii-primary));
+  outline-offset: 2px;
+}
+
+@media (prefers-contrast: more) {
+  [data-wii] :focus-visible {
+    outline: 3px solid var(--wii-focus-outline, var(--wii-primary));
+    outline-offset: 2px;
+  }
+}
+
+@media (forced-colors: active) {
+  [data-wii] :focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+  }
+
+  [data-wii] .wii-button[data-variant],
+  [data-wii] .wii-icon-button,
+  [data-wii] .wii-input,
+  [data-wii] .wii-select-trigger,
+  [data-wii] .wii-tabs-trigger {
+    border-color: ButtonText;
+    forced-color-adjust: auto;
+  }
+
+  [data-wii] .wii-button[data-variant="primary"],
+  [data-wii] .wii-button[data-variant="danger"] {
+    background: ButtonFace;
+    color: ButtonText;
+    box-shadow: none;
+  }
+
+  [data-wii] .wii-skeleton,
+  [data-wii] .wii-progress-indeterminate {
+    forced-color-adjust: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  [data-wii] .wii-glass-surface,
+  [data-wii] .wii-backdrop {
+    backdrop-filter: none;
+    background: var(--wii-surface);
+  }
+}

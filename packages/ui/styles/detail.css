@@ -117,6 +117,9 @@
   background: var(--wii-surface, #fff);
   transform: translateX(4px);
 }
+[dir="rtl"] .wii-shortcut-hint[data-variant="inline"] {
+  transform: translateX(-4px);
+}
 
 .wii-shortcut-hint[data-active] {
   opacity: 1;
@@ -191,7 +194,7 @@
 .wii-minimap-label {
   position: absolute;
   top: 50%;
-  right: calc(100% + 10px);
+  inset-inline-end: calc(100% + 10px);
   padding: 3px 8px;
   border: 1px solid var(--wii-border, #e3e6ea);
   border-radius: 7px;
@@ -207,6 +210,9 @@
   transition:
     opacity var(--wii-duration-fast, 140ms) var(--wii-ease-standard, ease),
     transform var(--wii-duration-fast, 140ms) var(--wii-ease-enter, cubic-bezier(0.16, 1, 0.3, 1));
+}
+[dir="rtl"] .wii-minimap-label {
+  transform: translate(-4px, -50%);
 }
 
 .wii-minimap:hover .wii-minimap-label,

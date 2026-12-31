@@ -5,6 +5,7 @@ import {
   type ReactNode,
 } from 'react'
 import { cn } from './cn.js'
+import { useText } from './locale.js'
 
 export type LogoLoopProps = Omit<ComponentPropsWithRef<'div'>, 'children'> & {
   items: ReactNode[]
@@ -19,7 +20,7 @@ export type LogoLoopProps = Omit<ComponentPropsWithRef<'div'>, 'children'> & {
 
 export function LogoLoop({
   items,
-  label = '循环列表',
+  label,
   loopDuration = 28,
   reverse = false,
   pauseOnHover = true,
@@ -29,6 +30,8 @@ export function LogoLoop({
   style,
   ...props
 }: LogoLoopProps) {
+  const text = useText()
+  const resolvedLabel = label ?? text('logoList')
   const itemKey = useId()
   if (items.length === 0) return null
   const renderGroup = (clone: boolean) => (
@@ -36,7 +39,7 @@ export function LogoLoop({
       className="wii-logo-loop-group"
       aria-hidden={clone ? 'true' : undefined}
       inert={clone ? true : undefined}
-      aria-label={clone ? undefined : label}
+      aria-label={clone ? undefined : resolvedLabel}
     >
       {items.map((item, index) => (
         <li key={`${itemKey}-${index}`} className="wii-logo-loop-item">

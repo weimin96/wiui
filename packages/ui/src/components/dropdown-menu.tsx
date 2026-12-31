@@ -20,6 +20,7 @@ import {
 import { computeFloatingPosition, type FloatingPositionResult } from '@wii/interaction'
 import { assignRef, cn } from './cn.js'
 import { type OpenChangeHandler, type OpenChangeReason } from './overlay-stack.js'
+import { useLocale } from './locale.js'
 import { useOverlayManager, UIPortal } from './provider.js'
 
 type MenuContextValue = {
@@ -191,6 +192,7 @@ function DropdownMenuContentPortal({
   children,
   ...props
 }: DropdownMenuContentOwnProps) {
+  const { dir } = useLocale()
   const overlayManager = useOverlayManager()
   const { overlayId, menuId, triggerRef, requestOpenChange, menuElementsRef } =
     useMenuContext('DropdownMenu.Content')
@@ -233,7 +235,7 @@ function DropdownMenuContentPortal({
           anchorRect,
           { width: menuRect?.width || 180, height: menuRect?.height || 120 },
           { width: window.innerWidth, height: window.innerHeight },
-          { preferredSide: 'bottom', align: 'start', sideOffset, padding: 8 },
+          { preferredSide: 'bottom', align: 'start', sideOffset, padding: 8, direction: dir },
         ),
       )
     }
@@ -301,7 +303,7 @@ function DropdownMenuContentPortal({
       document.removeEventListener('pointerdown', onPointerDown, true)
       overlayManager.popOverlay(overlayId)
     }
-  }, [overlayManager, overlayId, triggerRef, sideOffset, requestOpenChange, menuElementsRef, typeahead])
+  }, [overlayManager, overlayId, triggerRef, sideOffset, requestOpenChange, menuElementsRef, typeahead, dir])
 
   return (
     <UIPortal>
@@ -556,6 +558,7 @@ function DropdownMenuSubTrigger({
   onPointerLeave,
   ...props
 }: DropdownMenuSubTriggerProps) {
+  const { dir } = useLocale()
   const { open, contentId, triggerId, triggerProps, setTriggerEl, close, openWithFocus } =
     useSubMenuContext('DropdownMenu.SubTrigger')
   return (
@@ -593,10 +596,12 @@ function DropdownMenuSubTrigger({
       onKeyDown={event => {
         onKeyDown?.(event)
         if (event.defaultPrevented || disabled) return
-        if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+        const openKey = dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight'
+        const closeKey = dir === 'rtl' ? 'ArrowRight' : 'ArrowLeft'
+        if (event.key === openKey || event.key === 'ArrowDown') {
           event.preventDefault()
           openWithFocus(true)
-        } else if (event.key === 'ArrowLeft' && open) {
+        } else if (event.key === closeKey && open) {
           event.preventDefault()
           close(true)
         }
@@ -619,12 +624,17 @@ function computeSubmenuPosition(
   floating: { width: number; height: number },
   viewport: { width: number; height: number },
   sideOffset: number,
+  direction: 'ltr' | 'rtl' = 'ltr',
 ): { top: number; left: number; side: 'right' | 'left'; maxHeight: number } {
   const padding = 8
   const spaceRight = viewport.width - anchor.right - sideOffset - padding
   const spaceLeft = anchor.left - sideOffset - padding
-  const side: 'right' | 'left' =
-    spaceRight >= floating.width || spaceRight >= spaceLeft ? 'right' : 'left'
+  const preferRight = direction !== 'rtl'
+  const fitsRight = spaceRight >= floating.width
+  const fitsLeft = spaceLeft >= floating.width
+  const side: 'right' | 'left' = preferRight
+    ? fitsRight || !fitsLeft ? 'right' : 'left'
+    : fitsLeft || !fitsRight ? 'left' : 'right'
   const rawLeft = side === 'right' ? anchor.right + sideOffset : anchor.left - floating.width - sideOffset
   const left = Math.max(padding, Math.min(viewport.width - floating.width - padding, rawLeft))
   const maxHeight = Math.max(120, viewport.height - padding * 2)
@@ -652,6 +662,7 @@ function DropdownMenuSubContentPortal({
   ...props
 }: DropdownMenuSubContentOwnProps) {
   const overlayManager = useOverlayManager()
+  const { dir } = useLocale()
   const root = useMenuContext('DropdownMenu.SubContent')
   const sub = useSubMenuContext('DropdownMenu.SubContent')
   const contentRef = useRef<HTMLDivElement | null>(null)
@@ -702,6 +713,7 @@ function DropdownMenuSubContentPortal({
           { width: rect.width || 196, height: rect.height || 140 },
           { width: window.innerWidth, height: window.innerHeight },
           sideOffset,
+          dir,
         ),
       )
     }
@@ -794,7 +806,7 @@ function DropdownMenuSubContentPortal({
       document.removeEventListener('pointerdown', onPointerDown, true)
       overlayManager.popOverlay(overlayId)
     }
-  }, [overlayManager, overlayId, contentRef, getTriggerRect, sub.triggerId, root, sideOffset, close, typeahead, consumeFocusFirst])
+  }, [overlayManager, overlayId, contentRef, getTriggerRect, sub.triggerId, root, sideOffset, close, typeahead, consumeFocusFirst, dir])
 
   return (
     <UIPortal>

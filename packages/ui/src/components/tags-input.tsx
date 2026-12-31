@@ -9,6 +9,7 @@ import {
 } from 'react'
 import { assignRef, cn } from './cn.js'
 import { isImeComposing } from './interaction-helpers.js'
+import { useText } from './locale.js'
 
 export type TagsInputProps = {
   id?: string
@@ -41,7 +42,7 @@ export function TagsInput({
   defaultValue = [],
   onValueChange,
   onBlur,
-  placeholder = '输入标签后按回车…',
+  placeholder,
   maxTags,
   allowDuplicates = false,
   validateTag,
@@ -49,7 +50,7 @@ export function TagsInput({
   readOnly = false,
   required = false,
   invalid = false,
-  'aria-label': ariaLabel = '标签输入',
+  'aria-label': ariaLabel,
   'aria-describedby': ariaDescribedBy,
   'aria-errormessage': ariaErrorMessage,
   'aria-invalid': ariaInvalid,
@@ -57,6 +58,9 @@ export function TagsInput({
   className,
   ref,
 }: TagsInputProps) {
+  const text = useText()
+  const resolvedPlaceholder = placeholder ?? text('tagsPlaceholder')
+  const resolvedAriaLabel = ariaLabel ?? text('tagsInputLabel')
   const autoId = useId()
   const id = providedId ?? autoId
   const [uncontrolled, setUncontrolled] = useState<string[]>(defaultValue)
@@ -133,7 +137,7 @@ export function TagsInput({
             <button
               type="button"
               className="wii-multi-select-chip-remove"
-              aria-label={`移除标签 ${tag}`}
+              aria-label={text('removeTagNamed', tag)}
               onClick={e => {
                 e.stopPropagation()
                 removeAt(index)
@@ -156,8 +160,8 @@ export function TagsInput({
         disabled={disabled}
         readOnly={readOnly || atLimit}
         required={required && tags.length === 0}
-        placeholder={tags.length === 0 ? placeholder : atLimit ? '' : '继续添加…'}
-        aria-label={ariaLabel}
+        placeholder={tags.length === 0 ? resolvedPlaceholder : atLimit ? '' : text('addMoreTags')}
+        aria-label={resolvedAriaLabel}
         aria-describedby={ariaDescribedBy}
         aria-errormessage={ariaErrorMessage}
         aria-invalid={invalid || ariaInvalid || undefined}

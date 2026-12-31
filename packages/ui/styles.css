@@ -20,3 +20,5 @@
 @import "./styles/fields.css";
 @import "./styles/chat.css";
 @import "./styles/transitions.css";
+@import "./styles/rtl.css";
+@import "./styles/a11y.css";

@@ -12,6 +12,7 @@ import { Button } from './button.js'
 import { IconButton } from './icon-button.js'
 import { Progress } from './feedback.js'
 import { cn } from './cn.js'
+import { useText } from './locale.js'
 import { UIPortal } from './provider.js'
 
 export type TaskStatus = 'running' | 'success' | 'error' | 'interrupted'
@@ -152,11 +153,12 @@ function TaskNotificationsProvider({
   successDuration = 3600,
   onResume,
 }: TaskNotificationsProviderProps) {
+  const text = useText()
   const [initial] = useState<TaskRecord[]>(() => readStoredTasks(storageKey))
   const [tasks, setTasks] = useState<TaskRecord[]>(initial)
   const [announcement, setAnnouncement] = useState(() => {
     const interrupted = initial.filter(task => task.status === 'interrupted').length
-    return interrupted > 0 ? `有 ${interrupted} 个任务已中断，可继续` : ''
+    return interrupted > 0 ? text('interruptedTasks', interrupted) : ''
   })
   const tasksRef = useRef(tasks)
   const defsRef = useRef<Map<string, TaskDefinition>>(new Map())
@@ -268,7 +270,7 @@ function TaskNotificationsProvider({
           error: undefined,
           updatedAt: Date.now(),
         }))
-        setAnnouncement(`「${definition.title}」已完成`)
+        setAnnouncement(text('taskCompletedAnnouncement', definition.title))
         if (successDuration > 0 && Number.isFinite(successDuration)) {
           const timer = setTimeout(() => {
             removeTimersRef.current.delete(id)
@@ -283,13 +285,13 @@ function TaskNotificationsProvider({
         patchTask(id, task => ({
           ...task,
           status: 'error',
-          error: message || '任务执行失败',
+          error: message || text('taskFailed'),
           updatedAt: Date.now(),
         }))
-        setAnnouncement(`「${definition.title}」失败，可重试`)
+        setAnnouncement(text('taskFailedAnnouncement', definition.title))
       }
     },
-    [clearRemoveTimer, patchTask, removeTask, successDuration],
+    [clearRemoveTimer, patchTask, removeTask, successDuration, text],
   )
 
   const start = useCallback(
@@ -313,9 +315,9 @@ function TaskNotificationsProvider({
       }
       clearRemoveTimer(id)
       removeTask(id)
-      setAnnouncement('已取消任务')
+      setAnnouncement(text('taskCancelledAnnouncement'))
     },
-    [clearRemoveTimer, removeTask],
+    [clearRemoveTimer, removeTask, text],
   )
 
   const rerun = useCallback(
@@ -332,7 +334,7 @@ function TaskNotificationsProvider({
         patchTask(id, item => ({
           ...item,
           status: 'error',
-          error: '缺少恢复执行器，无法继续此任务',
+          error: text('missingResume'),
           updatedAt: Date.now(),
         }))
         return
@@ -349,7 +351,7 @@ function TaskNotificationsProvider({
       defsRef.current.set(id, recovered)
       void runTask(id, recovered, 'run')
     },
-    [patchTask, runTask],
+    [patchTask, runTask, text],
   )
 
   const retry = useCallback((id: string) => rerun(id, 'retry'), [rerun])
@@ -379,7 +381,7 @@ function TaskNotificationsProvider({
     <TaskContext.Provider value={controller}>
       {children}
       <UIPortal>
-        <section className="wii-task-notifications" data-wii-task-notifications="" aria-label="异步任务通知">
+        <section className="wii-task-notifications" data-wii-task-notifications="" aria-label={text('taskNotifications')}>
           <span className="wii-sr-only" role="status" aria-live="polite">
             {announcement}
           </span>
@@ -403,19 +405,19 @@ function TaskNotificationsProvider({
                       {task.status === 'running'
                         ? typeof task.progress === 'number'
                           ? `${Math.round(task.progress)}%`
-                          : '进行中'
+                          : text('statusInProgress')
                         : task.status === 'success'
-                          ? '已完成'
+                          ? text('statusCompleted')
                           : task.status === 'error'
-                            ? '失败'
-                            : '已中断'}
+                            ? text('statusFailed')
+                            : text('statusInterrupted')}
                     </span>
                   </div>
                   {task.description && <p className="wii-task-notify-desc">{task.description}</p>}
                   {showProgress && (
                     <Progress
                       value={task.progress}
-                      label={`${task.title}进度`}
+                      label={text('taskProgress', task.title)}
                       className="wii-task-notify-progress"
                     />
                   )}
@@ -424,29 +426,29 @@ function TaskNotificationsProvider({
                     <p className="wii-task-notify-error">{task.error}</p>
                   )}
                   {task.status === 'interrupted' && (
-                    <p className="wii-task-notify-stage">页面离开时任务尚未完成</p>
+                    <p className="wii-task-notify-stage">{text('taskLeftPage')}</p>
                   )}
                   <div className="wii-task-notify-actions">
                     {task.status === 'running' && (
                       <Button size="xs" variant="ghost" onClick={() => cancel(task.id)}>
-                        取消
+                        {text('cancel')}
                       </Button>
                     )}
                     {task.status === 'error' && (
                       <Button size="xs" variant="primary" onClick={() => retry(task.id)}>
-                        重试
+                        {text('retry')}
                       </Button>
                     )}
                     {task.status === 'interrupted' && (
                       <Button size="xs" variant="primary" onClick={() => resume(task.id)}>
-                        继续
+                        {text('continueTask')}
                       </Button>
                     )}
                     {terminal && (
                       <IconButton
                         size="xs"
                         variant="ghost"
-                        aria-label={`关闭任务 ${task.title}`}
+                        aria-label={text('closeTask', task.title)}
                         onClick={() => dismiss(task.id)}
                       >
                         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">

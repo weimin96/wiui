@@ -25,6 +25,7 @@ import {
   type SnapGuide,
 } from '@wii/interaction'
 import { cn } from './cn.js'
+import { useText } from './locale.js'
 import { isPrimaryPointerDown } from './interaction-helpers.js'
 
 export type FloatingDockSide = 'left' | 'right' | 'bottom'
@@ -174,6 +175,7 @@ export function FloatingWindow({
   className,
   children,
 }: FloatingWindowProps) {
+  const text = useText()
   const getBounds = useCallback((): Bounds => {
     const el = boundsRef?.current
     if (el) {
@@ -476,7 +478,7 @@ export function FloatingWindow({
           className="wii-floating-header"
           tabIndex={0}
           role="region"
-          aria-label={`${title} 标题栏（方向键移动）`}
+          aria-label={text('titleBarHint', title)}
           onPointerDown={handleHeaderPointerDown}
           onPointerMove={moveGesture}
           onPointerUp={finishGesture}
@@ -494,7 +496,7 @@ export function FloatingWindow({
                 data-size="xs"
                 onClick={() => onDock('right')}
               >
-                停靠
+                {text('dock')}
               </button>
             )}
             <button
@@ -504,7 +506,7 @@ export function FloatingWindow({
               data-size="xs"
               onClick={() => commitRect(defaultRect)}
             >
-              复位
+              {text('resetPosition')}
             </button>
             {onOpenChange && (
               <button
@@ -512,7 +514,7 @@ export function FloatingWindow({
                 className="wii-button wii-icon-button"
                 data-variant="ghost"
                 data-size="xs"
-                aria-label={`关闭 ${title}`}
+                aria-label={text('closeNamed', title)}
                 onClick={() => onOpenChange(false)}
               >
                 ×
@@ -526,7 +528,7 @@ export function FloatingWindow({
             key={edge}
             role={edge === 'se' ? 'separator' : undefined}
             tabIndex={edge === 'se' ? 0 : undefined}
-            aria-label={edge === 'se' ? `调整 ${title} 尺寸` : undefined}
+            aria-label={edge === 'se' ? text('resizeNamed', title) : undefined}
             aria-orientation={edge === 'se' ? 'vertical' : undefined}
             aria-valuenow={edge === 'se' ? Math.round(rect.width) : undefined}
             aria-valuemin={edge === 'se' ? minWidth : undefined}
@@ -537,7 +539,7 @@ export function FloatingWindow({
             }
             aria-valuetext={
               edge === 'se'
-                ? `宽 ${Math.round(rect.width)} 像素，高 ${Math.round(rect.height)} 像素`
+                ? text('sizeDescription', Math.round(rect.width), Math.round(rect.height))
                 : undefined
             }
             data-wii-resizer={edge}

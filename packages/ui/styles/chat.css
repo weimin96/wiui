@@ -17,7 +17,7 @@
 
 .wii-chat-jump-bottom {
   position: absolute;
-  right: 12px;
+  inset-inline-end: 12px;
   bottom: 12px;
   box-shadow: var(--wii-shadow-floating);
 }
@@ -175,8 +175,7 @@
 
 .wii-chat-slash-menu {
   position: absolute;
-  left: 0;
-  right: 0;
+  inset-inline: 0;
   bottom: calc(100% + 6px);
   z-index: 30;
   list-style: none;
@@ -559,21 +558,21 @@
 
 .wii-timeline-step {
   padding: 8px 10px;
-  border-left: 3px solid var(--wii-border, #e4e4e7);
+  border-inline-start: 3px solid var(--wii-border, #e4e4e7);
   border-radius: 4px;
   background: var(--wii-surface, #fff);
   font-size: 0.8125rem;
 }
 
 .wii-timeline-step[data-status="completed"] {
-  border-left-color: var(--wii-success, #166534);
+  border-inline-start-color: var(--wii-success, #166534);
 }
 
 .wii-timeline-step[data-status="failed"],
 .wii-timeline-step[data-status="denied"] {
-  border-left-color: var(--wii-danger, #b91c1c);
+  border-inline-start-color: var(--wii-danger, #b91c1c);
 }
 
 .wii-timeline-step[data-status="running"] {
-  border-left-color: var(--wii-primary, #1d4ed8);
+  border-inline-start-color: var(--wii-primary, #1d4ed8);
 }

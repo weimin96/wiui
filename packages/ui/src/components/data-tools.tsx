@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ComponentPropsWithRef, type ReactNode } from 'react'
 import { Button } from './button.js'
 import { assignRef, cn } from './cn.js'
+import { useText } from './locale.js'
 
 /* ---------- Table (lightweight semantic table) ---------- */
 export type TableProps = ComponentPropsWithRef<'table'> & {
@@ -170,6 +171,7 @@ export type LogViewerProps = {
 }
 
 export function LogViewer({ entries, height = 240, className }: LogViewerProps) {
+  const text = useText()
   const [levelFilter, setLevelFilter] = useState<'all' | LogLevel>('all')
   const [query, setQuery] = useState('')
 
@@ -185,7 +187,7 @@ export function LogViewer({ entries, height = 240, className }: LogViewerProps) 
   return (
     <div data-wii-log-viewer="" className={cn('wii-log-viewer', className)}>
       <div className="wii-log-toolbar">
-        <div className="wii-log-levels" role="group" aria-label="日志级别筛选">
+        <div className="wii-log-levels" role="group" aria-label={text('logLevelFilter')}>
           {(['all', 'info', 'warn', 'error'] as const).map(lvl => (
             <Button
               key={lvl}
@@ -199,8 +201,8 @@ export function LogViewer({ entries, height = 240, className }: LogViewerProps) 
         </div>
         <input
           type="search"
-          aria-label="搜索日志"
-          placeholder="筛选日志内容..."
+          aria-label={text('searchLogs')}
+          placeholder={text('filterLogsPlaceholder')}
           value={query}
           className="wii-input"
           onChange={e => setQuery(e.target.value)}
@@ -215,7 +217,7 @@ export function LogViewer({ entries, height = 240, className }: LogViewerProps) 
             <span className="wii-log-msg">{entry.message}</span>
           </div>
         ))}
-        {visible.length === 0 && <div className="wii-log-empty">无匹配日志</div>}
+        {visible.length === 0 && <div className="wii-log-empty">{text('noMatchingLogs')}</div>}
       </div>
     </div>
   )
@@ -234,11 +236,13 @@ export type FilePickerProps = {
 export function FilePicker({
   accept,
   multiple = false,
-  label = '选择文件',
+  label,
   onFilesSelected,
   disabled = false,
   className,
 }: FilePickerProps) {
+  const text = useText()
+  const resolvedLabel = label ?? text('chooseFile')
   const inputRef = useRef<HTMLInputElement | null>(null)
   const [selectedNames, setSelectedNames] = useState<string[]>([])
 
@@ -250,7 +254,7 @@ export function FilePicker({
         accept={accept}
         multiple={multiple}
         disabled={disabled}
-        aria-label={label}
+        aria-label={resolvedLabel}
         className="wii-sr-only"
         onChange={e => {
           const files = Array.from(e.target.files ?? [])
@@ -264,7 +268,7 @@ export function FilePicker({
         disabled={disabled}
         onClick={() => inputRef.current?.click()}
       >
-        {label}
+        {resolvedLabel}
       </Button>
       {selectedNames.length > 0 && (
         <span className="wii-file-picker-summary">{selectedNames.join(', ')}</span>
@@ -300,8 +304,9 @@ export function FilePreview({
   actions,
   className,
 }: FilePreviewProps) {
+  const text = useText()
   return (
-    <section aria-label={`文件预览 ${name}`} data-wii-file-preview="" className={cn('wii-file-preview', className)}>
+    <section aria-label={text('filePreview', name)} data-wii-file-preview="" className={cn('wii-file-preview', className)}>
       <div className="wii-file-preview-head">
         <div>
           <strong>{name}</strong>
@@ -339,10 +344,13 @@ export function TransferList({
   targetIds: controlledTargets,
   defaultTargetIds = [],
   onTargetIdsChange,
-  sourceTitle = '可选项',
-  targetTitle = '已选项',
+  sourceTitle,
+  targetTitle,
   className,
 }: TransferListProps) {
+  const text = useText()
+  const resolvedSourceTitle = sourceTitle ?? text('availableItems')
+  const resolvedTargetTitle = targetTitle ?? text('selectedItems')
   const [uncontrolled, setUncontrolled] = useState<string[]>(defaultTargetIds)
   const isControlled = controlledTargets !== undefined
   const targetIds = isControlled ? controlledTargets : uncontrolled
@@ -385,8 +393,8 @@ export function TransferList({
   return (
     <div data-wii-transfer-list="" className={cn('wii-transfer-list', className)}>
       <div className="wii-transfer-pane">
-        <div className="wii-transfer-title">{sourceTitle} ({sourceItems.length})</div>
-        <ul className="wii-transfer-items" aria-label={sourceTitle}>
+        <div className="wii-transfer-title">{resolvedSourceTitle} ({sourceItems.length})</div>
+        <ul className="wii-transfer-items" aria-label={resolvedSourceTitle}>
           {sourceItems.map(item => (
             <li key={item.id}>
               <label className="wii-transfer-item">
@@ -404,17 +412,17 @@ export function TransferList({
       </div>
 
       <div className="wii-transfer-controls">
-        <Button size="xs" variant="outline" disabled={checkedSource.size === 0} onClick={moveRight} aria-label="移入已选项">
+        <Button size="xs" variant="outline" disabled={checkedSource.size === 0} onClick={moveRight} aria-label={text('moveToSelected')}>
           →
         </Button>
-        <Button size="xs" variant="outline" disabled={checkedTarget.size === 0} onClick={moveLeft} aria-label="移回可选项">
+        <Button size="xs" variant="outline" disabled={checkedTarget.size === 0} onClick={moveLeft} aria-label={text('moveBackToAvailable')}>
           ←
         </Button>
       </div>
 
       <div className="wii-transfer-pane">
-        <div className="wii-transfer-title">{targetTitle} ({targetItems.length})</div>
-        <ul className="wii-transfer-items" aria-label={targetTitle}>
+        <div className="wii-transfer-title">{resolvedTargetTitle} ({targetItems.length})</div>
+        <ul className="wii-transfer-items" aria-label={resolvedTargetTitle}>
           {targetItems.map(item => (
             <li key={item.id}>
               <label className="wii-transfer-item">
@@ -455,21 +463,23 @@ export type FilterBarProps = {
 export function FilterBar({
   query = '',
   onQueryChange,
-  placeholder = '筛选条件...',
+  placeholder,
   chips = [],
   onRemoveChip,
   onClearAll,
   actions,
   className,
 }: FilterBarProps) {
+  const text = useText()
+  const resolvedPlaceholder = placeholder ?? text('filterPlaceholder')
   return (
     <div data-wii-filter-bar="" className={cn('wii-filter-bar', className)}>
       <div className="wii-filter-bar-row">
         {onQueryChange && (
           <input
             type="search"
-            aria-label="条件搜索"
-            placeholder={placeholder}
+            aria-label={text('filterSearch')}
+            placeholder={resolvedPlaceholder}
             value={query}
             className="wii-input wii-filter-search"
             onChange={e => onQueryChange(e.target.value)}
@@ -479,7 +489,7 @@ export function FilterBar({
       </div>
       {chips.length > 0 && (
         <div className="wii-filter-chips">
-          <div className="wii-filter-chips-list" role="list" aria-label="已启用筛选条件">
+          <div className="wii-filter-chips-list" role="list" aria-label={text('activeFilters')}>
             {chips.map(chip => (
               <span key={chip.id} role="listitem" className="wii-tag" data-tone="primary">
                 <span>
@@ -488,7 +498,7 @@ export function FilterBar({
                 {onRemoveChip && (
                   <button
                     type="button"
-                    aria-label={`移除筛选 ${chip.label}`}
+                    aria-label={text('removeFilter', chip.label)}
                     className="wii-tag-remove"
                     onClick={() => onRemoveChip(chip.id)}
                   >
@@ -500,7 +510,7 @@ export function FilterBar({
           </div>
           {onClearAll && (
             <Button size="xs" variant="ghost" onClick={onClearAll}>
-              清空筛选
+              {text('clearFilters')}
             </Button>
           )}
         </div>

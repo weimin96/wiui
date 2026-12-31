@@ -1,5 +1,6 @@
 import { Fragment, useState, type ComponentPropsWithRef, type KeyboardEvent } from 'react'
 import { cn } from './cn.js'
+import { useText } from './locale.js'
 
 export type ShortcutRecorderProps = Omit<ComponentPropsWithRef<'div'>, 'onChange'> & {
   value?: string
@@ -30,22 +31,25 @@ export function ShortcutRecorder({
   defaultValue = '',
   onValueChange,
   checkConflict,
-  placeholder = '点击后按下快捷键…',
+  placeholder,
   disabled = false,
-  'aria-label': ariaLabel = '快捷键录入',
+  'aria-label': ariaLabel,
   className,
   ...props
 }: ShortcutRecorderProps) {
+  const text = useText()
+  const resolvedPlaceholder = placeholder ?? text('shortcutPlaceholder')
+  const resolvedAriaLabel = ariaLabel ?? text('shortcutRecorder')
   const [uncontrolled, setUncontrolled] = useState(defaultValue)
   const isControlled = controlledValue !== undefined
   const value = isControlled ? controlledValue : uncontrolled
   const [recording, setRecording] = useState(false)
   const [conflict, setConflict] = useState<string | null>(null)
   const visibleContent = recording
-    ? '请按下组合键（Esc 取消）…'
+    ? text('shortcutRecording')
     : value
       ? value.split('+').join(' ')
-      : placeholder
+      : resolvedPlaceholder
 
   const commit = (next: string) => {
     if (!isControlled) setUncontrolled(next)
@@ -92,7 +96,7 @@ export function ShortcutRecorder({
         <button
           type="button"
           disabled={disabled}
-          aria-label={`${ariaLabel}：${visibleContent}`}
+          aria-label={text('compositeLabel', resolvedAriaLabel, visibleContent)}
           aria-pressed={recording}
           className="wii-shortcut-recorder-btn"
           onClick={() => {
@@ -105,7 +109,7 @@ export function ShortcutRecorder({
           onKeyDown={handleKeyDown}
         >
           {recording ? (
-            <span className="wii-shortcut-recording-text">请按下组合键（Esc 取消）…</span>
+            <span className="wii-shortcut-recording-text">{text('shortcutRecording')}</span>
           ) : value ? (
             <span className="wii-shortcut-keys">
               {value.split('+').map((k, index) => (
@@ -116,14 +120,14 @@ export function ShortcutRecorder({
               ))}
             </span>
           ) : (
-            <span className="wii-shortcut-placeholder">{placeholder}</span>
+            <span className="wii-shortcut-placeholder">{resolvedPlaceholder}</span>
           )}
         </button>
         {value && !disabled && (
           <button
             type="button"
             className="wii-shortcut-clear"
-            aria-label="清除快捷键"
+            aria-label={text('clearShortcut')}
             onClick={() => {
               commit('')
               setConflict(null)

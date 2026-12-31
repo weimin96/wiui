@@ -948,7 +948,12 @@ function resolveEnumOptions(propType) {
   const isLiteral = t => Boolean(t.flags & (ts.TypeFlags.StringLiteral | ts.TypeFlags.NumberLiteral))
   if (!parts.every(isLiteral)) return undefined
   const values = parts.map(t => t.value)
-  return [...new Set(values)]
+  const sorted = [...new Set(values)].sort((a, b) =>
+    typeof a === 'number' && typeof b === 'number'
+      ? a - b
+      : String(a) < String(b) ? -1 : String(a) > String(b) ? 1 : 0,
+  )
+  return sorted
 }
 
 function isNullableType(propType) {

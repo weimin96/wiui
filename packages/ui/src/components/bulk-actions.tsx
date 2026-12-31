@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Button } from './button.js'
 import { cn } from './cn.js'
+import { useText } from './locale.js'
 
 export type BulkActionOutcome = {
   id: string
@@ -41,6 +42,7 @@ export function BulkActions({
   onClearSelection,
   className,
 }: BulkActionsProps) {
+  const text = useText()
   const [activeRun, setActiveRun] = useState<BatchRun | null>(null)
   const seqRef = useRef(0)
   const scopeRef = useRef(scopeKey)
@@ -89,7 +91,7 @@ export function BulkActions({
         }
       })
     } catch (err) {
-      const message = err instanceof Error ? err.message : '批量执行异常'
+      const message = err instanceof Error ? err.message : text('bulkError')
       setActiveRun(prev => {
         if (!prev || prev.id !== runId || scopeRef.current !== runScope) return prev
         return {
@@ -116,7 +118,7 @@ export function BulkActions({
     <div className={cn('wii-bulk-actions', className)} data-wii-bulk-actions="">
       {selectedIds.length > 0 && (
         <div className="wii-bulk-bar">
-          <span>已选 {selectedIds.length} 项</span>
+          <span>{text.plural('selectionCount', selectedIds.length, selectedIds.length)}</span>
           <div className="wii-bulk-btns">
             {actions.map(action => (
               <Button
@@ -131,7 +133,7 @@ export function BulkActions({
             ))}
             {onClearSelection && (
               <Button size="sm" variant="ghost" onClick={onClearSelection}>
-                取消选择
+                {text('clearSelectionPlain')}
               </Button>
             )}
           </div>
@@ -142,7 +144,7 @@ export function BulkActions({
         <div className="wii-bulk-report" role="alert" data-testid="bulk-error">
           <div className="wii-bulk-report-head">
             <span>
-              「{currentRun.action.label}」执行失败：{currentRun.error ?? '请求异常'}
+              {text('bulkActionFailed', currentRun.action.label, currentRun.error ?? text('requestError'))}
             </span>
             {retryableAction && (
               <Button
@@ -151,7 +153,7 @@ export function BulkActions({
                 loading={busy}
                 onClick={() => void executeRun(retryableAction, currentRun.targetIds)}
               >
-                重试「{retryableAction.label}」({currentRun.targetIds.length})
+                {text('retryNamed', retryableAction.label, currentRun.targetIds.length)}
               </Button>
             )}
           </div>
@@ -162,7 +164,7 @@ export function BulkActions({
         <div className="wii-bulk-report" role="status" aria-live="polite">
           <div className="wii-bulk-report-head">
             <span data-testid="bulk-summary">
-              批量结果（共 {currentRun.outcomes.length} 项）：成功 {succeeded}，跳过 {skipped}，失败 {failedOutcomes.length}
+              {text('bulkSummary', currentRun.outcomes.length, succeeded, skipped, failedOutcomes.length)}
             </span>
             {failedOutcomes.length > 0 && retryableAction && (
               <Button
@@ -177,7 +179,7 @@ export function BulkActions({
                   )
                 }
               >
-                仅重试失败项 ({failedOutcomes.length})
+                {text('retryFailedOnly', failedOutcomes.length)}
               </Button>
             )}
           </div>
@@ -186,9 +188,9 @@ export function BulkActions({
               <li key={o.id} className="wii-upload-item" data-status={o.status}>
                 <span>{o.label ?? o.id}</span>
                 <span className="wii-upload-item-meta">
-                  {o.status === 'success' && '成功'}
-                  {o.status === 'skipped' && `跳过${o.reason ? `：${o.reason}` : ''}`}
-                  {o.status === 'failed' && `失败${o.reason ? `：${o.reason}` : ''}`}
+                  {o.status === 'success' && text('statusSuccess')}
+                  {o.status === 'skipped' && (o.reason ? text('skippedWithReason', o.reason) : text('statusSkipped'))}
+                  {o.status === 'failed' && (o.reason ? text('failedWithReason', o.reason) : text('statusFailed'))}
                 </span>
               </li>
             ))}

@@ -2,15 +2,26 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
+import postcss from 'postcss'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
-const css = readFileSync(resolve(root, 'packages/tokens/theme.css'), 'utf8')
+const css = postcss.parse(readFileSync(resolve(root, 'packages/tokens/theme.css'), 'utf8'))
 
-/** Parse light-dark(#hexLight, #hexDark) declarations from theme.css */
-const tokens = new Map()
-for (const match of css.matchAll(/(--wii-[a-z0-9-]+)\s*:\s*light-dark\(\s*(#[0-9a-fA-F]{6})\s*,\s*(#[0-9a-fA-F]{6})\s*\)/g)) {
-  tokens.set(match[1], { light: match[2], dark: match[3] })
+/** Parse light-dark(#hexLight, #hexDark) declarations from a top-level rule selector. */
+function collectTokens(selector) {
+  const tokens = new Map()
+  css.walkRules(rule => {
+    if (rule.parent.type !== 'root' || rule.selector !== selector) return
+    rule.walkDecls(/^--wii-[a-z0-9-]+$/, decl => {
+      const match = /^light-dark\(\s*(#[0-9a-fA-F]{6})\s*,\s*(#[0-9a-fA-F]{6})\s*\)$/.exec(decl.value.trim())
+      if (match) tokens.set(decl.prop, { light: match[1], dark: match[2] })
+    })
+  })
+  return tokens
 }
+
+const base = collectTokens('[data-wii]')
+const highContrast = collectTokens('[data-wii][data-wii-contrast="more"]')
 
 function hexToRgb(hex) {
   const n = Number.parseInt(hex.slice(1), 16)
@@ -33,7 +44,7 @@ function contrastRatio(hexA, hexB) {
   return (lighter + 0.05) / (darker + 0.05)
 }
 
-const checks = [
+const baseChecks = [
   { fg: '--wii-text', bg: '--wii-surface', min: 7.0, label: 'Body text on surface' },
   { fg: '--wii-muted', bg: '--wii-surface', min: 4.5, label: 'Muted text on surface' },
   { fg: '--wii-subtle', bg: '--wii-surface', min: 4.5, label: 'Subtle/placeholder text on surface' },
@@ -47,22 +58,49 @@ const checks = [
   { fg: '--wii-control-border', bg: '--wii-surface', min: 3.0, label: 'Control border (WCAG 1.4.11)' },
 ]
 
+const highContrastChecks = [
+  { fg: '--wii-text', bg: '--wii-surface', min: 7.0, label: 'Body text on surface' },
+  { fg: '--wii-muted', bg: '--wii-surface', min: 7.0, label: 'Muted text on surface' },
+  { fg: '--wii-subtle', bg: '--wii-surface', min: 7.0, label: 'Subtle/placeholder text on surface' },
+  { fg: '--wii-primary', bg: '--wii-surface', min: 7.0, label: 'Primary accent on surface' },
+  { fg: '--wii-on-primary', bg: '--wii-primary', min: 7.0, label: 'Text on primary button' },
+  { fg: '--wii-danger', bg: '--wii-surface', min: 7.0, label: 'Danger text on surface' },
+  { fg: '--wii-on-danger', bg: '--wii-danger', min: 7.0, label: 'Text on danger button' },
+  { fg: '--wii-success', bg: '--wii-surface', min: 7.0, label: 'Success text on surface' },
+  { fg: '--wii-warning', bg: '--wii-surface', min: 7.0, label: 'Warning text on surface' },
+  { fg: '--wii-info', bg: '--wii-surface', min: 7.0, label: 'Info text on surface' },
+  { fg: '--wii-control-border', bg: '--wii-surface', min: 4.5, label: 'Control border (enhanced non-text)' },
+  { fg: '--wii-chart-1', bg: '--wii-surface', min: 3.0, label: 'Chart series 1 (WCAG 1.4.11)' },
+  { fg: '--wii-chart-2', bg: '--wii-surface', min: 3.0, label: 'Chart series 2 (WCAG 1.4.11)' },
+  { fg: '--wii-chart-3', bg: '--wii-surface', min: 3.0, label: 'Chart series 3 (WCAG 1.4.11)' },
+  { fg: '--wii-chart-4', bg: '--wii-surface', min: 3.0, label: 'Chart series 4 (WCAG 1.4.11)' },
+  { fg: '--wii-chart-5', bg: '--wii-surface', min: 3.0, label: 'Chart series 5 (WCAG 1.4.11)' },
+  { fg: '--wii-chart-6', bg: '--wii-surface', min: 3.0, label: 'Chart series 6 (WCAG 1.4.11)' },
+  { fg: '--wii-data-positive', bg: '--wii-surface', min: 4.5, label: 'Positive delta text' },
+  { fg: '--wii-data-negative', bg: '--wii-surface', min: 4.5, label: 'Negative delta text' },
+]
+
 const failures = []
 let passed = 0
 
-for (const mode of ['light', 'dark']) {
+function run(mode, tokens, checks, prefix) {
   for (const check of checks) {
     const fgToken = tokens.get(check.fg)
     const bgToken = tokens.get(check.bg)
-    assert(fgToken, `Missing token ${check.fg}`)
-    assert(bgToken, `Missing token ${check.bg}`)
+    assert(fgToken, `Missing ${prefix} token ${check.fg}`)
+    assert(bgToken, `Missing ${prefix} token ${check.bg}`)
     const ratio = contrastRatio(fgToken[mode], bgToken[mode])
     if (ratio < check.min) {
-      failures.push(`[${mode}] ${check.label} (${check.fg} ${fgToken[mode]} vs ${check.bg} ${bgToken[mode]}): ${ratio.toFixed(2)}:1 < ${check.min}:1`)
+      failures.push(`[${prefix}/${mode}] ${check.label} (${check.fg} ${fgToken[mode]} vs ${check.bg} ${bgToken[mode]}): ${ratio.toFixed(2)}:1 < ${check.min}:1`)
     } else {
       passed++
     }
   }
+}
+
+for (const mode of ['light', 'dark']) {
+  run(mode, base, baseChecks, 'base')
+  run(mode, highContrast, highContrastChecks, 'high-contrast')
 }
 
 if (failures.length > 0) {
@@ -70,4 +108,4 @@ if (failures.length > 0) {
   process.exit(1)
 }
 
-console.log(`OK: ${passed} light/dark token contrast pairs meet WCAG 2.2 AA thresholds.`)
+console.log(`OK: ${passed} base/high-contrast light/dark token contrast pairs meet WCAG 2.2 AA/AAA thresholds.`)

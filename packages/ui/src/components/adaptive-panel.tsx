@@ -12,6 +12,7 @@ import {
 } from 'react'
 import { cn } from './cn.js'
 import { IconButton } from './icon-button.js'
+import { useText } from './locale.js'
 import { getFocusableElements, trapFocusKeyDown, type OpenChangeDetail, type OpenChangeReason } from './overlay-stack.js'
 import { useOverlayManager } from './provider.js'
 
@@ -47,6 +48,7 @@ function AdaptivePanel({
   closeOnOutsideClick = true,
   className,
 }: AdaptivePanelProps) {
+  const text = useText()
   const overlayManager = useOverlayManager()
   const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen)
   const isControlled = controlledOpen !== undefined
@@ -241,7 +243,7 @@ function AdaptivePanel({
               <IconButton
                 size="xs"
                 variant="ghost"
-                aria-label="关闭面板"
+                aria-label={text('closePanel')}
                 onClick={() => requestOpenChange(false, 'close')}
               >
                 <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">

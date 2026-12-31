@@ -14,13 +14,13 @@
       "props": [
         {
           "name": "type",
-          "type": "\"button\" | \"submit\" | \"reset\"",
+          "type": "\"reset\" | \"button\" | \"submit\"",
           "required": false,
           "description": "交互模式或原生元素类型（默认：button）",
           "enumOptions": [
             "button",
-            "submit",
-            "reset"
+            "reset",
+            "submit"
           ],
           "defaultValue": "button"
         },
@@ -30,12 +30,12 @@
           "required": false,
           "description": "视觉变体风格（未传时优先取按钮组变体，否则默认 secondary）",
           "enumOptions": [
+            "danger",
+            "ghost",
+            "outline",
             "primary",
             "secondary",
-            "soft",
-            "outline",
-            "ghost",
-            "danger"
+            "soft"
           ],
           "defaultValue": "secondary"
         },
@@ -45,10 +45,10 @@
           "required": false,
           "description": "控件尺寸规格（未传时优先取按钮组尺寸，否则默认 md）",
           "enumOptions": [
-            "xs",
-            "sm",
+            "lg",
             "md",
-            "lg"
+            "sm",
+            "xs"
           ],
           "defaultValue": "md"
         },
@@ -146,14 +146,21 @@
       "propsType": "AsyncButtonProps",
       "props": [
         {
+          "name": "loadingText",
+          "type": "ReactNode",
+          "required": false,
+          "description": "加载中在指示器旁并排显示的辅助文案（仅在加载遮罩显示时出现）",
+          "nullable": true
+        },
+        {
           "name": "type",
-          "type": "\"button\" | \"submit\" | \"reset\"",
+          "type": "\"reset\" | \"button\" | \"submit\"",
           "required": false,
           "description": "交互模式或原生元素类型",
           "enumOptions": [
             "button",
-            "submit",
-            "reset"
+            "reset",
+            "submit"
           ]
         },
         {
@@ -168,12 +175,12 @@
           "required": false,
           "description": "视觉变体风格（默认：primary）",
           "enumOptions": [
+            "danger",
+            "ghost",
+            "outline",
             "primary",
             "secondary",
-            "soft",
-            "outline",
-            "ghost",
-            "danger"
+            "soft"
           ],
           "defaultValue": "primary"
         },
@@ -183,10 +190,10 @@
           "required": false,
           "description": "控件尺寸规格或大小参数",
           "enumOptions": [
-            "xs",
-            "sm",
+            "lg",
             "md",
-            "lg"
+            "sm",
+            "xs"
           ]
         },
         {
@@ -219,13 +226,6 @@
           "type": "ReactNode",
           "required": false,
           "description": "按钮主内容区右侧的后置图标节点，包裹在无障碍隐藏的图标槽位中",
-          "nullable": true
-        },
-        {
-          "name": "loadingText",
-          "type": "ReactNode",
-          "required": false,
-          "description": "加载中在指示器旁并排显示的辅助文案（仅在加载遮罩显示时出现）",
           "nullable": true
         },
         {
@@ -345,17 +345,6 @@
       "propsType": "IconButtonProps",
       "props": [
         {
-          "name": "type",
-          "type": "\"button\" | \"submit\" | \"reset\"",
-          "required": false,
-          "description": "交互模式或原生元素类型",
-          "enumOptions": [
-            "button",
-            "submit",
-            "reset"
-          ]
-        },
-        {
           "name": "loading",
           "type": "boolean",
           "required": false,
@@ -363,17 +352,35 @@
           "defaultValue": "false"
         },
         {
+          "name": "loadingText",
+          "type": "ReactNode",
+          "required": false,
+          "description": "加载中在指示器旁并排显示的辅助文案（仅在加载遮罩显示时出现）",
+          "nullable": true
+        },
+        {
+          "name": "type",
+          "type": "\"reset\" | \"button\" | \"submit\"",
+          "required": false,
+          "description": "交互模式或原生元素类型",
+          "enumOptions": [
+            "button",
+            "reset",
+            "submit"
+          ]
+        },
+        {
           "name": "variant",
           "type": "ButtonVariant",
           "required": false,
           "description": "视觉变体风格（默认：ghost）",
           "enumOptions": [
+            "danger",
+            "ghost",
+            "outline",
             "primary",
             "secondary",
-            "soft",
-            "outline",
-            "ghost",
-            "danger"
+            "soft"
           ],
           "defaultValue": "ghost"
         },
@@ -383,10 +390,10 @@
           "required": false,
           "description": "控件尺寸规格或大小参数",
           "enumOptions": [
-            "xs",
-            "sm",
+            "lg",
             "md",
-            "lg"
+            "sm",
+            "xs"
           ]
         },
         {
@@ -419,13 +426,6 @@
           "type": "ReactNode",
           "required": false,
           "description": "按钮主内容区右侧的后置图标节点，包裹在无障碍隐藏的图标槽位中",
-          "nullable": true
-        },
-        {
-          "name": "loadingText",
-          "type": "ReactNode",
-          "required": false,
-          "description": "加载中在指示器旁并排显示的辅助文案（仅在加载遮罩显示时出现）",
           "nullable": true
         },
         {
@@ -510,9 +510,9 @@
           "required": false,
           "description": "控件尺寸规格或大小参数",
           "enumOptions": [
-            "sm",
+            "lg",
             "md",
-            "lg"
+            "sm"
           ]
         },
         {
@@ -725,9 +725,9 @@
           "required": false,
           "description": "当前业务或执行状态",
           "enumOptions": [
-            "loading",
             "default",
-            "error"
+            "error",
+            "loading"
           ]
         }
       ],
@@ -755,9 +755,9 @@
               "required": false,
               "description": "当前业务或执行状态",
               "enumOptions": [
-                "loading",
                 "default",
-                "error"
+                "error",
+                "loading"
               ]
             }
           ]
@@ -1378,9 +1378,9 @@
           "required": false,
           "description": "浮层、抽屉或分割线所在的边缘方向",
           "enumOptions": [
-            "right",
+            "bottom",
             "left",
-            "bottom"
+            "right"
           ]
         },
         {
@@ -1421,9 +1421,9 @@
               "required": false,
               "description": "浮层、抽屉或分割线所在的边缘方向",
               "enumOptions": [
-                "right",
+                "bottom",
                 "left",
-                "bottom"
+                "right"
               ]
             },
             {
@@ -1995,8 +1995,8 @@
               "required": false,
               "description": "选中指示器移动缓动曲线：弹性缓动带轻微过冲，平滑缓动使用标准曲线",
               "enumOptions": [
-                "spring",
-                "smooth"
+                "smooth",
+                "spring"
               ]
             }
           ]
@@ -2338,9 +2338,9 @@
           "required": false,
           "description": "浮层、抽屉或分割线所在的边缘方向",
           "enumOptions": [
-            "right",
+            "bottom",
             "left",
-            "bottom"
+            "right"
           ]
         },
         {
@@ -2399,13 +2399,13 @@
       "props": [
         {
           "name": "type",
-          "type": "\"button\" | \"submit\" | \"reset\"",
+          "type": "\"reset\" | \"button\" | \"submit\"",
           "required": false,
           "description": "交互模式或原生元素类型",
           "enumOptions": [
             "button",
-            "submit",
-            "reset"
+            "reset",
+            "submit"
           ]
         },
         {
@@ -2414,12 +2414,12 @@
           "required": false,
           "description": "视觉变体风格",
           "enumOptions": [
+            "danger",
+            "ghost",
+            "outline",
             "primary",
             "secondary",
-            "soft",
-            "outline",
-            "ghost",
-            "danger"
+            "soft"
           ]
         },
         {
@@ -2428,10 +2428,10 @@
           "required": false,
           "description": "控件尺寸规格或大小参数",
           "enumOptions": [
-            "xs",
-            "sm",
+            "lg",
             "md",
-            "lg"
+            "sm",
+            "xs"
           ]
         },
         {
@@ -2533,13 +2533,13 @@
           "props": [
             {
               "name": "type",
-              "type": "\"button\" | \"submit\" | \"reset\"",
+              "type": "\"reset\" | \"button\" | \"submit\"",
               "required": false,
               "description": "交互模式或原生元素类型",
               "enumOptions": [
                 "button",
-                "submit",
-                "reset"
+                "reset",
+                "submit"
               ]
             },
             {
@@ -2548,12 +2548,12 @@
               "required": false,
               "description": "视觉变体风格",
               "enumOptions": [
+                "danger",
+                "ghost",
+                "outline",
                 "primary",
                 "secondary",
-                "soft",
-                "outline",
-                "ghost",
-                "danger"
+                "soft"
               ]
             },
             {
@@ -2562,10 +2562,10 @@
               "required": false,
               "description": "控件尺寸规格或大小参数",
               "enumOptions": [
-                "xs",
-                "sm",
+                "lg",
                 "md",
-                "lg"
+                "sm",
+                "xs"
               ]
             },
             {
@@ -3329,8 +3329,8 @@
           "required": false,
           "description": "对齐方式（如起始、末尾或两端对齐）",
           "enumOptions": [
-            "start",
-            "end"
+            "end",
+            "start"
           ]
         }
       ],
@@ -3359,8 +3359,8 @@
               "required": false,
               "description": "对齐方式（如起始、末尾或两端对齐）",
               "enumOptions": [
-                "start",
-                "end"
+                "end",
+                "start"
               ]
             }
           ]
@@ -3412,12 +3412,12 @@
           "required": false,
           "description": "向内部子按钮统一下发视觉变体、尺寸、禁用或软禁用状态",
           "enumOptions": [
+            "danger",
+            "ghost",
+            "outline",
             "primary",
             "secondary",
-            "soft",
-            "outline",
-            "ghost",
-            "danger"
+            "soft"
           ]
         },
         {
@@ -3426,10 +3426,10 @@
           "required": false,
           "description": "控件尺寸规格或大小参数",
           "enumOptions": [
-            "xs",
-            "sm",
+            "lg",
             "md",
-            "lg"
+            "sm",
+            "xs"
           ]
         },
         {
@@ -3519,12 +3519,12 @@
           "required": false,
           "description": "视觉变体风格",
           "enumOptions": [
+            "danger",
+            "ghost",
+            "outline",
             "primary",
             "secondary",
-            "soft",
-            "outline",
-            "ghost",
-            "danger"
+            "soft"
           ]
         },
         {
@@ -3533,10 +3533,10 @@
           "required": false,
           "description": "控件尺寸规格或大小参数",
           "enumOptions": [
-            "xs",
-            "sm",
+            "lg",
             "md",
-            "lg"
+            "sm",
+            "xs"
           ]
         },
         {
@@ -3609,8 +3609,8 @@
           "required": false,
           "description": "链接下划线显示策略（悬停显示、常显或不显示）",
           "enumOptions": [
-            "hover",
             "always",
+            "hover",
             "none"
           ]
         },
@@ -3652,14 +3652,21 @@
       "propsType": "CopyButtonProps",
       "props": [
         {
+          "name": "loadingText",
+          "type": "ReactNode",
+          "required": false,
+          "description": "加载中在指示器旁并排显示的辅助文案（仅在加载遮罩显示时出现）",
+          "nullable": true
+        },
+        {
           "name": "type",
-          "type": "\"button\" | \"submit\" | \"reset\"",
+          "type": "\"reset\" | \"button\" | \"submit\"",
           "required": false,
           "description": "交互模式或原生元素类型",
           "enumOptions": [
             "button",
-            "submit",
-            "reset"
+            "reset",
+            "submit"
           ]
         },
         {
@@ -3674,12 +3681,12 @@
           "required": false,
           "description": "视觉变体风格（默认：outline）",
           "enumOptions": [
+            "danger",
+            "ghost",
+            "outline",
             "primary",
             "secondary",
-            "soft",
-            "outline",
-            "ghost",
-            "danger"
+            "soft"
           ],
           "defaultValue": "outline"
         },
@@ -3689,10 +3696,10 @@
           "required": false,
           "description": "控件尺寸规格或大小参数（默认：sm）",
           "enumOptions": [
-            "xs",
-            "sm",
+            "lg",
             "md",
-            "lg"
+            "sm",
+            "xs"
           ],
           "defaultValue": "sm"
         },
@@ -3726,13 +3733,6 @@
           "type": "ReactNode",
           "required": false,
           "description": "按钮主内容区右侧的后置图标节点，包裹在无障碍隐藏的图标槽位中",
-          "nullable": true
-        },
-        {
-          "name": "loadingText",
-          "type": "ReactNode",
-          "required": false,
-          "description": "加载中在指示器旁并排显示的辅助文案（仅在加载遮罩显示时出现）",
           "nullable": true
         },
         {
@@ -3835,10 +3835,10 @@
           "required": false,
           "description": "语义色调（如信息、成功、警告、危险）",
           "enumOptions": [
-            "success",
-            "primary",
             "danger",
             "neutral",
+            "primary",
+            "success",
             "warning"
           ]
         },
@@ -3849,8 +3849,8 @@
           "description": "视觉变体风格（默认：subtle）",
           "enumOptions": [
             "outline",
-            "subtle",
-            "solid"
+            "solid",
+            "subtle"
           ],
           "defaultValue": "subtle"
         },
@@ -3860,8 +3860,8 @@
           "required": false,
           "description": "控件尺寸规格或大小参数",
           "enumOptions": [
-            "sm",
-            "md"
+            "md",
+            "sm"
           ]
         },
         {
@@ -3889,10 +3889,10 @@
           "required": false,
           "description": "语义色调（如信息、成功、警告、危险）",
           "enumOptions": [
-            "success",
-            "primary",
             "danger",
             "neutral",
+            "primary",
+            "success",
             "warning"
           ]
         },
@@ -3972,9 +3972,9 @@
           "required": false,
           "description": "控件尺寸规格或大小参数",
           "enumOptions": [
-            "sm",
+            "lg",
             "md",
-            "lg"
+            "sm"
           ]
         },
         {
@@ -3993,10 +3993,10 @@
           "required": false,
           "description": "当前业务或执行状态",
           "enumOptions": [
-            "online",
-            "offline",
+            "away",
             "busy",
-            "away"
+            "offline",
+            "online"
           ]
         },
         {
@@ -4045,9 +4045,9 @@
           "required": false,
           "description": "变化量的语义色调（中性、正向或负向）",
           "enumOptions": [
+            "negative",
             "neutral",
-            "positive",
-            "negative"
+            "positive"
           ]
         },
         {
@@ -4382,8 +4382,8 @@
           "required": false,
           "description": "视觉变体风格（默认：default）",
           "enumOptions": [
-            "default",
-            "card"
+            "card",
+            "default"
           ],
           "defaultValue": "default"
         },
@@ -4476,8 +4476,8 @@
               "required": false,
               "description": "视觉变体风格（默认：default）",
               "enumOptions": [
-                "default",
-                "card"
+                "card",
+                "default"
               ],
               "defaultValue": "default"
             },
@@ -4710,9 +4710,9 @@
           "description": "选择器粒度：日（年-月-日）、月（年-月）、年，或日期时间（年-月-日 时:分）",
           "enumOptions": [
             "date",
+            "datetime",
             "month",
-            "year",
-            "datetime"
+            "year"
           ]
         },
         {
@@ -4939,8 +4939,8 @@
           "required": false,
           "description": "色板全谱内联展开渲染（默认），或收进紧凑的浮层触发器中",
           "enumOptions": [
-            "popover",
-            "inline"
+            "inline",
+            "popover"
           ]
         },
         {
@@ -4962,8 +4962,8 @@
           "description": "颜色值初始显示格式",
           "enumOptions": [
             "hex",
-            "rgb",
-            "hsl"
+            "hsl",
+            "rgb"
           ]
         },
         {
@@ -5381,10 +5381,10 @@
           "required": false,
           "description": "视觉变体风格（默认：info）",
           "enumOptions": [
-            "success",
             "danger",
-            "warning",
-            "info"
+            "info",
+            "success",
+            "warning"
           ],
           "defaultValue": "info"
         },
@@ -5451,9 +5451,9 @@
           "required": false,
           "description": "语义色调（如信息、成功、警告、危险）",
           "enumOptions": [
-            "success",
-            "primary",
             "danger",
+            "primary",
+            "success",
             "warning"
           ]
         },
@@ -5550,9 +5550,9 @@
           "required": false,
           "description": "控件尺寸规格或大小参数",
           "enumOptions": [
-            "sm",
+            "lg",
             "md",
-            "lg"
+            "sm"
           ]
         },
         {
@@ -5599,8 +5599,8 @@
           "description": "视觉变体风格",
           "enumOptions": [
             "error",
-            "initial",
-            "filtered"
+            "filtered",
+            "initial"
           ]
         },
         {
@@ -5635,10 +5635,10 @@
           "required": false,
           "description": "当前业务或执行状态",
           "enumOptions": [
-            "success",
             "error",
-            "warning",
-            "info"
+            "info",
+            "success",
+            "warning"
           ]
         },
         {
@@ -5829,10 +5829,10 @@
           "required": false,
           "description": "子元素之间的间距（间距档位或像素数值）",
           "enumOptions": [
-            "xs",
-            "sm",
+            "lg",
             "md",
-            "lg"
+            "sm",
+            "xs"
           ]
         },
         {
@@ -5884,10 +5884,10 @@
           "required": false,
           "description": "子元素之间的间距（间距档位或像素数值）",
           "enumOptions": [
-            "xs",
-            "sm",
+            "lg",
             "md",
-            "lg"
+            "sm",
+            "xs"
           ]
         }
       ],
@@ -6796,9 +6796,9 @@
           "required": false,
           "description": "尚无错误的字段首次触发校验的时机",
           "enumOptions": [
-            "submit",
             "blur",
-            "change"
+            "change",
+            "submit"
           ]
         },
         {
@@ -6807,9 +6807,9 @@
           "required": false,
           "description": "已有错误的字段再次执行重新校验的时机",
           "enumOptions": [
-            "submit",
             "blur",
-            "change"
+            "change",
+            "submit"
           ]
         },
         {
@@ -6842,9 +6842,9 @@
           "required": false,
           "description": "提交校验失败后的焦点移动策略（聚焦摘要、首个错误字段或不移动）",
           "enumOptions": [
-            "summary",
+            "first-field",
             "none",
-            "first-field"
+            "summary"
           ]
         },
         {
@@ -6934,9 +6934,9 @@
               "required": false,
               "description": "尚无错误的字段首次触发校验的时机",
               "enumOptions": [
-                "submit",
                 "blur",
-                "change"
+                "change",
+                "submit"
               ]
             },
             {
@@ -6945,9 +6945,9 @@
               "required": false,
               "description": "已有错误的字段再次执行重新校验的时机",
               "enumOptions": [
-                "submit",
                 "blur",
-                "change"
+                "change",
+                "submit"
               ]
             },
             {
@@ -6980,9 +6980,9 @@
               "required": false,
               "description": "提交校验失败后的焦点移动策略（聚焦摘要、首个错误字段或不移动）",
               "enumOptions": [
-                "summary",
+                "first-field",
                 "none",
-                "first-field"
+                "summary"
               ]
             },
             {
@@ -7093,9 +7093,9 @@
               "required": false,
               "description": "尚无错误的字段首次触发校验的时机",
               "enumOptions": [
-                "submit",
                 "blur",
-                "change"
+                "change",
+                "submit"
               ]
             },
             {
@@ -7143,8 +7143,8 @@
               "required": false,
               "description": "覆盖表单控件默认绑定的受控属性对（勾选态配对还是数值配对）",
               "enumOptions": [
-                "value",
-                "checked"
+                "checked",
+                "value"
               ]
             },
             {
@@ -7250,9 +7250,9 @@
               "required": false,
               "description": "对齐方式（如起始、末尾或两端对齐）",
               "enumOptions": [
-                "start",
+                "between",
                 "end",
-                "between"
+                "start"
               ]
             }
           ]
@@ -7264,13 +7264,13 @@
           "props": [
             {
               "name": "type",
-              "type": "\"button\" | \"submit\" | \"reset\"",
+              "type": "\"reset\" | \"button\" | \"submit\"",
               "required": false,
               "description": "交互模式或原生元素类型",
               "enumOptions": [
                 "button",
-                "submit",
-                "reset"
+                "reset",
+                "submit"
               ]
             },
             {
@@ -7279,12 +7279,12 @@
               "required": false,
               "description": "视觉变体风格",
               "enumOptions": [
+                "danger",
+                "ghost",
+                "outline",
                 "primary",
                 "secondary",
-                "soft",
-                "outline",
-                "ghost",
-                "danger"
+                "soft"
               ]
             },
             {
@@ -7293,10 +7293,10 @@
               "required": false,
               "description": "控件尺寸规格或大小参数",
               "enumOptions": [
-                "xs",
-                "sm",
+                "lg",
                 "md",
-                "lg"
+                "sm",
+                "xs"
               ]
             },
             {
@@ -7716,9 +7716,9 @@
           "required": true,
           "description": "消息或内容角色（如用户、助手、系统）",
           "enumOptions": [
-            "user",
             "assistant",
-            "system"
+            "system",
+            "user"
           ]
         },
         {
@@ -7747,11 +7747,11 @@
           "required": false,
           "description": "当前业务或执行状态",
           "enumOptions": [
+            "completed",
             "failed",
             "pending",
-            "streaming",
-            "completed",
-            "stopped"
+            "stopped",
+            "streaming"
           ]
         },
         {
@@ -7806,11 +7806,11 @@
           "required": false,
           "description": "当前业务或执行状态",
           "enumOptions": [
+            "completed",
             "failed",
             "pending",
-            "streaming",
-            "completed",
-            "stopped"
+            "stopped",
+            "streaming"
           ]
         },
         {
@@ -7913,12 +7913,12 @@
           "required": true,
           "description": "当前业务或执行状态",
           "enumOptions": [
-            "failed",
-            "pending",
             "completed",
-            "running",
+            "denied",
+            "failed",
             "partial",
-            "denied"
+            "pending",
+            "running"
           ]
         },
         {
@@ -8008,10 +8008,10 @@
           "required": false,
           "description": "当前业务或执行状态",
           "enumOptions": [
-            "failed",
             "completed",
-            "running",
-            "paused"
+            "failed",
+            "paused",
+            "running"
           ]
         },
         {
@@ -8121,12 +8121,12 @@
         },
         {
           "name": "status",
-          "type": "\"ready\" | \"failed\" | \"uploading\"",
+          "type": "\"uploading\" | \"ready\" | \"failed\"",
           "required": false,
           "description": "当前业务或执行状态",
           "enumOptions": [
-            "ready",
             "failed",
+            "ready",
             "uploading"
           ]
         },
@@ -8614,13 +8614,13 @@
           "description": "视觉变体风格",
           "enumOptions": [
             "blur",
-            "reveal",
-            "shimmer",
-            "highlight",
-            "split",
-            "rotating",
             "gradient",
-            "scramble"
+            "highlight",
+            "reveal",
+            "rotating",
+            "scramble",
+            "shimmer",
+            "split"
           ]
         },
         {
@@ -8978,8 +8978,8 @@
           "required": false,
           "description": "浮层、抽屉或分割线所在的边缘方向",
           "enumOptions": [
-            "right",
-            "left"
+            "left",
+            "right"
           ]
         },
         {
@@ -9052,8 +9052,8 @@
           "description": "视觉强度预设档位；显式传入模糊、饱和度或折射属性时会覆盖预设对应值（默认：regular）",
           "enumOptions": [
             "clear",
-            "regular",
-            "prominent"
+            "prominent",
+            "regular"
           ],
           "defaultValue": "regular"
         },
@@ -9239,11 +9239,11 @@
           "required": false,
           "description": "当前业务或执行状态",
           "enumOptions": [
-            "success",
             "danger",
-            "warning",
+            "idle",
             "running",
-            "idle"
+            "success",
+            "warning"
           ]
         },
         {
@@ -9581,9 +9581,9 @@
           "required": false,
           "description": "语义色调（如信息、成功、警告、危险）",
           "enumOptions": [
-            "success",
-            "primary",
             "danger",
+            "primary",
+            "success",
             "warning"
           ]
         },
@@ -9709,8 +9709,8 @@
               "required": false,
               "description": "徽标模式覆盖在父元素角落；内联模式随父内容排布（如菜单项内部）（默认：badge）",
               "enumOptions": [
-                "inline",
-                "badge"
+                "badge",
+                "inline"
               ],
               "defaultValue": "badge"
             },
@@ -9946,11 +9946,11 @@
           "required": false,
           "description": "排列、滚动或动画方向",
           "enumOptions": [
-            "right",
+            "down",
             "left",
             "none",
-            "up",
-            "down"
+            "right",
+            "up"
           ]
         },
         {
@@ -10159,14 +10159,21 @@
       "propsType": "HoldButtonProps",
       "props": [
         {
+          "name": "loadingText",
+          "type": "ReactNode",
+          "required": false,
+          "description": "加载中在指示器旁并排显示的辅助文案（仅在加载遮罩显示时出现）",
+          "nullable": true
+        },
+        {
           "name": "type",
-          "type": "\"button\" | \"submit\" | \"reset\"",
+          "type": "\"reset\" | \"button\" | \"submit\"",
           "required": false,
           "description": "交互模式或原生元素类型",
           "enumOptions": [
             "button",
-            "submit",
-            "reset"
+            "reset",
+            "submit"
           ]
         },
         {
@@ -10182,12 +10189,12 @@
           "required": false,
           "description": "视觉变体风格",
           "enumOptions": [
+            "danger",
+            "ghost",
+            "outline",
             "primary",
             "secondary",
-            "soft",
-            "outline",
-            "ghost",
-            "danger"
+            "soft"
           ]
         },
         {
@@ -10196,10 +10203,10 @@
           "required": false,
           "description": "控件尺寸规格或大小参数",
           "enumOptions": [
-            "xs",
-            "sm",
+            "lg",
             "md",
-            "lg"
+            "sm",
+            "xs"
           ]
         },
         {
@@ -10232,13 +10239,6 @@
           "type": "ReactNode",
           "required": false,
           "description": "按钮主内容区右侧的后置图标节点，包裹在无障碍隐藏的图标槽位中",
-          "nullable": true
-        },
-        {
-          "name": "loadingText",
-          "type": "ReactNode",
-          "required": false,
-          "description": "加载中在指示器旁并排显示的辅助文案（仅在加载遮罩显示时出现）",
           "nullable": true
         },
         {
@@ -10453,9 +10453,9 @@
           "required": false,
           "description": "消息或内容角色（如用户、助手、系统）",
           "enumOptions": [
-            "user",
             "assistant",
-            "system"
+            "system",
+            "user"
           ]
         },
         {
@@ -10484,9 +10484,9 @@
           "required": false,
           "description": "当前业务或执行状态",
           "enumOptions": [
+            "done",
             "error",
-            "streaming",
-            "done"
+            "streaming"
           ]
         },
         {
@@ -11309,8 +11309,8 @@
           "required": false,
           "description": "卡片翻面触发方式或自定义触发内容",
           "enumOptions": [
-            "hover",
-            "click"
+            "click",
+            "hover"
           ]
         },
         {
@@ -11460,8 +11460,8 @@
           "required": false,
           "description": "数字格式样式（如十进制、货币、百分比）",
           "enumOptions": [
-            "decimal",
             "currency",
+            "decimal",
             "percent"
           ]
         },
@@ -12482,9 +12482,9 @@
           "required": false,
           "description": "控件尺寸规格或大小参数",
           "enumOptions": [
-            "sm",
+            "lg",
             "md",
-            "lg"
+            "sm"
           ]
         },
         {
@@ -12969,9 +12969,9 @@
           "required": false,
           "description": "控件尺寸规格或大小参数",
           "enumOptions": [
-            "sm",
+            "lg",
             "md",
-            "lg"
+            "sm"
           ]
         }
       ],
@@ -13042,9 +13042,9 @@
           "required": false,
           "description": "控件尺寸规格或大小参数",
           "enumOptions": [
-            "sm",
+            "lg",
             "md",
-            "lg"
+            "sm"
           ]
         }
       ],
@@ -13070,9 +13070,9 @@
           "required": false,
           "description": "控件尺寸规格或大小参数",
           "enumOptions": [
-            "sm",
+            "lg",
             "md",
-            "lg"
+            "sm"
           ]
         },
         {
@@ -13102,9 +13102,9 @@
               "required": false,
               "description": "控件尺寸规格或大小参数",
               "enumOptions": [
-                "sm",
+                "lg",
                 "md",
-                "lg"
+                "sm"
               ]
             },
             {
@@ -13199,8 +13199,8 @@
           "required": false,
           "description": "底部面板停靠高度档位（auto / half / full）",
           "enumOptions": [
-            "full",
             "auto",
+            "full",
             "half"
           ]
         },
@@ -13262,11 +13262,11 @@
           "required": false,
           "description": "语义色调（如信息、成功、警告、危险）",
           "enumOptions": [
-            "success",
             "danger",
+            "info",
             "neutral",
-            "warning",
-            "info"
+            "success",
+            "warning"
           ]
         },
         {

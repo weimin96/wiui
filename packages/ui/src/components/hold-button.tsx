@@ -8,6 +8,7 @@ import {
 } from 'react'
 import { Button, type ButtonProps } from './button.js'
 import { assignRef, cn } from './cn.js'
+import { useText } from './locale.js'
 import { useReducedMotion } from './reduced-motion.js'
 
 export type HoldButtonProps = Omit<ButtonProps, 'onClick' | 'loading'> & {
@@ -33,6 +34,7 @@ export function HoldButton({
   ref,
   ...props
 }: HoldButtonProps) {
+  const text = useText()
   const reduced = useReducedMotion()
   const hostRef = useRef<HTMLButtonElement | null>(null)
   const holdingRef = useRef(false)
@@ -168,8 +170,8 @@ export function HoldButton({
         <span className="wii-hold-label">{children}</span>
       </Button>
       <span id={hintId} className="wii-sr-only">
-        按住确认，持续 {Math.max(1, Math.round(holdDurationMs / 1000))} 秒
-        {reduced ? '；松开即取消' : ''}
+        {text('holdConfirm', Math.max(1, Math.round(holdDurationMs / 1000)))}
+        {reduced ? text('releaseToCancel') : ''}
       </span>
     </>
   )

@@ -12,6 +12,7 @@ import {
 import { computeFloatingPosition, type FloatingPositionResult } from '@wii/interaction'
 import { assignRef, cn } from './cn.js'
 import { isImeComposing, scrollOptionIntoView } from './interaction-helpers.js'
+import { useLocale, useText } from './locale.js'
 import { useOverlayManager, UIPortal } from './provider.js'
 
 export type ComboboxOption = {
@@ -52,8 +53,8 @@ export function Combobox({
   defaultValue = '',
   onValueChange,
   onBlur,
-  placeholder = '搜索并选择…',
-  emptyText = '没有匹配项',
+  placeholder,
+  emptyText,
   disabled = false,
   readOnly = false,
   required = false,
@@ -66,6 +67,10 @@ export function Combobox({
   className,
   ref,
 }: ComboboxProps) {
+  const text = useText()
+  const { dir } = useLocale()
+  const resolvedPlaceholder = placeholder ?? text('searchAndSelect')
+  const resolvedEmptyText = emptyText ?? text('noMatchingOptions')
   const overlayManager = useOverlayManager()
   const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue)
   const isControlled = controlledValue !== undefined
@@ -132,7 +137,7 @@ export function Combobox({
           anchor,
           { width: Math.max(anchor.width, list?.width || 200), height: list?.height || 180 },
           { width: window.innerWidth, height: window.innerHeight },
-          { preferredSide: 'bottom', align: 'start', sideOffset: 4, padding: 8 },
+          { preferredSide: 'bottom', align: 'start', sideOffset: 4, padding: 8, direction: dir },
         ),
       )
     }
@@ -158,7 +163,7 @@ export function Combobox({
       document.removeEventListener('pointerdown', onPointerDown, true)
       overlayManager.popOverlay(overlayId)
     }
-  }, [overlayManager, open, overlayId])
+  }, [overlayManager, open, overlayId, dir])
 
   const safeActiveIndex = filtered.length === 0 ? -1 : Math.min(activeIndex, filtered.length - 1)
   const activeOpt = safeActiveIndex >= 0 ? filtered[safeActiveIndex] : undefined
@@ -232,7 +237,7 @@ export function Combobox({
         disabled={disabled}
         readOnly={readOnly}
         required={required}
-        placeholder={placeholder}
+        placeholder={resolvedPlaceholder}
         value={displayValue}
         data-invalid={invalid ? '' : undefined}
         className="wii-input"
@@ -305,7 +310,7 @@ export function Combobox({
                 {opt.value === value && <span aria-hidden="true">✓</span>}
               </li>
             ))}
-            {filtered.length === 0 && <li className="wii-command-empty">{emptyText}</li>}
+            {filtered.length === 0 && <li className="wii-command-empty">{resolvedEmptyText}</li>}
           </ul>
         </UIPortal>
       )}

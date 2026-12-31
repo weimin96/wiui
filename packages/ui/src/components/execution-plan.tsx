@@ -1,5 +1,6 @@
 import { type ComponentPropsWithRef, type ReactNode } from 'react'
 import { cn } from './cn.js'
+import { useText } from './locale.js'
 
 export type ExecutionPlanStepStatus = 'pending' | 'running' | 'completed' | 'failed' | 'skipped'
 
@@ -25,32 +26,34 @@ const STATUS_SYMBOL: Record<ExecutionPlanStepStatus, string> = {
   skipped: '–',
 }
 
-const STATUS_LABEL: Record<ExecutionPlanStepStatus, string> = {
-  pending: '待执行',
-  running: '执行中',
-  completed: '已完成',
-  failed: '失败',
-  skipped: '已跳过',
+const STATUS_LABEL: Record<ExecutionPlanStepStatus, 'planStatusPending' | 'planStatusRunning' | 'planStatusCompleted' | 'planStatusFailed' | 'planStatusSkipped'> = {
+  pending: 'planStatusPending',
+  running: 'planStatusRunning',
+  completed: 'planStatusCompleted',
+  failed: 'planStatusFailed',
+  skipped: 'planStatusSkipped',
 }
 
 export function ExecutionPlan({
-  title = '执行计划',
+  title,
   steps,
   onRetryStep,
   className,
   ...props
 }: ExecutionPlanProps) {
+  const text = useText()
+  const resolvedTitle = title ?? text('executionPlan')
   const completedCount = steps.filter(s => s.status === 'completed').length
 
   return (
     <section
       {...props}
-      aria-label={title}
+      aria-label={resolvedTitle}
       data-wii-execution-plan=""
       className={cn('wii-execution-plan', className)}
     >
       <header className="wii-execution-plan-head">
-        <strong className="wii-execution-plan-title">{title}</strong>
+        <strong className="wii-execution-plan-title">{resolvedTitle}</strong>
         <span className="wii-execution-plan-progress">
           {completedCount} / {steps.length}
         </span>
@@ -60,8 +63,8 @@ export function ExecutionPlan({
           <li key={step.id} className="wii-execution-plan-item" data-status={step.status}>
             <span
               className="wii-execution-plan-badge"
-              aria-label={STATUS_LABEL[step.status]}
-              title={STATUS_LABEL[step.status]}
+              aria-label={text(STATUS_LABEL[step.status])}
+              title={text(STATUS_LABEL[step.status])}
             >
               {STATUS_SYMBOL[step.status]}
             </span>
@@ -80,7 +83,7 @@ export function ExecutionPlan({
                 className="wii-execution-plan-retry"
                 onClick={() => onRetryStep(step.id)}
               >
-                重试
+                {text('retry')}
               </button>
             )}
           </li>

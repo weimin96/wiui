@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { IconButton } from './icon-button.js'
 import { cn } from './cn.js'
+import { useText } from './locale.js'
 
 export type ChatTurnRole = 'user' | 'assistant' | 'system'
 export type ChatTurnStatus = 'streaming' | 'done' | 'error'
@@ -105,10 +106,11 @@ export function ChatTurn({
   onSpeak,
   className,
 }: ChatTurnProps) {
+  const text = useText()
   const [copied, setCopied] = useState(false)
   const [feedback, setFeedback] = useState<ChatTurnFeedback | null>(null)
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const roleLabel = role === 'user' ? '你' : role === 'system' ? '系统' : '助手'
+  const roleLabel = role === 'user' ? text('roleYou') : role === 'system' ? text('roleSystem') : text('roleAssistant')
   const displayName = name ?? roleLabel
   const hasActions = Boolean(onCopy || onRetry || onFeedback || onSpeak || actions)
 
@@ -142,11 +144,11 @@ export function ChatTurn({
 
   if (role === 'user') {
     return (
-      <article data-wii-chat-turn="" data-role="user" className={cn('wii-chat-turn', className)} aria-label={`${displayName}的消息`}>
+      <article data-wii-chat-turn="" data-role="user" className={cn('wii-chat-turn', className)} aria-label={text('messageOf', displayName)}>
         <div className="wii-chat-turn-user-bubble">
           <div className="wii-chat-turn-user-content">{children}</div>
           {attachments && attachments.length > 0 && (
-            <ul className="wii-chat-turn-attachments" aria-label="消息附件">
+            <ul className="wii-chat-turn-attachments" aria-label={text('messageAttachments')}>
               {attachments.map(attachment => (
                 <li key={attachment.id} className="wii-chat-turn-attachment" data-kind={attachment.kind ?? 'file'}>
                   {attachment.kind === 'image' && (attachment.thumbnail || attachment.src) ? (
@@ -178,7 +180,7 @@ export function ChatTurn({
       data-role="assistant"
       data-status={status}
       className={cn('wii-chat-turn', className)}
-      aria-label={`${displayName}的回复`}
+      aria-label={text('replyOf', displayName)}
       aria-busy={status === 'streaming' ? true : undefined}
     >
       <div className="wii-chat-turn-avatar" aria-hidden="true">
@@ -188,7 +190,7 @@ export function ChatTurn({
         <header className="wii-chat-turn-header">
           <span className="wii-chat-turn-name">{displayName}</span>
           {meta && <span className="wii-chat-turn-meta">{meta}</span>}
-          {status === 'streaming' && <span className="wii-chat-turn-streaming-label">生成中</span>}
+          {status === 'streaming' && <span className="wii-chat-turn-streaming-label">{text('generating')}</span>}
         </header>
 
         <div className="wii-chat-turn-content" data-status={status}>
@@ -197,7 +199,7 @@ export function ChatTurn({
               <span>{errorMessage}</span>
               {onRetry && (
                 <button type="button" className="wii-chat-turn-retry-inline" onClick={onRetry}>
-                  重试
+                  {text('retry')}
                 </button>
               )}
             </div>
@@ -207,7 +209,7 @@ export function ChatTurn({
         </div>
 
         {attachments && attachments.length > 0 && (
-          <ul className="wii-chat-turn-attachments" aria-label="回复附件">
+          <ul className="wii-chat-turn-attachments" aria-label={text('replyAttachments')}>
             {attachments.map(attachment => (
               <li key={attachment.id} className="wii-chat-turn-attachment" data-kind={attachment.kind ?? 'file'}>
                 {attachment.kind === 'image' && (attachment.thumbnail || attachment.src) ? (
@@ -224,20 +226,20 @@ export function ChatTurn({
         )}
 
         {hasActions && status !== 'streaming' && (
-          <footer className="wii-chat-turn-actions" aria-label="消息操作">
+          <footer className="wii-chat-turn-actions" aria-label={text('messageActions')}>
             {onCopy && (
               <IconButton
                 size="xs"
                 variant="ghost"
-                aria-label={copied ? '已复制' : '复制回答'}
-                title={copied ? '已复制' : '复制'}
+                aria-label={copied ? text('copied') : text('copyReply')}
+                title={copied ? text('copied') : text('copy')}
                 onClick={handleCopy}
               >
                 {copied ? <CheckIcon /> : <CopyIcon />}
               </IconButton>
             )}
             {onRetry && (
-              <IconButton size="xs" variant="ghost" aria-label="重新生成" title="重新生成" onClick={onRetry}>
+              <IconButton size="xs" variant="ghost" aria-label={text('regenerate')} title={text('regenerate')} onClick={onRetry}>
                 <RetryIcon />
               </IconButton>
             )}
@@ -246,9 +248,9 @@ export function ChatTurn({
                 <IconButton
                   size="xs"
                   variant="ghost"
-                  aria-label="回答有帮助"
+                  aria-label={text('helpfulAria')}
                   aria-pressed={feedback === 'up'}
-                  title="有帮助"
+                  title={text('helpful')}
                   onClick={() => handleFeedback('up')}
                 >
                   <ThumbIcon />
@@ -256,9 +258,9 @@ export function ChatTurn({
                 <IconButton
                   size="xs"
                   variant="ghost"
-                  aria-label="回答没有帮助"
+                  aria-label={text('unhelpfulAria')}
                   aria-pressed={feedback === 'down'}
-                  title="没有帮助"
+                  title={text('unhelpful')}
                   onClick={() => handleFeedback('down')}
                 >
                   <ThumbIcon down />
@@ -266,7 +268,7 @@ export function ChatTurn({
               </>
             )}
             {onSpeak && (
-              <IconButton size="xs" variant="ghost" aria-label="朗读回答" title="朗读" onClick={onSpeak}>
+              <IconButton size="xs" variant="ghost" aria-label={text('readAloudAria')} title={text('readAloud')} onClick={onSpeak}>
                 <SpeakIcon />
               </IconButton>
             )}

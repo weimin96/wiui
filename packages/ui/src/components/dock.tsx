@@ -1,6 +1,7 @@
 import { useCallback, useState, type ComponentPropsWithRef, type ReactNode } from 'react'
 import { readVersionedLayout, writeVersionedLayout } from '@wii/interaction'
 import { cn } from './cn.js'
+import { useText } from './locale.js'
 
 export type DockSide = 'left' | 'right' | 'bottom'
 
@@ -42,6 +43,7 @@ export function Dock({
   children,
   ...props
 }: DockProps) {
+  const text = useText()
   const [state, setState] = useState<PersistedDock>(() => {
     const saved = readVersionedLayout<PersistedDock>(storageKey, 1, validateDock)
     if (saved) {
@@ -90,7 +92,7 @@ export function Dock({
           aria-expanded={!state.collapsed}
           onClick={() => update({ ...state, collapsed: !state.collapsed })}
         >
-          {state.collapsed ? '展开' : '收起'}
+          {state.collapsed ? text('expand') : text('collapse')}
         </button>
       </div>
       {!state.collapsed && <div className="wii-dock-body">{children}</div>}

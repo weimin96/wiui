@@ -1,5 +1,6 @@
 import { useId, useState, type CSSProperties, type FocusEvent, type Ref } from 'react'
 import { cn } from './cn.js'
+import { useText } from './locale.js'
 
 export type RangeSliderMark = {
   value: number
@@ -61,6 +62,7 @@ export function RangeSlider({
   'aria-required': ariaRequired,
   ref,
 }: RangeSliderProps) {
+  const text = useText()
   const autoId = useId()
   const id = providedId ?? autoId
   const [uncontrolled, setUncontrolled] = useState<[number, number]>(() => defaultValue ?? [min, max])
@@ -127,7 +129,7 @@ export function RangeSlider({
           ref={ref}
           type="range"
           name={name ? `${name}.min` : undefined}
-          aria-label={`${ariaLabel ?? label ?? '范围'}最小值`}
+          aria-label={text('minValueAria', ariaLabel ?? label ?? text('rangeFallback'))}
           aria-orientation={orientation}
           aria-invalid={invalid || ariaInvalid || undefined}
           aria-required={required || ariaRequired || undefined}
@@ -145,7 +147,7 @@ export function RangeSlider({
         <input
           type="range"
           name={name ? `${name}.max` : undefined}
-          aria-label={`${ariaLabel ?? label ?? '范围'}最大值`}
+          aria-label={text('maxValueAria', ariaLabel ?? label ?? text('rangeFallback'))}
           aria-orientation={orientation}
           aria-invalid={invalid || ariaInvalid || undefined}
           min={min}

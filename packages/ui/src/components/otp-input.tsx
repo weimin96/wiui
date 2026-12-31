@@ -9,6 +9,7 @@ import {
   type KeyboardEvent,
 } from 'react'
 import { cn } from './cn.js'
+import { useLocale, useText } from './locale.js'
 
 export type OTPInputProps = {
   length?: number
@@ -32,9 +33,12 @@ export function OTPInput({
   invalid = false,
   disabled = false,
   autoFocus = false,
-  label = '验证码',
+  label,
   className,
 }: OTPInputProps) {
+  const text = useText()
+  const { dir } = useLocale()
+  const resolvedLabel = label ?? text('verificationCode')
   const safeLength = Math.max(1, Math.min(12, Math.floor(length)))
   const isControlled = value !== undefined
   const [uncontrolled, setUncontrolled] = useState(() =>
@@ -114,10 +118,12 @@ export function OTPInput({
       }
       return
     }
-    if (event.key === 'ArrowLeft') {
+    const prevKey = dir === 'rtl' ? 'ArrowRight' : 'ArrowLeft'
+    const nextKey = dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight'
+    if (event.key === prevKey) {
       event.preventDefault()
       focusAt(index - 1)
-    } else if (event.key === 'ArrowRight') {
+    } else if (event.key === nextKey) {
       event.preventDefault()
       focusAt(index + 1)
     } else if (event.key === 'Home') {
@@ -177,7 +183,7 @@ export function OTPInput({
           autoComplete={index === 0 ? 'one-time-code' : 'off'}
           maxLength={1}
           disabled={disabled}
-          aria-label={`${label}第 ${index + 1} 位`}
+          aria-label={text('otpDigit', resolvedLabel, index + 1)}
           aria-invalid={invalid || undefined}
           value={current[index] ?? ''}
           onChange={event => handleChange(index, event)}

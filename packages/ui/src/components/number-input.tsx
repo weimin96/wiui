@@ -9,6 +9,7 @@ import {
   type Ref,
 } from 'react'
 import { assignRef, cn } from './cn.js'
+import { useText } from './locale.js'
 
 export type NumberInputFormatStyle = 'decimal' | 'currency' | 'percent'
 
@@ -132,6 +133,7 @@ export function NumberInput({
   onWheel,
   ...props
 }: NumberInputProps) {
+  const text = useText()
   const autoId = useId()
   const id = providedId ?? autoId
   const inputRef = useRef<HTMLInputElement | null>(null)
@@ -266,10 +268,10 @@ export function NumberInput({
       {suffix !== undefined && <span className="wii-number-input-affix">{suffix}</span>}
       {showStepper && (
         <span className="wii-number-input-stepper">
-          <button type="button" tabIndex={-1} aria-label="增加" disabled={disabled || readOnly || atMax} onMouseDown={event => event.preventDefault()} onClick={() => nudge(1)}>
+          <button type="button" tabIndex={-1} aria-label={text('increase')} disabled={disabled || readOnly || atMax} onMouseDown={event => event.preventDefault()} onClick={() => nudge(1)}>
             <ChevronIcon up />
           </button>
-          <button type="button" tabIndex={-1} aria-label="减少" disabled={disabled || readOnly || atMin} onMouseDown={event => event.preventDefault()} onClick={() => nudge(-1)}>
+          <button type="button" tabIndex={-1} aria-label={text('decrease')} disabled={disabled || readOnly || atMin} onMouseDown={event => event.preventDefault()} onClick={() => nudge(-1)}>
             <ChevronIcon />
           </button>
         </span>

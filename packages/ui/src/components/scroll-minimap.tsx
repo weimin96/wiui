@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
 import { cn } from './cn.js'
+import { useText } from './locale.js'
 import { useUIOptions } from './provider.js'
 
 export type ScrollMinimapSection = {
@@ -39,11 +40,13 @@ function findTarget(container: HTMLElement, id: string): HTMLElement | null {
 export function ScrollMinimap({
   containerRef,
   sections,
-  label = '内容导航',
+  label,
   height = 200,
   offset = 24,
   className,
 }: ScrollMinimapProps) {
+  const text = useText()
+  const resolvedLabel = label ?? text('contentNavigation')
   const { motion } = useUIOptions()
   const [view, setView] = useState<MinimapView>({ markers: [], activeId: '' })
   const ringTimersRef = useRef<Map<HTMLElement, ReturnType<typeof setTimeout>>>(new Map())
@@ -156,7 +159,7 @@ export function ScrollMinimap({
 
   return (
     <nav
-      aria-label={label}
+      aria-label={resolvedLabel}
       data-wii-scroll-minimap=""
       className={cn('wii-minimap', className)}
       style={{ height: `${height}px` }}
@@ -172,7 +175,7 @@ export function ScrollMinimap({
             type="button"
             className="wii-minimap-marker"
             style={{ top: `calc(5px + (100% - 10px) * ${(marker.pct / 100).toFixed(4)})` } as CSSProperties}
-            aria-label={`跳转到：${title}`}
+            aria-label={text('jumpTo', title)}
             aria-current={active ? 'true' : undefined}
             data-active={active ? '' : undefined}
             onClick={() => jumpTo(marker.id)}

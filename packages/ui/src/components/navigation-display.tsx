@@ -9,6 +9,7 @@ import {
 } from 'react'
 import { computeFloatingPosition, type FloatingPositionResult } from '@wii/interaction'
 import { cn } from './cn.js'
+import { useLocale, useText } from './locale.js'
 import { useOverlayManager, UIPortal } from './provider.js'
 
 /* ---------- Statistic ---------- */
@@ -138,6 +139,7 @@ export function Breadcrumb({
   className,
   ...props
 }: BreadcrumbProps) {
+  const text = useText()
   const [expanded, setExpanded] = useState(false)
   const shouldCollapse =
     !expanded && maxItems !== undefined && maxItems >= 2 && items.length > maxItems
@@ -149,7 +151,7 @@ export function Breadcrumb({
   return (
     <nav
       {...props}
-      aria-label={props['aria-label'] ?? '面包屑导航'}
+      aria-label={props['aria-label'] ?? text('breadcrumbNav')}
       data-wii-breadcrumb=""
       className={cn('wii-breadcrumb', className)}
     >
@@ -182,7 +184,7 @@ export function Breadcrumb({
                   <button
                     type="button"
                     className="wii-breadcrumb-link wii-breadcrumb-ellipsis"
-                    aria-label={`展开折叠的 ${collapsedCount} 级路径`}
+                    aria-label={text('expandCollapsedPath', collapsedCount)}
                     onClick={() => setExpanded(true)}
                   >
                     …
@@ -284,6 +286,7 @@ export function HoverCard({
   closeDelay = 150,
   className,
 }: HoverCardProps) {
+  const { dir } = useLocale()
   const overlayManager = useOverlayManager()
   const [open, setOpen] = useState(false)
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -329,7 +332,7 @@ export function HoverCard({
           anchor,
           { width: card?.width || 240, height: card?.height || 100 },
           { width: window.innerWidth, height: window.innerHeight },
-          { preferredSide: 'bottom', align: 'start', sideOffset: 6, padding: 8 },
+          { preferredSide: 'bottom', align: 'start', sideOffset: 6, padding: 8, direction: dir },
         ),
       )
     }
@@ -365,7 +368,7 @@ export function HoverCard({
       document.removeEventListener('pointerdown', onPointerDown, true)
       overlayManager.popOverlay(overlayId)
     }
-  }, [overlayManager, open, overlayId])
+  }, [overlayManager, open, overlayId, dir])
 
   return (
     <span

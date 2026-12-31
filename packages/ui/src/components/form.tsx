@@ -19,6 +19,13 @@ import {
 } from 'react'
 import { Button, type ButtonProps } from './button.js'
 import { cn } from './cn.js'
+import {
+  createTranslator,
+  useLocale,
+  useText,
+  type TextFunction,
+  type UIMessages,
+} from './locale.js'
 
 export type FormValues = Record<string, unknown>
 export type FormErrors = Record<string, string>
@@ -109,7 +116,7 @@ export class FormSubmitError extends Error {
       errorActions?: Record<string, FormErrorAction>
     },
   ) {
-    super(message || '提交失败，请重试。')
+    super(message || '')
     this.name = 'FormSubmitError'
     this.fieldErrors = options?.fieldErrors
     this.formError = options?.formError
@@ -374,7 +381,7 @@ function reindexRecordForMove<T>(record: Record<string, T>, arrayName: string, f
   return next
 }
 
-function schemaIssuesToErrors(issues: ReadonlyArray<StandardSchemaIssue>): FormErrors {
+function schemaIssuesToErrors(issues: ReadonlyArray<StandardSchemaIssue>, translate: TextFunction): FormErrors {
   const result: FormErrors = {}
   for (const issue of issues) {
     const path = (issue.path ?? [])
@@ -386,7 +393,7 @@ function schemaIssuesToErrors(issues: ReadonlyArray<StandardSchemaIssue>): FormE
       .filter(Boolean)
       .join('.')
     const key = path || '_form'
-    if (!result[key]) result[key] = issue.message || '输入内容不符合要求。'
+    if (!result[key]) result[key] = issue.message || translate('invalidInput')
   }
   return result
 }
@@ -496,7 +503,12 @@ class FormStore {
   dirty = false
   draftRestored: boolean
   options: StoreOptions
+  text: TextFunction = createTranslator('zh-CN')
   formEl: HTMLFormElement | null = null
+
+  setLocale(locale: string, messages: UIMessages) {
+    this.text = createTranslator(locale, messages)
+  }
 
   private fields = new Map<string, FieldRegistration>()
   private fieldGenerations = new Map<string, number>()
@@ -837,10 +849,10 @@ class FormStore {
       try {
         const result = await schema['~standard'].validate(currentValues)
         if (result.issues && result.issues.length > 0) {
-          nextErrors = { ...nextErrors, ...schemaIssuesToErrors(result.issues) }
+          nextErrors = { ...nextErrors, ...schemaIssuesToErrors(result.issues, this.text) }
         }
       } catch (error) {
-        nextErrors._form = error instanceof Error && error.message ? error.message : '表单校验失败，请稍后重试。'
+        nextErrors._form = error instanceof Error && error.message ? error.message : this.text('validationFailed')
       }
     }
     if (validate) {
@@ -849,7 +861,7 @@ class FormStore {
         if (result) nextErrors = { ...nextErrors, ...result }
       } catch (error) {
         if ((error as { name?: string } | null)?.name !== 'AbortError') {
-          nextErrors._form = error instanceof Error && error.message ? error.message : '表单校验失败，请稍后重试。'
+          nextErrors._form = error instanceof Error && error.message ? error.message : this.text('validationFailed')
         }
       }
     }
@@ -872,7 +884,7 @@ class FormStore {
       const result = await registration.validate(getPathValue(this.values, name), this.values)
       message = typeof result === 'string' && result ? result : undefined
     } catch (error) {
-      message = error instanceof Error && error.message ? error.message : '校验失败，请重试。'
+      message = error instanceof Error && error.message ? error.message : this.text('validationRetry')
     }
     if (this.fieldGenerations.get(name) !== generation) return this.getFieldError(name)
     this.applyFieldError(name, message)
@@ -893,7 +905,7 @@ class FormStore {
           }
           return [registration.name, typeof result === 'string' && result ? result : undefined] as const
         } catch (error) {
-          return [registration.name, error instanceof Error && error.message ? error.message : '校验失败，请重试。'] as const
+          return [registration.name, error instanceof Error && error.message ? error.message : this.text('validationRetry')] as const
         }
       }),
     )
@@ -924,7 +936,7 @@ class FormStore {
           if (this.fieldGenerations.get(name) !== generation) return [name, this.fieldErrors[name]] as const
           return [name, typeof result === 'string' && result ? result : undefined] as const
         } catch (error) {
-          return [name, error instanceof Error && error.message ? error.message : '校验失败，请重试。'] as const
+          return [name, error instanceof Error && error.message ? error.message : this.text('validationRetry')] as const
         }
       }),
     )
@@ -987,7 +999,7 @@ class FormStore {
     this.submitAbort?.abort()
     this.submitAbort = null
     this.internalSubmitting = false
-    this.statusMessage = '已取消提交。'
+    this.statusMessage = this.text('submitCancelled')
     this.notifyMeta()
     this.notifyShell()
     this.notifyAll()
@@ -1007,7 +1019,7 @@ class FormStore {
     const allErrors = await this.validateForm()
     if (Object.keys(allErrors).length > 0) {
       this.internalSubmitting = false
-      this.statusMessage = `表单有 ${Object.keys(allErrors).length} 项需要处理。`
+      this.statusMessage = this.text('formNeedsAttention', Object.keys(allErrors).length)
       this.notifyMeta()
       this.notifyShell()
       this.notifyAll()
@@ -1037,7 +1049,7 @@ class FormStore {
             timeoutTimer = setTimeout(() => {
               timedOut = true
               controller.abort()
-              reject(new Error('提交超时，请重试。'))
+              reject(new Error(this.text('submitTimeout')))
             }, timeoutMs)
           })
         : null
@@ -1060,7 +1072,7 @@ class FormStore {
       if (this.options.draft?.key && this.options.draft.clearOnSuccess !== false) {
         this.removeDraft()
       }
-      this.statusMessage = '表单已提交。'
+      this.statusMessage = this.text('formSubmitted')
     } catch (error) {
       if (controller.signal.aborted && !timedOut) return
       let nextErrors: FormErrors = this.getMergedErrors()
@@ -1077,13 +1089,13 @@ class FormStore {
           this.submitErrorActions = { ...this.submitErrorActions, ...error.errorActions }
         }
         const message = error.formError ?? error.message
-        this.submitError = message || '提交失败，请重试。'
-        this.statusMessage = `提交失败：${message || '请重试。'}`
+        this.submitError = message || this.text('defaultSubmitError')
+        this.statusMessage = this.text('submitFailed', message || this.text('pleaseRetryShort'))
         this.focusAfterFailure(nextErrors)
       } else {
-        const message = error instanceof Error && error.message ? error.message : '提交失败，请重试。'
+        const message = error instanceof Error && error.message ? error.message : this.text('defaultSubmitError')
         this.submitError = message
-        this.statusMessage = `提交失败：${message}`
+        this.statusMessage = this.text('submitFailed', message)
       }
     } finally {
       if (timeoutTimer) clearTimeout(timeoutTimer)
@@ -1277,6 +1289,7 @@ function FormRoot<Values extends FormValues = FormValues>({
   children,
   ...props
 }: FormRootProps<Values>) {
+  const { locale, messages } = useLocale()
   const formRef = useRef<HTMLFormElement | null>(null)
   const [store] = useState(() => {
     const initial = loadSyncDraftValues<Values>(defaultValues, draft)
@@ -1301,6 +1314,8 @@ function FormRoot<Values extends FormValues = FormValues>({
       onDraftRestore: onDraftRestore as StoreOptions['onDraftRestore'],
     })
   })
+
+  store.setLocale(locale, messages)
 
   useLayoutEffect(() => {
     store.setFormElement(formRef.current)
@@ -1492,6 +1507,7 @@ function FormField<Value = unknown, Values extends FormValues = FormValues>({
   className,
   children,
 }: FormFieldProps<Value, Values>) {
+  const text = useText()
   const store = useContext(FormStoreContext)
   const id = useId()
   const hintId = `${id}-hint`
@@ -1619,7 +1635,7 @@ function FormField<Value = unknown, Values extends FormValues = FormValues>({
             {required && (
               <>
                 <span className="wii-form-required" aria-hidden="true"> *</span>
-                <span className="wii-sr-only">（必填）</span>
+                <span className="wii-sr-only">{text('requiredSuffix')}</span>
               </>
             )}
           </label>
@@ -1646,6 +1662,7 @@ function FormField<Value = unknown, Values extends FormValues = FormValues>({
 export type FormLabelProps = ComponentPropsWithRef<'label'>
 
 function FormLabel({ children, className, htmlFor, ...props }: FormLabelProps) {
+  const text = useText()
   const ctx = useContext(FieldContext)
   return (
     <label {...props} htmlFor={htmlFor ?? ctx?.field.id} className={cn('wii-form-label', className)}>
@@ -1653,7 +1670,7 @@ function FormLabel({ children, className, htmlFor, ...props }: FormLabelProps) {
       {ctx?.field.required && (
         <>
           <span className="wii-form-required" aria-hidden="true"> *</span>
-          <span className="wii-sr-only">（必填）</span>
+          <span className="wii-sr-only">{text('requiredSuffix')}</span>
         </>
       )}
     </label>
@@ -1872,6 +1889,7 @@ function FormFieldArray<Item = unknown>({
 export type FormErrorSummaryProps = Omit<ComponentPropsWithRef<'div'>, 'children' | 'title'> & { title?: ReactNode }
 
 function FormErrorSummary({ title, className, ...props }: FormErrorSummaryProps) {
+  const text = useText()
   const store = useContext(FormStoreContext)
   if (!store) throw new Error('Form.ErrorSummary must be used inside Form.Root')
   const meta = useSyncExternalStore(store.subscribeMeta, store.getMetaSnapshot, store.getMetaSnapshot)
@@ -1879,11 +1897,11 @@ function FormErrorSummary({ title, className, ...props }: FormErrorSummaryProps)
     () =>
       Object.keys(meta.errors).map(name => ({
         name,
-        label: name === '_form' ? '表单' : store.getFieldLabel(name),
+        label: name === '_form' ? text('formLabel') : store.getFieldLabel(name),
         message: meta.errors[name]!,
         action: meta.errorActions[name],
       })),
-    [meta.errors, meta.errorActions, store],
+    [meta.errors, meta.errorActions, store, text],
   )
   if (!meta.showErrorSummary || !meta.submitCount || entries.length === 0) return null
   return (
@@ -1894,7 +1912,7 @@ function FormErrorSummary({ title, className, ...props }: FormErrorSummaryProps)
       data-wii-error-summary=""
       className={cn('wii-form-error-summary', className)}
     >
-      <p className="wii-form-error-summary-title">{title ?? `请检查以下 ${entries.length} 项`}</p>
+      <p className="wii-form-error-summary-title">{title ?? text('checkFields', entries.length)}</p>
       <ul>
         {entries.map(entry => (
           <li key={entry.name}>

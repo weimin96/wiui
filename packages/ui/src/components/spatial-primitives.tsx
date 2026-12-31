@@ -10,6 +10,7 @@ import {
 } from 'react'
 import { clampRectToBounds, computeResizeRect, type Bounds, type Rect, type ResizeEdge } from '@wii/interaction'
 import { cn } from './cn.js'
+import { useText } from './locale.js'
 import { isPrimaryPointerDown } from './interaction-helpers.js'
 
 export type DraggablePosition = { x: number; y: number }
@@ -213,6 +214,7 @@ export function Resizable({
   children,
   ...props
 }: ResizableProps) {
+  const text = useText()
   const [uncontrolled, setUncontrolled] = useState<ResizableSize>(defaultSize)
   const isControlled = controlledSize !== undefined
   const size = isControlled ? controlledSize : uncontrolled
@@ -274,12 +276,12 @@ export function Resizable({
             key={edge}
             role="separator"
             tabIndex={0}
-            aria-label={`调整尺寸 (${edge})`}
+            aria-label={text('resizeSize', edge)}
             aria-orientation={horizontal ? 'horizontal' : 'vertical'}
             aria-valuenow={Math.round(horizontal ? size.height : size.width)}
             aria-valuemin={horizontal ? minHeight : minWidth}
             aria-valuemax={horizontal ? maxHeight : maxWidth}
-            aria-valuetext={`宽 ${Math.round(size.width)} 像素，高 ${Math.round(size.height)} 像素`}
+            aria-valuetext={text('sizeDescription', Math.round(size.width), Math.round(size.height))}
             data-wii-resizer={edge}
             className={cn('wii-floating-resizer', `wii-floating-resizer-${edge}`)}
             onPointerDown={e => {

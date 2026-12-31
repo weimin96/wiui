@@ -9,6 +9,7 @@ import {
 import { Button } from './button.js'
 import { cn } from './cn.js'
 import { DropdownMenu } from './dropdown-menu.js'
+import { useLocale, useText } from './locale.js'
 import { IconButton } from './icon-button.js'
 import { useUIOptions } from './provider.js'
 
@@ -56,12 +57,16 @@ export function WorkspaceTabs({
   onActiveChange,
   onClose,
   onAdd,
-  addLabel = '新建标签页',
-  label = '工作区标签',
+  addLabel,
+  label,
   menuThreshold = 3,
   className,
   ...props
 }: WorkspaceTabsProps) {
+  const text = useText()
+  const { dir } = useLocale()
+  const resolvedAddLabel = addLabel ?? text('newTab')
+  const resolvedLabel = label ?? text('workspaceTabs')
   const { motion } = useUIOptions()
   const scrollRef = useRef<HTMLDivElement | null>(null)
   const tabRefs = useRef<Map<string, HTMLButtonElement>>(new Map())
@@ -131,8 +136,10 @@ export function WorkspaceTabs({
       return
     }
     let next: WorkspaceTab | undefined
-    if (event.key === 'ArrowRight') next = tabs[(index + 1) % tabs.length]
-    else if (event.key === 'ArrowLeft') next = tabs[(index - 1 + tabs.length) % tabs.length]
+    const nextKey = dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight'
+    const prevKey = dir === 'rtl' ? 'ArrowRight' : 'ArrowLeft'
+    if (event.key === nextKey) next = tabs[(index + 1) % tabs.length]
+    else if (event.key === prevKey) next = tabs[(index - 1 + tabs.length) % tabs.length]
     else if (event.key === 'Home') next = tabs[0]
     else if (event.key === 'End') next = tabs[tabs.length - 1]
     if (!next) return
@@ -153,7 +160,7 @@ export function WorkspaceTabs({
             className="wii-workspace-tabs-scroll-btn"
             size="xs"
             variant="ghost"
-            aria-label="向左滚动标签"
+            aria-label={text('scrollTabsLeft')}
             onClick={() => scrollBy(-1)}
           >
             <ChevronIcon direction="left" />
@@ -162,7 +169,7 @@ export function WorkspaceTabs({
         <div
           ref={scrollRef}
           role="tablist"
-          aria-label={label}
+          aria-label={resolvedLabel}
           className="wii-workspace-tabs-scroll"
         >
           {tabs.map(tab => {
@@ -185,7 +192,7 @@ export function WorkspaceTabs({
                   role="tab"
                   aria-selected={active}
                   aria-controls={tab.controls}
-                  aria-label={tab.dirty ? `${tab.label}，未保存` : undefined}
+                  aria-label={tab.dirty ? text('unsavedSuffix', tab.label) : undefined}
                   tabIndex={active ? 0 : -1}
                   data-wii-workspace-tab=""
                   className="wii-workspace-tab-main"
@@ -205,7 +212,7 @@ export function WorkspaceTabs({
                     <span
                       className="wii-workspace-tab-close"
                       data-wii-workspace-tab-close=""
-                      title={`关闭${tab.label}`}
+                      title={text('closeTab', tab.label)}
                       onClick={event => {
                         event.preventDefault()
                         event.stopPropagation()
@@ -225,7 +232,7 @@ export function WorkspaceTabs({
             className="wii-workspace-tabs-scroll-btn"
             size="xs"
             variant="ghost"
-            aria-label="向右滚动标签"
+            aria-label={text('scrollTabsRight')}
             onClick={() => scrollBy(1)}
           >
             <ChevronIcon direction="right" />
@@ -234,7 +241,7 @@ export function WorkspaceTabs({
         {tabs.length > menuThreshold && (
           <DropdownMenu.Root>
             <DropdownMenu.Trigger>
-              <Button size="xs" variant="ghost" className="wii-workspace-tabs-menu" aria-label="全部标签">
+              <Button size="xs" variant="ghost" className="wii-workspace-tabs-menu" aria-label={text('allTabs')}>
                 <ChevronIcon direction="down" />
               </Button>
             </DropdownMenu.Trigger>
@@ -258,7 +265,7 @@ export function WorkspaceTabs({
             className="wii-workspace-tabs-add"
             size="xs"
             variant="ghost"
-            aria-label={addLabel}
+            aria-label={resolvedAddLabel}
             onClick={onAdd}
           >
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">

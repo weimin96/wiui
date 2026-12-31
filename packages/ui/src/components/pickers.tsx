@@ -25,6 +25,7 @@ import {
   type HsvaColor,
 } from './color-utils.js'
 import { isImeComposing, scrollOptionIntoView } from './interaction-helpers.js'
+import { useLocale, useText } from './locale.js'
 import { useOverlayManager, UIPortal } from './provider.js'
 import type { TreeNode } from './tree.js'
 
@@ -130,7 +131,7 @@ export function DatePicker({
   min,
   max,
   disabledDates,
-  locale = 'zh-CN',
+  locale,
   weekStartsOn = 1,
   clearable = true,
   showToday = true,
@@ -146,6 +147,9 @@ export function DatePicker({
   ref,
   ...props
 }: DatePickerProps) {
+  const text = useText()
+  const { locale: contextLocale, dir } = useLocale()
+  const effectiveLocale = locale ?? contextLocale
   const overlayManager = useOverlayManager()
   const autoId = useId()
   const id = providedId ?? autoId
@@ -208,7 +212,7 @@ export function DatePicker({
           anchor,
           { width: panel?.width || 308, height: panel?.height || 340 },
           { width: window.innerWidth, height: window.innerHeight },
-          { preferredSide: 'bottom', align: 'start', sideOffset: 6, padding: 8 },
+          { preferredSide: 'bottom', align: 'start', sideOffset: 6, padding: 8, direction: dir },
         ),
       )
     }
@@ -241,7 +245,7 @@ export function DatePicker({
       document.removeEventListener('pointerdown', onPointerDown, true)
       overlayManager.popOverlay(overlayId)
     }
-  }, [overlayManager, open, overlayId])
+  }, [overlayManager, open, overlayId, dir])
 
   const minDate = parseISODate(min)
   const maxDate = parseISODate(max)
@@ -273,13 +277,13 @@ export function DatePicker({
   const weekdayLabels = useMemo(
     () =>
       Array.from({ length: 7 }, (_, i) =>
-        new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(new Date(2024, 0, 7 + ((i + weekStartsOn) % 7))),
+        new Intl.DateTimeFormat(effectiveLocale, { weekday: 'short' }).format(new Date(2024, 0, 7 + ((i + weekStartsOn) % 7))),
       ),
-    [locale, weekStartsOn],
+    [effectiveLocale, weekStartsOn],
   )
   const monthLabels = useMemo(
-    () => Array.from({ length: 12 }, (_, m) => new Intl.DateTimeFormat(locale, { month: 'short' }).format(new Date(2024, m, 1))),
-    [locale],
+    () => Array.from({ length: 12 }, (_, m) => new Intl.DateTimeFormat(effectiveLocale, { month: 'short' }).format(new Date(2024, m, 1))),
+    [effectiveLocale],
   )
   const decadeStart = Math.floor(year / 10) * 10
   const yearCells = Array.from({ length: 12 }, (_, i) => decadeStart - 1 + i)
@@ -357,7 +361,7 @@ export function DatePicker({
           <button
             type="button"
             className="wii-picker-icon-btn"
-            aria-label="清除日期"
+            aria-label={text('clearDate')}
             onClick={() => {
               commit('')
               inputRef.current?.focus()
@@ -369,7 +373,7 @@ export function DatePicker({
         <button
           type="button"
           className="wii-picker-icon-btn"
-          aria-label="打开日历"
+          aria-label={text('openCalendar')}
           disabled={disabled || readOnly}
           onClick={() => (open ? setOpen(false) : openPanel())}
         >
@@ -382,7 +386,7 @@ export function DatePicker({
           <div
             ref={panelRef}
             role="dialog"
-            aria-label="选择日期"
+            aria-label={text('selectDate')}
             data-wii-date-picker-panel=""
             className="wii-picker-panel"
             style={{
@@ -394,7 +398,7 @@ export function DatePicker({
             }}
           >
             {presets && presets.length > 0 && (
-              <div className="wii-date-range-presets" role="group" aria-label="快捷日期">
+              <div className="wii-date-range-presets" role="group" aria-label={text('quickDate')}>
                 {presets.map(preset => (
                   <button
                     key={preset.label}
@@ -416,7 +420,7 @@ export function DatePicker({
               <button
                 type="button"
                 className="wii-date-range-nav"
-                aria-label={viewMode === 'year' ? '上一个十年' : viewMode === 'month' ? '上一年' : '上一月'}
+                aria-label={viewMode === 'year' ? text('previousDecade') : viewMode === 'month' ? text('previousYear') : text('previousMonth')}
                 onClick={() => {
                   if (viewMode === 'year') setCursorDate(new Date(year - 10, monthIndex, 1))
                   else if (viewMode === 'month') setCursorDate(new Date(year - 1, monthIndex, 1))
@@ -432,7 +436,7 @@ export function DatePicker({
                 ) : (
                   <>
                     <button type="button" className="wii-picker-title-btn" onClick={() => setViewMode('year')}>
-                      {year}年
+                      {text('yearText', year)}
                     </button>
                     {viewMode === 'date' && (
                       <button type="button" className="wii-picker-title-btn" onClick={() => setViewMode('month')}>
@@ -446,7 +450,7 @@ export function DatePicker({
               <button
                 type="button"
                 className="wii-date-range-nav"
-                aria-label={viewMode === 'year' ? '下一个十年' : viewMode === 'month' ? '下一年' : '下一月'}
+                aria-label={viewMode === 'year' ? text('nextDecade') : viewMode === 'month' ? text('nextYear') : text('nextMonth')}
                 onClick={() => {
                   if (viewMode === 'year') setCursorDate(new Date(year + 10, monthIndex, 1))
                   else if (viewMode === 'month') setCursorDate(new Date(year + 1, monthIndex, 1))
@@ -462,7 +466,7 @@ export function DatePicker({
                 <div className="wii-date-range-weekdays" aria-hidden="true">
                   {weekdayLabels.map(lbl => <span key={lbl}>{lbl}</span>)}
                 </div>
-                <div className="wii-date-range-grid" role="grid" aria-label={`${year}年${monthIndex + 1}月`}>
+                <div className="wii-date-range-grid" role="grid" aria-label={text('yearMonthGrid', year, monthIndex + 1)}>
                   {cells.map((date, idx) => {
                     if (!date) return <span key={`b-${idx}`} className="wii-date-range-blank" aria-hidden="true" />
                     const iso = toISODate(date)
@@ -490,7 +494,7 @@ export function DatePicker({
             )}
 
             {viewMode === 'month' && (
-              <div className="wii-picker-cell-grid" role="grid" aria-label={`${year}年月份`}>
+              <div className="wii-picker-cell-grid" role="grid" aria-label={text('yearMonthsGrid', year)}>
                 {monthLabels.map((mLabel, mIdx) => {
                   const ym = `${year}-${pad2(mIdx + 1)}`
                   const selected = picker === 'month' ? value === ym : monthIndex === mIdx
@@ -519,7 +523,7 @@ export function DatePicker({
             )}
 
             {viewMode === 'year' && (
-              <div className="wii-picker-cell-grid" role="grid" aria-label="选择年份">
+              <div className="wii-picker-cell-grid" role="grid" aria-label={text('selectYear')}>
                 {yearCells.map(y => {
                   const selected = picker === 'year' ? value === String(y) : year === y
                   return (
@@ -548,25 +552,25 @@ export function DatePicker({
 
             {picker === 'datetime' && viewMode === 'date' && (
               <div className="wii-picker-datetime-bar">
-                <span className="wii-picker-datetime-label">时间</span>
+                <span className="wii-picker-datetime-label">{text('timeLabel')}</span>
                 <select
-                  aria-label="选择小时"
+                  aria-label={text('selectHour')}
                   className="wii-picker-mini-select"
                   value={timePart.hour}
                   onChange={e => updateDateTime(Number(e.target.value), timePart.minute)}
                 >
                   {Array.from({ length: 24 }, (_, h) => (
-                    <option key={h} value={h}>{pad2(h)} 时</option>
+                    <option key={h} value={h}>{text('hourOption', pad2(h))}</option>
                   ))}
                 </select>
                 <select
-                  aria-label="选择分钟"
+                  aria-label={text('selectMinute')}
                   className="wii-picker-mini-select"
                   value={timePart.minute}
                   onChange={e => updateDateTime(timePart.hour, Number(e.target.value))}
                 >
                   {Array.from({ length: 12 }, (_, i) => i * 5).map(m => (
-                    <option key={m} value={m}>{pad2(m)} 分</option>
+                    <option key={m} value={m}>{text('minuteOption', pad2(m))}</option>
                   ))}
                 </select>
               </div>
@@ -587,10 +591,10 @@ export function DatePicker({
                     inputRef.current?.focus()
                   }}
                 >
-                  {picker === 'datetime' ? '此刻' : picker === 'month' ? '本月' : picker === 'year' ? '今年' : '今天'}
+                  {picker === 'datetime' ? text('nowLabel') : picker === 'month' ? text('thisMonth') : picker === 'year' ? text('thisYear') : text('today')}
                 </button>
               ) : <span />}
-              <button type="button" className="wii-date-range-cancel" onClick={() => setOpen(false)}>确定</button>
+              <button type="button" className="wii-date-range-cancel" onClick={() => setOpen(false)}>{text('ok')}</button>
             </div>
           </div>
         </UIPortal>
@@ -644,6 +648,8 @@ export function TimePicker({
   ref,
   ...props
 }: TimePickerProps) {
+  const text = useText()
+  const { dir } = useLocale()
   const overlayManager = useOverlayManager()
   const autoId = useId()
   const id = providedId ?? autoId
@@ -687,7 +693,7 @@ export function TimePicker({
           anchor,
           { width: panel?.width || 240, height: panel?.height || 280 },
           { width: window.innerWidth, height: window.innerHeight },
-          { preferredSide: 'bottom', align: 'start', sideOffset: 6, padding: 8 },
+          { preferredSide: 'bottom', align: 'start', sideOffset: 6, padding: 8, direction: dir },
         ),
       )
     }
@@ -718,7 +724,7 @@ export function TimePicker({
       document.removeEventListener('pointerdown', onPointerDown, true)
       overlayManager.popOverlay(overlayId)
     }
-  }, [overlayManager, open, overlayId])
+  }, [overlayManager, open, overlayId, dir])
 
   const parsed = parseTimeParts(value) ?? { hour: 9, minute: 0, second: 0 }
   const isPM = parsed.hour >= 12
@@ -822,7 +828,7 @@ export function TimePicker({
           <button
             type="button"
             className="wii-picker-icon-btn"
-            aria-label="清除时间"
+            aria-label={text('clearTime')}
             onClick={() => {
               commit('')
               inputRef.current?.focus()
@@ -834,7 +840,7 @@ export function TimePicker({
         <button
           type="button"
           className="wii-picker-icon-btn"
-          aria-label="选择时间"
+          aria-label={text('selectTime')}
           disabled={disabled || readOnly}
           onClick={() => setOpen(v => !v)}
         >
@@ -847,7 +853,7 @@ export function TimePicker({
           <div
             ref={panelRef}
             role="dialog"
-            aria-label="选择时间"
+            aria-label={text('selectTime')}
             data-wii-time-picker-panel=""
             className="wii-picker-panel wii-time-panel"
             style={{
@@ -859,7 +865,7 @@ export function TimePicker({
             }}
           >
             {presets && presets.length > 0 && (
-              <div className="wii-date-range-presets" role="group" aria-label="快捷时间">
+              <div className="wii-date-range-presets" role="group" aria-label={text('quickTime')}>
                 {presets.map(preset => (
                   <button
                     key={preset.label}
@@ -878,7 +884,7 @@ export function TimePicker({
             )}
 
             <div className="wii-time-columns">
-              <ul className="wii-time-column" role="listbox" aria-label="小时">
+              <ul className="wii-time-column" role="listbox" aria-label={text('hours')}>
                 {hours.map(h => {
                   const selected = use12Hours ? displayHour12 === h : parsed.hour === h
                   const actualH = use12Hours ? (isPM ? (h === 12 ? 12 : h + 12) : h === 12 ? 0 : h) : h
@@ -901,7 +907,7 @@ export function TimePicker({
                 })}
               </ul>
 
-              <ul className="wii-time-column" role="listbox" aria-label="分钟">
+              <ul className="wii-time-column" role="listbox" aria-label={text('minutes')}>
                 {minutes.map(m => {
                   const selected = parsed.minute === m
                   const cellDisabled = isTimeDisabled(parsed.hour, m, parsed.second)
@@ -924,7 +930,7 @@ export function TimePicker({
               </ul>
 
               {showSeconds && (
-                <ul className="wii-time-column" role="listbox" aria-label="秒">
+                <ul className="wii-time-column" role="listbox" aria-label={text('seconds')}>
                   {seconds.map(s => {
                     const selected = parsed.second === s
                     const cellDisabled = isTimeDisabled(parsed.hour, parsed.minute, s)
@@ -948,7 +954,7 @@ export function TimePicker({
               )}
 
               {use12Hours && (
-                <ul className="wii-time-column wii-time-period" role="listbox" aria-label="上午下午">
+                <ul className="wii-time-column wii-time-period" role="listbox" aria-label={text('amPm')}>
                   {[
                     { label: 'AM', pm: false },
                     { label: 'PM', pm: true },
@@ -981,9 +987,9 @@ export function TimePicker({
                   inputRef.current?.focus()
                 }}
               >
-                此刻
+                {text('nowLabel')}
               </button>
-              <button type="button" className="wii-date-range-cancel" onClick={() => setOpen(false)}>确定</button>
+              <button type="button" className="wii-date-range-cancel" onClick={() => setOpen(false)}>{text('ok')}</button>
             </div>
           </div>
         </UIPortal>
@@ -1050,7 +1056,7 @@ export function ColorPicker({
   readOnly = false,
   required = false,
   invalid = false,
-  'aria-label': ariaLabel = '选择颜色',
+  'aria-label': ariaLabel,
   'aria-describedby': ariaDescribedBy,
   'aria-errormessage': ariaErrorMessage,
   'aria-invalid': ariaInvalid,
@@ -1058,6 +1064,9 @@ export function ColorPicker({
   className,
   ref,
 }: ColorPickerProps) {
+  const text = useText()
+  const { dir } = useLocale()
+  const resolvedAriaLabel = ariaLabel ?? text('selectColor')
   const overlayManager = useOverlayManager()
   const [uncontrolled, setUncontrolled] = useState(defaultValue)
   const isControlled = controlledValue !== undefined
@@ -1157,7 +1166,7 @@ export function ColorPicker({
           anchor,
           { width: panel?.width || 276, height: panel?.height || 320 },
           { width: window.innerWidth, height: window.innerHeight },
-          { preferredSide: 'bottom', align: 'start', sideOffset: 6, padding: 8 },
+          { preferredSide: 'bottom', align: 'start', sideOffset: 6, padding: 8, direction: dir },
         ),
       )
     }
@@ -1188,7 +1197,7 @@ export function ColorPicker({
       document.removeEventListener('pointerdown', onPointerDown, true)
       overlayManager.popOverlay(overlayId)
     }
-  }, [overlayManager, triggerMode, open, overlayId])
+  }, [overlayManager, triggerMode, open, overlayId, dir])
 
   const supportsEyeDropper = typeof window !== 'undefined' && 'EyeDropper' in window
 
@@ -1209,11 +1218,11 @@ export function ColorPicker({
         ref={svAreaRef}
         role="slider"
         tabIndex={disabled ? -1 : 0}
-        aria-label={`${ariaLabel}饱和度与明度`}
+        aria-label={text('saturationBrightness', resolvedAriaLabel)}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={hsva.s}
-        aria-valuetext={`饱和度 ${hsva.s}%，明度 ${hsva.v}%`}
+        aria-valuetext={text('saturationBrightnessValue', hsva.s, hsva.v)}
         className="wii-color-sv"
         style={{ '--wii-color-hue': `${activeHue}` } as CSSProperties}
         onPointerDown={handleSvPointerDown}
@@ -1233,7 +1242,7 @@ export function ColorPicker({
           <div className="wii-color-slider-tracks">
             <input
               type="range"
-              aria-label={`${ariaLabel}色相`}
+              aria-label={text('hueLabel', resolvedAriaLabel)}
               min={0}
               max={360}
               value={activeHue}
@@ -1244,7 +1253,7 @@ export function ColorPicker({
             {showAlpha && (
               <input
                 type="range"
-                aria-label={`${ariaLabel}透明度`}
+                aria-label={text('alphaLabel', resolvedAriaLabel)}
                 min={0}
                 max={100}
                 value={Math.round(rgba.a * 100)}
@@ -1259,7 +1268,7 @@ export function ColorPicker({
             <button
               type="button"
               className="wii-picker-icon-btn"
-              aria-label="屏幕取色"
+              aria-label={text('screenPicker')}
               disabled={disabled || readOnly}
               onClick={() => void openEyeDropper()}
             >
@@ -1277,7 +1286,7 @@ export function ColorPicker({
           id={id}
           name={name}
           type="text"
-          aria-label={`${ariaLabel}色值`}
+          aria-label={text('colorValueLabel', resolvedAriaLabel)}
           aria-describedby={ariaDescribedBy}
           aria-errormessage={ariaErrorMessage}
           aria-invalid={isInvalid || undefined}
@@ -1302,7 +1311,7 @@ export function ColorPicker({
           }}
         />
         {showFormatSwitch && (
-          <div className="wii-color-format-group" role="group" aria-label="色彩格式">
+          <div className="wii-color-format-group" role="group" aria-label={text('colorFormat')}>
             {(['hex', 'rgb', 'hsl'] as const).map(fmt => (
               <button
                 key={fmt}
@@ -1326,13 +1335,13 @@ export function ColorPicker({
       )}
 
       {swatches.length > 0 && (
-        <div className="wii-color-swatches" role="group" aria-label="预设色板">
+        <div className="wii-color-swatches" role="group" aria-label={text('presetSwatches')}>
           {swatches.map(hex => (
             <button
               key={hex}
               type="button"
               disabled={disabled || readOnly}
-              aria-label={`选择颜色 ${hex}`}
+              aria-label={text('selectColorHex', hex)}
               aria-pressed={value.toLowerCase() === hex.toLowerCase()}
               className="wii-color-swatch"
               style={{ backgroundColor: hex }}
@@ -1357,7 +1366,7 @@ export function ColorPicker({
           ref={triggerRef}
           type="button"
           className="wii-color-trigger"
-          aria-label={`${ariaLabel}，当前 ${value}`}
+          aria-label={text('colorCurrent', resolvedAriaLabel, value)}
           aria-haspopup="dialog"
           aria-expanded={open}
           disabled={disabled}
@@ -1373,7 +1382,7 @@ export function ColorPicker({
             <div
               ref={panelRef}
               role="dialog"
-              aria-label={ariaLabel}
+              aria-label={resolvedAriaLabel}
               data-wii-color-picker-panel=""
               className="wii-picker-panel wii-color-popover-panel"
               style={{
@@ -1447,7 +1456,7 @@ export function TreeSelect({
   defaultValue = '',
   onValueChange,
   onBlur,
-  placeholder = '请选择节点',
+  placeholder,
   disabled = false,
   readOnly = false,
   required = false,
@@ -1460,6 +1469,9 @@ export function TreeSelect({
   className,
   ref,
 }: TreeSelectProps) {
+  const text = useText()
+  const { dir } = useLocale()
+  const resolvedPlaceholder = placeholder ?? text('selectNodePlaceholder')
   const overlayManager = useOverlayManager()
   const [uncontrolled, setUncontrolled] = useState(defaultValue)
   const [open, setOpen] = useState(false)
@@ -1521,7 +1533,7 @@ export function TreeSelect({
           anchor,
           { width: targetWidth, height: panel?.height || 240 },
           { width: window.innerWidth, height: window.innerHeight },
-          { preferredSide: 'bottom', align: 'start', sideOffset: 4, padding: 8 },
+          { preferredSide: 'bottom', align: 'start', sideOffset: 4, padding: 8, direction: dir },
         ),
       )
     }
@@ -1562,7 +1574,7 @@ export function TreeSelect({
       document.removeEventListener('pointerdown', onPointerDown, true)
       overlayManager.popOverlay(overlayId)
     }
-  }, [overlayManager, open, overlayId])
+  }, [overlayManager, open, overlayId, dir])
 
   useEffect(() => {
     if (!open || !activeItem) return
@@ -1632,7 +1644,7 @@ export function TreeSelect({
                 rect,
                 { width: targetWidth, height: 240 },
                 { width: window.innerWidth, height: window.innerHeight },
-                { preferredSide: 'bottom', align: 'start', sideOffset: 4, padding: 8 },
+                { preferredSide: 'bottom', align: 'start', sideOffset: 4, padding: 8, direction: dir },
               ),
             )
           }
@@ -1645,7 +1657,7 @@ export function TreeSelect({
           handleNavKeyDown(e)
         }}
       >
-        <span>{selected ? selected.label : placeholder}</span>
+        <span>{selected ? selected.label : resolvedPlaceholder}</span>
         <span aria-hidden="true">▾</span>
       </button>
       {open && (
@@ -1672,8 +1684,8 @@ export function TreeSelect({
               aria-expanded={open}
               aria-controls={listboxId}
               aria-activedescendant={open && activeItem ? `${listboxId}-${activeItem.id}` : undefined}
-              aria-label={`筛选 ${ariaLabel}`}
-              placeholder="筛选节点..."
+              aria-label={text('filterNamed', ariaLabel)}
+              placeholder={text('filterNodesPlaceholder')}
               value={query}
               className="wii-input"
               onCompositionStart={() => {
@@ -1704,7 +1716,7 @@ export function TreeSelect({
                   {item.label}
                 </li>
               ))}
-              {visible.length === 0 && <li className="wii-combobox-empty">无匹配节点</li>}
+              {visible.length === 0 && <li className="wii-combobox-empty">{text('noMatchingNodes')}</li>}
             </ul>
           </div>
         </UIPortal>

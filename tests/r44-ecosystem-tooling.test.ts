@@ -40,7 +40,7 @@ describe('R44: Designer & Developer Ecosystem Tooling', () => {
         density: { compact: { dimension: { control: { $value: { value: 1.75 } } } } },
       },
     })
-    expect(figma.modes).toEqual(['Light', 'Dark'])
+    expect(figma.modes).toEqual(['Light', 'Dark', 'High Contrast Light', 'High Contrast Dark'])
     expect(figma.variables.some(v => v.cssVar === '--wii-primary')).toBe(true)
   })
 

@@ -1,5 +1,6 @@
 import { Children, isValidElement, useState, type ComponentPropsWithRef, type ReactNode } from 'react'
 import { cn } from './cn.js'
+import { useText } from './locale.js'
 
 export type SemanticTone = 'neutral' | 'primary' | 'success' | 'warning' | 'danger'
 
@@ -52,12 +53,14 @@ export function Tag({
   onSelect,
   disabled = false,
   removable = false,
-  removeLabel = '移除标签',
+  removeLabel,
   onRemove,
   className,
   children,
   ...props
 }: TagProps) {
+  const text = useText()
+  const resolvedRemoveLabel = removeLabel ?? text('removeTag')
   const selectable = selected !== undefined || Boolean(onSelect)
   return (
     <span
@@ -89,7 +92,7 @@ export function Tag({
         <button
           type="button"
           className="wii-tag-remove"
-          aria-label={removeLabel}
+          aria-label={resolvedRemoveLabel}
           disabled={disabled}
           onClick={() => onRemove?.()}
         >
@@ -177,6 +180,7 @@ export function AvatarGroup({
   children,
   ...props
 }: AvatarGroupProps) {
+  const text = useText()
   const items = Children.toArray(children).filter(isValidElement)
   const visible = max !== undefined && items.length > max ? items.slice(0, max) : items
   const overflow = max !== undefined && items.length > max ? items.length - max : 0
@@ -191,7 +195,7 @@ export function AvatarGroup({
     >
       {visible}
       {overflow > 0 && (
-        <span className="wii-avatar wii-avatar-overflow" data-size={size} aria-label={`另有 ${overflow} 人`}>
+        <span className="wii-avatar wii-avatar-overflow" data-size={size} aria-label={text('morePeople', overflow)}>
           <span className="wii-avatar-fallback" aria-hidden="true">+{overflow}</span>
         </span>
       )}

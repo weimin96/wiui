@@ -8,6 +8,7 @@ import {
   type KeyboardEvent,
 } from 'react'
 import { cn } from './cn.js'
+import { useText } from './locale.js'
 
 export type TextareaProps = ComponentPropsWithRef<'textarea'> & {
   invalid?: boolean
@@ -37,6 +38,7 @@ export function Textarea({
   ref,
   ...props
 }: TextareaProps) {
+  const text = useText()
   const composingRef = useRef(false)
   const textareaRef = useRef<HTMLTextAreaElement | null>(null)
   const [uncontrolledLength, setUncontrolledLength] = useState(() => String(defaultValue ?? '').length)
@@ -118,7 +120,7 @@ export function Textarea({
   return (
     <div className="wii-textarea-shell" data-invalid={invalid ? '' : undefined}>
       {field}
-      <span className="wii-input-count wii-textarea-count" aria-label={`已输入 ${count}${maxLength ? ` / ${maxLength}` : ''} 个字符`}>
+      <span className="wii-input-count wii-textarea-count" aria-label={maxLength ? text('charCountLimit', count, maxLength) : text('charCount', count)}>
         {count}{maxLength ? `/${maxLength}` : ''}
       </span>
     </div>

@@ -35,3 +35,15 @@
 ## 验证
 
 `pnpm check` 全量通过：122 个组件、42 个测试文件、146 个单元测试、46 个 Playwright 测试；逐页检查全部 122 个组件在 `1280 / 390 / 320` 宽度下无运行时错误与横向溢出，并人工查看浅色、深色下的按钮、输入、卡片、标签页、弹窗、表格、选择器与开关。
+
+## 第三阶段：主题、高对比度与视觉回归
+
+在 Soft Mint 基础上补全设计系统纵深：
+
+- **主题预设**：`clean` 保持胶囊圆角；`studio` 采用 8px 控件圆角、6px 基础圆角、32px 控件与等宽数字（`tabular-nums`）；`expressive` 保留弹性缓动与大圆角；`touch` 使用 44px 触摸目标、15px 正文与更舒缓的动效时长。预设选择器使用 `[data-wii][data-wii-preset=…]` 明确覆盖密度默认值。
+- **排版与数据色**：新增 `--wii-font-mono`、`--wii-font-numeric`、行高/字距 Token、六组分类图表色 `--wii-chart-1…6` 与正负数据变化色；基础文字栈补充 Noto Sans SC/JP/Arabic 与 Tahoma 回退。
+- **高对比度**：`data-wii-contrast="more"` 与 `prefers-contrast: more` 同步切换文字、表面、边框、主色、危险/成功/警告/信息与图表 Token；`a11y.css` 提供 3px 焦点轮廓、强制颜色与减少透明度的兜底。
+- **设计变量导出**：`pnpm tokens:export` 生成 `packages/tokens/tokens.dtcg.json` 与 `packages/tokens/figma-variables.json`，Figma 模式扩展为 `Light / Dark / High Contrast Light / High Contrast Dark` 四种；新增色板、尺寸与排版数值均进入变量清单并通过唯一性检查。
+- **视觉回归**：`tests/r57-rtl-themes.test.tsx` 锁定 RTL 与主题契约；`e2e/visual-regression.spec.ts` 对亮色/暗色、高对比度、Studio、Touch、紧凑密度与阿拉伯 RTL 记录关键组件的计算样式与根方向基线（`e2e/visual-baselines/design-system.json`），并把预览截图作为测试附件保留供人工复核。需要更新基线时运行 `UPDATE_VISUAL=1 pnpm exec playwright test e2e/visual-regression.spec.ts --project=chromium`，更新前后必须人工查看截图差异。
+
+验证：`pnpm check:i18n`、`pnpm check:tokens`、`pnpm check:contrast`、`pnpm test` 与 `pnpm test:e2e`。真实设备读屏、iOS/Android 触屏与 Figma 实文件导入仍需在发布前人工验收。

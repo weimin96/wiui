@@ -12,6 +12,7 @@ import {
 import { Button, ButtonGroupContext, type ButtonSize, type ButtonVariant } from './button.js'
 import { cn } from './cn.js'
 import { DropdownMenu } from './dropdown-menu.js'
+import { useLocale, useText } from './locale.js'
 import { Slot } from './slot.js'
 
 export type LinkTone = 'default' | 'muted' | 'danger'
@@ -61,6 +62,7 @@ export function Link({
   ref,
   ...props
 }: LinkProps) {
+  const text = useText()
   const safeTarget = external ? (target ?? '_blank') : target
   const safeRel = external ? (rel ?? 'noopener noreferrer') : rel
 
@@ -110,7 +112,7 @@ export function Link({
       {external && showExternalIcon && (
         <>
           <ExternalLinkIcon />
-          <span className="wii-sr-only">（在新窗口打开）</span>
+          <span className="wii-sr-only">{text('newWindowSuffix')}</span>
         </>
       )}
     </a>
@@ -173,11 +175,13 @@ export function ButtonGroup({
     [variant, size, disabled, softDisabled, value, onValueChange, onSelectValue],
   )
 
+  const { dir } = useLocale()
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(event)
     if (event.defaultPrevented) return
-    const prevKey = orientation === 'vertical' ? 'ArrowUp' : 'ArrowLeft'
-    const nextKey = orientation === 'vertical' ? 'ArrowDown' : 'ArrowRight'
+    const rtlHorizontal = orientation === 'horizontal' && dir === 'rtl'
+    const prevKey = orientation === 'vertical' ? 'ArrowUp' : rtlHorizontal ? 'ArrowRight' : 'ArrowLeft'
+    const nextKey = orientation === 'vertical' ? 'ArrowDown' : rtlHorizontal ? 'ArrowLeft' : 'ArrowRight'
     if (![prevKey, nextKey, 'Home', 'End'].includes(event.key)) return
 
     const buttons = Array.from(
@@ -257,10 +261,12 @@ export function SplitButton({
   loading = false,
   disabled = false,
   menuDisabled = false,
-  menuLabel = '更多操作',
+  menuLabel,
   className,
   ref,
 }: SplitButtonProps) {
+  const text = useText()
+  const resolvedMenuLabel = menuLabel ?? text('moreActions')
   const [uncontrolledId, setUncontrolledId] = useState(defaultSelectedId ?? items[0]?.id ?? '')
   const isControlled = controlledSelectedId !== undefined
   const activeId = isControlled ? controlledSelectedId : uncontrolledId
@@ -297,7 +303,7 @@ export function SplitButton({
             variant={variant}
             size={size}
             disabled={disabled || menuDisabled || loading}
-            aria-label={menuLabel}
+            aria-label={resolvedMenuLabel}
             className="wii-split-button-caret"
           >
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">

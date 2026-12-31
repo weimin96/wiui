@@ -11,6 +11,7 @@ import {
 } from 'react'
 import { Button } from './button.js'
 import { assignRef, cn } from './cn.js'
+import { useText } from './locale.js'
 
 export type DropzoneUploadHelpers = {
   /** Report upload progress in the range 0–1. */
@@ -112,7 +113,7 @@ export function Dropzone({
   maxSize,
   maxFiles,
   validateFile,
-  label = '上传文件',
+  label,
   hint,
   disabled = false,
   readOnly = false,
@@ -128,6 +129,8 @@ export function Dropzone({
   'aria-required': ariaRequired,
   ref,
 }: DropzoneProps) {
+  const text = useText()
+  const resolvedLabel = label ?? text('uploadFiles')
   const autoId = useId()
   const inputId = providedId ?? autoId
   const inputRef = useRef<HTMLInputElement | null>(null)
@@ -211,7 +214,7 @@ export function Dropzone({
       else {
         updateEntry(entry.id, {
           status: 'error',
-          error: error instanceof Error && error.message ? error.message : '上传失败，请重试。',
+          error: error instanceof Error && error.message ? error.message : text('uploadFailedRetry'),
         })
       }
     } finally {
@@ -263,9 +266,9 @@ export function Dropzone({
     for (const file of incoming) {
       const id = `drop-${++seqRef.current}`
       let error: string | undefined
-      if (currentCount + acceptedCount >= limit) error = `最多上传 ${maxFiles ?? 1} 个文件`
-      else if (!matchesAccept(file, accept)) error = '文件类型不受支持'
-      else if (maxSize !== undefined && file.size > maxSize) error = `文件不能超过 ${formatBytes(maxSize)}`
+      if (currentCount + acceptedCount >= limit) error = text('maxFiles', maxFiles ?? 1)
+      else if (!matchesAccept(file, accept)) error = text('unsupportedType')
+      else if (maxSize !== undefined && file.size > maxSize) error = text('fileTooLargeMax', formatBytes(maxSize))
       else error = validateFile?.(file)
       let previewUrl: string | undefined
       if (!error && file.type.startsWith('image/') && typeof URL.createObjectURL === 'function') {
@@ -321,10 +324,12 @@ export function Dropzone({
     }
   }
 
+  const cancelledCount = entries.filter(e => e.status === 'cancelled').length
   const summary = entries.length > 0
-    ? `共 ${entries.length} 项：上传中 ${entries.filter(e => e.status === 'uploading' || e.status === 'queued').length}，成功 ${entries.filter(e => e.status === 'success').length}，失败 ${entries.filter(e => e.status === 'error').length}${entries.some(e => e.status === 'cancelled') ? `，已取消 ${entries.filter(e => e.status === 'cancelled').length}` : ''}`
+    ? text('uploadSummary', entries.length, entries.filter(e => e.status === 'uploading' || e.status === 'queued').length, entries.filter(e => e.status === 'success').length, entries.filter(e => e.status === 'error').length)
+      + (cancelledCount > 0 ? text('uploadSummaryCancelledSuffix', cancelledCount) : '')
     : null
-  const defaultHint = hint ?? '拖拽、粘贴或点击选择文件'
+  const defaultHint = hint ?? text('dropHint')
 
   return (
     <div
@@ -358,7 +363,7 @@ export function Dropzone({
         disabled={disabled || readOnly}
         required={required}
         className="wii-sr-only"
-        aria-label={ariaLabel ?? label}
+        aria-label={ariaLabel ?? resolvedLabel}
         onChange={handleInputChange}
       />
       <button
@@ -381,7 +386,7 @@ export function Dropzone({
       >
         <span className="wii-dropzone-icon" aria-hidden="true"><UploadIcon /></span>
         <span className="wii-dropzone-copy">
-          <strong>{label}</strong>
+          <strong>{resolvedLabel}</strong>
           <span>{defaultHint}</span>
         </span>
       </button>
@@ -389,7 +394,7 @@ export function Dropzone({
       {summary && <p className="wii-dropzone-summary" role="status" aria-live="polite">{summary}</p>}
 
       {entries.length > 0 && (
-        <ul className="wii-dropzone-list" aria-label="上传文件列表">
+        <ul className="wii-dropzone-list" aria-label={text('uploadList')}>
           {entries.map(entry => {
             const isImage = entry.file.type.startsWith('image/')
             return (
@@ -401,34 +406,34 @@ export function Dropzone({
                   <div className="wii-dropzone-item-head">
                     <span className="wii-dropzone-item-name">{entry.file.name}</span>
                     <span className="wii-dropzone-item-status">
-                      {entry.status === 'queued' && '排队中'}
+                      {entry.status === 'queued' && text('statusQueued')}
                       {entry.status === 'uploading' && `${entry.progress}%`}
-                      {entry.status === 'success' && '已上传'}
-                      {entry.status === 'cancelled' && '已取消'}
-                      {entry.status === 'error' && (entry.error ?? '上传失败')}
+                      {entry.status === 'success' && text('statusUploaded')}
+                      {entry.status === 'cancelled' && text('statusCancelled')}
+                      {entry.status === 'error' && (entry.error ?? text('uploadFailed'))}
                     </span>
                   </div>
                   {entry.status === 'uploading' && (
-                    <div className="wii-dropzone-progress" role="progressbar" aria-label={`${entry.file.name} 上传进度`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={entry.progress}>
+                    <div className="wii-dropzone-progress" role="progressbar" aria-label={text('uploadProgress', entry.file.name)} aria-valuemin={0} aria-valuemax={100} aria-valuenow={entry.progress}>
                       <span style={{ width: `${entry.progress}%` }} />
                     </div>
                   )}
                 </div>
                 <div className="wii-dropzone-item-actions">
                   {(entry.status === 'uploading' || entry.status === 'queued') && (
-                    <Button size="xs" variant="ghost" aria-label={`取消上传 ${entry.file.name}`} onClick={() => {
+                    <Button size="xs" variant="ghost" aria-label={text('cancelUpload', entry.file.name)} onClick={() => {
                       queueRef.current = queueRef.current.filter(item => item.id !== entry.id)
                       controllersRef.current.get(entry.id)?.abort()
                       updateEntry(entry.id, { status: 'cancelled' })
-                    }}>取消</Button>
+                    }}>{text('cancel')}</Button>
                   )}
                   {(entry.status === 'error' || entry.status === 'cancelled') && (
-                    <Button size="xs" variant="ghost" aria-label={`重试上传 ${entry.file.name}`} onClick={() => {
+                    <Button size="xs" variant="ghost" aria-label={text('retryUpload', entry.file.name)} onClick={() => {
                       updateEntry(entry.id, { status: 'queued', error: undefined })
                       enqueueEntry(entry)
-                    }}>重试</Button>
+                    }}>{text('retry')}</Button>
                   )}
-                  <Button size="xs" variant="ghost" aria-label={`移除 ${entry.file.name}`} onClick={() => removeEntry(entry)}>移除</Button>
+                  <Button size="xs" variant="ghost" aria-label={text('removeNamed', entry.file.name)} onClick={() => removeEntry(entry)}>{text('remove')}</Button>
                 </div>
               </li>
             )

@@ -13,6 +13,7 @@ import {
 import { computeFloatingPosition, type FloatingPositionResult } from '@wii/interaction'
 import { assignRef, cn } from './cn.js'
 import { isImeComposing } from './interaction-helpers.js'
+import { useLocale, useText } from './locale.js'
 import { useOverlayManager, UIPortal } from './provider.js'
 
 export type MultiSelectOption = {
@@ -96,15 +97,15 @@ export function MultiSelect({
   searchable = true,
   clearable = true,
   creatable = false,
-  createLabel = (q: string) => `创建「${q}」`,
+  createLabel,
   onCreateOption,
   hasMore = false,
   loadingMore = false,
   onLoadMore,
-  placeholder = '请选择…',
-  searchPlaceholder = '搜索选项…',
-  emptyText = '无匹配项',
-  loadingText = '正在加载…',
+  placeholder,
+  searchPlaceholder,
+  emptyText,
+  loadingText,
   maxSelected,
   disabled = false,
   readOnly = false,
@@ -120,6 +121,13 @@ export function MultiSelect({
   'aria-required': ariaRequired,
   ref,
 }: MultiSelectProps) {
+  const text = useText()
+  const { dir } = useLocale()
+  const resolvedPlaceholder = placeholder ?? text('selectPlaceholder')
+  const resolvedSearchPlaceholder = searchPlaceholder ?? text('searchOptionsPlaceholder')
+  const resolvedEmptyText = emptyText ?? text('noMatchingItems')
+  const resolvedLoadingText = loadingText ?? text('loadingText')
+  const resolvedCreateLabel = createLabel ?? ((q: string) => text('createOption', q))
   const overlayManager = useOverlayManager()
   const autoId = useId()
   const id = providedId ?? autoId
@@ -219,7 +227,7 @@ export function MultiSelect({
           anchor,
           { width: Math.max(anchor.width, 260), height: 320 },
           { width: window.innerWidth, height: window.innerHeight },
-          { preferredSide: 'bottom', align: 'start', sideOffset: 6, padding: 8 },
+          { preferredSide: 'bottom', align: 'start', sideOffset: 6, padding: 8, direction: dir },
         ),
       )
     }
@@ -250,7 +258,7 @@ export function MultiSelect({
       document.removeEventListener('pointerdown', onPointerDown, true)
       document.removeEventListener('keydown', onDocumentKeyDown, true)
     }
-  }, [overlayManager, open, overlayId, closePanel])
+  }, [overlayManager, open, overlayId, closePanel, dir])
 
   useEffect(() => {
     if (!open || !onSearch) return
@@ -272,7 +280,7 @@ export function MultiSelect({
       } catch (error) {
         if (!alive) return
         setRemoteOptions([])
-        setSearchError(error instanceof Error && error.message ? error.message : '选项加载失败，请重试。')
+        setSearchError(error instanceof Error && error.message ? error.message : text('optionsLoadFailed'))
       } finally {
         if (alive) setLoading(false)
       }
@@ -281,7 +289,7 @@ export function MultiSelect({
       alive = false
       clearTimeout(timer)
     }
-  }, [open, query, onSearch])
+  }, [open, query, onSearch, text])
 
   const handleSearchKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (composingRef.current || isImeComposing(event)) return
@@ -349,7 +357,7 @@ export function MultiSelect({
       <div className="wii-multi-select-control" data-invalid={invalid ? '' : undefined} data-disabled={disabled ? '' : undefined}>
         <div className="wii-multi-select-values">
           {selected.length === 0 ? (
-            <span className="wii-multi-select-placeholder">{placeholder}</span>
+            <span className="wii-multi-select-placeholder">{resolvedPlaceholder}</span>
           ) : (
             selected.map(item => {
               const label = getLabel(item)
@@ -360,7 +368,7 @@ export function MultiSelect({
                     <button
                       type="button"
                       className="wii-multi-select-chip-remove"
-                      aria-label={`移除 ${label}`}
+                      aria-label={text('removeNamed', label)}
                       onClick={() => toggleValue({ value: item, label })}
                     >
                       <CloseIcon />
@@ -372,7 +380,7 @@ export function MultiSelect({
           )}
         </div>
         {clearable && selected.length > 0 && !disabled && !readOnly && (
-          <button type="button" className="wii-multi-select-clear" aria-label="清空选择" onClick={() => commit([])}>
+          <button type="button" className="wii-multi-select-clear" aria-label={text('clearSelection')} onClick={() => commit([])}>
             <CloseIcon />
           </button>
         )}
@@ -388,7 +396,7 @@ export function MultiSelect({
           name={name}
           type="button"
           className="wii-multi-select-trigger"
-          aria-label={ariaLabel ? `${ariaLabel}，已选 ${selected.length} 项` : `选择选项，已选 ${selected.length} 项`}
+          aria-label={ariaLabel ? text('selectedCountWithLabel', ariaLabel, selected.length) : text('selectedCountAria', selected.length)}
           aria-haspopup="listbox"
           aria-expanded={open}
           aria-controls={open ? listId : undefined}
@@ -409,7 +417,7 @@ export function MultiSelect({
             handleTriggerKeyDown(event)
           }}
         >
-          <span className="wii-sr-only">{placeholder}</span>
+          <span className="wii-sr-only">{resolvedPlaceholder}</span>
         </button>
       </div>
 
@@ -440,8 +448,8 @@ export function MultiSelect({
                   aria-controls={listId}
                   aria-autocomplete="list"
                   aria-activedescendant={activeOption ? `${listId}-opt-${activeOption.value}` : undefined}
-                  aria-label={searchPlaceholder}
-                  placeholder={searchPlaceholder}
+                  aria-label={resolvedSearchPlaceholder}
+                  placeholder={resolvedSearchPlaceholder}
                   value={query}
                   onChange={event => {
                     setQuery(event.target.value)
@@ -460,7 +468,7 @@ export function MultiSelect({
               id={listId}
               role="listbox"
               aria-multiselectable="true"
-              aria-label={ariaLabel ?? '选项列表'}
+              aria-label={ariaLabel ?? text('optionsList')}
               className="wii-multi-select-list"
               style={{
                 maxHeight: `${Math.min(252, pos.maxHeight - (searchable ? 48 : 0))}px`,
@@ -472,13 +480,13 @@ export function MultiSelect({
               }}
             >
               {loading && filtered.length === 0 && (
-                <li className="wii-multi-select-empty" role="presentation">{loadingText}</li>
+                <li className="wii-multi-select-empty" role="presentation">{resolvedLoadingText}</li>
               )}
               {!loading && searchError && (
                 <li className="wii-multi-select-empty" role="alert">{searchError}</li>
               )}
               {!loading && !searchError && filtered.length === 0 && (
-                <li className="wii-multi-select-empty" role="presentation">{emptyText}</li>
+                <li className="wii-multi-select-empty" role="presentation">{resolvedEmptyText}</li>
               )}
               {visibleOptions.map((option, visibleIndex) => {
                 const index = visibleStart + visibleIndex
@@ -534,7 +542,7 @@ export function MultiSelect({
                     onMouseDown={event => event.preventDefault()}
                     onClick={handleCreate}
                   >
-                    + {createLabel(trimmedQuery)}
+                    + {resolvedCreateLabel(trimmedQuery)}
                   </button>
                 </li>
               )}
@@ -547,7 +555,7 @@ export function MultiSelect({
                     onMouseDown={event => event.preventDefault()}
                     onClick={() => void onLoadMore()}
                   >
-                    {loadingMore ? loadingText : '加载更多'}
+                    {loadingMore ? resolvedLoadingText : text('loadMore')}
                   </button>
                 </li>
               )}

@@ -10,12 +10,14 @@ import {
 import { Button, type ButtonProps, type ButtonVariant } from './button.js'
 import { cn } from './cn.js'
 import { DropdownMenu } from './dropdown-menu.js'
+import { useLocale, useText } from './locale.js'
 
 export type ToolbarRootProps = ComponentPropsWithRef<'div'> & {
   'aria-label': string
 }
 
 function ToolbarRoot({ className, onKeyDown, ...props }: ToolbarRootProps) {
+  const { dir } = useLocale()
   const ref = useRef<HTMLDivElement | null>(null)
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -29,8 +31,10 @@ function ToolbarRoot({ className, onKeyDown, ...props }: ToolbarRootProps) {
     if (idx === -1) return
 
     let next: HTMLElement | undefined
-    if (event.key === 'ArrowRight') next = items[(idx + 1) % items.length]
-    else if (event.key === 'ArrowLeft') next = items[(idx - 1 + items.length) % items.length]
+    const nextKey = dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight'
+    const prevKey = dir === 'rtl' ? 'ArrowRight' : 'ArrowLeft'
+    if (event.key === nextKey) next = items[(idx + 1) % items.length]
+    else if (event.key === prevKey) next = items[(idx - 1 + items.length) % items.length]
     else if (event.key === 'Home') next = items[0]
     else if (event.key === 'End') next = items[items.length - 1]
 
@@ -138,9 +142,11 @@ function AdaptiveActionBar({
   'aria-label': ariaLabel,
   actions,
   itemEstimatedWidth = 88,
-  moreLabel = '更多',
+  moreLabel,
   className,
 }: AdaptiveToolbarProps) {
+  const text = useText()
+  const resolvedMoreLabel = moreLabel ?? text('more')
   const containerRef = useRef<HTMLDivElement | null>(null)
   const measureRef = useRef<HTMLDivElement | null>(null)
   const [layout, setLayout] = useState<AdaptiveLayout>({
@@ -197,7 +203,7 @@ function AdaptiveActionBar({
     }
     // actionsKey captures label/icon changes that alter measured widths without resizing the wrapper.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [actionsKey, itemEstimatedWidth, moreLabel])
+  }, [actionsKey, itemEstimatedWidth, resolvedMoreLabel])
 
   const { visible, overflow } = useMemo(() => {
     return computeAdaptiveLayout(actions, layout, itemEstimatedWidth)
@@ -213,7 +219,7 @@ function AdaptiveActionBar({
           </span>
         ))}
         <span className="wii-adaptive-measure-item" data-measure-more="">
-          {moreLabel}
+          {resolvedMoreLabel}
         </span>
       </div>
       <ToolbarRoot aria-label={ariaLabel} className="wii-adaptive-toolbar">
@@ -232,8 +238,8 @@ function AdaptiveActionBar({
         {overflow.length > 0 && (
           <DropdownMenu.Root>
             <DropdownMenu.Trigger>
-              <ToolbarButton variant="outline" aria-label={moreLabel}>
-                <span aria-hidden="true">{moreLabel}</span>
+              <ToolbarButton variant="outline" aria-label={resolvedMoreLabel}>
+                <span aria-hidden="true">{resolvedMoreLabel}</span>
                 <span className="wii-adaptive-count" aria-hidden="true">
                   {overflow.length}
                 </span>

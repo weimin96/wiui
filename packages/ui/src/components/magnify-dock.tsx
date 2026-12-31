@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from 'react'
 import { cn } from './cn.js'
+import { useLocale, useText } from './locale.js'
 import { useReducedMotion } from './reduced-motion.js'
 
 export type MagnifyDockItem = {
@@ -37,7 +38,7 @@ export function MagnifyDock({
   baseSize = 46,
   maxScale = 1.65,
   range = 110,
-  label = '快捷工具栏',
+  label,
   className,
   style,
   onPointerMove,
@@ -45,6 +46,9 @@ export function MagnifyDock({
   onKeyDown,
   ...props
 }: MagnifyDockProps) {
+  const text = useText()
+  const { dir } = useLocale()
+  const resolvedLabel = label ?? text('quickToolbar')
   const hostRef = useRef<HTMLDivElement | null>(null)
   const itemRefs = useRef<Map<string, HTMLButtonElement>>(new Map())
   const rafRef = useRef<number | null>(null)
@@ -122,9 +126,11 @@ export function MagnifyDock({
     if (focusable.length === 0) return
     const index = focusable.indexOf(document.activeElement as HTMLButtonElement)
     let next: HTMLButtonElement | undefined
-    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+    const nextKey = dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight'
+    const prevKey = dir === 'rtl' ? 'ArrowRight' : 'ArrowLeft'
+    if (event.key === nextKey || event.key === 'ArrowDown') {
       next = focusable[(index + 1 + focusable.length) % focusable.length]
-    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+    } else if (event.key === prevKey || event.key === 'ArrowUp') {
       next = focusable[(index - 1 + focusable.length) % focusable.length]
     } else if (event.key === 'Home') {
       next = focusable[0]
@@ -144,7 +150,7 @@ export function MagnifyDock({
         hostRef.current = node
       }}
       role="toolbar"
-      aria-label={label}
+      aria-label={resolvedLabel}
       data-wii-magnify-dock=""
       className={cn('wii-magnify-dock', className)}
       style={
@@ -166,7 +172,7 @@ export function MagnifyDock({
           }}
           type="button"
           className="wii-magnify-dock-item"
-          aria-label={item.badge !== undefined && item.badge !== null ? `${item.label}，${String(item.badge)}` : item.label}
+          aria-label={item.badge !== undefined && item.badge !== null ? text('labelWithBadge', item.label, String(item.badge)) : item.label}
           aria-pressed={item.active}
           disabled={item.disabled}
           onClick={() => item.onSelect?.()}

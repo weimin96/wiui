@@ -8,6 +8,7 @@ import {
 } from 'react'
 import { readVersionedLayout, writeVersionedLayout } from '@wii/interaction'
 import { cn } from './cn.js'
+import { useText } from './locale.js'
 
 type SidebarContextValue = {
   collapsed: boolean
@@ -36,11 +37,13 @@ export type SidebarRootProps = ComponentPropsWithRef<'aside'> & {
 function SidebarRoot({
   defaultCollapsed = false,
   storageKey,
-  'aria-label': ariaLabel = '侧边导航',
+  'aria-label': ariaLabel,
   className,
   children,
   ...props
 }: SidebarRootProps) {
+  const text = useText()
+  const resolvedAriaLabel = ariaLabel ?? text('sideNavigation')
   const [collapsed, setCollapsed] = useState<boolean>(() => {
     const saved = readVersionedLayout<boolean>(storageKey, 1, validateBool)
     return saved ?? defaultCollapsed
@@ -58,7 +61,7 @@ function SidebarRoot({
     <SidebarContext.Provider value={{ collapsed, toggle }}>
       <aside
         {...props}
-        aria-label={ariaLabel}
+        aria-label={resolvedAriaLabel}
         data-wii-sidebar=""
         data-collapsed={collapsed ? '' : undefined}
         className={cn('wii-sidebar', className)}
@@ -94,6 +97,7 @@ function SidebarItem({ active = false, className, ...props }: SidebarItemProps) 
 }
 
 function SidebarToggle({ className, ...props }: ComponentPropsWithRef<'button'>) {
+  const text = useText()
   const { collapsed, toggle } = useSidebarContext('Sidebar.Toggle')
   return (
     <button
@@ -105,7 +109,7 @@ function SidebarToggle({ className, ...props }: ComponentPropsWithRef<'button'>)
       data-size="xs"
       onClick={toggle}
     >
-      {collapsed ? '展开导航' : '收起导航'}
+      {collapsed ? text('expandNav') : text('collapseNav')}
     </button>
   )
 }

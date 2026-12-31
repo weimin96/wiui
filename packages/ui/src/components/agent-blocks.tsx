@@ -1,5 +1,6 @@
 import { Button } from './button.js'
 import { cn } from './cn.js'
+import { useText } from './locale.js'
 import type {
   AIApprovalRecord,
   AICitation,
@@ -7,13 +8,13 @@ import type {
   AIToolStatus,
 } from './ai-protocol.js'
 
-const STATUS_LABEL: Record<AIToolStatus, string> = {
-  pending: '等待中',
-  running: '执行中',
-  partial: '部分完成',
-  completed: '已完成',
-  denied: '已拒绝',
-  failed: '失败',
+const STATUS_LABEL: Record<AIToolStatus, 'statusPending' | 'statusRunning' | 'statusPartial' | 'statusCompleted' | 'statusDenied' | 'statusFailed'> = {
+  pending: 'statusPending',
+  running: 'statusRunning',
+  partial: 'statusPartial',
+  completed: 'statusCompleted',
+  denied: 'statusDenied',
+  failed: 'statusFailed',
 }
 
 export type ToolCallProps = {
@@ -22,6 +23,7 @@ export type ToolCallProps = {
 }
 
 export function ToolCall({ tool, className }: ToolCallProps) {
+  const text = useText()
   const safeEntries = tool.safeArgs ? Object.entries(tool.safeArgs) : []
   return (
     <div
@@ -32,7 +34,7 @@ export function ToolCall({ tool, className }: ToolCallProps) {
       <div className="wii-tool-call-head">
         <code className="wii-tool-name">{tool.name}</code>
         <span className="wii-status-pill" data-status={tool.status}>
-          {STATUS_LABEL[tool.status]}
+          {text(STATUS_LABEL[tool.status])}
         </span>
       </div>
       {safeEntries.length > 0 && (
@@ -62,9 +64,10 @@ export type CitationProps = {
 }
 
 export function Citation({ citations, onSelect, className }: CitationProps) {
+  const text = useText()
   if (citations.length === 0) return null
   return (
-    <div className={cn('wii-citations', className)} data-wii-citations="" aria-label="引用来源">
+    <div className={cn('wii-citations', className)} data-wii-citations="" aria-label={text('citations')}>
       {citations.map((c, idx) => (
         <button
           key={c.id}
@@ -102,34 +105,35 @@ export function ApprovalCard({
   onDeny,
   className,
 }: ApprovalCardProps) {
+  const text = useText()
   const isPending = approval.status === 'pending'
   return (
     <section
-      aria-label={`审批请求：${approval.target}`}
+      aria-label={text('approvalRequest', approval.target)}
       data-wii-approval-card=""
       data-status={approval.status}
       className={cn('wii-approval-card', className)}
     >
       <div className="wii-tool-call-head">
-        <strong>待授权操作</strong>
+        <strong>{text('approvalPendingTitle')}</strong>
         <span className="wii-status-pill" data-status={approval.status === 'approved' ? 'completed' : approval.status}>
           {approval.status === 'pending'
-            ? '等待审批'
+            ? text('statusWaitingApproval')
             : approval.status === 'approved'
-              ? '已批准'
-              : '已拒绝'}
+              ? text('statusApproved')
+              : text('statusDenied')}
         </span>
       </div>
       <p className="wii-approval-line">
-        <strong>对象：</strong>
+        <strong>{text('approvalTarget')}</strong>
         {approval.target}
       </p>
       <p className="wii-approval-line">
-        <strong>影响：</strong>
+        <strong>{text('approvalImpact')}</strong>
         {approval.impact}
       </p>
       {diff && diff.length > 0 && (
-        <pre className="wii-approval-diff" aria-label="变更预览">
+        <pre className="wii-approval-diff" aria-label={text('approvalDiff')}>
           <code>
             {diff.map((entry, idx) => (
               <span key={idx} className="wii-approval-diff-line" data-diff={entry.type}>
@@ -143,10 +147,10 @@ export function ApprovalCard({
       {isPending && (
         <div className="wii-approval-actions">
           <Button size="sm" variant="outline" onClick={() => onDeny(approval.id)}>
-            拒绝
+            {text('reject')}
           </Button>
           <Button size="sm" variant="primary" onClick={() => onApprove(approval.id)}>
-            批准执行
+            {text('approve')}
           </Button>
         </div>
       )}
@@ -167,14 +171,15 @@ export type AgentTimelineProps = {
 }
 
 export function AgentTimeline({ steps, className }: AgentTimelineProps) {
+  const text = useText()
   return (
-    <ol className={cn('wii-agent-timeline', className)} data-wii-agent-timeline="" aria-label="执行时间线">
+    <ol className={cn('wii-agent-timeline', className)} data-wii-agent-timeline="" aria-label={text('agentTimeline')}>
       {steps.map(step => (
         <li key={step.id} className="wii-timeline-step" data-status={step.status}>
           <div className="wii-tool-call-head">
             <span>{step.title}</span>
             <span className="wii-status-pill" data-status={step.status}>
-              {STATUS_LABEL[step.status]}
+              {text(STATUS_LABEL[step.status])}
             </span>
           </div>
           {step.detail && <p className="wii-tool-summary">{step.detail}</p>}

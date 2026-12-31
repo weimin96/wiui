@@ -1,5 +1,6 @@
 import { useState, type ComponentPropsWithRef, type ReactNode } from 'react'
 import { cn } from './cn.js'
+import { useText } from './locale.js'
 import { useModifierKey } from './modifier-key.js'
 
 export type RevealValueProps = Omit<ComponentPropsWithRef<'button'>, 'children' | 'type'> & {
@@ -20,6 +21,7 @@ export function RevealValue({
   onKeyDown,
   ...props
 }: RevealValueProps) {
+  const text = useText()
   const altHeld = useModifierKey('alt')
   const [pinned, setPinned] = useState(false)
   const revealed = altHeld || pinned
@@ -38,7 +40,7 @@ export function RevealValue({
       }}
       onKeyDown={onKeyDown}
     >
-      {label && <span className="wii-sr-only">{label}：</span>}
+      {label && <span className="wii-sr-only">{text('inlineLabel', label)}</span>}
       <span className="wii-reveal-value-content">{revealed ? detail : value}</span>
     </button>
   )

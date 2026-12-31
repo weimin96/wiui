@@ -4,15 +4,18 @@ import postcss from 'postcss'
 
 const dir = new URL('../packages/tokens/', import.meta.url)
 const css = postcss.parse(readFileSync(new URL('theme.css', dir), 'utf8'))
+const FIGMA_MODES = ['Light', 'Dark', 'High Contrast Light', 'High Contrast Dark']
 const dtcg = {
-  $description: 'Wii UI defaults and per-mode overrides from theme.css',
+  $description: 'Wii UI defaults, high contrast overrides and per-mode overrides from theme.css',
   color: { light: {}, dark: {} },
   dimension: {},
   duration: {},
   cubicBezier: {},
   modes: {},
 }
-const figma = { collection: 'Wii UI Semantic Tokens', modes: ['Light', 'Dark'], variables: [] }
+const figma = { collection: 'Wii UI Semantic Tokens', modes: FIGMA_MODES, variables: [] }
+const baseColors = []
+const contrastColors = new Map()
 
 function color(value) {
   const hex = /^#([a-f0-9]{6})$/i.exec(value)
@@ -22,20 +25,39 @@ function color(value) {
   return { colorSpace: 'srgb', components: channels.map(x => x / 255), alpha: rgb ? Number(rgb[4]) : 1 }
 }
 
+function scopeOf(rule) {
+  if (rule.selector === '[data-wii]') return null
+  const normalized = rule.selector.replace('[data-wii][', '[')
+  const scope = /^\[data-wii-(preset|density|motion|contrast)="([^"]+)"\]$/.exec(normalized)
+  assert(scope, 'Unmapped selector ' + rule.selector)
+  return scope
+}
+
 css.walkDecls(/^--wii-/, decl => {
   const { prop, value, parent } = decl
   const key = prop.slice('--wii-'.length)
-  const scope = /^\[data-wii-(preset|density|motion)="([^"]+)"\]$/.exec(parent.selector.replace('[data-wii][', '['))
-  // The media rule mirrors the explicit reduced-motion mode.
+  // Media rules mirror explicit reduced-motion / high-contrast attribute modes.
   if (parent.parent.type !== 'root') return
-  assert(scope || parent.selector === '[data-wii]', 'Unmapped selector ' + parent.selector)
+  const scope = scopeOf(parent)
   const pair = /^light-dark\(([^,]+),\s*(.+)\)$/.exec(value)
   if (pair) {
     const light = color(pair[1])
     const dark = color(pair[2])
+    if (scope) {
+      const [, axis, mode] = scope
+      if (axis === 'contrast') {
+        contrastColors.set(key, { light, dark })
+        const modes = dtcg.modes[axis] ??= {}
+        const overrides = modes[mode] ??= {}
+        const group = overrides.color ??= {}
+        group[key] = { light: { $type: 'color', $value: light }, dark: { $type: 'color', $value: dark } }
+        return
+      }
+      assert.fail(`Scoped color override is not exported: ${parent.selector} ${prop}`)
+    }
     dtcg.color.light[key] = { $type: 'color', $value: light }
     dtcg.color.dark[key] = { $type: 'color', $value: dark }
-    figma.variables.push({ name: 'color/' + key, type: 'COLOR', valuesByMode: { Light: light, Dark: dark }, cssVar: prop })
+    baseColors.push({ key, light, dark, cssVar: prop })
     return
   }
   const quantity = /^(-?[\d.]+)(px|rem|ms)$/.exec(value)
@@ -61,9 +83,25 @@ css.walkDecls(/^--wii-/, decl => {
   if (quantity) {
     const numeric = data.value * (data.unit === 'rem' ? 16 : 1)
     figma.variables.push({ name: prefix + type + '/' + key, type: 'FLOAT',
-      valuesByMode: { Light: numeric, Dark: numeric }, cssVar: prop })
+      valuesByMode: Object.fromEntries(FIGMA_MODES.map(mode => [mode, numeric])), cssVar: prop })
   }
 })
+
+for (const { key, light, dark, cssVar } of baseColors) {
+  const high = contrastColors.get(key)
+  figma.variables.push({
+    name: 'color/' + key,
+    type: 'COLOR',
+    valuesByMode: {
+      Light: light,
+      Dark: dark,
+      'High Contrast Light': high?.light ?? light,
+      'High Contrast Dark': high?.dark ?? dark,
+    },
+    cssVar,
+  })
+}
+
 assert.equal(new Set(figma.variables.map(v => v.name)).size, figma.variables.length)
 for (const [file, data] of [['tokens.dtcg.json', dtcg], ['figma-variables.json', figma]]) {
   const url = new URL(file, dir)
@@ -74,4 +112,4 @@ for (const [file, data] of [['tokens.dtcg.json', dtcg], ['figma-variables.json',
     writeFileSync(url, json)
   }
 }
-console.log('Verified', figma.variables.length, 'unique variables and scoped tokens')
+console.log('Verified', figma.variables.length, 'unique variables across', FIGMA_MODES.length, 'modes and scoped tokens')

@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from 'react'
 import { cn } from './cn.js'
+import { useLocale } from './locale.js'
 
 type TabsContextValue = {
   value: string
@@ -254,6 +255,7 @@ export type TabsTriggerProps = ComponentPropsWithRef<'button'> & {
 }
 
 function TabsTrigger({ value: tabValue, disabled = false, className, onKeyDown, onClick, ...props }: TabsTriggerProps) {
+  const { dir } = useLocale()
   const { value, baseId, orientation, activationMode, setValue, listRef } =
     useTabsContext('Tabs.Trigger')
   const selected = value === tabValue
@@ -264,8 +266,9 @@ function TabsTrigger({ value: tabValue, disabled = false, className, onKeyDown, 
     onKeyDown?.(event)
     if (event.defaultPrevented) return
 
-    const prevKey = orientation === 'horizontal' ? 'ArrowLeft' : 'ArrowUp'
-    const nextKey = orientation === 'horizontal' ? 'ArrowRight' : 'ArrowDown'
+    const rtlHorizontal = orientation === 'horizontal' && dir === 'rtl'
+    const prevKey = orientation === 'vertical' ? 'ArrowUp' : rtlHorizontal ? 'ArrowRight' : 'ArrowLeft'
+    const nextKey = orientation === 'vertical' ? 'ArrowDown' : rtlHorizontal ? 'ArrowLeft' : 'ArrowRight'
 
     const tabs = Array.from(
       listRef.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]:not([disabled])') ?? [],

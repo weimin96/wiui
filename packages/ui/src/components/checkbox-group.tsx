@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type FocusEvent, type ReactNode, type Ref } from 'react'
 import { Checkbox } from './checkbox.js'
 import { assignRef, cn } from './cn.js'
+import { useText } from './locale.js'
 
 export type CheckboxGroupOption = {
   value: string
@@ -47,7 +48,7 @@ export function CheckboxGroup({
   required = false,
   invalid = false,
   selectAll = false,
-  selectAllLabel = '全选',
+  selectAllLabel,
   id: providedId,
   name,
   className,
@@ -58,6 +59,8 @@ export function CheckboxGroup({
   'aria-required': ariaRequired,
   ref,
 }: CheckboxGroupProps) {
+  const text = useText()
+  const resolvedSelectAllLabel = selectAllLabel ?? text('selectAllPlain')
   const autoId = useId()
   const id = providedId ?? autoId
   const [uncontrolled, setUncontrolled] = useState<string[]>(defaultValue)
@@ -105,7 +108,7 @@ export function CheckboxGroup({
             selectAllRef.current = node
             assignRef(ref, node)
           }}
-          label={selectAllLabel}
+          label={resolvedSelectAllLabel}
           checked={allChecked}
           indeterminate={indeterminate}
           disabled={disabled || enabledValues.length === 0}

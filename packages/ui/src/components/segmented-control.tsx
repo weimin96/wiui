@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from 'react'
 import { cn } from './cn.js'
+import { useLocale } from './locale.js'
 
 export type SegmentedControlOption = {
   value: string
@@ -42,6 +43,7 @@ export function SegmentedControl({
   const isControlled = controlledValue !== undefined
   const value = isControlled ? controlledValue : uncontrolled
   const groupRef = useRef<HTMLDivElement | null>(null)
+  const { dir } = useLocale()
 
   const select = useCallback(
     (next: string) => {
@@ -62,8 +64,10 @@ export function SegmentedControl({
 
     const pos = enabled.indexOf(currentIndex)
     let targetIdx = currentIndex
-    if (event.key === 'ArrowRight') targetIdx = enabled[(pos + 1) % enabled.length]!
-    else if (event.key === 'ArrowLeft') targetIdx = enabled[(pos - 1 + enabled.length) % enabled.length]!
+    const nextKey = dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight'
+    const prevKey = dir === 'rtl' ? 'ArrowRight' : 'ArrowLeft'
+    if (event.key === nextKey) targetIdx = enabled[(pos + 1) % enabled.length]!
+    else if (event.key === prevKey) targetIdx = enabled[(pos - 1 + enabled.length) % enabled.length]!
     else if (event.key === 'Home') targetIdx = enabled[0]!
     else if (event.key === 'End') targetIdx = enabled[enabled.length - 1]!
 

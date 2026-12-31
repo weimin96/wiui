@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { clampValidPage } from './data-table.js'
+import { useText } from './locale.js'
 
 /* -------------------------------------------------------------------------- */
 /* 1. useLatestAsync — Request cancellation & stale response discarding       */
@@ -18,6 +19,7 @@ export type LatestAsyncState<T> = {
 }
 
 export function useLatestAsync<T>(initialValue?: T): LatestAsyncState<T> {
+  const text = useText()
   const [data, setData] = useState<T | undefined>(initialValue)
   const [error, setError] = useState<Error | null>(null)
   const [loading, setLoading] = useState(false)
@@ -59,7 +61,7 @@ export function useLatestAsync<T>(initialValue?: T): LatestAsyncState<T> {
       if (generation !== generationRef.current || controller.signal.aborted) {
         return undefined
       }
-      const normalized = err instanceof Error ? err : new Error(String(err || '请求失败'))
+      const normalized = err instanceof Error ? err : new Error(String(err || text('requestFailed')))
       setError(normalized)
       setLoading(false)
       return undefined
@@ -68,7 +70,7 @@ export function useLatestAsync<T>(initialValue?: T): LatestAsyncState<T> {
         abortRef.current = null
       }
     }
-  }, [])
+  }, [text])
 
   useEffect(
     () => () => {
@@ -102,6 +104,7 @@ export type OptimisticActionState<T> = {
 }
 
 export function useOptimisticAction<T>(initialValue: T): OptimisticActionState<T> {
+  const text = useText()
   const [value, setValueState] = useState<T>(initialValue)
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<Error | null>(null)
@@ -154,7 +157,7 @@ export function useOptimisticAction<T>(initialValue: T): OptimisticActionState<T
         }
         valueRef.current = snapshot
         setValueState(snapshot)
-        setError(err instanceof Error ? err : new Error(String(err || '操作失败，已回滚')))
+        setError(err instanceof Error ? err : new Error(String(err || text('actionFailedRolledBack'))))
         setPending(false)
         return false
       } finally {
@@ -163,7 +166,7 @@ export function useOptimisticAction<T>(initialValue: T): OptimisticActionState<T
         }
       }
     },
-    [],
+    [text],
   )
 
   useEffect(
@@ -210,6 +213,7 @@ function defaultIdempotencyKey(): string {
 export function useIdempotentAction<Payload = unknown, Result = void>(
   options?: IdempotentActionOptions,
 ): IdempotentActionResult<Payload, Result> {
+  const text = useText()
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<Error | null>(null)
   const [idempotencyKey, setIdempotencyKey] = useState<string | null>(null)
@@ -259,7 +263,7 @@ export function useIdempotentAction<Payload = unknown, Result = void>(
         return result
       } catch (err) {
         if (controller.signal.aborted) return undefined
-        setError(err instanceof Error ? err : new Error(String(err || '提交失败')))
+        setError(err instanceof Error ? err : new Error(String(err || text('submitFailedShort'))))
         return undefined
       } finally {
         if (abortRef.current === controller) abortRef.current = null
@@ -267,7 +271,7 @@ export function useIdempotentAction<Payload = unknown, Result = void>(
         setPending(false)
       }
     },
-    [],
+    [text],
   )
 
   useEffect(
@@ -301,6 +305,7 @@ export type AsyncDialogState = {
 }
 
 export function useAsyncDialog(initialOpen = false): AsyncDialogState {
+  const text = useText()
   const [open, setOpen] = useState(initialOpen)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -347,14 +352,14 @@ export function useAsyncDialog(initialOpen = false): AsyncDialogState {
       return true
     } catch (err) {
       if (controller.signal.aborted) return false
-      setError(err instanceof Error && err.message ? err.message : '保存失败，请重试。')
+      setError(err instanceof Error && err.message ? err.message : text('saveFailedRetry'))
       return false
     } finally {
       if (abortRef.current === controller) abortRef.current = null
       submittingRef.current = false
       setSubmitting(false)
     }
-  }, [])
+  }, [text])
 
   const clearError = useCallback(() => setError(null), [])
 

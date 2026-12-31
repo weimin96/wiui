@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { Button } from './button.js'
 import { IconButton } from './icon-button.js'
 import { cn } from './cn.js'
+import { useText } from './locale.js'
 
 export type SidebarNavItem = {
   id: string
@@ -61,8 +62,10 @@ export function SidebarNav({
   onCollapsedChange,
   collapsible = true,
   className,
-  'aria-label': ariaLabel = '侧边栏导航',
+  'aria-label': ariaLabel,
 }: SidebarNavProps) {
+  const text = useText()
+  const resolvedAriaLabel = ariaLabel ?? text('sidebarNavLabel')
   const [innerCollapsed, setInnerCollapsed] = useState(defaultCollapsed)
   const collapsed = controlledCollapsed !== undefined ? controlledCollapsed : innerCollapsed
 
@@ -75,7 +78,7 @@ export function SidebarNav({
     <aside
       data-wii-sidebar-nav=""
       data-collapsed={collapsed ? '' : undefined}
-      aria-label={ariaLabel}
+      aria-label={resolvedAriaLabel}
       className={cn('wii-sidebar-shell', className)}
     >
       <div className="wii-sidebar-shell-head">
@@ -94,7 +97,7 @@ export function SidebarNav({
             size="xs"
             variant="ghost"
             className="wii-sidebar-collapse"
-            aria-label={collapsed ? '展开侧边栏' : '收起侧边栏'}
+            aria-label={collapsed ? text('expandSidebar') : text('collapseSidebar')}
             aria-expanded={!collapsed}
             onClick={() => setCollapsed(!collapsed)}
           >
@@ -103,7 +106,7 @@ export function SidebarNav({
         )}
       </div>
 
-      <nav className="wii-sidebar-nav" aria-label={ariaLabel}>
+      <nav className="wii-sidebar-nav" aria-label={resolvedAriaLabel}>
         {action && (
           <Button
             variant="primary"

@@ -17,6 +17,7 @@ import {
   Toast,
   UIProvider,
   useToast,
+  type UIContrast,
   type UIPreset,
 } from '@wii/ui'
 import catalogData from '../../../../COMPONENTS.json'
@@ -79,7 +80,7 @@ type ApiEntry = {
 
 type ThemeKey = 'light' | 'dark' | 'system'
 type DensityKey = 'default' | 'compact' | 'comfortable'
-type LocaleKey = 'zh-CN' | 'en-US' | 'ar-SA'
+type LocaleKey = 'zh-CN' | 'en-US' | 'ja-JP' | 'ar-SA'
 
 const catalog = (catalogData as { components: CatalogEntry[] }).components
 const apiEntries = (apiManifest as { components: ApiEntry[] }).components
@@ -148,6 +149,7 @@ const PRESETS: Array<{ id: UIPreset; label: string }> = [
 const LOCALES: Array<{ id: LocaleKey; label: string }> = [
   { id: 'zh-CN', label: '中文' },
   { id: 'en-US', label: 'English' },
+  { id: 'ja-JP', label: '日本語' },
   { id: 'ar-SA', label: 'العربية (RTL)' },
 ]
 
@@ -210,11 +212,13 @@ type BrowserShellProps = {
   preset: UIPreset
   locale: LocaleKey
   reduced: boolean
+  contrast: UIContrast
   onThemeChange: (theme: ThemeKey) => void
   onDensityChange: (density: DensityKey) => void
   onPresetChange: (preset: UIPreset) => void
   onLocaleChange: (locale: LocaleKey) => void
   onReducedChange: (reduced: boolean) => void
+  onContrastChange: (contrast: UIContrast) => void
 }
 
 function BrowserShell({
@@ -223,11 +227,13 @@ function BrowserShell({
   preset,
   locale,
   reduced,
+  contrast,
   onThemeChange,
   onDensityChange,
   onPresetChange,
   onLocaleChange,
   onReducedChange,
+  onContrastChange,
 }: BrowserShellProps) {
   const toast = useToast()
   const [query, setQuery] = useState('')
@@ -626,6 +632,17 @@ function BrowserShell({
               onClick={() => onReducedChange(!reduced)}
             >
               减少动效
+            </Button>
+
+            <Button
+              className="browser-motion-toggle"
+              size="sm"
+              variant={contrast === 'more' ? 'primary' : 'ghost'}
+              aria-pressed={contrast === 'more'}
+              aria-label="高对比度"
+              onClick={() => onContrastChange(contrast === 'more' ? 'system' : 'more')}
+            >
+              高对比度
             </Button>
 
             <Button
@@ -1079,6 +1096,7 @@ export function BrowserApp() {
   const [preset, setPreset] = useState<UIPreset>('clean')
   const [locale, setLocale] = useState<LocaleKey>('zh-CN')
   const [reduced, setReduced] = useState(false)
+  const [contrast, setContrast] = useState<UIContrast>('system')
   return (
     <UIProvider
       theme={theme}
@@ -1086,6 +1104,7 @@ export function BrowserApp() {
       preset={preset}
       locale={locale}
       motion={reduced ? 'reduced' : 'system'}
+      contrast={contrast}
     >
       <Toast.Provider>
         <BrowserShell
@@ -1094,11 +1113,13 @@ export function BrowserApp() {
           preset={preset}
           locale={locale}
           reduced={reduced}
+          contrast={contrast}
           onThemeChange={setTheme}
           onDensityChange={setDensity}
           onPresetChange={setPreset}
           onLocaleChange={setLocale}
           onReducedChange={setReduced}
+          onContrastChange={setContrast}
         />
       </Toast.Provider>
     </UIProvider>

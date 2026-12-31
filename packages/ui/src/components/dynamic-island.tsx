@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from 'react'
 import { cn } from './cn.js'
+import { useText } from './locale.js'
 
 export type DynamicIslandStatus = 'idle' | 'running' | 'success' | 'warning' | 'danger'
 
@@ -69,6 +70,7 @@ export function DynamicIsland({
   className,
   'aria-label': ariaLabel,
 }: DynamicIslandProps) {
+  const text = useText()
   const [uncontrolled, setUncontrolled] = useState(defaultExpanded)
   const isControlled = controlledExpanded !== undefined
   const expanded = isControlled ? controlledExpanded : uncontrolled
@@ -177,7 +179,7 @@ export function DynamicIsland({
                 <div
                   className="wii-island-progress-track"
                   role="progressbar"
-                  aria-label={`${typeof label === 'string' ? label : '任务'}进度`}
+                  aria-label={text('taskProgress', typeof label === 'string' ? label : text('task'))}
                   aria-valuemin={0}
                   aria-valuemax={100}
                   aria-valuenow={clampedProgress}
