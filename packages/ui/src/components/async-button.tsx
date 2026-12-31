@@ -2,13 +2,24 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Button, type ButtonProps } from './button.js'
 import { cn } from './cn.js'
 
-export type AsyncButtonState = 'idle' | 'pending' | 'success' | 'error'
+export type AsyncButtonState = 'idle' | 'confirm' | 'pending' | 'success' | 'error'
+
+export type AsyncButtonHelpers = {
+  signal: AbortSignal
+  idempotencyKey: string
+}
 
 export type AsyncButtonProps = Omit<ButtonProps, 'onClick' | 'loading'> & {
-  action: () => Promise<void> | void
+  action: (helpers: AsyncButtonHelpers) => Promise<void> | void
   pendingLabel?: string
   successLabel?: string
   retryLabel?: string
+  /** Optional 2-step confirmation label; first click enters confirm state, second click executes. */
+  confirmLabel?: string
+  /** Auto-cancels confirm state after this many ms (default 3500). */
+  confirmTimeoutMs?: number
+  /** Optional timeout (ms) before the active async action is aborted and marked failed. */
+  timeoutMs?: number
   successDuration?: number
   onSuccess?: () => void
   onError?: (error: unknown) => void
@@ -20,8 +31,15 @@ type StateCell = {
   content: ReactNode
 }
 
+function makeKey(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID()
+  }
+  return `ab-${Date.now()}-${Math.random().toString(36).slice(2)}`
+}
+
 function StateIcon({ state }: { state: AsyncButtonState }) {
-  if (state === 'idle') return null
+  if (state === 'idle' || state === 'confirm') return null
   const shared = {
     viewBox: '0 0 16 16',
     fill: 'none',
@@ -59,6 +77,9 @@ export function AsyncButton({
   pendingLabel,
   successLabel = '已完成',
   retryLabel = '重试',
+  confirmLabel,
+  confirmTimeoutMs = 3500,
+  timeoutMs,
   successDuration = 1600,
   variant = 'primary',
   size,
@@ -69,18 +90,25 @@ export function AsyncButton({
   onError,
   showStateIcon = true,
   spinnerDelay = 120,
+  onBlur,
+  onKeyDown,
   ...props
 }: AsyncButtonProps) {
   const [state, setState] = useState<AsyncButtonState>('idle')
   const [showSpinner, setShowSpinner] = useState(false)
+  const [lastErrorMsg, setLastErrorMsg] = useState<string | null>(null)
   const inFlightRef = useRef(false)
   const mountedRef = useRef(true)
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const abortRef = useRef<AbortController | null>(null)
+  const idempotencyKeyRef = useRef<string | null>(null)
 
   useEffect(() => {
     mountedRef.current = true
     return () => {
       mountedRef.current = false
+      abortRef.current?.abort()
+      abortRef.current = null
       if (timerRef.current) clearTimeout(timerRef.current)
     }
   }, [])
@@ -96,18 +124,58 @@ export function AsyncButton({
     return () => clearTimeout(id)
   }, [state, spinnerDelay])
 
-  const handleClick = async () => {
-    if (disabled || inFlightRef.current) return
+  const clearTimer = () => {
     if (timerRef.current) {
       clearTimeout(timerRef.current)
       timerRef.current = null
     }
+  }
+
+  const handleClick = async () => {
+    if (disabled || inFlightRef.current) return
+
+    if (confirmLabel && state !== 'confirm' && state !== 'error') {
+      clearTimer()
+      setState('confirm')
+      if (confirmTimeoutMs > 0) {
+        timerRef.current = setTimeout(() => {
+          if (mountedRef.current) setState('idle')
+        }, confirmTimeoutMs)
+      }
+      return
+    }
+
+    clearTimer()
     inFlightRef.current = true
     setShowSpinner(false)
+    setLastErrorMsg(null)
     setState('pending')
+
+    const controller = new AbortController()
+    abortRef.current = controller
+    const key = idempotencyKeyRef.current ?? makeKey()
+    idempotencyKeyRef.current = key
+
+    let timeoutTimer: ReturnType<typeof setTimeout> | null = null
+    const timeoutPromise =
+      timeoutMs && timeoutMs > 0
+        ? new Promise<never>((_, reject) => {
+            timeoutTimer = setTimeout(() => {
+              controller.abort()
+              reject(new Error('操作超时，请重试'))
+            }, timeoutMs)
+          })
+        : null
+
     try {
-      await action()
+      const runPromise = Promise.resolve(action({ signal: controller.signal, idempotencyKey: key }))
+      if (timeoutPromise) {
+        await Promise.race([runPromise, timeoutPromise])
+      } else {
+        await runPromise
+      }
       if (!mountedRef.current) return
+      idempotencyKeyRef.current = null
       setState('success')
       onSuccess?.()
       if (successDuration > 0 && Number.isFinite(successDuration)) {
@@ -117,15 +185,19 @@ export function AsyncButton({
       }
     } catch (err) {
       if (!mountedRef.current) return
+      setLastErrorMsg(err instanceof Error && err.message ? err.message : null)
       setState('error')
       onError?.(err)
     } finally {
+      if (timeoutTimer) clearTimeout(timeoutTimer)
+      if (abortRef.current === controller) abortRef.current = null
       inFlightRef.current = false
     }
   }
 
   const cells: StateCell[] = [
     { state: 'idle', content: children },
+    ...(confirmLabel ? [{ state: 'confirm' as const, content: confirmLabel }] : []),
     ...(pendingLabel ? [{ state: 'pending' as const, content: pendingLabel }] : []),
     { state: 'success', content: successLabel },
     { state: 'error', content: retryLabel },
@@ -133,24 +205,26 @@ export function AsyncButton({
 
   const pending = state === 'pending'
   const announcement =
-    state === 'pending'
-      ? typeof (pendingLabel ?? children) === 'string'
-        ? (pendingLabel ?? children)
-        : '正在处理'
-      : state === 'success'
-        ? typeof successLabel === 'string'
-          ? successLabel
-          : '已完成'
-        : state === 'error'
-          ? `操作失败，可${retryLabel}`
-          : ''
+    state === 'confirm'
+      ? `请再次点击以确认：${confirmLabel}`
+      : state === 'pending'
+        ? typeof (pendingLabel ?? children) === 'string'
+          ? (pendingLabel ?? children)
+          : '正在处理'
+        : state === 'success'
+          ? typeof successLabel === 'string'
+            ? successLabel
+            : '已完成'
+          : state === 'error'
+            ? `${lastErrorMsg ? `${lastErrorMsg}，` : '操作失败，'}可${retryLabel}`
+            : ''
 
   return (
     <>
       <Button
         {...props}
         size={size}
-        variant={state === 'error' ? 'danger' : variant}
+        variant={state === 'error' || state === 'confirm' ? 'danger' : variant}
         disabled={disabled}
         spinnerDelay={spinnerDelay}
         aria-busy={pending || undefined}
@@ -159,6 +233,21 @@ export function AsyncButton({
         data-async-state={state}
         data-async-icon={showStateIcon ? '' : undefined}
         className={cn('wii-async-button', className)}
+        onBlur={event => {
+          onBlur?.(event)
+          if (state === 'confirm') {
+            clearTimer()
+            setState('idle')
+          }
+        }}
+        onKeyDown={event => {
+          onKeyDown?.(event)
+          if (event.key === 'Escape' && state === 'confirm') {
+            event.preventDefault()
+            clearTimer()
+            setState('idle')
+          }
+        }}
         onClick={handleClick}
       >
         <span className="wii-async-stack">
@@ -167,6 +256,7 @@ export function AsyncButton({
             const showIcon =
               showStateIcon &&
               cell.state !== 'idle' &&
+              cell.state !== 'confirm' &&
               !(cell.state === 'pending' && !showSpinner)
             return (
               <span

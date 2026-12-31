@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { Button, type ButtonProps } from './button.js'
 import { cn } from './cn.js'
+import { Tooltip } from './tooltip.js'
 
 export type CopyButtonState = 'idle' | 'copied' | 'error'
 
-export type CopyButtonProps = Omit<ButtonProps, 'children' | 'onClick' | 'loading'> & {
-  /** Text written to the clipboard. */
-  value: string
+export type CopyButtonProps = Omit<ButtonProps, 'children' | 'onClick' | 'loading' | 'value' | 'onCopy'> & {
+  /** Text (or lazy/async generator) written to the clipboard. */
+  value: string | (() => string | Promise<string>)
+  /** Optional HTML representation for rich-text paste alongside plain text. */
+  html?: string | (() => string | Promise<string>)
   label?: string
   copiedLabel?: string
   errorLabel?: string
@@ -16,8 +19,25 @@ export type CopyButtonProps = Omit<ButtonProps, 'children' | 'onClick' | 'loadin
   onError?: (error: unknown) => void
 }
 
-async function writeClipboard(value: string): Promise<void> {
+async function writeClipboard(value: string, html?: string): Promise<void> {
   let clipboardError: unknown = null
+  if (
+    html &&
+    typeof navigator !== 'undefined' &&
+    navigator.clipboard?.write &&
+    typeof ClipboardItem !== 'undefined'
+  ) {
+    try {
+      const item = new ClipboardItem({
+        'text/plain': new Blob([value], { type: 'text/plain' }),
+        'text/html': new Blob([html], { type: 'text/html' }),
+      })
+      await navigator.clipboard.write([item])
+      return
+    } catch (error) {
+      clipboardError = error
+    }
+  }
   if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
     try {
       await navigator.clipboard.writeText(value)
@@ -73,6 +93,7 @@ function CopyGlyph({ state }: { state: CopyButtonState }) {
 
 export function CopyButton({
   value,
+  html,
   label = '复制',
   copiedLabel = '已复制',
   errorLabel = '复制失败',
@@ -107,10 +128,12 @@ export function CopyButton({
 
   const handleClick = async () => {
     try {
-      await writeClipboard(value)
+      const resolvedText = typeof value === 'function' ? await value() : value
+      const resolvedHtml = typeof html === 'function' ? await html() : html
+      await writeClipboard(resolvedText, resolvedHtml)
       if (!mountedRef.current) return
       setState('copied')
-      onCopy?.(value)
+      onCopy?.(resolvedText)
       if (resetAfterMs > 0) scheduleReset(resetAfterMs)
     } catch (error) {
       if (!mountedRef.current) return
@@ -126,37 +149,49 @@ export function CopyButton({
     { state: 'error', text: errorLabel },
   ]
   const announcement = state === 'copied' ? '已复制到剪贴板' : state === 'error' ? '复制失败，请手动复制' : ''
+  const tooltipLabel = state === 'copied' ? copiedLabel : state === 'error' ? errorLabel : label
+
+  const button = (
+    <Button
+      {...props}
+      type="button"
+      variant={state === 'error' ? 'danger' : variant}
+      size={size}
+      aria-label={showLabel ? props['aria-label'] : (props['aria-label'] ?? label)}
+      data-wii-copy-button=""
+      data-state={state}
+      data-icon-only={showLabel ? undefined : ''}
+      className={cn('wii-copy-button', className)}
+      onClick={() => void handleClick()}
+    >
+      <CopyGlyph state={state} />
+      {showLabel && (
+        <span className="wii-copy-label-stack">
+          {labels.map(entry => (
+            <span
+              key={entry.state}
+              className="wii-copy-label"
+              data-active={state === entry.state ? '' : undefined}
+              aria-hidden={state === entry.state ? undefined : true}
+            >
+              {entry.text}
+            </span>
+          ))}
+        </span>
+      )}
+    </Button>
+  )
 
   return (
     <>
-      <Button
-        {...props}
-        type="button"
-        variant={state === 'error' ? 'danger' : variant}
-        size={size}
-        aria-label={showLabel ? props['aria-label'] : (props['aria-label'] ?? label)}
-        data-wii-copy-button=""
-        data-state={state}
-        data-icon-only={showLabel ? undefined : ''}
-        className={cn('wii-copy-button', className)}
-        onClick={() => void handleClick()}
-      >
-        <CopyGlyph state={state} />
-        {showLabel && (
-          <span className="wii-copy-label-stack">
-            {labels.map(entry => (
-              <span
-                key={entry.state}
-                className="wii-copy-label"
-                data-active={state === entry.state ? '' : undefined}
-                aria-hidden={state === entry.state ? undefined : true}
-              >
-                {entry.text}
-              </span>
-            ))}
-          </span>
-        )}
-      </Button>
+      {showLabel ? (
+        button
+      ) : (
+        <Tooltip.Root>
+          <Tooltip.Trigger>{button}</Tooltip.Trigger>
+          <Tooltip.Content>{tooltipLabel}</Tooltip.Content>
+        </Tooltip.Root>
+      )}
       <span className="wii-sr-only" role="status" aria-live="polite">
         {announcement}
       </span>

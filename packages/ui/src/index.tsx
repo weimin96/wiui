@@ -9,16 +9,23 @@ export {
 } from './components/provider.js'
 
 export {
+  Slot,
+  type SlotProps,
+} from './components/slot.js'
+
+export {
   Button,
   type ButtonProps,
   type ButtonVariant,
   type ButtonSize,
+  type ButtonShape,
 } from './components/button.js'
 
 export {
   AsyncButton,
   type AsyncButtonProps,
   type AsyncButtonState,
+  type AsyncButtonHelpers,
 } from './components/async-button.js'
 
 export {
@@ -607,6 +614,7 @@ export {
   ButtonGroup,
   SplitButton,
   type LinkProps,
+  type LinkTone,
   type ButtonGroupProps,
   type SplitButtonProps,
   type SplitButtonItem,

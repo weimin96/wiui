@@ -49,6 +49,7 @@ const catalogNames = new Set(catalog.components.map(c => c.name))
 const ALLOWED_EXTRA_RUNTIME_EXPORTS = new Set([
   'UIProvider',
   'UIPortal',
+  'Slot',
   'useUIOptions',
   'useToast',
   'OverflowTooltip',

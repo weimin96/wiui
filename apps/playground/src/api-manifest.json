@@ -27,13 +27,58 @@
           "required": false
         },
         {
+          "name": "shape",
+          "type": "ButtonShape",
+          "required": false
+        },
+        {
+          "name": "fullWidth",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "leftIcon",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "rightIcon",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
           "name": "loading",
           "type": "boolean",
           "required": false
         },
         {
+          "name": "loadingText",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
           "name": "spinnerDelay",
           "type": "number",
+          "required": false
+        },
+        {
+          "name": "pressed",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "softDisabled",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "groupValue",
+          "type": "string",
           "required": false
         }
       ]
@@ -68,13 +113,58 @@
           "required": false
         },
         {
+          "name": "shape",
+          "type": "ButtonShape",
+          "required": false
+        },
+        {
+          "name": "fullWidth",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "leftIcon",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "rightIcon",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "loadingText",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
           "name": "spinnerDelay",
           "type": "number",
           "required": false
         },
         {
+          "name": "pressed",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "softDisabled",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "groupValue",
+          "type": "string",
+          "required": false
+        },
+        {
           "name": "action",
-          "type": "() => void | Promise<void>",
+          "type": "(helpers: AsyncButtonHelpers) => void | Promise<void>",
           "required": true
         },
         {
@@ -90,6 +180,21 @@
         {
           "name": "retryLabel",
           "type": "string",
+          "required": false
+        },
+        {
+          "name": "confirmLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "confirmTimeoutMs",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "timeoutMs",
+          "type": "number",
           "required": false
         },
         {
@@ -139,14 +244,74 @@
           "required": false
         },
         {
+          "name": "shape",
+          "type": "ButtonShape",
+          "required": false
+        },
+        {
+          "name": "fullWidth",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "leftIcon",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "rightIcon",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "loadingText",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
           "name": "spinnerDelay",
           "type": "number",
+          "required": false
+        },
+        {
+          "name": "pressed",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "softDisabled",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "groupValue",
+          "type": "string",
           "required": false
         },
         {
           "name": "aria-label",
           "type": "string",
           "required": true
+        },
+        {
+          "name": "tooltip",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "shortcut",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "badge",
+          "type": "string | number | boolean",
+          "required": false
         }
       ]
     },
@@ -1100,6 +1265,41 @@
           "name": "orientation",
           "type": "\"horizontal\" | \"vertical\"",
           "required": false
+        },
+        {
+          "name": "attached",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "variant",
+          "type": "ButtonVariant",
+          "required": false
+        },
+        {
+          "name": "size",
+          "type": "ButtonSize",
+          "required": false
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "softDisabled",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string) => void",
+          "required": false
         }
       ]
     },
@@ -1115,17 +1315,37 @@
         {
           "name": "label",
           "type": "ReactNode",
-          "required": true
+          "required": false
         },
         {
           "name": "onPrimaryClick",
           "type": "() => void",
-          "required": true
+          "required": false
         },
         {
           "name": "items",
           "type": "SplitButtonItem[]",
           "required": true
+        },
+        {
+          "name": "selectable",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "selectedId",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "defaultSelectedId",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "onSelectedIdChange",
+          "type": "(id: string) => void",
+          "required": false
         },
         {
           "name": "variant",
@@ -1148,6 +1368,11 @@
           "required": false
         },
         {
+          "name": "menuDisabled",
+          "type": "boolean",
+          "required": false
+        },
+        {
           "name": "menuLabel",
           "type": "string",
           "required": false
@@ -1155,6 +1380,11 @@
         {
           "name": "className",
           "type": "string",
+          "required": false
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLButtonElement>",
           "required": false
         }
       ]
@@ -1174,8 +1404,28 @@
           "required": false
         },
         {
+          "name": "showExternalIcon",
+          "type": "boolean",
+          "required": false
+        },
+        {
           "name": "underline",
           "type": "\"hover\" | \"always\" | \"none\"",
+          "required": false
+        },
+        {
+          "name": "tone",
+          "type": "LinkTone",
+          "required": false
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "asChild",
+          "type": "boolean",
           "required": false
         }
       ]
@@ -1195,16 +1445,6 @@
           "required": false
         },
         {
-          "name": "value",
-          "type": "string | (readonly string[] & string)",
-          "required": true
-        },
-        {
-          "name": "onCopy",
-          "type": "ClipboardEventHandler<HTMLButtonElement> & ((value: string) => void)",
-          "required": false
-        },
-        {
           "name": "onError",
           "type": "ReactEventHandler<HTMLButtonElement> & ((error: unknown) => void)",
           "required": false
@@ -1220,8 +1460,63 @@
           "required": false
         },
         {
+          "name": "shape",
+          "type": "ButtonShape",
+          "required": false
+        },
+        {
+          "name": "fullWidth",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "leftIcon",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "rightIcon",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "loadingText",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
           "name": "spinnerDelay",
           "type": "number",
+          "required": false
+        },
+        {
+          "name": "pressed",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "softDisabled",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "groupValue",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "value",
+          "type": "string | (() => string | Promise<string>)",
+          "required": true
+        },
+        {
+          "name": "html",
+          "type": "string | (() => string | Promise<string>)",
           "required": false
         },
         {
@@ -1247,6 +1542,11 @@
         {
           "name": "showLabel",
           "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "onCopy",
+          "type": "(value: string) => void",
           "required": false
         }
       ]
@@ -5229,8 +5529,53 @@
           "required": false
         },
         {
+          "name": "shape",
+          "type": "ButtonShape",
+          "required": false
+        },
+        {
+          "name": "fullWidth",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "leftIcon",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "rightIcon",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "loadingText",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
           "name": "spinnerDelay",
           "type": "number",
+          "required": false
+        },
+        {
+          "name": "pressed",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "softDisabled",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "groupValue",
+          "type": "string",
           "required": false
         },
         {
