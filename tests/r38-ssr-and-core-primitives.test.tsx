@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { hydrateRoot } from 'react-dom/client'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { renderToString } from 'react-dom/server'
 import {
   Accordion,
@@ -19,6 +20,28 @@ import {
 } from '@wii/ui'
 
 describe('R38: Core Primitives & SSR Compatibility', () => {
+  it('hydrates RTL data and preserves the server DOM through the first selection', async () => {
+    const onRecoverableError = vi.fn()
+    const change = vi.fn()
+    const tree = <UIProvider locale="ar-SA">
+      <DataTable rows={[1, 2]} columns={[{ id: 'id', header: 'ID', cell: String }]}
+        getRowKey={String} onSelectionChange={change} />
+    </UIProvider>
+    const host = document.createElement('div')
+    host.innerHTML = renderToString(tree)
+    const table = host.querySelector('table')
+    const root = hydrateRoot(host, tree, { onRecoverableError })
+    try {
+      await act(async () => {})
+      expect(host.querySelector('table')).toBe(table)
+      fireEvent.click(host.querySelector('tbody input')!)
+      expect(change).toHaveBeenCalledWith({ scope: 'page', selectedKeys: ['1'] })
+      expect(onRecoverableError).not.toHaveBeenCalled()
+    } finally {
+      act(() => root.unmount())
+    }
+  })
+
   it('Accordion supports single/multiple modes, collapsible toggling, and WAI-ARIA keyboard nav', () => {
     render(
       <UIProvider>

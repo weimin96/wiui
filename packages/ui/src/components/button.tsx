@@ -108,6 +108,10 @@ export function Button({
       event.stopPropagation()
       return
     }
+    const doc = event.currentTarget.ownerDocument
+    if (event.detail > 0 && doc.activeElement === doc.body) {
+      event.currentTarget.focus({ preventScroll: true })
+    }
     if (groupValue !== undefined && group?.onSelectValue) {
       group.onSelectValue(groupValue)
     }
@@ -163,6 +167,13 @@ export function Button({
       type={type}
       disabled={disabled}
       {...sharedDataProps}
+      onMouseDown={event => {
+        props.onMouseDown?.(event)
+        // WebKit blurs a focused button on a second mouse press.
+        if (event.button === 0 && event.currentTarget === event.currentTarget.ownerDocument.activeElement) {
+          event.preventDefault()
+        }
+      }}
       onClick={handleClick}
       onKeyDown={handleKeyDown}
     >

@@ -135,7 +135,10 @@ export function DynamicIsland({
         aria-expanded={hasDetail ? open : undefined}
         aria-controls={hasDetail ? panelId : undefined}
         disabled={!hasDetail}
-        onClick={() => setExpanded(!expanded)}
+        onClick={event => {
+          event.currentTarget.focus({ preventScroll: true })
+          setExpanded(!expanded)
+        }}
       >
         <StatusGlyph status={status} />
         {clampedProgress !== undefined && (

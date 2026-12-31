@@ -194,7 +194,6 @@ function FormDemoInner({ submitted, onReset }: { submitted: string; onReset: () 
               onValueChange={field.onChange}
               min="2026-01-01"
               max="2027-12-31"
-              aria-label="上线窗口日期范围"
             />
           )}
         </Form.Field>
