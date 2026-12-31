@@ -1,3 +1,4 @@
+import { virtualRange } from './virtualizer.js'
 import { useLocale, useText } from './locale.js'
 import {
   Fragment,
@@ -316,7 +317,7 @@ export function DataTable<T>({
   const pageKeys = useMemo(() => pageRows.map(getRowKey), [pageRows, getRowKey])
   const pageKeySet = useMemo(() => new Set(pageKeys), [pageKeys])
   const allPageSelected = pageKeys.length > 0 && pageKeys.every(k => selectedSet.has(k))
-  const somePageSelected = pageKeys.some(k => selectedSet.has(k))
+  const somePageSelected = effectiveSelectedKeys.some(k => pageKeySet.has(k))
   const hasSelectionOutsidePage = effectiveSelectedKeys.some(k => !pageKeySet.has(k))
   const effectiveScope: SelectionScope =
     selection.scope === 'all' ? 'all' : hasSelectionOutsidePage ? 'cross-page' : 'page'
@@ -358,7 +359,7 @@ export function DataTable<T>({
 
   const togglePageSelection = () => {
     if (allPageSelected) {
-      const remaining = effectiveSelectedKeys.filter(k => !pageKeys.includes(k))
+      const remaining = effectiveSelectedKeys.filter(k => !pageKeySet.has(k))
       const spansPages = remaining.some(k => !pageKeySet.has(k))
       setSelection({ scope: spansPages ? 'cross-page' : 'page', selectedKeys: remaining })
     } else {
@@ -482,19 +483,9 @@ export function DataTable<T>({
         ? Math.min(virtualScroll.top, maxRenderScrollTop)
         : virtualScroll.top
       : 0
-  const visibleRowBudget = Math.max(1, Math.ceil(virtualViewport / clampedRowHeight))
-  // Clamp the window against the current row count so a stale scrollTop from a larger
-  // dataset can never produce an out-of-range start with zero rendered rows.
-  const maxVirtualStart = Math.max(0, pageRows.length - visibleRowBudget)
-  const virtualStart = virtualActive
-    ? Math.min(
-        Math.max(0, Math.floor(virtualScrollTop / clampedRowHeight) - Math.max(0, overscan)),
-        maxVirtualStart,
-      )
-    : 0
-  const virtualEnd = virtualActive
-    ? Math.min(pageRows.length, virtualStart + Math.ceil((virtualViewport + Math.max(0, overscan) * clampedRowHeight) / clampedRowHeight))
-    : pageRows.length
+  const { startIndex: virtualStart, endIndex: virtualEnd } = virtualActive
+    ? virtualRange(pageRows.length, clampedRowHeight, virtualViewport, virtualScrollTop, overscan)
+    : { startIndex: 0, endIndex: pageRows.length }
   const renderedRows = virtualActive ? pageRows.slice(virtualStart, virtualEnd) : pageRows
   const topSpacer = virtualActive ? virtualStart * clampedRowHeight : 0
   const bottomSpacer = virtualActive ? Math.max(0, (pageRows.length - virtualEnd) * clampedRowHeight) : 0

@@ -1,3 +1,4 @@
+import { virtualRange } from './virtualizer.js'
 import {
   useCallback,
   useEffect,
@@ -50,18 +51,6 @@ export type VirtualListProps<T> = {
   ref?: Ref<VirtualListHandle>
 }
 
-function findOffsetIndex(offsets: number[], scrollTop: number): number {
-  let lo = 0
-  let hi = offsets.length - 2
-  while (lo <= hi) {
-    const mid = (lo + hi) >> 1
-    if (offsets[mid + 1]! <= scrollTop) lo = mid + 1
-    else if (offsets[mid]! > scrollTop) hi = mid - 1
-    else return mid
-  }
-  return Math.max(0, Math.min(offsets.length - 2, lo))
-}
-
 export function VirtualList<T>({
   items,
   getItemKey,
@@ -112,24 +101,17 @@ export function VirtualList<T>({
     return { offsets, totalHeight: offsets[items.length] ?? 0 }
   }, [useVariable, items, safeRowH, getItemKey, measuredHeights, estimateItemHeight])
 
-  const range = useMemo<VirtualListRange>(() => {
-    if (items.length === 0) {
-      return { visibleStart: 0, visibleEnd: -1, startIndex: 0, endIndex: 0 }
-    }
-    if (!layout.offsets) {
-      const visibleCount = Math.max(1, Math.ceil(height / safeRowH))
-      const vStart = Math.max(0, Math.floor(scrollTop / safeRowH))
-      const vEnd = Math.min(items.length - 1, vStart + visibleCount - 1)
-      const sIdx = Math.max(0, vStart - overscan)
-      const eIdx = Math.min(items.length, vStart + visibleCount + overscan * 2)
-      return { visibleStart: vStart, visibleEnd: vEnd, startIndex: sIdx, endIndex: eIdx }
-    }
-    const vStart = findOffsetIndex(layout.offsets, scrollTop)
-    const vEnd = findOffsetIndex(layout.offsets, Math.min(layout.totalHeight, scrollTop + height))
-    const sIdx = Math.max(0, vStart - overscan)
-    const eIdx = Math.min(items.length, vEnd + 1 + overscan)
-    return { visibleStart: vStart, visibleEnd: vEnd, startIndex: sIdx, endIndex: eIdx }
-  }, [items.length, layout.offsets, layout.totalHeight, height, safeRowH, scrollTop, overscan])
+  const indexByKey = useMemo(() => {
+    const indices = new Map<string, number>()
+    items.forEach((item, index) => indices.set(getItemKey(item, index), index))
+    return indices
+  }, [items, getItemKey])
+
+  const rangeAt = useCallback(
+    (top: number) => virtualRange(items.length, safeRowH, height, top, overscan, layout.offsets),
+    [items.length, safeRowH, height, overscan, layout.offsets],
+  )
+  const range = useMemo(() => rangeAt(scrollTop), [rangeAt, scrollTop])
 
   const { visibleStart, visibleEnd, startIndex, endIndex } = range
 
@@ -143,9 +125,7 @@ export function VirtualList<T>({
         anchorRef.current = null
         return
       }
-      const idx = layout.offsets
-        ? findOffsetIndex(layout.offsets, nextScrollTop)
-        : Math.max(0, Math.min(items.length - 1, Math.floor(nextScrollTop / safeRowH)))
+      const idx = rangeAt(nextScrollTop).visibleStart
       const top = layout.offsets ? (layout.offsets[idx] ?? 0) : idx * safeRowH
       anchorRef.current = {
         key: getItemKey(items[idx]!, idx),
@@ -153,7 +133,7 @@ export function VirtualList<T>({
         index: idx,
       }
     },
-    [items, getItemKey, layout.offsets, safeRowH],
+    [items, getItemKey, layout.offsets, safeRowH, rangeAt],
   )
 
   useLayoutEffect(() => {
@@ -161,7 +141,7 @@ export function VirtualList<T>({
     const anchor = anchorRef.current
     if (!el) return
     if (anchor && items.length > 0) {
-      const direct = items.findIndex((item, idx) => getItemKey(item, idx) === anchor.key)
+      const direct = indexByKey.get(anchor.key) ?? -1
       // Anchor row removed: keep the nearest surviving row in view.
       const nextIndex = direct !== -1 ? direct : Math.max(0, Math.min(items.length - 1, anchor.index))
       const nextTop = layout.offsets
@@ -173,10 +153,8 @@ export function VirtualList<T>({
         el.scrollTop = nextScroll
         setScrollTop(nextScroll)
       }
-      const keyAtAnchor = items[nextIndex] ? getItemKey(items[nextIndex]!, nextIndex) : null
-      anchorRef.current = keyAtAnchor
-        ? { key: keyAtAnchor, offset: nextScroll - nextTop, index: nextIndex }
-        : null
+      const keyAtAnchor = getItemKey(items[nextIndex]!, nextIndex)
+      anchorRef.current = { key: keyAtAnchor, offset: nextScroll - nextTop, index: nextIndex }
     } else if (items.length > 0) {
       const maxScroll = Math.max(0, layout.totalHeight - height)
       if (el.scrollTop > maxScroll) {
@@ -184,13 +162,12 @@ export function VirtualList<T>({
         setScrollTop(maxScroll)
       }
     }
-  }, [layout, items, getItemKey, height, safeRowH])
+  }, [layout, items, getItemKey, height, safeRowH, indexByKey])
 
   // Prune measurement cache entries that no longer exist to avoid unbounded growth in long sessions.
   // Deferred to the next frame so the effect never triggers a synchronous cascading render.
   useEffect(() => {
-    const keys = new Set<string>()
-    for (let i = 0; i < items.length; i += 1) keys.add(getItemKey(items[i]!, i))
+    const keys = indexByKey
     let hasStale = false
     for (const key of Object.keys(measuredHeights)) {
       if (!keys.has(key)) {
@@ -217,7 +194,7 @@ export function VirtualList<T>({
       })
     })
     return () => cancelAnimationFrame(frame)
-  }, [items, getItemKey, measuredHeights])
+  }, [indexByKey, measuredHeights])
 
   useEffect(() => {
     if (!dynamicHeight || typeof ResizeObserver === 'undefined') return
@@ -258,20 +235,13 @@ export function VirtualList<T>({
     const observed = observedNodesRef.current
     const nodes = nodeByKeyRef.current
     for (const [key, node] of nodes) {
-      let exists = false
-      for (let i = 0; i < items.length; i += 1) {
-        if (getItemKey(items[i]!, i) === key) {
-          exists = true
-          break
-        }
-      }
-      if (!exists) {
+      if (!indexByKey.has(key)) {
         observerRef.current?.unobserve(node)
         observed.delete(node)
         nodes.delete(key)
       }
     }
-  }, [items, getItemKey])
+  }, [indexByKey])
 
   useEffect(() => {
     const prev = lastRangeRef.current
@@ -326,24 +296,24 @@ export function VirtualList<T>({
     () => ({
       scrollToIndex,
       scrollToKey: (key, options) => {
-        const index = items.findIndex((item, idx) => getItemKey(item, idx) === key)
+        const index = indexByKey.get(key) ?? -1
         if (index === -1) return false
         scrollToIndex(index, options)
         return true
       },
       getVisibleRange: () => lastRangeRef.current,
     }),
-    [scrollToIndex, items, getItemKey],
+    [scrollToIndex, indexByKey],
   )
 
   const safeActiveIndex = useMemo(() => {
     if (items.length === 0) return -1
     if (activeKey !== null) {
-      const found = items.findIndex((item, idx) => getItemKey(item, idx) === activeKey)
+      const found = indexByKey.get(activeKey) ?? -1
       if (found !== -1) return found
     }
     return Math.min(visibleStart, items.length - 1)
-  }, [items, activeKey, getItemKey, visibleStart])
+  }, [items, activeKey, indexByKey, visibleStart])
 
   const ensureVisible = useCallback(
     (index: number) => {
@@ -356,12 +326,7 @@ export function VirtualList<T>({
     setScrollTop(nextScrollTop)
     captureAnchor(nextScrollTop)
     if (items.length === 0) return
-    const nextVisStart = layout.offsets
-      ? findOffsetIndex(layout.offsets, nextScrollTop)
-      : Math.max(0, Math.floor(nextScrollTop / safeRowH))
-    const nextVisEnd = layout.offsets
-      ? findOffsetIndex(layout.offsets, Math.min(layout.totalHeight, nextScrollTop + height))
-      : Math.min(items.length - 1, nextVisStart + Math.ceil(height / safeRowH) - 1)
+    const { visibleStart: nextVisStart, visibleEnd: nextVisEnd } = rangeAt(nextScrollTop)
     if (safeActiveIndex < nextVisStart || safeActiveIndex > nextVisEnd) {
       const clampedIdx = Math.max(0, Math.min(items.length - 1, nextVisStart))
       setActiveKey(getItemKey(items[clampedIdx]!, clampedIdx))

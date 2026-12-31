@@ -1,3 +1,4 @@
+import { virtualRange } from './virtualizer.js'
 import {
   useCallback,
   useId,
@@ -267,9 +268,7 @@ export function Tree({
   }
 
   const totalHeight = flatRows.length * safeItemHeight
-  const visibleCount = Math.ceil(height / safeItemHeight)
-  const start = Math.max(0, Math.floor(scrollTop / safeItemHeight) - 4)
-  const end = Math.min(flatRows.length, start + visibleCount + 8)
+  const { startIndex: start, endIndex: end } = virtualRange(flatRows.length, safeItemHeight, height, scrollTop, 4)
   const visibleRows = flatRows.slice(start, end)
   const activeDescendant =
     activeRowIndex >= start && activeRowIndex < end
