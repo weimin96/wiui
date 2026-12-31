@@ -1,3 +1,4 @@
+import { useText } from './locale.js'
 import {
   useCallback,
   useEffect,
@@ -47,9 +48,11 @@ export function VirtualList<T>({
   overscan = 4,
   renderItem,
   onSelect,
-  ariaLabel = '虚拟列表',
+  ariaLabel: customAriaLabel,
   className,
 }: VirtualListProps<T>) {
+  const text = useText()
+  const ariaLabel = customAriaLabel ?? text('virtualList')
   const [scrollTop, setScrollTop] = useState(0)
   const [measuredHeights, setMeasuredHeights] = useState<Record<string, number>>({})
   const [activeKey, setActiveKey] = useState<string | null>(() =>

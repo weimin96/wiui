@@ -6,6 +6,7 @@ import {
   Button,
   Dialog,
   createOverlayManager,
+  DataTable,
   Input,
   InputGroup,
   PasswordInput,
@@ -76,6 +77,16 @@ describe('R39: i18n LocaleProvider, Touch Preset, Scoped OverlayManager & Core I
     rootA.popOverlay('dialog-a')
     expect(rootA.getOverlayCount()).toBe(0)
     expect(rootB.isTopOverlay('dialog-b')).toBe(true)
+  })
+
+  it('localizes data actions, selection and page navigation including overrides', () => {
+    render(<UIProvider locale="en-US" messages={{ nextPage: 'Forward' }}>
+      <DataTable rows={[1, 2]} getRowKey={String} columns={[{ id: 'id', header: 'ID', cell: String }]} pageSize={1} />
+    </UIProvider>)
+    fireEvent.click(screen.getByLabelText('Select row 1'))
+    fireEvent.click(screen.getByRole('button', { name: 'Forward' }))
+    expect(screen.getByRole('status')).toHaveTextContent('Selected: 1 (Across pages)')
+    expect(screen.getByText('Page 2 of 2 · Total: 2')).toBeVisible()
   })
 
   it('SearchInput supports localized clear button, Enter submit, and Escape clear', () => {

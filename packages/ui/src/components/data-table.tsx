@@ -1,3 +1,4 @@
+import { useLocale, useText } from './locale.js'
 import {
   Fragment,
   useCallback,
@@ -10,7 +11,6 @@ import {
 } from 'react'
 import { Button } from './button.js'
 import { cn } from './cn.js'
-import { useUIOptions } from './provider.js'
 
 export type SortDirection = 'asc' | 'desc'
 
@@ -131,11 +131,14 @@ export function DataTable<T>({
   loading = false,
   error = null,
   onRetry,
-  emptyText = '没有匹配的数据',
-  ariaLabel = '数据表格',
+  emptyText: customEmptyText,
+  ariaLabel: customAriaLabel,
   className,
 }: DataTableProps<T>) {
-  const { locale, dir } = useUIOptions()
+  const text = useText()
+  const emptyText = customEmptyText ?? text('noMatches')
+  const ariaLabel = customAriaLabel ?? text('table')
+  const { messages, locale, dir } = useLocale()
   const [uncontrolledPage, setUncontrolledPage] = useState(1)
   const [uncontrolledSort, setUncontrolledSort] = useState<SortState>(null)
   const [uncontrolledSelection, setUncontrolledSelection] = useState<SelectionState>({
@@ -403,10 +406,10 @@ export function DataTable<T>({
               aria-expanded={columnMenuOpen}
               onClick={() => setColumnMenuOpen(v => !v)}
             >
-              列显示 ({visibleColumns.length}/{columns.length})
+              {text('columns')} ({visibleColumns.length}/{columns.length})
             </Button>
             {columnMenuOpen && (
-              <div className="wii-datatable-col-menu" role="group" aria-label="切换列显示">
+              <div className="wii-datatable-col-menu" role="group" aria-label={text('toggleColumns')}>
                 {columns.map(col => {
                   const visible = !hiddenSet.has(col.id)
                   return (
@@ -430,9 +433,9 @@ export function DataTable<T>({
       {(effectiveSelectedKeys.length > 0 || hiddenSelectedKeys.length > 0) && (
         <div className="wii-datatable-selection-bar" role="status" aria-live="polite">
           <span data-testid="datatable-selection-summary">
-            已选择 {effectiveSelectedKeys.length} 项（范围：
-            {effectiveScope === 'all' ? '当前筛选全量' : effectiveScope === 'cross-page' ? '跨页选择' : '当前页'}）
-            {hiddenSelectedKeys.length > 0 && ` · 另有 ${hiddenSelectedKeys.length} 项被筛选隐藏`}
+            {text('selected', effectiveSelectedKeys.length,
+              text(effectiveScope === 'all' ? 'allFiltered' : effectiveScope === 'cross-page' ? 'crossPage' : 'currentPage'))}
+            {hiddenSelectedKeys.length > 0 && ' · ' + text('hidden', hiddenSelectedKeys.length)}
           </span>
           <div className="wii-datatable-selection-actions">
             {hiddenSelectedKeys.length > 0 && (
@@ -443,7 +446,7 @@ export function DataTable<T>({
                 data-size="xs"
                 onClick={clearHiddenSelection}
               >
-                清除隐藏选中 ({hiddenSelectedKeys.length})
+                {text('clearHidden')} ({hiddenSelectedKeys.length})
               </button>
             )}
             {allPageSelected &&
@@ -456,7 +459,7 @@ export function DataTable<T>({
                   data-size="xs"
                   onClick={selectAllFiltered}
                 >
-                  选择全部 {sortedRows.length} 项
+                  {text('selectAll', sortedRows.length)}
                 </button>
               )}
             <button
@@ -466,7 +469,7 @@ export function DataTable<T>({
               data-size="xs"
               onClick={clearSelection}
             >
-              清空选择
+              {text('clearSelection')}
             </button>
           </div>
         </div>
@@ -483,7 +486,7 @@ export function DataTable<T>({
               >
                 <input
                   type="checkbox"
-                  aria-label="选择当前页"
+                  aria-label={text('selectPage')}
                   checked={allPageSelected}
                   ref={el => {
                     if (el) el.indeterminate = !allPageSelected && somePageSelected
@@ -494,7 +497,7 @@ export function DataTable<T>({
               {renderExpandedRow && (
                 <th
                   className="wii-table-expand-col"
-                  aria-label="展开"
+                  aria-label={messages.expand}
                   data-pinned={hasLeftPinned ? 'left' : undefined}
                   style={hasLeftPinned ? { insetInlineStart: pinOffsets.check, width: '34px', minWidth: '34px' } : undefined}
                 />
@@ -543,8 +546,8 @@ export function DataTable<T>({
                       <button
                         type="button"
                         className="wii-table-resize-btn"
-                        aria-label={`加宽 ${col.header} 列`}
-                        title="点击加宽或拖拽调整列宽"
+                        aria-label={text('widen', col.header)}
+                        title={text('resizeColumn')}
                         onPointerDown={event => startResizeDrag(event, col)}
                         onKeyDown={event => {
                           if (event.key === 'ArrowRight') {
@@ -582,7 +585,7 @@ export function DataTable<T>({
                     <span>{error}</span>
                     {onRetry && (
                       <Button size="xs" variant="outline" onClick={onRetry}>
-                        重试加载
+                        {text('retryLoad')}
                       </Button>
                     )}
                   </div>
@@ -603,7 +606,7 @@ export function DataTable<T>({
                     >
                       <input
                         type="checkbox"
-                        aria-label={`选择行 ${key}`}
+                        aria-label={text('selectRow', key)}
                         checked={checked}
                         onChange={() => toggleRow(key)}
                       />
@@ -618,7 +621,7 @@ export function DataTable<T>({
                           type="button"
                           className="wii-table-expand-btn"
                           aria-expanded={expanded}
-                          aria-label={expanded ? `收起行 ${key}` : `展开行 ${key}`}
+                          aria-label={text(expanded ? 'collapseRow' : 'expandRow', key)}
                           onClick={() => toggleRowExpanded(key)}
                         >
                           {expanded ? '▾' : '▸'}
@@ -660,15 +663,15 @@ export function DataTable<T>({
 
       <div className="wii-datatable-footer">
         <span data-testid="datatable-page-info">
-          第 {currentPage} / {totalPages} 页 · 共 {effectiveTotal} 条
+          {text('pageSummary', currentPage, totalPages, effectiveTotal)}
         </span>
         {totalPages > 1 && (
           <div className="wii-datatable-pager">
             <Button variant="outline" size="sm" disabled={currentPage <= 1} onClick={() => setPage(currentPage - 1)}>
-              上一页
+              {messages.previousPage}
             </Button>
             <Button variant="outline" size="sm" disabled={currentPage >= totalPages} onClick={() => setPage(currentPage + 1)}>
-              下一页
+              {messages.nextPage}
             </Button>
           </div>
         )}

@@ -1,3 +1,4 @@
+import { useText } from './locale.js'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Button, type ButtonProps } from './button.js'
 import { cn } from './cn.js'
@@ -77,8 +78,8 @@ function StateIcon({ state }: { state: AsyncButtonState }) {
 export function AsyncButton({
   action,
   pendingLabel,
-  successLabel = '已完成',
-  retryLabel = '重试',
+  successLabel: customSuccessLabel,
+  retryLabel: customRetryLabel,
   confirmLabel,
   confirmTimeoutMs = 3500,
   timeoutMs,
@@ -97,6 +98,9 @@ export function AsyncButton({
   onKeyDown,
   ...props
 }: AsyncButtonProps) {
+  const text = useText()
+  const retryLabel = customRetryLabel ?? text('retry')
+  const successLabel = customSuccessLabel ?? text('success')
   const [state, setState] = useState<AsyncButtonState>('idle')
   const [showSpinner, setShowSpinner] = useState(false)
   const [lastErrorMsg, setLastErrorMsg] = useState<string | null>(null)
@@ -165,7 +169,7 @@ export function AsyncButton({
         ? new Promise<never>((_, reject) => {
             timeoutTimer = setTimeout(() => {
               controller.abort()
-              reject(new Error('操作超时，请重试'))
+              reject(new Error(text('timeout')))
             }, timeoutMs)
           })
         : null
@@ -199,9 +203,10 @@ export function AsyncButton({
         }, successDuration)
       }
       try {
-        onSuccess?.()
+        await onSuccess?.()
       } catch (cbErr) {
-        onCallbackError?.(cbErr)
+        if (onCallbackError) onCallbackError(cbErr)
+        else console.error('AsyncButton onSuccess failed', cbErr)
       }
     }
   }
@@ -217,17 +222,17 @@ export function AsyncButton({
   const pending = state === 'pending'
   const announcement =
     state === 'confirm'
-      ? `请再次点击以确认：${confirmLabel}`
+      ? text('confirmAgain', confirmLabel ?? '')
       : state === 'pending'
         ? typeof (pendingLabel ?? children) === 'string'
           ? (pendingLabel ?? children)
-          : '正在处理'
+          : text('processing')
         : state === 'success'
           ? typeof successLabel === 'string'
             ? successLabel
-            : '已完成'
+            : text('success')
           : state === 'error'
-            ? `${lastErrorMsg ? `${lastErrorMsg}，` : '操作失败，'}可${retryLabel}`
+            ? text('tryAgain', lastErrorMsg ?? text('actionFailed'), retryLabel)
             : ''
 
   return (

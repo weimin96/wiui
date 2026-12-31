@@ -1,3 +1,4 @@
+import { useText } from './locale.js'
 import {
   useCallback,
   useEffect,
@@ -38,10 +39,13 @@ export function CommandCenter({
   onOpenChange,
   items,
   enableShortcut = true,
-  placeholder = '输入命令或搜索…',
-  emptyText = '没有匹配的命令',
+  placeholder: customPlaceholder,
+  emptyText: customEmptyText,
   className,
 }: CommandCenterProps) {
+  const text = useText()
+  const emptyText = customEmptyText ?? text('commandEmpty')
+  const placeholder = customPlaceholder ?? text('commandPrompt')
   const overlayManager = useOverlayManager()
   const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen)
   const isControlled = controlledOpen !== undefined
@@ -185,7 +189,7 @@ export function CommandCenter({
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="命令中心"
+          aria-label={text('commands')}
           data-wii-command=""
           className={cn('wii-command', className)}
         >
@@ -196,7 +200,7 @@ export function CommandCenter({
               aria-expanded="true"
               aria-controls={listId}
               aria-activedescendant={activeItem ? `${listId}-${activeItem.id}` : undefined}
-              aria-label="搜索命令"
+              aria-label={text('commandSearch')}
               placeholder={placeholder}
               value={query}
               onChange={e => {

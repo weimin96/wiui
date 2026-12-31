@@ -1,3 +1,4 @@
+import { useLocale, useText } from './locale.js'
 import { useState, type KeyboardEvent } from 'react'
 import { Button } from './button.js'
 import { cn } from './cn.js'
@@ -56,9 +57,12 @@ export function Pagination({
   siblingCount = 1,
   showQuickJumper = false,
   compact = false,
-  ariaLabel = '分页导航',
+  ariaLabel: customAriaLabel,
   className,
 }: PaginationProps) {
+  const text = useText()
+  const ariaLabel = customAriaLabel ?? text('pagination')
+  const { messages } = useLocale()
   const safeTotal = Math.max(1, totalPages)
   const current = Math.max(1, Math.min(safeTotal, page))
   const [jumpInput, setJumpInput] = useState('')
@@ -83,14 +87,14 @@ export function Pagination({
 
   return (
     <nav aria-label={ariaLabel} data-wii-pagination="" data-compact={compact ? '' : undefined} className={cn('wii-pagination', className)}>
-      {total !== undefined && <span className="wii-pagination-total">共 {total} 条</span>}
+      {total !== undefined && <span className="wii-pagination-total">{text('total', total)}</span>}
       <Button
         size="sm"
         variant="outline"
         disabled={current <= 1}
         onClick={() => onPageChange(current - 1)}
       >
-        上一页
+        {messages.previousPage}
       </Button>
       {compact ? (
         <span className="wii-pagination-compact" aria-current="page">
@@ -121,29 +125,29 @@ export function Pagination({
         disabled={current >= safeTotal}
         onClick={() => onPageChange(current + 1)}
       >
-        下一页
+        {messages.nextPage}
       </Button>
       {pageSize !== undefined && pageSizeOptions && pageSizeOptions.length > 0 && onPageSizeChange && (
         <select
-          aria-label="每页条数"
+          aria-label={text('pageSize')}
           className="wii-pagination-size"
           value={pageSize}
           onChange={e => onPageSizeChange(Number(e.target.value))}
         >
           {pageSizeOptions.map(opt => (
             <option key={opt} value={opt}>
-              {opt} 条/页
+              {text('perPage', opt)}
             </option>
           ))}
         </select>
       )}
       {showQuickJumper && (
         <span className="wii-pagination-jumper">
-          <span>跳至</span>
+          <span>{text('jump')}</span>
           <input
             type="text"
             inputMode="numeric"
-            aria-label="跳转页码"
+            aria-label={text('jumpInput')}
             className="wii-pagination-jump-input"
             value={jumpInput}
             placeholder={String(current)}
@@ -151,7 +155,7 @@ export function Pagination({
             onKeyDown={handleJumpKey}
             onBlur={commitJump}
           />
-          <span>页</span>
+          <span>{text('pageSuffix')}</span>
         </span>
       )}
     </nav>
