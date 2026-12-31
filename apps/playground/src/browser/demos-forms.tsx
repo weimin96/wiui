@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import {
   Accordion,
+  BottomSheet,
   Button,
   CheckboxGroup,
   Collapsible,
@@ -9,10 +10,13 @@ import {
   Form,
   FormSubmitError,
   Input,
+  InputGroup,
   MaskedInput,
   MultiSelect,
   NumberInput,
+  PasswordInput,
   RangeSlider,
+  SearchInput,
   SegmentedControl,
   TagsInput,
   useFormState,
@@ -737,6 +741,134 @@ export const formV2Demos: DemoRegistry = {
   <Collapsible.Content>可按需展开的补充配置或诊断日志。</Collapsible.Content>
 </Collapsible.Root>`,
   },
+  SearchInput: {
+    summary: '搜索输入框：内置搜索图标、加载态、一键清空、Enter 提交与 Escape 清空，支持中文输入法保护。',
+    variants: [
+      { id: 'default', label: '标准搜索' },
+      { id: 'loading', label: '加载中' },
+    ],
+    render: variant => <SearchInputDemo variant={variant} />,
+    code: () => `<SearchInput placeholder="搜索组件或命令…" onSearch={q => console.log(q)} />`,
+  },
+  PasswordInput: {
+    summary: '密码输入框：支持显隐切换按钮、国际化无障碍标签与表单校验状态。',
+    variants: [
+      { id: 'default', label: '默认隐藏' },
+      { id: 'visible', label: '初始明文' },
+    ],
+    render: variant => <PasswordInputDemo variant={variant} />,
+    code: () => `<PasswordInput placeholder="输入访问密钥" aria-label="访问密钥" />`,
+  },
+  InputGroup: {
+    summary: '组合输入框：无缝拼接前缀、后缀与主输入控件，共享聚焦环与错误边框。',
+    variants: [
+      { id: 'url', label: '域名拼接' },
+      { id: 'unit', label: '金额与单位' },
+    ],
+    render: variant => <InputGroupDemo variant={variant} />,
+    code: () => `<InputGroup.Root>
+  <InputGroup.Addon>https://</InputGroup.Addon>
+  <InputGroup.Control><Input placeholder="docs.example.com" aria-label="域名" /></InputGroup.Control>
+  <InputGroup.Addon>.dev</InputGroup.Addon>
+</InputGroup.Root>`,
+  },
+  BottomSheet: {
+    summary: '移动端底部面板：支持拖拽条、多档高度停靠、遮罩/Escape 关闭、安全区适配与焦点返回。',
+    variants: [
+      { id: 'auto', label: '自适应高度' },
+      { id: 'half', label: '半屏停靠' },
+    ],
+    render: variant => <BottomSheetDemo variant={variant} />,
+    code: () => `<BottomSheet open={open} onOpenChange={setOpen} title="筛选条件" snap="half">
+  <p>移动端自适应底部操作面板。</p>
+</BottomSheet>`,
+  },
+}
+
+function SearchInputDemo({ variant }: { variant: string }) {
+  const [query, setQuery] = useState('')
+  const [submitted, setSubmitted] = useState('')
+  return (
+    <div style={{ display: 'grid', gap: 10, maxWidth: 340 }}>
+      <SearchInput
+        value={query}
+        onValueChange={setQuery}
+        onSearch={setSubmitted}
+        loading={variant === 'loading'}
+        placeholder="搜索项目、文档或命令…"
+        aria-label="搜索"
+      />
+      <p style={{ margin: 0, fontSize: 12, color: 'var(--wii-muted)' }}>
+        最近提交：{submitted || '（按 Enter 触发）'}
+      </p>
+    </div>
+  )
+}
+
+function PasswordInputDemo({ variant }: { variant: string }) {
+  const [val, setVal] = useState('wii-secret-2026')
+  return (
+    <div style={{ maxWidth: 320 }}>
+      <PasswordInput
+        key={variant}
+        value={val}
+        onValueChange={setVal}
+        defaultVisible={variant === 'visible'}
+        aria-label="访问密钥"
+      />
+    </div>
+  )
+}
+
+function InputGroupDemo({ variant }: { variant: string }) {
+  return (
+    <div style={{ maxWidth: 360 }}>
+      {variant === 'unit' ? (
+        <InputGroup.Root>
+          <InputGroup.Addon>¥</InputGroup.Addon>
+          <InputGroup.Control>
+            <Input defaultValue="1280" aria-label="金额" />
+          </InputGroup.Control>
+          <InputGroup.Addon>CNY / 月</InputGroup.Addon>
+        </InputGroup.Root>
+      ) : (
+        <InputGroup.Root>
+          <InputGroup.Addon>https://</InputGroup.Addon>
+          <InputGroup.Control>
+            <Input defaultValue="wii-ui" aria-label="站点名称" />
+          </InputGroup.Control>
+          <InputGroup.Addon>.dev</InputGroup.Addon>
+        </InputGroup.Root>
+      )}
+    </div>
+  )
+}
+
+function BottomSheetDemo({ variant }: { variant: string }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <div>
+      <Button size="sm" onClick={() => setOpen(true)}>
+        打开底部面板（{variant === 'half' ? '半屏' : '自适应'}）
+      </Button>
+      <BottomSheet
+        open={open}
+        onOpenChange={next => setOpen(next)}
+        title="移动端快速筛选"
+        description="支持安全区适配、焦点陷阱与 Escape 关闭"
+        snap={variant === 'half' ? 'half' : 'auto'}
+        footer={
+          <Button size="sm" variant="primary" onClick={() => setOpen(false)}>
+            应用筛选
+          </Button>
+        }
+      >
+        <p style={{ margin: 0, fontSize: 14, color: 'var(--wii-muted)' }}>
+          在窄屏和触屏设备上，可将桌面端 Popover 或侧边筛选切换为 BottomSheet 承载。
+        </p>
+      </BottomSheet>
+    </div>
+  )
 }
 
 function SegmentedControlDemo({ variant }: { variant: string }) {

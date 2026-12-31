@@ -1804,3 +1804,173 @@
 .wii-tags-input-field::placeholder {
   color: var(--wii-subtle);
 }
+
+/* ---------- SearchInput & PasswordInput ---------- */
+.wii-search-input,
+.wii-password-input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--wii-control, 2.25rem);
+  padding: 0 10px;
+  border: 1px solid var(--wii-control-border);
+  border-radius: var(--wii-radius-pill, 9999px);
+  background: var(--wii-surface);
+  color: var(--wii-text);
+  transition:
+    border-color var(--wii-duration-fast) var(--wii-ease-standard),
+    box-shadow var(--wii-duration-fast) var(--wii-ease-standard);
+}
+
+[data-wii-preset="studio"] .wii-search-input,
+[data-wii-preset="studio"] .wii-password-input,
+[data-wii-density="compact"] .wii-search-input,
+[data-wii-density="compact"] .wii-password-input {
+  border-radius: var(--wii-radius-control, 8px);
+}
+
+.wii-search-input:hover:not([data-disabled]),
+.wii-password-input:hover:not([data-disabled]) {
+  border-color: var(--wii-control-border-hover);
+}
+
+.wii-search-input:focus-within,
+.wii-password-input:focus-within {
+  border-color: var(--wii-primary);
+  box-shadow: 0 0 0 3px var(--wii-focus-ring);
+}
+
+.wii-search-input[data-invalid],
+.wii-password-input[data-invalid] {
+  border-color: var(--wii-danger);
+}
+
+.wii-search-input[data-disabled],
+.wii-password-input[data-disabled] {
+  background: var(--wii-surface-sunken);
+  opacity: 0.6;
+}
+
+.wii-search-input-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  color: var(--wii-muted);
+}
+
+.wii-search-spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--wii-border-strong);
+  border-top-color: var(--wii-primary);
+  border-radius: 9999px;
+  animation: wii-spin 700ms linear infinite;
+}
+
+.wii-search-input-field,
+.wii-password-input-field {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--wii-text);
+  font: inherit;
+  font-size: 0.875rem;
+}
+
+.wii-search-input-field::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.wii-search-input-field::placeholder,
+.wii-password-input-field::placeholder {
+  color: var(--wii-subtle);
+}
+
+[data-wii] .wii-search-input-clear,
+[data-wii] .wii-password-input-toggle {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--wii-muted);
+  cursor: pointer;
+}
+
+[data-wii] .wii-search-input-clear:hover:not(:disabled),
+[data-wii] .wii-password-input-toggle:hover:not(:disabled) {
+  background: var(--wii-surface-hover);
+  color: var(--wii-text);
+}
+
+[data-wii] .wii-search-input-clear:focus-visible,
+[data-wii] .wii-password-input-toggle:focus-visible {
+  outline: 2px solid var(--wii-focus-outline);
+  outline-offset: 1px;
+}
+
+/* ---------- InputGroup ---------- */
+.wii-input-group {
+  display: flex;
+  align-items: stretch;
+  min-height: var(--wii-control, 2.25rem);
+  border: 1px solid var(--wii-control-border);
+  border-radius: var(--wii-radius-control, 12px);
+  background: var(--wii-surface);
+  overflow: hidden;
+  transition:
+    border-color var(--wii-duration-fast) var(--wii-ease-standard),
+    box-shadow var(--wii-duration-fast) var(--wii-ease-standard);
+}
+
+.wii-input-group:focus-within {
+  border-color: var(--wii-primary);
+  box-shadow: 0 0 0 3px var(--wii-focus-ring);
+}
+
+.wii-input-group[data-invalid] {
+  border-color: var(--wii-danger);
+}
+
+.wii-input-group[data-disabled] {
+  opacity: 0.6;
+}
+
+.wii-input-group-addon {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 10px;
+  background: var(--wii-surface-sunken);
+  color: var(--wii-muted);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.wii-input-group-addon + .wii-input-group-control,
+.wii-input-group-control + .wii-input-group-addon {
+  border-inline-start: 1px solid var(--wii-border);
+}
+
+.wii-input-group-control {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.wii-input-group-control > input,
+.wii-input-group-control > .wii-input {
+  width: 100%;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent;
+}

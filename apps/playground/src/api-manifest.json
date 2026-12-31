@@ -1,6 +1,6 @@
 {
   "generatedFrom": "packages/ui/dist/index.d.ts",
-  "count": 146,
+  "count": 150,
   "components": [
     {
       "name": "Button",
@@ -7628,6 +7628,219 @@
         {
           "name": "disabled",
           "type": "boolean",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "SearchInput",
+      "family": "form",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { SearchInput } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "SearchInputProps",
+      "props": [
+        {
+          "name": "value",
+          "type": "string | (readonly string[] & string)",
+          "required": false
+        },
+        {
+          "name": "defaultValue",
+          "type": "string | (readonly string[] & string)",
+          "required": false
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string) => void",
+          "required": false
+        },
+        {
+          "name": "onSearch",
+          "type": "(value: string) => void",
+          "required": false
+        },
+        {
+          "name": "onClear",
+          "type": "() => void",
+          "required": false
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "clearable",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "invalid",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "size",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "PasswordInput",
+      "family": "form",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { PasswordInput } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "PasswordInputProps",
+      "props": [
+        {
+          "name": "value",
+          "type": "string | (readonly string[] & string)",
+          "required": false
+        },
+        {
+          "name": "defaultValue",
+          "type": "string | (readonly string[] & string)",
+          "required": false
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string) => void",
+          "required": false
+        },
+        {
+          "name": "visible",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "defaultVisible",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "onVisibleChange",
+          "type": "(visible: boolean) => void",
+          "required": false
+        },
+        {
+          "name": "showToggle",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "invalid",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "size",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "InputGroup",
+      "family": "form",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { InputGroup } from '@wii/ui'",
+      "compoundMembers": [
+        "Root",
+        "Addon",
+        "Control"
+      ],
+      "propsType": "InputGroupRootProps",
+      "props": [
+        {
+          "name": "size",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "required": false
+        },
+        {
+          "name": "invalid",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "BottomSheet",
+      "family": "overlay",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { BottomSheet } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "BottomSheetProps",
+      "props": [
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "onOpenChange",
+          "type": "OpenChangeHandler",
+          "required": false
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "snap",
+          "type": "BottomSheetSnap",
+          "required": false
+        },
+        {
+          "name": "dismissable",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "showHandle",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "footer",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "portalTarget",
+          "type": "Element",
           "required": false
         }
       ]

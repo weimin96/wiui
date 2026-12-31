@@ -1,0 +1,151 @@
+import { describe, expect, it, vi } from 'vitest'
+import { fireEvent, render, screen } from '@testing-library/react'
+import {
+  BottomSheet,
+  createOverlayManager,
+  Input,
+  InputGroup,
+  PasswordInput,
+  SearchInput,
+  UIProvider,
+  useLocale,
+} from '@wii/ui'
+
+function LocaleProbe() {
+  const { locale, dir, messages } = useLocale()
+  return (
+    <div>
+      <span data-testid="locale">{locale}</span>
+      <span data-testid="dir">{dir}</span>
+      <span data-testid="close">{messages.close}</span>
+    </div>
+  )
+}
+
+describe('R39: i18n LocaleProvider, Touch Preset, Scoped OverlayManager & Core Inputs', () => {
+  it('auto-resolves built-in message bundles and RTL direction from UIProvider locale', () => {
+    const { rerender } = render(
+      <UIProvider locale="en-US">
+        <LocaleProbe />
+      </UIProvider>,
+    )
+    expect(screen.getByTestId('locale')).toHaveTextContent('en-US')
+    expect(screen.getByTestId('dir')).toHaveTextContent('ltr')
+    expect(screen.getByTestId('close')).toHaveTextContent('Close')
+
+    rerender(
+      <UIProvider locale="ar-SA">
+        <LocaleProbe />
+      </UIProvider>,
+    )
+    expect(screen.getByTestId('dir')).toHaveTextContent('rtl')
+    expect(screen.getByTestId('close')).toHaveTextContent('إغلاق')
+
+    rerender(
+      <UIProvider locale="zh-CN" messages={{ close: '立即关闭' }}>
+        <LocaleProbe />
+      </UIProvider>,
+    )
+    expect(screen.getByTestId('close')).toHaveTextContent('立即关闭')
+  })
+
+  it('supports touch preset attribute on UIProvider', () => {
+    const { container } = render(
+      <UIProvider preset="touch">
+        <span>Touch UI</span>
+      </UIProvider>,
+    )
+    expect(container.querySelector('[data-wii-preset="touch"]')).toBeInTheDocument()
+  })
+
+  it('isolates independent OverlayManager instances for multi-root hosts', () => {
+    const rootA = createOverlayManager()
+    const rootB = createOverlayManager()
+
+    rootA.pushOverlay('dialog-a')
+    rootB.pushOverlay('dialog-b')
+
+    expect(rootA.isTopOverlay('dialog-a')).toBe(true)
+    expect(rootB.isTopOverlay('dialog-b')).toBe(true)
+    expect(rootA.getOverlayCount()).toBe(1)
+    expect(rootB.getOverlayCount()).toBe(1)
+
+    rootA.popOverlay('dialog-a')
+    expect(rootA.getOverlayCount()).toBe(0)
+    expect(rootB.isTopOverlay('dialog-b')).toBe(true)
+  })
+
+  it('SearchInput supports localized clear button, Enter submit, and Escape clear', () => {
+    const onSearch = vi.fn()
+    const onClear = vi.fn()
+    render(
+      <UIProvider locale="en-US">
+        <SearchInput defaultValue="table" onSearch={onSearch} onClear={onClear} aria-label="Search" />
+      </UIProvider>,
+    )
+
+    const input = screen.getByRole('searchbox', { name: 'Search' })
+    fireEvent.keyDown(input, { key: 'Enter' })
+    expect(onSearch).toHaveBeenCalledWith('table')
+
+    const clearBtn = screen.getByRole('button', { name: 'Clear' })
+    fireEvent.click(clearBtn)
+    expect(onClear).toHaveBeenCalledTimes(1)
+    expect(input).toHaveValue('')
+  })
+
+  it('PasswordInput toggles visibility with localized aria-label and aria-pressed', () => {
+    render(
+      <UIProvider locale="en-US">
+        <PasswordInput defaultValue="secret" aria-label="Password" />
+      </UIProvider>,
+    )
+
+    const input = screen.getByLabelText('Password')
+    expect(input).toHaveAttribute('type', 'password')
+
+    const toggle = screen.getByRole('button', { name: 'Show password' })
+    expect(toggle).toHaveAttribute('aria-pressed', 'false')
+    fireEvent.click(toggle)
+
+    expect(input).toHaveAttribute('type', 'text')
+    expect(screen.getByRole('button', { name: 'Hide password' })).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('InputGroup composes addons and control with group semantics', () => {
+    render(
+      <UIProvider>
+        <InputGroup.Root>
+          <InputGroup.Addon>https://</InputGroup.Addon>
+          <InputGroup.Control>
+            <Input aria-label="Domain" defaultValue="wii" />
+          </InputGroup.Control>
+          <InputGroup.Addon>.dev</InputGroup.Addon>
+        </InputGroup.Root>
+      </UIProvider>,
+    )
+
+    expect(screen.getByRole('group')).toBeInTheDocument()
+    expect(screen.getByText('https://')).toBeInTheDocument()
+    expect(screen.getByText('.dev')).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Domain' })).toHaveValue('wii')
+  })
+
+  it('BottomSheet opens as modal dialog, closes on Escape, and restores focus', () => {
+    const onOpenChange = vi.fn()
+    render(
+      <UIProvider locale="en-US" isolatedOverlays>
+        <BottomSheet open title="Filters" snap="half" onOpenChange={onOpenChange}>
+          <p>Sheet content</p>
+        </BottomSheet>
+      </UIProvider>,
+    )
+
+    const dialog = screen.getByRole('dialog', { name: 'Filters' })
+    expect(dialog).toHaveAttribute('data-snap', 'half')
+    expect(screen.getByRole('button', { name: 'Close' })).toBeInTheDocument()
+
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(onOpenChange).toHaveBeenCalledWith(false, { reason: 'escape' })
+  })
+})

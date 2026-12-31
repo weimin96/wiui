@@ -23,10 +23,10 @@
 |P3|layout|Stack、Grid、ScrollArea、Separator|
 |P3|workspace|BulkActions|
 |P4|ai|ChatComposer、ChatMessage、StreamingText、ReasoningPanel、ToolCall、ToolResult、AgentTimeline、TaskProgress、Citation、SourcePreview、FileAttachment、TokenUsage、ApprovalCard、CodeBlock、ArtifactPanel、ConversationList|
-|P5|form|OTPInput、InlineEdit、HoldButton、NumberInput、RangeSlider、CheckboxGroup、MultiSelect、DateRangePicker、Dropzone、MaskedInput、SegmentedControl、TagsInput|
+|P5|form|OTPInput、InlineEdit、HoldButton、NumberInput、RangeSlider、CheckboxGroup、MultiSelect、DateRangePicker、Dropzone、MaskedInput、SegmentedControl、TagsInput、SearchInput、PasswordInput、InputGroup|
 |P5|navigation|WorkspaceTabs、ScrollMinimap、Stepper、MagnifyDock、SidebarNav|
 |P5|feedback|TaskNotifications、DynamicIsland、SetupChecklist、ProgressRing|
-|P5|overlay|FloatingInspector|
+|P5|overlay|FloatingInspector、BottomSheet|
 |P5|data|RevealValue、ImageGallery、AudioPlayer|
 |P5|layout|BentoGrid、TextureCard、Accordion、Collapsible|
 |P5|workspace|MagneticWorkspace、AdaptiveActionBar、AdaptivePanel|
@@ -37,10 +37,10 @@
 ## 分类说明
 
 - **基础组件（`general`）**：7 项。
-- **表单组件（`form`）**：29 项。
+- **表单组件（`form`）**：32 项。
 - **导航组件（`navigation`）**：12 项。
 - **反馈组件（`feedback`）**：11 项。
-- **浮层组件（`overlay`）**：10 项。
+- **浮层组件（`overlay`）**：11 项。
 - **数据展示（`data`）**：16 项。
 - **布局与容器（`layout`）**：14 项。
 - **工作台组件（`workspace`）**：7 项。

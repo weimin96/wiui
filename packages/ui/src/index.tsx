@@ -2,12 +2,27 @@ export {
   UIProvider,
   UIPortal,
   useUIOptions,
+  useOverlayManager,
   type UIPreset,
   type UIDirection,
   type UIOptions,
   type UIProviderProps,
   type UIPortalProps,
 } from './components/provider.js'
+
+export {
+  LocaleProvider,
+  useLocale,
+  zhCNMessages,
+  enUSMessages,
+  jaJPMessages,
+  arSAMessages,
+  getDefaultDirection,
+  resolveLocaleMessages,
+  type UIMessages,
+  type LocaleContextValue,
+  type LocaleProviderProps,
+} from './components/locale.js'
 
 export {
   Slot,
@@ -67,6 +82,8 @@ export {
 } from './components/toast.js'
 
 export {
+  createOverlayManager,
+  type OverlayManager,
   type OpenChangeReason,
   type OpenChangeDetail,
   type OpenChangeHandler,
@@ -788,3 +805,26 @@ export {
   TagsInput,
   type TagsInputProps,
 } from './components/tags-input.js'
+
+export {
+  SearchInput,
+  type SearchInputProps,
+} from './components/search-input.js'
+
+export {
+  PasswordInput,
+  type PasswordInputProps,
+} from './components/password-input.js'
+
+export {
+  InputGroup,
+  type InputGroupRootProps,
+  type InputGroupAddonProps,
+  type InputGroupControlProps,
+} from './components/input-group.js'
+
+export {
+  BottomSheet,
+  type BottomSheetSnap,
+  type BottomSheetProps,
+} from './components/bottom-sheet.js'

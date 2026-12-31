@@ -1314,6 +1314,42 @@
       "status": "preview",
       "use": "受控或非受控单区块展开收起，支持 asChild 触发器",
       "spec": "docs/component-api.md"
+    },
+    {
+      "name": "SearchInput",
+      "zhName": "搜索输入框",
+      "phase": "P5",
+      "family": "form",
+      "status": "preview",
+      "use": "带搜索图标、加载态、一键清空与中文输入法保护的搜索框",
+      "spec": "docs/forms.md"
+    },
+    {
+      "name": "PasswordInput",
+      "zhName": "密码输入框",
+      "phase": "P5",
+      "family": "form",
+      "status": "preview",
+      "use": "带国际化显隐切换按钮与表单错误关联的密码输入框",
+      "spec": "docs/forms.md"
+    },
+    {
+      "name": "InputGroup",
+      "zhName": "组合输入框",
+      "phase": "P5",
+      "family": "form",
+      "status": "preview",
+      "use": "无缝组合前缀、后缀与主输入控件并共享焦点环与边框",
+      "spec": "docs/forms.md"
+    },
+    {
+      "name": "BottomSheet",
+      "zhName": "底部面板",
+      "phase": "P5",
+      "family": "overlay",
+      "status": "preview",
+      "use": "移动端底部抽屉面板，支持多档高度停靠、安全区适配与焦点陷阱",
+      "spec": "INTERACTION.md"
     }
   ]
 }

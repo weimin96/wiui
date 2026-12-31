@@ -6,112 +6,146 @@ export type OpenChangeDetail = {
 
 export type OpenChangeHandler = (next: boolean, detail: OpenChangeDetail) => void
 
-const overlayStack: string[] = []
-const scrollLockOwners = new Set<string>()
-let savedBodyOverflow: string | null = null
-
-export function pushOverlay(id: string): number {
-  const idx = overlayStack.indexOf(id)
-  if (idx !== -1) overlayStack.splice(idx, 1)
-  overlayStack.push(id)
-  return overlayStack.length
-}
-
-export function popOverlay(id: string): void {
-  const idx = overlayStack.indexOf(id)
-  if (idx !== -1) overlayStack.splice(idx, 1)
-}
-
-export function isTopOverlay(id: string): boolean {
-  return overlayStack.length > 0 && overlayStack[overlayStack.length - 1] === id
-}
-
-export function getOverlayIndex(id: string): number {
-  const idx = overlayStack.indexOf(id)
-  return idx === -1 ? 0 : idx
-}
-
-export function lockBodyScroll(ownerId: string): void {
-  if (typeof document === 'undefined') return
-  if (scrollLockOwners.size === 0) {
-    savedBodyOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-  }
-  scrollLockOwners.add(ownerId)
-}
-
-export function unlockBodyScroll(ownerId: string): void {
-  if (typeof document === 'undefined') return
-  scrollLockOwners.delete(ownerId)
-  if (scrollLockOwners.size === 0 && savedBodyOverflow !== null) {
-    document.body.style.overflow = savedBodyOverflow
-    savedBodyOverflow = null
-  }
-}
-
 type ModalHostEntry = {
   id: string
   portalEl: HTMLElement
 }
 
-const modalStack: ModalHostEntry[] = []
-const savedInertState = new Map<HTMLElement, { inert: boolean; ariaHidden: string | null }>()
+export type OverlayManager = {
+  pushOverlay: (id: string) => number
+  popOverlay: (id: string) => void
+  isTopOverlay: (id: string) => boolean
+  getOverlayIndex: (id: string) => number
+  getOverlayCount: () => number
+  lockBodyScroll: (ownerId: string, doc?: Document) => void
+  unlockBodyScroll: (ownerId: string, doc?: Document) => void
+  registerModalIsolation: (id: string, modalEl: HTMLElement) => void
+  unregisterModalIsolation: (id: string, doc?: Document) => void
+}
 
-function syncModalInert(): void {
-  if (typeof document === 'undefined') return
-  const bodyChildren = Array.from(document.body.children).filter(
-    (el): el is HTMLElement => el instanceof HTMLElement,
-  )
+/**
+ * Create an isolated overlay & scroll-lock manager for multi-root, iframe, or Shadow DOM hosts.
+ */
+export function createOverlayManager(defaultDoc?: Document): OverlayManager {
+  const overlayStack: string[] = []
+  const scrollLockOwners = new Set<string>()
+  let savedBodyOverflow: string | null = null
+  const modalStack: ModalHostEntry[] = []
+  const savedInertState = new Map<HTMLElement, { inert: boolean; ariaHidden: string | null }>()
 
-  if (modalStack.length === 0) {
-    for (const [el, prev] of savedInertState.entries()) {
-      el.inert = prev.inert
-      if (prev.ariaHidden === null) el.removeAttribute('aria-hidden')
-      else el.setAttribute('aria-hidden', prev.ariaHidden)
-    }
-    savedInertState.clear()
-    return
-  }
+  const getDoc = (override?: Document): Document | undefined =>
+    override ?? defaultDoc ?? (typeof document !== 'undefined' ? document : undefined)
 
-  const topPortal = modalStack[modalStack.length - 1]!.portalEl
-  for (const child of bodyChildren) {
-    if (child === topPortal || child.contains(topPortal)) {
-      const prev = savedInertState.get(child)
-      if (prev) {
-        child.inert = prev.inert
-        if (prev.ariaHidden === null) child.removeAttribute('aria-hidden')
-        else child.setAttribute('aria-hidden', prev.ariaHidden)
+  const syncModalInert = (docOverride?: Document): void => {
+    const doc = getDoc(docOverride)
+    if (!doc?.body) return
+    const bodyChildren = Array.from(doc.body.children).filter(
+      (el): el is HTMLElement => el instanceof HTMLElement,
+    )
+
+    if (modalStack.length === 0) {
+      for (const [el, prev] of savedInertState.entries()) {
+        el.inert = prev.inert
+        if (prev.ariaHidden === null) el.removeAttribute('aria-hidden')
+        else el.setAttribute('aria-hidden', prev.ariaHidden)
       }
-      continue
+      savedInertState.clear()
+      return
     }
-    if (!savedInertState.has(child)) {
-      savedInertState.set(child, {
-        inert: Boolean(child.inert),
-        ariaHidden: child.getAttribute('aria-hidden'),
-      })
+
+    const topPortal = modalStack[modalStack.length - 1]!.portalEl
+    for (const child of bodyChildren) {
+      if (child === topPortal || child.contains(topPortal)) {
+        const prev = savedInertState.get(child)
+        if (prev) {
+          child.inert = prev.inert
+          if (prev.ariaHidden === null) child.removeAttribute('aria-hidden')
+          else child.setAttribute('aria-hidden', prev.ariaHidden)
+        }
+        continue
+      }
+      if (!savedInertState.has(child)) {
+        savedInertState.set(child, {
+          inert: Boolean(child.inert),
+          ariaHidden: child.getAttribute('aria-hidden'),
+        })
+      }
+      child.inert = true
+      child.setAttribute('aria-hidden', 'true')
     }
-    child.inert = true
-    child.setAttribute('aria-hidden', 'true')
+  }
+
+  return {
+    pushOverlay(id: string): number {
+      const idx = overlayStack.indexOf(id)
+      if (idx !== -1) overlayStack.splice(idx, 1)
+      overlayStack.push(id)
+      return overlayStack.length
+    },
+    popOverlay(id: string): void {
+      const idx = overlayStack.indexOf(id)
+      if (idx !== -1) overlayStack.splice(idx, 1)
+    },
+    isTopOverlay(id: string): boolean {
+      return overlayStack.length > 0 && overlayStack[overlayStack.length - 1] === id
+    },
+    getOverlayIndex(id: string): number {
+      const idx = overlayStack.indexOf(id)
+      return idx === -1 ? 0 : idx
+    },
+    getOverlayCount(): number {
+      return overlayStack.length
+    },
+    lockBodyScroll(ownerId: string, docOverride?: Document): void {
+      const doc = getDoc(docOverride)
+      if (!doc?.body) return
+      if (scrollLockOwners.size === 0) {
+        savedBodyOverflow = doc.body.style.overflow
+        doc.body.style.overflow = 'hidden'
+      }
+      scrollLockOwners.add(ownerId)
+    },
+    unlockBodyScroll(ownerId: string, docOverride?: Document): void {
+      const doc = getDoc(docOverride)
+      if (!doc?.body) return
+      scrollLockOwners.delete(ownerId)
+      if (scrollLockOwners.size === 0 && savedBodyOverflow !== null) {
+        doc.body.style.overflow = savedBodyOverflow
+        savedBodyOverflow = null
+      }
+    },
+    registerModalIsolation(id: string, modalEl: HTMLElement): void {
+      const doc = modalEl.ownerDocument ?? getDoc()
+      if (!doc?.body) return
+      let portalEl: HTMLElement = modalEl
+      while (portalEl.parentElement && portalEl.parentElement !== doc.body) {
+        portalEl = portalEl.parentElement
+      }
+      const idx = modalStack.findIndex(m => m.id === id)
+      if (idx !== -1) modalStack.splice(idx, 1)
+      modalStack.push({ id, portalEl })
+      syncModalInert(doc)
+    },
+    unregisterModalIsolation(id: string, docOverride?: Document): void {
+      const idx = modalStack.findIndex(m => m.id === id)
+      if (idx !== -1) modalStack.splice(idx, 1)
+      syncModalInert(docOverride)
+    },
   }
 }
 
-export function registerModalIsolation(id: string, modalEl: HTMLElement): void {
-  if (typeof document === 'undefined') return
-  let portalEl: HTMLElement = modalEl
-  while (portalEl.parentElement && portalEl.parentElement !== document.body) {
-    portalEl = portalEl.parentElement
-  }
-  const idx = modalStack.findIndex(m => m.id === id)
-  if (idx !== -1) modalStack.splice(idx, 1)
-  modalStack.push({ id, portalEl })
-  syncModalInert()
-}
+export const defaultOverlayManager = createOverlayManager()
 
-export function unregisterModalIsolation(id: string): void {
-  const idx = modalStack.findIndex(m => m.id === id)
-  if (idx !== -1) modalStack.splice(idx, 1)
-  syncModalInert()
-}
+export const pushOverlay = (id: string) => defaultOverlayManager.pushOverlay(id)
+export const popOverlay = (id: string) => defaultOverlayManager.popOverlay(id)
+export const isTopOverlay = (id: string) => defaultOverlayManager.isTopOverlay(id)
+export const getOverlayIndex = (id: string) => defaultOverlayManager.getOverlayIndex(id)
+export const lockBodyScroll = (ownerId: string) => defaultOverlayManager.lockBodyScroll(ownerId)
+export const unlockBodyScroll = (ownerId: string) => defaultOverlayManager.unlockBodyScroll(ownerId)
+export const registerModalIsolation = (id: string, modalEl: HTMLElement) =>
+  defaultOverlayManager.registerModalIsolation(id, modalEl)
+export const unregisterModalIsolation = (id: string) =>
+  defaultOverlayManager.unregisterModalIsolation(id)
 
 const FOCUSABLE_SELECTOR = [
   'a[href]',
@@ -138,7 +172,8 @@ export function trapFocusKeyDown(event: KeyboardEvent, container: HTMLElement): 
   }
   const first = focusables[0]!
   const last = focusables[focusables.length - 1]!
-  const active = document.activeElement as HTMLElement | null
+  const doc = container.ownerDocument ?? document
+  const active = doc.activeElement as HTMLElement | null
 
   if (event.shiftKey) {
     if (!active || active === first || !container.contains(active)) {

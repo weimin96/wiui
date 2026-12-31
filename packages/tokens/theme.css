@@ -146,6 +146,16 @@
     0 6px 18px light-dark(rgb(12 22 18 / 0.07), rgb(0 0 0 / 0.34));
 }
 
+[data-wii-preset="touch"] {
+  --wii-control: 2.75rem;
+  --wii-touch-target: 44px;
+  --wii-row: 3.5rem;
+  --wii-gap: 1.25rem;
+  --wii-radius-control: 14px;
+  --wii-radius-container: 18px;
+  --wii-radius-overlay: 26px;
+}
+
 [data-wii-density="default"] {
   --wii-control: 2.25rem;
   --wii-row: 3rem;
