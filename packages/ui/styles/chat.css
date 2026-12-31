@@ -104,12 +104,45 @@
   color: var(--wii-muted, #52525b);
 }
 
-.wii-chat-composer {
+.wii-chat-composer-shell {
   display: grid;
   gap: 8px;
+}
+
+.wii-chat-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+[data-wii] .wii-chat-suggestion-chip {
+  padding: 5px 11px;
+  border: 1px solid var(--wii-border);
+  border-radius: 9999px;
+  background: var(--wii-surface);
+  color: var(--wii-muted);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition:
+    border-color var(--wii-duration-fast) var(--wii-ease-standard),
+    background var(--wii-duration-fast) var(--wii-ease-standard),
+    color var(--wii-duration-fast) var(--wii-ease-standard);
+}
+
+[data-wii] .wii-chat-suggestion-chip:hover:not(:disabled) {
+  border-color: var(--wii-primary);
+  background: var(--wii-primary-soft);
+  color: var(--wii-primary);
+}
+
+.wii-chat-composer {
+  position: relative;
+  display: grid;
+  gap: 10px;
   padding: 12px 14px;
   border: 1px solid var(--wii-control-border, #86978f);
-  border-radius: var(--wii-radius-container, 12px);
+  border-radius: var(--wii-radius-container, 16px);
   background: var(--wii-surface, #fff);
   box-shadow: var(--wii-shadow-xs);
   transition:
@@ -122,45 +155,221 @@
   box-shadow: 0 0 0 3px var(--wii-focus-ring, rgb(9 118 93 / 0.26));
 }
 
+.wii-chat-composer[data-dragging] {
+  border-style: dashed;
+  border-color: var(--wii-primary);
+  background: var(--wii-primary-soft);
+}
+
+.wii-chat-composer[data-disabled] {
+  opacity: 0.6;
+}
+
+.wii-chat-slash-menu {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 6px);
+  z-index: 30;
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  display: grid;
+  gap: 2px;
+  border: 1px solid var(--wii-border);
+  border-radius: var(--wii-radius-container, 14px);
+  background: var(--wii-surface-raised);
+  box-shadow: var(--wii-shadow-menu);
+}
+
+.wii-chat-slash-item {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+.wii-chat-slash-item[data-active],
+.wii-chat-slash-item:hover {
+  background: var(--wii-surface-hover);
+}
+
+.wii-chat-slash-cmd {
+  color: var(--wii-primary);
+  font-family: var(--wii-font-mono, ui-monospace, monospace);
+  font-weight: 600;
+}
+
+.wii-chat-slash-label {
+  color: var(--wii-text);
+  font-weight: 500;
+}
+
+.wii-chat-slash-desc {
+  margin-inline-start: auto;
+  color: var(--wii-muted);
+  font-size: 0.75rem;
+}
+
+.wii-chat-quote-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-inline-start: 3px solid var(--wii-primary);
+  border-radius: 0 8px 8px 0;
+  background: var(--wii-surface-sunken);
+  font-size: 0.75rem;
+  color: var(--wii-muted);
+}
+
+.wii-chat-quote-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-wii] .wii-chat-quote-clear {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--wii-muted);
+  cursor: pointer;
+}
+
 .wii-chat-textarea {
   width: 100%;
   box-sizing: border-box;
   border: 0;
-  resize: vertical;
+  resize: none;
   background: transparent;
   color: var(--wii-text, #18181b);
   font: inherit;
+  line-height: 1.55;
   outline: none;
 }
 
 .wii-chat-composer-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--wii-border-subtle);
+}
+
+.wii-chat-composer-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+[data-wii] .wii-chat-model-select {
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--wii-border);
+  border-radius: 9999px;
+  background: var(--wii-surface-sunken);
+  color: var(--wii-text);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.wii-chat-modes {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+[data-wii] .wii-chat-mode-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--wii-border);
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--wii-muted);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition:
+    border-color var(--wii-duration-fast) var(--wii-ease-standard),
+    background var(--wii-duration-fast) var(--wii-ease-standard),
+    color var(--wii-duration-fast) var(--wii-ease-standard);
+}
+
+[data-wii] .wii-chat-mode-pill[data-active] {
+  border-color: var(--wii-primary);
+  background: var(--wii-primary-soft);
+  color: var(--wii-primary);
+  font-weight: 600;
 }
 
 .wii-chat-composer-actions {
   display: inline-flex;
+  align-items: center;
   gap: 6px;
+}
+
+.wii-chat-char-count {
+  color: var(--wii-muted);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .wii-chat-attachments {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: grid;
-  gap: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
 .wii-chat-attachment {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 4px 8px;
-  border-radius: 6px;
+  padding: 5px 8px;
+  border-radius: 10px;
   border: 1px solid var(--wii-border, #e4e4e7);
-  font-size: 0.8125rem;
+  background: var(--wii-surface-sunken);
+  font-size: 0.75rem;
+}
+
+.wii-chat-attachment-thumb {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.wii-chat-attachment-meta {
+  display: grid;
+  line-height: 1.25;
+}
+
+.wii-chat-attachment-name {
+  font-weight: 500;
+  color: var(--wii-text);
+}
+
+.wii-chat-attachment-size {
+  font-size: 0.6875rem;
+  color: var(--wii-muted);
 }
 
 .wii-chat-attachment[data-status="failed"] {
@@ -168,7 +377,7 @@
 }
 
 .wii-chat-attachment-status {
-  margin-inline-start: auto;
+  margin-inline-start: 4px;
   color: var(--wii-muted, #52525b);
 }
 

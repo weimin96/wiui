@@ -559,6 +559,10 @@ export {
   type ChatMessageProps,
   type ChatComposerProps,
   type ChatAttachmentItem,
+  type ChatSlashCommand,
+  type ChatModelOption,
+  type ChatModeOption,
+  type ChatSendPayload,
   type ChatTranscriptProps,
 } from './components/chat.js'
 

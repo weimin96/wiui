@@ -4473,7 +4473,7 @@
         },
         {
           "name": "onSend",
-          "type": "(payload: { text: string; attachments: ChatAttachmentItem[]; }) => void",
+          "type": "(payload: ChatSendPayload) => void",
           "required": true,
           "description": "Send 事件回调函数"
         },
@@ -4496,10 +4496,130 @@
           "description": "是否处于 AI 流式输出中"
         },
         {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "禁用交互并应用禁用无障碍语义"
+        },
+        {
           "name": "placeholder",
           "type": "string",
           "required": false,
           "description": "为空时显示的占位提示文本"
+        },
+        {
+          "name": "suggestions",
+          "type": "string[]",
+          "required": false,
+          "description": "Optional quick-start prompt chips shown above the composer when input is empty."
+        },
+        {
+          "name": "slashCommands",
+          "type": "ChatSlashCommand[]",
+          "required": false,
+          "description": "Optional slash commands triggered when typing `/`."
+        },
+        {
+          "name": "onSelectCommand",
+          "type": "(cmd: ChatSlashCommand) => void",
+          "required": false,
+          "description": "SelectCommand 事件回调函数"
+        },
+        {
+          "name": "models",
+          "type": "ChatModelOption[]",
+          "required": false,
+          "description": "Optional model selector list in the bottom toolbar."
+        },
+        {
+          "name": "modelId",
+          "type": "string",
+          "required": false,
+          "description": "modelId 配置参数"
+        },
+        {
+          "name": "defaultModelId",
+          "type": "string",
+          "required": false,
+          "description": "非受控模式下 modelId 的初始默认值"
+        },
+        {
+          "name": "onModelChange",
+          "type": "(modelId: string) => void",
+          "required": false,
+          "description": "ModelChange 事件回调函数"
+        },
+        {
+          "name": "modes",
+          "type": "ChatModeOption[]",
+          "required": false,
+          "description": "Optional capability toggle pills (e.g. deep thinking, web search, RAG)."
+        },
+        {
+          "name": "activeModes",
+          "type": "string[]",
+          "required": false,
+          "description": "activeModes 配置参数"
+        },
+        {
+          "name": "defaultActiveModes",
+          "type": "string[]",
+          "required": false,
+          "description": "非受控模式下 activeModes 的初始默认值"
+        },
+        {
+          "name": "onActiveModesChange",
+          "type": "(modeIds: string[]) => void",
+          "required": false,
+          "description": "ActiveModesChange 事件回调函数"
+        },
+        {
+          "name": "quotedText",
+          "type": "string",
+          "required": false,
+          "description": "Optional quoted reference text displayed as a dismissible bar above the input."
+        },
+        {
+          "name": "onClearQuote",
+          "type": "() => void",
+          "required": false,
+          "description": "ClearQuote 事件回调函数"
+        },
+        {
+          "name": "showVoice",
+          "type": "boolean",
+          "required": false,
+          "description": "Show voice dictation toggle button."
+        },
+        {
+          "name": "voiceActive",
+          "type": "boolean",
+          "required": false,
+          "description": "控制 voiceActive 开关状态"
+        },
+        {
+          "name": "onVoiceToggle",
+          "type": "() => void",
+          "required": false,
+          "description": "VoiceToggle 事件回调函数"
+        },
+        {
+          "name": "maxLength",
+          "type": "number",
+          "required": false,
+          "description": "Optional character limit & counter display."
+        },
+        {
+          "name": "showCount",
+          "type": "boolean",
+          "required": false,
+          "description": "控制是否显示 Count"
+        },
+        {
+          "name": "accept",
+          "type": "string",
+          "required": false,
+          "description": "Accepted file types for upload/paste/drop."
         },
         {
           "name": "className",
@@ -9441,7 +9561,7 @@
     "BulkActions": "actions className onClearSelection scopeKey selectedIds",
     "StreamingText": "className stopped streaming text",
     "ChatMessage": "children className content role stopped streaming",
-    "ChatComposer": "className defaultValue onAttach onChange onSend onStop placeholder streaming value",
+    "ChatComposer": "accept activeModes className defaultActiveModes defaultModelId defaultValue disabled maxLength modelId models modes onActiveModesChange onAttach onChange onClearQuote onModelChange onSelectCommand onSend onStop onVoiceToggle placeholder quotedText showCount showVoice slashCommands streaming suggestions value voiceActive",
     "ToolCall": "className tool",
     "Citation": "citations className onSelect",
     "ApprovalCard": "approval className diff onApprove onDeny",

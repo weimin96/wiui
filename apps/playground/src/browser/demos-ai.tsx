@@ -27,10 +27,33 @@ import type { DemoRegistry } from './types.js'
 
 /* ---------- ChatComposer ---------- */
 
+const DEMO_MODELS = [
+  { id: 'wii-pro', label: 'Wii Pro', badge: '推理' },
+  { id: 'wii-flash', label: 'Wii Flash', badge: '极速' },
+  { id: 'wii-code', label: 'Wii Coder' },
+]
+
+const DEMO_MODES = [
+  { id: 'deep-think', label: '深度思考' },
+  { id: 'web-search', label: '联网搜索' },
+  { id: 'kb', label: '知识库' },
+]
+
+const DEMO_SLASH_COMMANDS = [
+  { id: 'summarize', command: '/summarize', label: '总结要点', description: '提炼核心结论', template: '/summarize 请总结以下内容的核心结论：' },
+  { id: 'review', command: '/review', label: '代码审查', description: '检查性能与无障碍', template: '/review 请从无障碍与性能角度审查：' },
+  { id: 'translate', command: '/translate', label: '中英互译', description: '保持技术术语准确', template: '/translate 请翻译为英文：' },
+]
+
 function ChatComposerDemo({ variant }: { variant: string }) {
   const [value, setValue] = useState('')
   const [events, setEvents] = useState<string[]>([])
   const [streaming, setStreaming] = useState(variant === 'streaming')
+  const [voiceActive, setVoiceActive] = useState(false)
+  const [quote, setQuote] = useState<string | undefined>(
+    variant === 'streaming' ? undefined : 'packages/ui/src/components/chat.tsx: 支持拖拽附件与斜杠指令',
+  )
+
   return (
     <div className="browser-demo-stack browser-demo-wide">
       <ChatComposer
@@ -38,10 +61,22 @@ function ChatComposerDemo({ variant }: { variant: string }) {
         value={value}
         onChange={setValue}
         streaming={streaming}
-        placeholder="输入问题，Enter 发送，Shift+Enter 换行"
-        onSend={({ text }) => {
+        models={DEMO_MODELS}
+        defaultModelId="wii-pro"
+        modes={DEMO_MODES}
+        defaultActiveModes={['deep-think']}
+        slashCommands={DEMO_SLASH_COMMANDS}
+        suggestions={['帮我设计可回滚发布方案', '审查这段 React 19 代码', '对比 DataTable 与 VirtualList']}
+        quotedText={quote}
+        onClearQuote={() => setQuote(undefined)}
+        showVoice
+        voiceActive={voiceActive}
+        onVoiceToggle={() => setVoiceActive(v => !v)}
+        maxLength={2000}
+        onSend={({ text, modelId, activeModes }) => {
           if (!text.trim()) return
-          setEvents(prev => [`已发送：${text}`, ...prev].slice(0, 3))
+          const meta = [modelId, activeModes?.join('+')].filter(Boolean).join(' · ')
+          setEvents(prev => [`已发送（${meta || '默认'}）：${text}`, ...prev].slice(0, 3))
           setValue('')
         }}
         onStop={() => {
@@ -53,6 +88,11 @@ function ChatComposerDemo({ variant }: { variant: string }) {
         <Button size="xs" variant="outline" onClick={() => setStreaming(v => !v)}>
           {streaming ? '切到可发送' : '切换到生成中'}
         </Button>
+        {!quote && (
+          <Button size="xs" variant="ghost" onClick={() => setQuote('docs/release.md: 离线回退演练规范')}>
+            恢复引用上下文
+          </Button>
+        )}
       </div>
       {events.length > 0 && (
         <span className="browser-demo-feedback" aria-live="polite">

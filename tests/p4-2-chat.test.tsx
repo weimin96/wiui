@@ -76,4 +76,61 @@ describe('ChatComposer, ChatMessage & ChatTranscript (P4.2)', () => {
     expect(log).toHaveAttribute('data-following', '')
     expect(log.scrollTop).toBe(600)
   })
+
+  it('supports slash commands, model/mode toggles, prompt suggestions, quote bar, and char counter', () => {
+    const onSend = vi.fn()
+    const onClearQuote = vi.fn()
+    render(
+      <UIProvider>
+        <ChatComposer
+          onSend={onSend}
+          models={[
+            { id: 'pro', label: 'Wii Pro' },
+            { id: 'flash', label: 'Wii Flash' },
+          ]}
+          modes={[
+            { id: 'think', label: '深度思考' },
+            { id: 'search', label: '联网搜索' },
+          ]}
+          slashCommands={[
+            { id: 'sum', command: '/summarize', label: '总结', template: '/summarize ' },
+          ]}
+          suggestions={['快速提问']}
+          quotedText="引用片段"
+          onClearQuote={onClearQuote}
+          maxLength={500}
+        />
+      </UIProvider>,
+    )
+
+    // Suggestion fills input
+    fireEvent.click(screen.getByRole('button', { name: '快速提问' }))
+    const textarea = screen.getByRole('textbox', { name: '输入消息' })
+    expect(textarea).toHaveValue('快速提问')
+    expect(screen.getByText('4 / 500')).toBeInTheDocument()
+
+    // Slash command popover + Enter selection
+    fireEvent.change(textarea, { target: { value: '/sum' } })
+    expect(screen.getByRole('listbox', { name: '快捷指令' })).toBeInTheDocument()
+    fireEvent.keyDown(textarea, { key: 'Enter' })
+    expect(textarea).toHaveValue('/summarize ')
+
+    // Switch model & toggle capability mode
+    fireEvent.change(screen.getByLabelText('选择模型'), { target: { value: 'flash' } })
+    fireEvent.click(screen.getByRole('button', { name: '深度思考' }))
+    fireEvent.change(textarea, { target: { value: '分析这段日志' } })
+    fireEvent.click(screen.getByRole('button', { name: '发送' }))
+
+    expect(onSend).toHaveBeenCalledWith(
+      expect.objectContaining({
+        text: '分析这段日志',
+        modelId: 'flash',
+        activeModes: ['think'],
+        quotedText: '引用片段',
+      }),
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: '取消引用' }))
+    expect(onClearQuote).toHaveBeenCalledTimes(1)
+  })
 })
