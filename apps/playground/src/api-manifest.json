@@ -1,6 +1,6 @@
 {
   "generatedFrom": "packages/ui/dist/index.d.ts",
-  "count": 154,
+  "count": 158,
   "components": [
     {
       "name": "Button",
@@ -7965,6 +7965,140 @@
         {
           "name": "streaming",
           "type": "boolean",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "PropertyGrid",
+      "family": "workspace",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { PropertyGrid } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "PropertyGridProps",
+      "props": [
+        {
+          "name": "fields",
+          "type": "PropertyGridField[]",
+          "required": true
+        },
+        {
+          "name": "onFieldChange",
+          "type": "(id: string, value: string | number | boolean) => void",
+          "required": false
+        },
+        {
+          "name": "onFieldReset",
+          "type": "(id: string) => void",
+          "required": false
+        },
+        {
+          "name": "searchable",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "ShortcutRecorder",
+      "family": "workspace",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { ShortcutRecorder } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "ShortcutRecorderProps",
+      "props": [
+        {
+          "name": "defaultValue",
+          "type": "string | (readonly string[] & string)",
+          "required": false
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "onValueChange",
+          "type": "(shortcut: string) => void",
+          "required": false
+        },
+        {
+          "name": "checkConflict",
+          "type": "(shortcut: string) => string",
+          "required": false
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "MessageBranch",
+      "family": "ai",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { MessageBranch } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "MessageBranchProps",
+      "props": [
+        {
+          "name": "branches",
+          "type": "MessageBranchItem[]",
+          "required": true
+        },
+        {
+          "name": "activeIndex",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "defaultIndex",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "onIndexChange",
+          "type": "(index: number) => void",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "ExecutionPlan",
+      "family": "ai",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { ExecutionPlan } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "ExecutionPlanProps",
+      "props": [
+        {
+          "name": "steps",
+          "type": "ExecutionPlanStep[]",
+          "required": true
+        },
+        {
+          "name": "onRetryStep",
+          "type": "(stepId: string) => void",
           "required": false
         }
       ]

@@ -9,18 +9,22 @@ import {
   DateRangePicker,
   DiffViewer,
   Dropzone,
+  ExecutionPlan,
   Form,
   FormSubmitError,
   Input,
   InputGroup,
   KeyValue,
   MaskedInput,
+  MessageBranch,
   MultiSelect,
   NumberInput,
   PasswordInput,
+  PropertyGrid,
   RangeSlider,
   SearchInput,
   SegmentedControl,
+  ShortcutRecorder,
   StreamingMarkdown,
   TagsInput,
   useFormState,
@@ -29,6 +33,7 @@ import {
   type FormFieldRenderProps,
   type FormValues,
   type MultiSelectOption,
+  type PropertyGridField,
 } from '@wii/ui'
 import type { DemoRegistry } from './types.js'
 
@@ -883,6 +888,105 @@ export const formV2Demos: DemoRegistry = {
     ),
     code: () => `<StreamingMarkdown streaming content="## 结果\\n\\n- 支持 **加粗** 与 \`行内代码\`" />`,
   },
+  PropertyGrid: {
+    summary: '专业工作台属性网格：支持分组、多类型编辑器、多对象混合值标记、属性筛选与单行重置。',
+    variants: [
+      { id: 'default', label: '图层属性' },
+      { id: 'mixed', label: '多选混合值' },
+    ],
+    render: variant => <PropertyGridDemo variant={variant} />,
+    code: () => `<PropertyGrid fields={fields} onFieldChange={(id, v) => update(id, v)} onFieldReset={reset} />`,
+  },
+  ShortcutRecorder: {
+    summary: '快捷键录入控件：捕获组合键、冲突检测提示、Esc 取消与一键清除。',
+    variants: [
+      { id: 'default', label: '命令快捷键' },
+      { id: 'conflict', label: '冲突校验' },
+    ],
+    render: variant => <ShortcutRecorderDemo variant={variant} />,
+    code: () => `<ShortcutRecorder defaultValue="Meta+K" checkConflict={k => k === 'Meta+S' ? '与保存冲突' : null} />`,
+  },
+  MessageBranch: {
+    summary: 'AI 消息分支切换器：在多次重新生成或编辑分支之间平滑切换，展示版本计数。',
+    variants: [{ id: 'default', label: '3 个候选版本' }],
+    render: () => (
+      <div style={{ maxWidth: 460 }}>
+        <MessageBranch
+          branches={[
+            { id: 'v1', label: '简洁版', content: <p style={{ margin: 0 }}>建议先开启服务端分页，再为大表增加列固定与虚拟滚动。</p> },
+            { id: 'v2', label: '详细版', content: <p style={{ margin: 0 }}>第一步配置 manualPagination 与 totalCount；第二步按列宽累计固定偏移；第三步结合 ResizeObserver 动态测量行高。</p> },
+            { id: 'v3', label: '代码版', content: <code style={{ fontSize: 12 }}>{'<DataTable manualPagination totalCount={1000} />'}</code> },
+          ]}
+        />
+      </div>
+    ),
+    code: () => `<MessageBranch branches={[{ id: 'v1', content: '版本 1' }, { id: 'v2', content: '版本 2' }]} />`,
+  },
+  ExecutionPlan: {
+    summary: 'AI Agent 执行计划与断点视图：清晰展示步骤状态、耗时、详情与失败单步重试。',
+    variants: [
+      { id: 'running', label: '执行中' },
+      { id: 'failed', label: '含失败重试' },
+    ],
+    render: variant => <ExecutionPlanDemo variant={variant} />,
+    code: () => `<ExecutionPlan title="重构计划" steps={steps} onRetryStep={retry} />`,
+  },
+}
+
+function PropertyGridDemo({ variant }: { variant: string }) {
+  const [fields, setFields] = useState<PropertyGridField[]>([
+    { id: 'name', group: '基础', label: '图层名称', type: 'text', value: '主画布', defaultValue: '主画布' },
+    { id: 'opacity', group: '外观', label: '不透明度', type: 'number', value: 100, defaultValue: 100, min: 0, max: 100, unit: '%', mixed: variant === 'mixed' },
+    { id: 'accent', group: '外观', label: '强调色', type: 'color', value: '#0b7f63', defaultValue: '#0b7f63' },
+    { id: 'visible', group: '状态', label: '可见', type: 'boolean', value: true, defaultValue: true },
+  ])
+  return (
+    <div style={{ maxWidth: 360 }}>
+      <PropertyGrid
+        fields={fields.map(f => (f.id === 'opacity' ? { ...f, mixed: variant === 'mixed' } : f))}
+        onFieldChange={(id, val) => setFields(prev => prev.map(f => (f.id === id ? { ...f, value: val, mixed: false } : f)))}
+        onFieldReset={id => setFields(prev => prev.map(f => (f.id === id && f.defaultValue !== undefined ? { ...f, value: f.defaultValue } : f)))}
+      />
+    </div>
+  )
+}
+
+function ShortcutRecorderDemo({ variant }: { variant: string }) {
+  const [combo, setCombo] = useState('Meta+K')
+  return (
+    <ShortcutRecorder
+      value={combo}
+      onValueChange={setCombo}
+      checkConflict={
+        variant === 'conflict'
+          ? k => (k === 'Meta+S' || k === 'Ctrl+S' ? `快捷键 ${k} 已被“保存文档”占用` : null)
+          : undefined
+      }
+    />
+  )
+}
+
+function ExecutionPlanDemo({ variant }: { variant: string }) {
+  const [retried, setRetried] = useState(false)
+  return (
+    <div style={{ maxWidth: 460 }}>
+      <ExecutionPlan
+        title="发布前自动检查"
+        steps={[
+          { id: 's1', title: '校验机器目录与文档链接', status: 'completed', durationMs: 120 },
+          { id: 's2', title: '运行 WCAG 2.2 对比度校验', status: 'completed', durationMs: 85 },
+          {
+            id: 's3',
+            title: '执行 Chromium E2E 回归',
+            status: variant === 'failed' && !retried ? 'failed' : 'running',
+            detail: variant === 'failed' && !retried ? '端口 4173 被占用，可点击重试' : '正在验证 158 项组件…',
+          },
+          { id: 's4', title: '打包并验证空白消费端', status: 'pending' },
+        ]}
+        onRetryStep={() => setRetried(true)}
+      />
+    </div>
+  )
 }
 
 function SearchInputDemo({ variant }: { variant: string }) {

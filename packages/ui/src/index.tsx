@@ -851,3 +851,28 @@ export {
   StreamingMarkdown,
   type StreamingMarkdownProps,
 } from './components/streaming-markdown.js'
+
+export {
+  PropertyGrid,
+  type PropertyFieldType,
+  type PropertyGridField,
+  type PropertyGridProps,
+} from './components/property-grid.js'
+
+export {
+  ShortcutRecorder,
+  type ShortcutRecorderProps,
+} from './components/shortcut-recorder.js'
+
+export {
+  MessageBranch,
+  type MessageBranchItem,
+  type MessageBranchProps,
+} from './components/message-branch.js'
+
+export {
+  ExecutionPlan,
+  type ExecutionPlanStepStatus,
+  type ExecutionPlanStep,
+  type ExecutionPlanProps,
+} from './components/execution-plan.js'

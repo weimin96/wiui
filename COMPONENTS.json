@@ -1386,6 +1386,42 @@
       "status": "preview",
       "use": "面向 AI 流式回复的纯 React 安全 Markdown 渲染器，零 dangerouslySetInnerHTML",
       "spec": "docs/ai-media-components.md"
+    },
+    {
+      "name": "PropertyGrid",
+      "zhName": "属性网格",
+      "phase": "P5",
+      "family": "workspace",
+      "status": "preview",
+      "use": "专业工作台分组属性编辑器，支持多类型控件、多选混合值、筛选与单行重置",
+      "spec": "docs/spatial.md"
+    },
+    {
+      "name": "ShortcutRecorder",
+      "zhName": "快捷键录入",
+      "phase": "P5",
+      "family": "workspace",
+      "status": "preview",
+      "use": "组合键捕获控件，支持冲突检测提示、Esc 取消与一键清除",
+      "spec": "docs/spatial.md"
+    },
+    {
+      "name": "MessageBranch",
+      "zhName": "消息分支",
+      "phase": "P5",
+      "family": "ai",
+      "status": "preview",
+      "use": "AI 多版本回复分支切换器，展示候选总数与当前版本导航",
+      "spec": "docs/ai-media-components.md"
+    },
+    {
+      "name": "ExecutionPlan",
+      "zhName": "执行计划",
+      "phase": "P5",
+      "family": "ai",
+      "status": "preview",
+      "use": "AI Agent 多步骤执行计划与断点视图，支持耗时展示与失败单步重试",
+      "spec": "docs/ai-media-components.md"
     }
   ]
 }
