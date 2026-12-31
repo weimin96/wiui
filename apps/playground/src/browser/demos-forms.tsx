@@ -1,16 +1,19 @@
 import { useRef, useState } from 'react'
 import {
   Accordion,
+  Banner,
   BottomSheet,
   Button,
   CheckboxGroup,
   Collapsible,
   DateRangePicker,
+  DiffViewer,
   Dropzone,
   Form,
   FormSubmitError,
   Input,
   InputGroup,
+  KeyValue,
   MaskedInput,
   MultiSelect,
   NumberInput,
@@ -18,6 +21,7 @@ import {
   RangeSlider,
   SearchInput,
   SegmentedControl,
+  StreamingMarkdown,
   TagsInput,
   useFormState,
   type DateRangeValue,
@@ -782,6 +786,102 @@ export const formV2Demos: DemoRegistry = {
     code: () => `<BottomSheet open={open} onOpenChange={setOpen} title="筛选条件" snap="half">
   <p>移动端自适应底部操作面板。</p>
 </BottomSheet>`,
+  },
+  Banner: {
+    summary: '页面级通知横幅：支持多语义色调、吸顶、操作按钮与国际化关闭按钮。',
+    variants: [
+      { id: 'info', label: '版本提示' },
+      { id: 'warning', label: '风险警告' },
+    ],
+    render: variant => (
+      <Banner
+        tone={variant === 'warning' ? 'warning' : 'info'}
+        title={variant === 'warning' ? '配额即将耗尽' : '新版本工作台已就绪'}
+        dismissible
+        action={<Button size="xs" variant="secondary">查看详情</Button>}
+      >
+        {variant === 'warning'
+          ? '当前工作区本月 Token 额度已使用 92%，建议提前调整限额。'
+          : '支持 RTL 自动切换、Touch 触控预设与只读 MCP 组件检索。'}
+      </Banner>
+    ),
+    code: () => `<Banner tone="info" title="新版本已就绪" dismissible action={<Button size="xs">查看</Button>}>
+  支持 RTL 自动切换与 MCP 组件检索。
+</Banner>`,
+  },
+  KeyValue: {
+    summary: '结构化键值对元数据面板：支持多列布局、等宽数值对齐与一键复制。',
+    variants: [
+      { id: 'horizontal', label: '水平卡片' },
+      { id: 'vertical', label: '双列纵向' },
+    ],
+    render: variant => (
+      <div style={{ maxWidth: 460 }}>
+        <KeyValue
+          bordered
+          layout={variant === 'vertical' ? 'vertical' : 'horizontal'}
+          columns={variant === 'vertical' ? 2 : 1}
+          items={[
+            { key: 'version', label: '当前版本', value: 'v0.0.0-preview', mono: true },
+            { key: 'commit', label: '构建提交', value: '3685d35', mono: true, copyText: '3685d35' },
+            { key: 'components', label: '组件数量', value: '154 项' },
+            { key: 'a11y', label: '对比度校验', value: '22 / 22 AA' },
+          ]}
+        />
+      </div>
+    ),
+    code: () => `<KeyValue
+  bordered
+  items={[
+    { key: 'commit', label: '提交', value: '3685d35', mono: true, copyText: '3685d35' },
+    { key: 'status', label: '状态', value: '已验证' },
+  ]}
+/>`,
+  },
+  DiffViewer: {
+    summary: '代码与配置差异对比视图：内置零依赖行级 LCS Diff、双列行号与增删行数统计。',
+    variants: [
+      { id: 'code', label: '代码变更' },
+      { id: 'json', label: '配置对比' },
+    ],
+    render: variant => (
+      <div style={{ maxWidth: 520 }}>
+        <DiffViewer
+          fileName={variant === 'json' ? 'theme.tokens.json' : 'overlay-stack.ts'}
+          before={
+            variant === 'json'
+              ? '{\n  "preset": "clean",\n  "locale": "zh-CN"\n}'
+              : 'const overlayStack = []\nexport function pushOverlay(id: string) {\n  overlayStack.push(id)\n}'
+          }
+          after={
+            variant === 'json'
+              ? '{\n  "preset": "touch",\n  "locale": "ar-SA",\n  "dir": "rtl"\n}'
+              : 'export function createOverlayManager() {\n  const overlayStack: string[] = []\n  return { pushOverlay: (id: string) => overlayStack.push(id) }\n}'
+          }
+        />
+      </div>
+    ),
+    code: () => `<DiffViewer fileName="config.json" before={oldText} after={newText} />`,
+  },
+  StreamingMarkdown: {
+    summary: 'AI 流式安全 Markdown 渲染器：纯 React 节点渲染，支持未闭合代码块、列表、引用与安全链接过滤。',
+    variants: [
+      { id: 'streaming', label: '流式输出中' },
+      { id: 'complete', label: '完整输出' },
+    ],
+    render: variant => (
+      <div style={{ maxWidth: 520 }}>
+        <StreamingMarkdown
+          streaming={variant === 'streaming'}
+          content={
+            variant === 'streaming'
+              ? '## 诊断结论\n\n已定位到 **2 项** 可优化点：\n- 启用 `isolatedOverlays` 隔离多根节点\n- 使用 `pnpm check:contrast` 守卫对比度\n\n```ts\nconst manager = createOverlayManager()'
+              : '## 诊断结论\n\n已定位到 **2 项** 可优化点：\n- 启用 `isolatedOverlays` 隔离多根节点\n- 使用 `pnpm check:contrast` 守卫对比度\n\n> 所有链接均过滤危险协议，零 `dangerouslySetInnerHTML`。\n\n```ts\nconst manager = createOverlayManager()\n```'
+          }
+        />
+      </div>
+    ),
+    code: () => `<StreamingMarkdown streaming content="## 结果\\n\\n- 支持 **加粗** 与 \`行内代码\`" />`,
   },
 }
 

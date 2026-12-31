@@ -1,6 +1,6 @@
 {
   "generatedFrom": "packages/ui/dist/index.d.ts",
-  "count": 150,
+  "count": 154,
   "components": [
     {
       "name": "Button",
@@ -7841,6 +7841,130 @@
         {
           "name": "portalTarget",
           "type": "Element",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "Banner",
+      "family": "feedback",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { Banner } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "BannerProps",
+      "props": [
+        {
+          "name": "tone",
+          "type": "BannerTone",
+          "required": false
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "action",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "dismissible",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "onDismiss",
+          "type": "() => void",
+          "required": false
+        },
+        {
+          "name": "sticky",
+          "type": "boolean",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "KeyValue",
+      "family": "data",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { KeyValue } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "KeyValueProps",
+      "props": [
+        {
+          "name": "items",
+          "type": "KeyValueEntry[]",
+          "required": true
+        },
+        {
+          "name": "layout",
+          "type": "\"horizontal\" | \"vertical\"",
+          "required": false
+        },
+        {
+          "name": "columns",
+          "type": "1 | 2 | 3",
+          "required": false
+        },
+        {
+          "name": "bordered",
+          "type": "boolean",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "DiffViewer",
+      "family": "data",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { DiffViewer } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "DiffViewerProps",
+      "props": [
+        {
+          "name": "before",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "after",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "fileName",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "showLineNumbers",
+          "type": "boolean",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "StreamingMarkdown",
+      "family": "ai",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "import { StreamingMarkdown } from '@wii/ui'",
+      "compoundMembers": [],
+      "propsType": "StreamingMarkdownProps",
+      "props": [
+        {
+          "name": "streaming",
+          "type": "boolean",
           "required": false
         }
       ]

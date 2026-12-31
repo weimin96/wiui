@@ -1350,6 +1350,42 @@
       "status": "preview",
       "use": "移动端底部抽屉面板，支持多档高度停靠、安全区适配与焦点陷阱",
       "spec": "INTERACTION.md"
+    },
+    {
+      "name": "Banner",
+      "zhName": "通知横幅",
+      "phase": "P5",
+      "family": "feedback",
+      "status": "preview",
+      "use": "页面或区域顶部持久通知横幅，支持多色调、操作区与国际化关闭",
+      "spec": "docs/component-api.md"
+    },
+    {
+      "name": "KeyValue",
+      "zhName": "键值对",
+      "phase": "P5",
+      "family": "data",
+      "status": "preview",
+      "use": "结构化键值对元数据面板，支持多列、等宽数值与一键复制",
+      "spec": "docs/component-api.md"
+    },
+    {
+      "name": "DiffViewer",
+      "zhName": "差异对比",
+      "phase": "P5",
+      "family": "data",
+      "status": "preview",
+      "use": "零依赖行级代码与配置差异对比视图，支持双列行号与增删统计",
+      "spec": "docs/component-api.md"
+    },
+    {
+      "name": "StreamingMarkdown",
+      "zhName": "流式文档",
+      "phase": "P5",
+      "family": "ai",
+      "status": "preview",
+      "use": "面向 AI 流式回复的纯 React 安全 Markdown 渲染器，零 dangerouslySetInnerHTML",
+      "spec": "docs/ai-media-components.md"
     }
   ]
 }

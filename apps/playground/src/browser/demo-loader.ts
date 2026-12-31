@@ -30,7 +30,7 @@ const GROUP_MEMBERS: Array<[DemoGroup, string[]]> = [
     'reactbits',
     ['ClickSpark', 'GlareHover', 'TiltCard', 'ScrollReveal', 'LogoLoop', 'Stepper', 'MagnifyDock', 'HoldButton'],
   ],
-  ['formv2', ['Form', 'NumberInput', 'RangeSlider', 'CheckboxGroup', 'MultiSelect', 'DateRangePicker', 'Dropzone', 'MaskedInput', 'SegmentedControl', 'TagsInput', 'Accordion', 'Collapsible', 'SearchInput', 'PasswordInput', 'InputGroup', 'BottomSheet']],
+  ['formv2', ['Form', 'NumberInput', 'RangeSlider', 'CheckboxGroup', 'MultiSelect', 'DateRangePicker', 'Dropzone', 'MaskedInput', 'SegmentedControl', 'TagsInput', 'Accordion', 'Collapsible', 'SearchInput', 'PasswordInput', 'InputGroup', 'BottomSheet', 'Banner', 'KeyValue', 'DiffViewer', 'StreamingMarkdown']],
   ['effects', ['GlassSurface', 'Magnetic', 'CopyButton', 'AnimatedNumber', 'TextEffect']],
   [
     'uiControls',

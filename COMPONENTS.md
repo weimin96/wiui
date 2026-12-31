@@ -25,12 +25,12 @@
 |P4|ai|ChatComposer、ChatMessage、StreamingText、ReasoningPanel、ToolCall、ToolResult、AgentTimeline、TaskProgress、Citation、SourcePreview、FileAttachment、TokenUsage、ApprovalCard、CodeBlock、ArtifactPanel、ConversationList|
 |P5|form|OTPInput、InlineEdit、HoldButton、NumberInput、RangeSlider、CheckboxGroup、MultiSelect、DateRangePicker、Dropzone、MaskedInput、SegmentedControl、TagsInput、SearchInput、PasswordInput、InputGroup|
 |P5|navigation|WorkspaceTabs、ScrollMinimap、Stepper、MagnifyDock、SidebarNav|
-|P5|feedback|TaskNotifications、DynamicIsland、SetupChecklist、ProgressRing|
+|P5|feedback|TaskNotifications、DynamicIsland、SetupChecklist、ProgressRing、Banner|
 |P5|overlay|FloatingInspector、BottomSheet|
-|P5|data|RevealValue、ImageGallery、AudioPlayer|
+|P5|data|RevealValue、ImageGallery、AudioPlayer、KeyValue、DiffViewer|
 |P5|layout|BentoGrid、TextureCard、Accordion、Collapsible|
 |P5|workspace|MagneticWorkspace、AdaptiveActionBar、AdaptivePanel|
-|P5|ai|PromptComposer、ChatTurn|
+|P5|ai|PromptComposer、ChatTurn、StreamingMarkdown|
 |P5|motion|MorphCard、AnimatedNumber、Spotlight、TextEffect、GlassSurface、Magnetic、ShortcutHints、ClickSpark、GlareHover、TiltCard、ScrollReveal、LogoLoop、BorderBeam、OrbitingCircles、AnimatedBeam、AuroraBackground、LampEffect、FlipCard|
 |P5|blocks|FileManager、ChatWorkspace、SettingsPage、Dashboard|
 
@@ -39,12 +39,12 @@
 - **基础组件（`general`）**：7 项。
 - **表单组件（`form`）**：32 项。
 - **导航组件（`navigation`）**：12 项。
-- **反馈组件（`feedback`）**：11 项。
+- **反馈组件（`feedback`）**：12 项。
 - **浮层组件（`overlay`）**：11 项。
-- **数据展示（`data`）**：16 项。
+- **数据展示（`data`）**：18 项。
 - **布局与容器（`layout`）**：14 项。
 - **工作台组件（`workspace`）**：7 项。
-- **AI 交互（`ai`）**：18 项。
+- **AI 交互（`ai`）**：19 项。
 - **动效与交互（`motion`）**：18 项。
 - **页面模板（`blocks`）**：4 项。
 
