@@ -38,7 +38,7 @@ function normalizeStateForEq(state: ReturnType<typeof createAIStore>) {
             status: m.status,
             content: m.content,
             lastSeq: m.lastSeq,
-            hasSequenceGap: m.hasSequenceGap,
+            terminalSeq: m.terminalSeq,
           })),
         },
       ]),

@@ -1,0 +1,205 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { createInterface } from 'node:readline'
+
+const root = fileURLToPath(new URL('../', import.meta.url))
+
+function loadCatalog() {
+  return JSON.parse(readFileSync(resolve(root, 'COMPONENTS.json'), 'utf8'))
+}
+
+function loadApiManifest() {
+  try {
+    const raw = JSON.parse(readFileSync(resolve(root, 'apps/playground/src/api-manifest.json'), 'utf8'))
+    const list = Array.isArray(raw.components) ? raw.components : []
+    return Object.fromEntries(list.map(item => [item.name, item]))
+  } catch {
+    return {}
+  }
+}
+
+function loadTokens() {
+  const css = readFileSync(resolve(root, 'packages/tokens/theme.css'), 'utf8')
+  const tokens = []
+  for (const match of css.matchAll(/(--wii-[a-z0-9-]+)\s*:\s*([^;]+);/g)) {
+    tokens.push({ name: match[1], value: match[2].trim() })
+  }
+  return tokens
+}
+
+export const MCP_TOOLS = [
+  {
+    name: 'search_components',
+    description: 'Search Wii UI components by keyword, Chinese name, use case, or family.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        query: { type: 'string', description: 'Keyword to match against name, zhName, or use.' },
+        family: { type: 'string', description: 'Optional component family filter.' },
+        limit: { type: 'number', description: 'Maximum results (default 10).' },
+      },
+    },
+  },
+  {
+    name: 'get_component',
+    description: 'Get full catalog contract and TypeScript props manifest for a Wii UI component.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        name: { type: 'string', description: 'Exact component name, e.g. DataTable.' },
+      },
+      required: ['name'],
+    },
+  },
+  {
+    name: 'get_design_tokens',
+    description: 'List semantic CSS design tokens defined in @wii/tokens/theme.css.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        query: { type: 'string', description: 'Optional substring filter.' },
+      },
+    },
+  },
+  {
+    name: 'validate_usage',
+    description: 'Validate a component name and prop list against the generated @wii/ui API manifest.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        component: { type: 'string', description: 'Component name, e.g. Button.' },
+        props: { type: 'array', items: { type: 'string' }, description: 'Prop names to validate.' },
+      },
+      required: ['component'],
+    },
+  },
+]
+
+function callTool(name, args = {}) {
+  const catalog = loadCatalog()
+  const manifest = loadApiManifest()
+
+  if (name === 'search_components') {
+    const q = String(args.query ?? '').trim().toLowerCase()
+    const family = args.family ? String(args.family).toLowerCase() : ''
+    const limit = typeof args.limit === 'number' && args.limit > 0 ? Math.min(args.limit, 50) : 10
+    const matches = catalog.components.filter(c => {
+      if (family && c.family.toLowerCase() !== family) return false
+      if (!q) return true
+      return (
+        c.name.toLowerCase().includes(q) ||
+        c.zhName.toLowerCase().includes(q) ||
+        String(c.use ?? '').toLowerCase().includes(q) ||
+        c.family.toLowerCase().includes(q)
+      )
+    })
+    return { total: matches.length, items: matches.slice(0, limit) }
+  }
+
+  if (name === 'get_component') {
+    const target = String(args.name ?? '')
+    const entry = catalog.components.find(c => c.name === target)
+    if (!entry) {
+      return { found: false, error: `Unknown component: ${target}` }
+    }
+    return {
+      found: true,
+      component: entry,
+      importSnippet: `import { ${entry.name} } from '@wii/ui'`,
+      api: manifest[entry.name] ?? null,
+    }
+  }
+
+  if (name === 'get_design_tokens') {
+    const q = String(args.query ?? '').trim().toLowerCase()
+    const tokens = loadTokens().filter(t => !q || t.name.toLowerCase().includes(q) || t.value.toLowerCase().includes(q))
+    return { total: tokens.length, tokens: tokens.slice(0, 80) }
+  }
+
+  if (name === 'validate_usage') {
+    const compName = String(args.component ?? '')
+    const entry = catalog.components.find(c => c.name === compName)
+    if (!entry) {
+      return { valid: false, errors: [`Component "${compName}" is not registered in COMPONENTS.json.`] }
+    }
+    const api = manifest[compName]
+    const knownProps = new Set((api?.props ?? []).map(p => p.name))
+    const inputProps = Array.isArray(args.props) ? args.props.map(String) : []
+    const unknownProps = knownProps.size > 0
+      ? inputProps.filter(p => !knownProps.has(p) && !p.startsWith('aria-') && !p.startsWith('data-') && p !== 'className' && p !== 'style' && p !== 'children' && p !== 'ref')
+      : []
+    return {
+      valid: unknownProps.length === 0,
+      component: compName,
+      status: entry.status,
+      unknownProps,
+      knownPropCount: knownProps.size,
+    }
+  }
+
+  throw new Error(`Unknown tool: ${name}`)
+}
+
+export function handleMcpRequest(req) {
+  const { id = null, method, params = {} } = req ?? {}
+  if (method === 'initialize') {
+    return {
+      jsonrpc: '2.0',
+      id,
+      result: {
+        protocolVersion: '2024-11-05',
+        capabilities: { tools: {} },
+        serverInfo: { name: 'wii-ui-mcp', version: '0.0.0' },
+      },
+    }
+  }
+  if (method === 'tools/list') {
+    return { jsonrpc: '2.0', id, result: { tools: MCP_TOOLS } }
+  }
+  if (method === 'tools/call') {
+    try {
+      const data = callTool(params.name, params.arguments ?? {})
+      return {
+        jsonrpc: '2.0',
+        id,
+        result: {
+          content: [{ type: 'text', text: JSON.stringify(data, null, 2) }],
+        },
+      }
+    } catch (error) {
+      return {
+        jsonrpc: '2.0',
+        id,
+        error: { code: -32602, message: error instanceof Error ? error.message : String(error) },
+      }
+    }
+  }
+  return {
+    jsonrpc: '2.0',
+    id,
+    error: { code: -32601, message: `Method not found: ${method}` },
+  }
+}
+
+const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+if (isMain) {
+  const rl = createInterface({ input: process.stdin, crlfDelay: Infinity })
+  rl.on('line', line => {
+    const trimmed = line.trim()
+    if (!trimmed) return
+    try {
+      const req = JSON.parse(trimmed)
+      if (req.id === undefined) return // notification
+      process.stdout.write(JSON.stringify(handleMcpRequest(req)) + '\n')
+    } catch (error) {
+      process.stdout.write(
+        JSON.stringify({
+          jsonrpc: '2.0',
+          id: null,
+          error: { code: -32700, message: error instanceof Error ? error.message : 'Parse error' },
+        }) + '\n',
+      )
+    }
+  })
+}
