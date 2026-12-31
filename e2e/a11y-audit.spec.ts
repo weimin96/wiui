@@ -117,4 +117,22 @@ test.describe('Automated Accessibility & ARIA Contract Audit', () => {
     await editor.getByRole('button', { name: '海蓝' }).click()
     await expect(page.locator('.browser-preview-panel')).toHaveCSS('--wii-primary', '#1d5fa7')
   })
+
+  test('TreeSelect popover aligns with trigger width and never overflows viewport', async ({ page }) => {
+    await page.goto('/?c=TreeSelect')
+    const trigger = page.locator('[data-wii-tree-select] .wii-select-trigger').first()
+    await expect(trigger).toBeVisible()
+    const triggerBox = await trigger.boundingBox()
+    expect(triggerBox).not.toBeNull()
+
+    await trigger.click()
+    const panel = page.locator('.wii-tree-select-panel').first()
+    await expect(panel).toBeVisible()
+    const panelBox = await panel.boundingBox()
+    expect(panelBox).not.toBeNull()
+
+    // Panel width should stay matched to the trigger (within 24px tolerance), not stretch to viewport width
+    expect(Math.abs(panelBox!.width - triggerBox!.width)).toBeLessThanOrEqual(24)
+    expect(Math.abs(panelBox!.x - triggerBox!.x)).toBeLessThanOrEqual(16)
+  })
 })

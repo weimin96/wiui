@@ -1514,17 +1514,19 @@ export function TreeSelect({
       const anchor = triggerRef.current?.getBoundingClientRect()
       const panel = panelRef.current?.getBoundingClientRect()
       if (!anchor) return
-      setAnchorWidth(Math.max(200, Math.round(anchor.width)))
+      const targetWidth = Math.max(200, Math.round(anchor.width))
+      setAnchorWidth(targetWidth)
       setPos(
         computeFloatingPosition(
           anchor,
-          { width: Math.max(anchor.width, panel?.width || 220), height: panel?.height || 240 },
+          { width: targetWidth, height: panel?.height || 240 },
           { width: window.innerWidth, height: window.innerHeight },
           { preferredSide: 'bottom', align: 'start', sideOffset: 4, padding: 8 },
         ),
       )
     }
 
+    update()
     const raf = requestAnimationFrame(() => {
       update()
       searchInputRef.current?.focus()
@@ -1621,6 +1623,19 @@ export function TreeSelect({
         className="wii-select-trigger"
         onClick={() => {
           if (disabled || readOnly) return
+          if (!open && triggerRef.current) {
+            const rect = triggerRef.current.getBoundingClientRect()
+            const targetWidth = Math.max(200, Math.round(rect.width))
+            setAnchorWidth(targetWidth)
+            setPos(
+              computeFloatingPosition(
+                rect,
+                { width: targetWidth, height: 240 },
+                { width: window.innerWidth, height: window.innerHeight },
+                { preferredSide: 'bottom', align: 'start', sideOffset: 4, padding: 8 },
+              ),
+            )
+          }
           setOpen(v => !v)
           setActiveIndex(0)
         }}
@@ -1643,7 +1658,8 @@ export function TreeSelect({
               position: 'fixed',
               top: `${pos.top}px`,
               left: `${pos.left}px`,
-              minWidth: `${anchorWidth}px`,
+              width: `${anchorWidth}px`,
+              maxWidth: 'calc(100vw - 16px)',
               maxHeight: `${pos.maxHeight}px`,
               transformOrigin: pos.transformOrigin,
               zIndex: 118 + layerIndex * 10,

@@ -247,11 +247,10 @@
 }
 
 .wii-tree-select-panel {
-  position: absolute;
-  top: calc(100% + 4px);
-  left: 0;
-  right: 0;
+  position: fixed;
   z-index: 60;
+  box-sizing: border-box;
+  max-width: calc(100vw - 16px);
   display: grid;
   gap: 6px;
   padding: 8px;
