@@ -97,7 +97,7 @@ assert(heapSummary.medianLiveDeltaBytes < 128 * 1024 ** 2, 'Median live session 
 assert(heapSummary.medianRetainedDeltaBytes < 8 * 1024 ** 2, 'Median retained heap exceeded 8 MiB after dropping session')
 assert(heapSummary.maxRetainedDeltaBytes < 16 * 1024 ** 2, 'Worst retained heap exceeded 16 MiB after dropping session')
 
-const outDir = resolve(rootDir, 'test-results')
+const outDir = resolve(rootDir, 'node_modules/.cache/wii-benchmarks')
 mkdirSync(outDir, { recursive: true })
 writeFileSync(
   resolve(outDir, 'ai-benchmark-report.json'),

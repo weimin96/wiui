@@ -395,7 +395,7 @@ try {
 } finally {
   report.passed = !reportError && errors.length === 0 && report.passed
   if (reportError) report.error = String(reportError?.message ?? reportError)
-  const outDir = resolve(rootDir, 'test-results')
+  const outDir = resolve(rootDir, 'node_modules/.cache/wii-benchmarks')
   mkdirSync(outDir, { recursive: true })
   writeFileSync(resolve(outDir, 'performance-report.json'), JSON.stringify(report, null, 2) + '\n', 'utf8')
   await browser.close()
