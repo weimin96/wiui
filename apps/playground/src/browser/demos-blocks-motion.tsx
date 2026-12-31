@@ -16,6 +16,8 @@ import {
   type DashboardMetric,
   type DashboardTask,
 } from '../../../../registry/blocks/Dashboard.js'
+import { ApprovalCenter } from '../../../../registry/blocks/ApprovalCenter.js'
+import { WorkbenchIDE } from '../../../../registry/blocks/WorkbenchIDE.js'
 import type { DemoRegistry } from './types.js'
 
 /* ---------- 共享布局 ---------- */
@@ -981,6 +983,39 @@ export const blocksMotionDemos: DemoRegistry = {
     ],
     render: variant => <DashboardDemo key={variant} variant={variant} />,
     code: variant => (variant === 'healthy' ? DASHBOARD_HEALTHY_CODE : DASHBOARD_RUNNING_CODE),
+  },
+  ApprovalCenter: {
+    summary: 'AI 与企业审批中心模板：整合状态横幅、筛选、代码 Diff 与批准/拒绝工作流。',
+    variants: [{ id: 'default', label: '待处理审批队列' }],
+    render: () => (
+      <div style={{ maxWidth: 680 }}>
+        <ApprovalCenter
+          items={[
+            {
+              id: 'ap-1',
+              title: '更新生产环境对比度 Token',
+              actor: 'Agent · DesignAuditor',
+              target: 'packages/tokens/theme.css',
+              risk: 'medium',
+              status: 'pending',
+              before: '--wii-control-border: light-dark(#dcded9, #3b423e);',
+              after: '--wii-control-border: light-dark(#8f9690, #68756d);',
+            },
+          ]}
+        />
+      </div>
+    ),
+    code: () => `<ApprovalCenter items={approvalItems} onDecision={(id, decision) => submitDecision(id, decision)} />`,
+  },
+  WorkbenchIDE: {
+    summary: '专业工作台模板：组合多文档标签、代码 Diff、执行计划、属性网格与快捷键录入。',
+    variants: [{ id: 'default', label: '标准工作台' }],
+    render: () => (
+      <div style={{ maxWidth: 760 }}>
+        <WorkbenchIDE workspaceName="Wii Studio" />
+      </div>
+    ),
+    code: () => `<WorkbenchIDE workspaceName="Wii Studio" />`,
   },
   MorphCard: {
     summary: '单张卡片内切换摘要与详情，支持受控展开与 Esc 收起。',

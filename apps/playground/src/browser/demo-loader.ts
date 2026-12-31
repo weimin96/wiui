@@ -125,7 +125,7 @@ const GROUP_MEMBERS: Array<[DemoGroup, string[]]> = [
       'ApprovalCard',
     ],
   ],
-  ['blocksMotion', ['FileManager', 'ChatWorkspace', 'SettingsPage', 'Dashboard', 'MorphCard', 'Spotlight']],
+  ['blocksMotion', ['FileManager', 'ChatWorkspace', 'SettingsPage', 'Dashboard', 'ApprovalCenter', 'WorkbenchIDE', 'MorphCard', 'Spotlight']],
   [
     'featured',
     [

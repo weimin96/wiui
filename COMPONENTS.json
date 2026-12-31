@@ -1422,6 +1422,24 @@
       "status": "preview",
       "use": "AI Agent 多步骤执行计划与断点视图，支持耗时展示与失败单步重试",
       "spec": "docs/ai-media-components.md"
+    },
+    {
+      "name": "ApprovalCenter",
+      "zhName": "审批中心",
+      "phase": "P5",
+      "family": "blocks",
+      "status": "preview",
+      "use": "组合 Banner、SegmentedControl、SearchInput、KeyValue 与 DiffViewer 的审批队列模板",
+      "spec": "docs/playground.md"
+    },
+    {
+      "name": "WorkbenchIDE",
+      "zhName": "工作台模板",
+      "phase": "P5",
+      "family": "blocks",
+      "status": "preview",
+      "use": "组合 WorkspaceTabs、DiffViewer、ExecutionPlan、PropertyGrid 与 ShortcutRecorder 的专业工作台模板",
+      "spec": "docs/playground.md"
     }
   ]
 }

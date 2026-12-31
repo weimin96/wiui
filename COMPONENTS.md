@@ -32,7 +32,7 @@
 |P5|workspace|MagneticWorkspace、AdaptiveActionBar、AdaptivePanel、PropertyGrid、ShortcutRecorder|
 |P5|ai|PromptComposer、ChatTurn、StreamingMarkdown、MessageBranch、ExecutionPlan|
 |P5|motion|MorphCard、AnimatedNumber、Spotlight、TextEffect、GlassSurface、Magnetic、ShortcutHints、ClickSpark、GlareHover、TiltCard、ScrollReveal、LogoLoop、BorderBeam、OrbitingCircles、AnimatedBeam、AuroraBackground、LampEffect、FlipCard|
-|P5|blocks|FileManager、ChatWorkspace、SettingsPage、Dashboard|
+|P5|blocks|FileManager、ChatWorkspace、SettingsPage、Dashboard、ApprovalCenter、WorkbenchIDE|
 
 ## 分类说明
 
@@ -46,7 +46,7 @@
 - **工作台组件（`workspace`）**：9 项。
 - **AI 交互（`ai`）**：21 项。
 - **动效与交互（`motion`）**：18 项。
-- **页面模板（`blocks`）**：4 项。
+- **页面模板（`blocks`）**：6 项。
 
 ## 选择规则
 

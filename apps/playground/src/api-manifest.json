@@ -1,6 +1,6 @@
 {
   "generatedFrom": "packages/ui/dist/index.d.ts",
-  "count": 158,
+  "count": 160,
   "components": [
     {
       "name": "Button",
@@ -8102,6 +8102,26 @@
           "required": false
         }
       ]
+    },
+    {
+      "name": "ApprovalCenter",
+      "family": "blocks",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "registry/blocks/ApprovalCenter.tsx",
+      "compoundMembers": [],
+      "propsType": null,
+      "props": []
+    },
+    {
+      "name": "WorkbenchIDE",
+      "family": "blocks",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "registry/blocks/WorkbenchIDE.tsx",
+      "compoundMembers": [],
+      "propsType": null,
+      "props": []
     }
   ]
 }
