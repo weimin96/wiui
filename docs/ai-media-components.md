@@ -47,3 +47,7 @@
 ## 示例与注册
 
 五个组件按功能归类：`PromptComposer`、`ChatTurn` 属于 **AI 交互**；`SidebarNav` 属于 **导航组件**；`ImageGallery` 与 `AudioPlayer` 属于 **数据展示**。目录总数 127，均有中文显示名。示例在 [demos-media-ai.tsx](../apps/playground/src/browser/demos-media-ai.tsx)，样式在 [ai-media.css](../packages/ui/styles/ai-media.css)。示例内的六张抽象图由内联 SVG 生成，音频由纯 PCM 合成 WAV 并在本地播放；不随包发布任何演示素材。
+
+## 消息回放
+
+同一消息的公开文本片段使用非负整数序号，序号相同的重传只接收一次。存在 start 时片段从 start 后开始，否则首个片段可为 0。done 未带最终文本时仍可补入缺失的较早片段。终态以较新序号为准，同序号停止优先。停止期间不追加文本。长输出按帧调用 reduceAIEvents，避免每个字符都复制历史快照。

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createAIStore, reduceAIEvents, type AIEvent } from '@wii/ui'
+import { createAIStore, reduceAIEvent, reduceAIEvents, type AIEvent } from '@wii/ui'
 
 describe('AI Event Protocol (P4.1)', () => {
   it('deduplicates by sessionId+eventId, reorders out-of-order chunks, and ignores late chunks after stop', () => {
@@ -60,6 +60,27 @@ describe('AI Event Protocol (P4.1)', () => {
     const tool = store.sessions.s1!.messages[0]!.toolCalls[0]!
     expect(tool.safeArgs).toEqual({ env: 'staging' })
     expect(JSON.stringify(tool)).not.toContain('sk-secret-123')
+  })
+
+  it('keeps zero-based gaps recoverable and uses the newest terminal sequence', () => {
+    const base = { sessionId: 's', messageId: 'm' }
+    const delta = (seq: number): AIEvent => ({
+      ...base, type: 'message.delta', seq, eventId: String(seq), chunk: String(seq),
+    })
+    const done: AIEvent = { ...base, type: 'message.done', eventId: 'done', seq: 3 }
+    const stop: AIEvent = { ...base, type: 'message.stop', eventId: 'stop', seq: 2 }
+    for (const events of [
+      [delta(0), delta(2), done, delta(1)],
+      [delta(1), delta(2), done, delta(0)],
+      [done, delta(2), delta(1), delta(0)],
+      [delta(0), delta(1), delta(2), stop, done],
+      [delta(0), delta(1), delta(2), done, stop],
+    ]) {
+      const replay = [...events, { ...delta(1), eventId: 'replayed' }]
+      const result = replay.reduce(reduceAIEvent, createAIStore('s'))
+      expect(result).toEqual(reduceAIEvents(createAIStore('s'), replay))
+      expect(result.sessions.s!.messages[0]).toMatchObject({ content: '012', status: 'completed' })
+    }
   })
 
   it('scales linearly when streaming 4,000 sequential chunks (< 100ms) and compacts on done', () => {

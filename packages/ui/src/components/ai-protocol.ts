@@ -38,6 +38,7 @@ export type AIMessage = {
   role: AIRole
   status: 'streaming' | 'stopped' | 'completed' | 'failed'
   lastSeq: number
+  startSeq?: number
   terminalSeq?: number
   hasAuthoritativeFinalText?: boolean
   chunks: AIMessageChunk[]
@@ -165,7 +166,7 @@ export function createAIStore(initialSessionId: string): AIStoreState {
 
 function ensureSession(state: AIStoreState, sessionId: string): AISessionState {
   return (
-    state.sessions[sessionId] ?? {
+    Object.hasOwn(state.sessions, sessionId) ? state.sessions[sessionId]! : {
       id: sessionId,
       connection: 'connected',
       connectionSeq: -Infinity,
@@ -191,6 +192,16 @@ function createEmptyMessage(sessionId: string, messageId: string, role: AIRole):
   }
 }
 
+// Without a start marker a missing first delta may still arrive at sequence zero.
+function compactCompleteMessage(msg: AIMessage) {
+  if (msg.status !== 'completed' || msg.terminalSeq === undefined || !msg.chunks.length) return
+  const first = msg.startSeq === undefined ? 0 : msg.startSeq + 1
+  if (msg.chunks.length === msg.terminalSeq - first &&
+      msg.chunks.every((chunk, i) => chunk.seq === first + i)) {
+    msg.chunks = []
+  }
+}
+
 /**
  * Unified reducer for both single-event and batch processing.
  * Guarantees `reduceAIEvents(state, events)` === `events.reduce(reduceAIEvent, state)`.
@@ -207,7 +218,10 @@ export function reduceAIEvents(state: AIStoreState, events: AIEvent[]): AIStoreS
   const getMutableSession = (sessionId: string): AISessionState => {
     if (!clonedSessions.has(sessionId)) {
       const base = ensureSession(state, sessionId)
-      sessions[sessionId] = { ...base, messages: base.messages.slice() }
+      Object.defineProperty(sessions, sessionId, {
+        value: { ...base, messages: base.messages.slice() },
+        enumerable: true, configurable: true, writable: true,
+      })
       clonedSessions.add(sessionId)
     }
     return sessions[sessionId]!
@@ -256,8 +270,10 @@ export function reduceAIEvents(state: AIStoreState, events: AIEvent[]): AIStoreS
 
     if (event.type === 'message.start') {
       msg.role = event.role
+      msg.startSeq = event.seq
     } else if (event.type === 'message.delta') {
-      if (event.visibility === 'private_reasoning' || msg.status === 'stopped') {
+      if (event.visibility === 'private_reasoning' || msg.status === 'stopped' ||
+          (msg.startSeq !== undefined && event.seq <= msg.startSeq)) {
         continue
       }
       if (msg.status === 'completed') {
@@ -266,6 +282,9 @@ export function reduceAIEvents(state: AIStoreState, events: AIEvent[]): AIStoreS
           continue
         }
       }
+      if (event.seq <= msg.lastSeq && (
+        msg.chunks.length === 0 || msg.chunks.some(chunk => chunk.seq === event.seq)
+      )) continue
       if (event.seq > msg.lastSeq) {
         msg.chunks.push({ seq: event.seq, text: event.chunk })
         msg.lastSeq = event.seq
@@ -276,10 +295,7 @@ export function reduceAIEvents(state: AIStoreState, events: AIEvent[]): AIStoreS
         msg.lastSeq = msg.chunks[msg.chunks.length - 1]!.seq
         msg.content = msg.chunks.map(c => c.text).join('')
       }
-      // If a completed message was waiting for out-of-order gap chunks and is now contiguous, compact buffer.
-      if (msg.status === 'completed' && msg.terminalSeq !== undefined && msg.chunks.length >= msg.terminalSeq - 1) {
-        msg.chunks = []
-      }
+      compactCompleteMessage(msg)
     } else if (event.type === 'message.stop') {
       // Reject stale stop arriving out of order after a newer done/terminal event
       if (msg.terminalSeq !== undefined && event.seq < msg.terminalSeq) {
@@ -287,9 +303,8 @@ export function reduceAIEvents(state: AIStoreState, events: AIEvent[]): AIStoreS
       }
       msg.status = 'stopped'
       msg.terminalSeq = event.seq
-      msg.chunks = []
     } else if (event.type === 'message.done') {
-      if (msg.status === 'stopped') continue
+      if (msg.status === 'stopped' && event.seq === msg.terminalSeq) continue
       if (msg.terminalSeq !== undefined && event.seq < msg.terminalSeq) continue
       msg.status = 'completed'
       msg.terminalSeq = event.seq
@@ -298,11 +313,7 @@ export function reduceAIEvents(state: AIStoreState, events: AIEvent[]): AIStoreS
         msg.content = event.finalText
         msg.chunks = []
       } else {
-        // Compact temporary chunk buffer immediately when stream has no missing sequence gap.
-        const hasGap = msg.chunks.length > 0 && msg.chunks.length < event.seq - 1
-        if (!hasGap) {
-          msg.chunks = []
-        }
+        compactCompleteMessage(msg)
       }
     } else if (event.type === 'tool.update') {
       const idx = msg.toolCalls.findIndex(t => t.id === event.toolCallId)
