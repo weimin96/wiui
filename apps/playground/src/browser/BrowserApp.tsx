@@ -34,7 +34,7 @@ type CatalogEntry = {
   use?: string
 }
 
-type ApiProp = { name: string; type: string; required: boolean }
+type ApiProp = { name: string; type: string; required: boolean; description?: string }
 
 type ApiEntry = {
   name: string
@@ -672,6 +672,7 @@ function BrowserShell({
                           <th scope="col">属性</th>
                           <th scope="col">类型</th>
                           <th scope="col">必填</th>
+                          <th scope="col">说明</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -680,6 +681,7 @@ function BrowserShell({
                             <td><code>{prop.name}</code></td>
                             <td><code>{prop.type}</code></td>
                             <td>{prop.required ? '是' : '否'}</td>
+                            <td>{prop.description ?? '—'}</td>
                           </tr>
                         ))}
                       </tbody>
