@@ -1,4 +1,17 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type BrowserContext } from '@playwright/test'
+
+async function enableClipboard(context: BrowserContext) {
+  if (context.browser()?.browserType().name() === 'chromium') {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  } else {
+    await context.addInitScript(() => {
+      let text = ''
+      Object.defineProperty(navigator, 'clipboard', {
+        value: { writeText: async (value: string) => { text = value }, readText: async () => text },
+      })
+    })
+  }
+}
 
 test.describe('Component browser', () => {
   test('browses categories, filters components, and switches theme', async ({ page }) => {
@@ -20,7 +33,7 @@ test.describe('Component browser', () => {
   })
 
   test('copies the active variant example code', async ({ page, context }) => {
-    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+    await enableClipboard(context)
     await page.goto('/?c=AsyncButton')
     await expect(page.getByRole('heading', { name: 'AsyncButton', level: 1 })).toBeVisible()
     await page.getByRole('button', { name: '复制代码' }).click()
@@ -155,7 +168,7 @@ test.describe('Component browser', () => {
     page,
     context,
   }) => {
-    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+    await enableClipboard(context)
 
     await page.goto('/?c=GlassSurface')
     const glass = page.locator('[data-wii-glass-surface]')

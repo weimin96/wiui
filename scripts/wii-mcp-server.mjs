@@ -187,7 +187,7 @@ function callTool(name, args = {}) {
     const entry = compName ? catalog.components.find(c => c.name === compName) : null
     return {
       wcagTarget: 'WCAG 2.2 AA',
-      automatedChecks: ['pnpm check:contrast (22 light/dark token pairs)', 'e2e/a11y-audit.spec.ts (Chromium ARIA IDREF, duplicate ID, named controls, 390px overflow)'],
+      automatedChecks: ['pnpm check:contrast (22 light/dark token pairs)', 'e2e/a11y-audit.spec.ts (Chromium, Firefox and WebKit: axe on 14 preview examples, ARIA IDREF, duplicate IDs, named controls and 390px overflow)'],
       docs: ['docs/accessibility.md', 'INTERACTION.md'],
       component: entry ? { name: entry.name, zhName: entry.zhName, use: entry.use, spec: entry.spec } : null,
     }
@@ -201,6 +201,8 @@ function callTool(name, args = {}) {
       exports: Object.keys(uiPkg.exports ?? {}),
       ssrVerified: true,
       ssrCommand: 'pnpm check:ssr',
+      ssrScope: '28 core components in Node. RTL table hydration tested in jsdom.',
+      browserTests: ['chromium', 'firefox', 'webkit'],
       supportedPresets: ['clean', 'studio', 'expressive', 'touch'],
       builtinLocales: ['zh-CN', 'en-US', 'ja-JP', 'ar-SA'],
       maturityNote: 'All 160 catalog entries are currently at preview maturity (0.0.0).',

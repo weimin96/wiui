@@ -35,12 +35,14 @@ jobs:
         run: pnpm build
       - name: Catalog-vs-Types & Registry checks
         run: pnpm check:catalog && pnpm check:registry
+      - name: Token consistency, contrast and SSR
+        run: pnpm check:tokens && pnpm check:contrast && pnpm check:ssr
       - name: Unit tests (Vitest)
         run: pnpm test
       - name: Build Storybook
         run: pnpm build:storybook
-      - name: Install Playwright Chromium
-        run: pnpm exec playwright install --with-deps chromium
+      - name: Install Playwright browsers
+        run: pnpm exec playwright install --with-deps chromium firefox webkit
       - name: Browser tests (Playwright)
         run: pnpm test:e2e
       - name: Consumer tarball verification

@@ -13,13 +13,13 @@ pnpm dev
 
 打开终端显示的本地地址。左右两个预览区独立切换浅色、深色、系统和密度。输入筛选词可测试空结果与恢复。点击“查看参数”验证跨 DOM 挂载的原生弹窗。刷新回到初始对照状态。
 
-- `pnpm check` 依次执行文档校验、lint、类型检查、生产构建、目录与公开类型比对、Registry 冲突校验、Vitest 单元测试、Storybook 构建、Playwright 浏览器测试、空白消费端打包验证及离线回退演练。
+- `pnpm check` 依次执行文档校验、lint、类型检查、生产构建、目录与公开类型比对、设计变量一致性、颜色对比、纯 Node SSR、Registry 冲突校验、Vitest 单元测试、Storybook 构建、Playwright 三引擎浏览器测试与 axe 扫描、空白消费端打包验证及离线回退演练。
 - `pnpm check:docs` 独立验证文档与目录索引，也可直接运行 `node scripts/check-docs.mjs`。
 - 专项命令：`pnpm dev:demo`、`pnpm build:demo`、`pnpm lint`、`pnpm typecheck`、`pnpm check:catalog`、`pnpm check:registry`、`pnpm test`、`pnpm storybook`、`pnpm build:storybook`、`pnpm test:e2e`、`pnpm check:consumer`、`pnpm check:release`。
 - `packages/tokens` 提供语义颜色、密度与动效变量；`packages/interaction` 提供零 React 依赖的几何吸附、缩放、浮层定位与持久化算法；`packages/ui` 提供基础、工作台、数据与 AI 组件及 `@wii/ui/styles.css`；`registry/` 提供自建 shadcn Registry Blocks。开发服务经 `wii-source` 条件加载工作区源码，生产构建使用 `dist`。
 - `apps/playground` 默认是独立组件浏览站：按分类检索组件、切换变体、查看独立预览并复制示例代码；访问 `/?view=lab` 进入工程验证区。[demo](demo/README.md) 为不依赖 Tailwind 的独立消费接入示例应用（`pnpm dev:demo` 启动于 4174 端口）。当前所有包均为私有 `0.0.0`，目录登记的全部 160 项组件/Blocks 均已实现并处于 `preview` 阶段（`0` 项 `planned`）。
 
-本轮基线为 React 与 React DOM 19.3.1、TypeScript 5.9.3、Vite 7.3.8、Tailwind CSS 4.3.5。主题依赖浏览器支持 `light-dark()`。实际版本以锁文件为准。空白 Vite 消费端安装本地 tarball 实测：纯 `UIProvider` 引入 JS 增量 `+414 B` gzip，引入 `Button` + `Dialog` + `DataTable` 组合的实时测量由 `pnpm check:consumer` 输出。
+本轮基线为 React 与 React DOM 19.3.1、TypeScript 5.9.3、Vite 7.3.8、Tailwind CSS 4.3.5。主题依赖浏览器支持 `light-dark()`。实际版本以锁文件为准。空白 Vite 消费端的 UIProvider、Button + Dialog + DataTable 实际体积由 `pnpm check:consumer` 测量，另外检查按需样式和窄屏滚动。首次运行浏览器检查前执行 `pnpm exec playwright install chromium firefox webkit`。
 
 ## 从哪里开始
 

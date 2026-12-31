@@ -2,7 +2,9 @@ import { defineConfig, devices } from '@playwright/test'
 
 export default defineConfig({
   testDir: './e2e',
+  globalSetup: './e2e/browser-setup.ts',
   fullyParallel: true,
+  workers: 4,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? 'github' : 'list',
@@ -14,13 +16,19 @@ export default defineConfig({
     {
       name: 'chromium',
       testIgnore: /demo-app\.spec\.ts/,
-      use: { ...devices['Desktop Chrome'] },
+      use: { ...devices['Desktop Chrome'], launchOptions: { args: ['--use-mock-keychain'] } },
     },
+    ...(['firefox', 'webkit'] as const).map(browserName => ({
+      name: browserName,
+      use: { browserName },
+      testIgnore: /demo-app\.spec\.ts/,
+    })),
     {
       name: 'demo-chromium',
       testMatch: /demo-app\.spec\.ts/,
       use: {
         ...devices['Desktop Chrome'],
+        launchOptions: { args: ['--use-mock-keychain'] },
         baseURL: 'http://127.0.0.1:4174',
       },
     },

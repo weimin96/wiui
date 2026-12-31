@@ -23,3 +23,9 @@ type OpenProps =
 - 使用语义变体、data-state、data-disabled 与 CSS 变量。className 用于宿主布局，避免深层选择器、任意层级值和拼接动态 Tailwind 类。支持逻辑方向与长文本。
 - 公共文案可本地化，格式化接收 locale。时间、文件大小和模型参数由宿主提供真实值。内容默认按文本展示，富文本单独界定允许元素和链接协议。
 - 新增属性说明默认值、单位、优先级、受控关系、事件时机、键盘影响和不兼容组合。需用类型样例验证有效与无效调用。
+
+## 服务端分页与跨页选择
+
+服务端已分页时传入 `manualPagination`、当前页 `rows` 和 `totalCount`，服务端已排序或过滤时分别启用 `manualSorting`、`manualFiltering`。跨页勾选按稳定行键合并，取消本页全选仅移除本页的键。未加载的键不能据此认定为已删除或被筛选隐藏。切换查询或权限范围时，宿主通过受控 `selection` 确认仍可执行的键。组件不把单页全选扩展为服务端全集。
+
+同一文档内的弹窗、抽屉和菜单共享关闭顺序与滚动锁。开启 `isolatedOverlays` 可单独统计该区域的浮层。Portal 继承相同语言下的消息覆盖。DataTable、Pagination、VirtualList、CommandCenter 和 AsyncButton 的内置消息支持中、英、日、阿拉伯语，可通过 Provider 的 messages 覆盖。业务列名、内容和操作名称由调用方提供。
