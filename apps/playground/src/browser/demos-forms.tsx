@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   Accordion,
   Banner,
@@ -873,18 +873,7 @@ export const formV2Demos: DemoRegistry = {
       { id: 'streaming', label: '流式输出中' },
       { id: 'complete', label: '完整输出' },
     ],
-    render: variant => (
-      <div style={{ maxWidth: 520 }}>
-        <StreamingMarkdown
-          streaming={variant === 'streaming'}
-          content={
-            variant === 'streaming'
-              ? '## 诊断结论\n\n已定位到 **2 项** 可优化点：\n- 启用 `isolatedOverlays` 隔离多根节点\n- 使用 `pnpm check:contrast` 守卫对比度\n\n```ts\nconst manager = createOverlayManager()'
-              : '## 诊断结论\n\n已定位到 **2 项** 可优化点：\n- 启用 `isolatedOverlays` 隔离多根节点\n- 使用 `pnpm check:contrast` 守卫对比度\n\n> 所有链接均过滤危险协议，零 `dangerouslySetInnerHTML`。\n\n```ts\nconst manager = createOverlayManager()\n```'
-          }
-        />
-      </div>
-    ),
+    render: variant => <StreamingMarkdownDemo key={variant} variant={variant} />,
     code: () => `<StreamingMarkdown streaming content="## 结果\\n\\n- 支持 **加粗** 与 \`行内代码\`" />`,
   },
   PropertyGrid: {
@@ -930,6 +919,53 @@ export const formV2Demos: DemoRegistry = {
     render: variant => <ExecutionPlanDemo variant={variant} />,
     code: () => `<ExecutionPlan title="重构计划" steps={steps} onRetryStep={retry} />`,
   },
+}
+
+const STREAMING_MD_FULL =
+  '## 诊断结论\n\n已定位到 **2 项** 可优化点：\n- 启用 `isolatedOverlays` 隔离多根节点\n- 使用 `pnpm check:contrast` 守卫对比度\n\n> 所有链接均过滤危险协议，零 `dangerouslySetInnerHTML`。\n\n```ts\nconst manager = createOverlayManager()\n```'
+
+function StreamingMarkdownDemo({ variant }: { variant: string }) {
+  const [streaming, setStreaming] = useState(variant === 'streaming')
+  const [length, setLength] = useState(variant === 'streaming' ? 12 : STREAMING_MD_FULL.length)
+
+  useEffect(() => {
+    if (!streaming) return
+    const timer = window.setInterval(() => {
+      setLength(prev => {
+        if (prev >= STREAMING_MD_FULL.length) {
+          setStreaming(false)
+          return STREAMING_MD_FULL.length
+        }
+        return prev + 3
+      })
+    }, 55)
+    return () => window.clearInterval(timer)
+  }, [streaming])
+
+  return (
+    <div style={{ display: 'grid', gap: 12, maxWidth: 520 }}>
+      <StreamingMarkdown
+        streaming={streaming}
+        content={STREAMING_MD_FULL.slice(0, length)}
+      />
+      <div style={{ display: 'flex', gap: 8 }}>
+        <Button
+          size="xs"
+          variant="outline"
+          onClick={() => {
+            if (streaming) {
+              setStreaming(false)
+            } else {
+              setLength(0)
+              setStreaming(true)
+            }
+          }}
+        >
+          {streaming ? '停止流式' : '重新流式输出'}
+        </Button>
+      </div>
+    </div>
+  )
 }
 
 function PropertyGridDemo({ variant }: { variant: string }) {

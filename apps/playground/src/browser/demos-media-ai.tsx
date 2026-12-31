@@ -18,11 +18,13 @@ import {
 } from 'lucide-react'
 import {
   AudioPlayer,
+  Button,
   ChatTurn,
   IconButton,
   ImageGallery,
   PromptComposer,
   SidebarNav,
+  StreamingText,
   type ChatTurnStatus,
   type ImageGalleryItem,
   type PromptAttachment,
@@ -248,11 +250,29 @@ function PromptComposerDemo({ variant }: { variant: string }) {
 
 /* ---------- ChatTurn ---------- */
 
+const CHAT_TURN_STREAM_TEXT =
+  '可以把发布拆成三个可回滚的检查点：\n1. 先在预发布环境运行 pnpm check，确认构建与测试通过。\n2. 灰度阶段只导入 5% 流量，重点关注错误率与首屏耗时。\n3. 保留上一版本镜像与配置快照，回退操作控制在 1 分钟内。'
+
 function ChatTurnDemo({ variant }: { variant: string }) {
   const [lastAction, setLastAction] = useState('')
   const [status, setStatus] = useState<ChatTurnStatus>(
     variant === 'streaming' ? 'streaming' : variant === 'error' ? 'error' : 'done',
   )
+  const [streamLen, setStreamLen] = useState(variant === 'streaming' ? 16 : CHAT_TURN_STREAM_TEXT.length)
+
+  useEffect(() => {
+    if (status !== 'streaming') return
+    const timer = window.setInterval(() => {
+      setStreamLen(prev => {
+        if (prev >= CHAT_TURN_STREAM_TEXT.length) {
+          setStatus('done')
+          return CHAT_TURN_STREAM_TEXT.length
+        }
+        return prev + 2
+      })
+    }, 55)
+    return () => window.clearInterval(timer)
+  }, [status])
 
   if (variant === 'user') {
     return (
@@ -300,21 +320,51 @@ function ChatTurnDemo({ variant }: { variant: string }) {
         meta={status === 'streaming' ? 'Wii Pro' : '刚刚 · Wii Pro'}
         status={status}
         onCopy={() => setLastAction('已复制回答')}
-        onRetry={() => setLastAction('已重新生成')}
+        onRetry={() => {
+          setStreamLen(0)
+          setStatus('streaming')
+          setLastAction('已重新生成')
+        }}
         onFeedback={value => setLastAction(value === 'up' ? '感谢正面反馈' : '已记录改进意见')}
         onSpeak={() => setLastAction('开始朗读（演示）')}
       >
-        <p>
-          可以把发布拆成三个可回滚的检查点：先验证配置，再放量到灰度环境，最后切换主流量。
-        </p>
-        <ul>
-          <li>先在预发布环境运行 <code>pnpm check</code>，确认构建与测试通过。</li>
-          <li>灰度阶段只导入 5% 流量，重点关注错误率与首屏耗时。</li>
-          <li>保留上一版本镜像与配置快照，回退操作控制在 1 分钟内。</li>
-        </ul>
-        <pre><code>{'pnpm build && pnpm check\npnpm --filter @wii/playground preview'}</code></pre>
-        {variant === 'streaming' && <p>正在补充监控指标建议…</p>}
+        {variant === 'streaming' || status === 'streaming' ? (
+          <StreamingText
+            text={CHAT_TURN_STREAM_TEXT.slice(0, streamLen)}
+            streaming={status === 'streaming'}
+          />
+        ) : (
+          <>
+            <p>
+              可以把发布拆成三个可回滚的检查点：先验证配置，再放量到灰度环境，最后切换主流量。
+            </p>
+            <ul>
+              <li>先在预发布环境运行 <code>pnpm check</code>，确认构建与测试通过。</li>
+              <li>灰度阶段只导入 5% 流量，重点关注错误率与首屏耗时。</li>
+              <li>保留上一版本镜像与配置快照，回退操作控制在 1 分钟内。</li>
+            </ul>
+            <pre><code>{'pnpm build && pnpm check\npnpm --filter @wii/playground preview'}</code></pre>
+          </>
+        )}
       </ChatTurn>
+      {variant === 'streaming' && (
+        <div className="browser-demo-row">
+          <Button
+            size="xs"
+            variant="outline"
+            onClick={() => {
+              if (status === 'streaming') {
+                setStatus('done')
+              } else {
+                setStreamLen(0)
+                setStatus('streaming')
+              }
+            }}
+          >
+            {status === 'streaming' ? '停止流式' : '重新流式输出'}
+          </Button>
+        </div>
+      )}
       <span className="browser-demo-feedback" aria-live="polite">
         {lastAction || (variant === 'streaming' ? '生成过程中保持操作区稳定，内容流式追加。' : '复制、重新生成与反馈都在原消息下就地完成。')}
       </span>

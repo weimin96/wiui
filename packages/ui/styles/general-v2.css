@@ -1058,6 +1058,21 @@
   border-radius: 2px;
   background: var(--wii-primary);
   vertical-align: text-bottom;
+  animation: wii-md-pulse 0.9s ease-in-out infinite;
+}
+
+@keyframes wii-md-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.28;
+  }
+}
+
+[data-wii-motion="reduced"] .wii-md-cursor {
+  animation: none;
 }
 
 /* ---------- PropertyGrid ---------- */
