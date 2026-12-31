@@ -61,9 +61,18 @@ export function ChatMessage({
       aria-label={`${roleLabel}消息`}
       data-wii-chat-message=""
       data-role={role}
+      data-streaming={streaming ? '' : undefined}
       className={cn('wii-chat-message', className)}
     >
-      <div className="wii-chat-role">{roleLabel}</div>
+      <div className="wii-chat-role">
+        <span>{roleLabel}</span>
+        {streaming && (
+          <span className="wii-chat-streaming-badge">
+            <span className="wii-chat-streaming-dot" aria-hidden="true" />
+            生成中…
+          </span>
+        )}
+      </div>
       <StreamingText text={content} streaming={streaming} stopped={stopped} />
       {children}
     </article>

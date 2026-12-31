@@ -38,9 +38,32 @@
 }
 
 .wii-chat-role {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   font-size: 0.75rem;
   font-weight: 600;
   color: var(--wii-muted, #52525b);
+}
+
+.wii-chat-streaming-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 7px;
+  border-radius: 9999px;
+  background: var(--wii-primary-soft, rgb(11 127 99 / 0.1));
+  color: var(--wii-primary, #0b7f63);
+  font-size: 0.6875rem;
+  font-weight: 500;
+}
+
+.wii-chat-streaming-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: currentColor;
+  animation: wii-stream-pulse 1.1s ease-in-out infinite;
 }
 
 .wii-streaming-text {
@@ -51,21 +74,27 @@
 
 .wii-streaming-cursor {
   display: inline-block;
-  width: 2px;
+  width: 6px;
   height: 1em;
-  margin-inline-start: 2px;
+  margin-inline-start: 4px;
+  border-radius: 2px;
   vertical-align: -2px;
-  background: var(--wii-primary, #1d4ed8);
-  animation: wii-blink 1s steps(2) infinite;
+  background: var(--wii-primary, #0b7f63);
+  animation: wii-stream-pulse 0.9s ease-in-out infinite;
 }
 
-@keyframes wii-blink {
+@keyframes wii-stream-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
   50% {
-    opacity: 0;
+    opacity: 0.28;
   }
 }
 
-[data-wii-motion="reduced"] .wii-streaming-cursor {
+[data-wii-motion="reduced"] .wii-streaming-cursor,
+[data-wii-motion="reduced"] .wii-chat-streaming-dot {
   animation: none;
 }
 

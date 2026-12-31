@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   AgentTimeline,
   ApprovalCard,
@@ -65,29 +65,64 @@ function ChatComposerDemo({ variant }: { variant: string }) {
 
 /* ---------- ChatMessage ---------- */
 
+const ASSISTANT_FULL_TEXT = '已整理三步发布流程：先构建产物，再执行灰度校验，最后切换流量。'
+
 function ChatMessageDemo({ variant }: { variant: string }) {
   const [streaming, setStreaming] = useState(false)
-  const stopped = variant === 'stopped'
+  const [stoppedByUser, setStoppedByUser] = useState(false)
+  const [length, setLength] = useState(ASSISTANT_FULL_TEXT.length)
+  const stopped = variant === 'stopped' || stoppedByUser
+
+  useEffect(() => {
+    if (!streaming || variant !== 'assistant') return
+    const timer = window.setInterval(() => {
+      setLength(prev => {
+        if (prev >= ASSISTANT_FULL_TEXT.length) {
+          setStreaming(false)
+          return ASSISTANT_FULL_TEXT.length
+        }
+        return prev + 1
+      })
+    }, 55)
+    return () => window.clearInterval(timer)
+  }, [streaming, variant])
+
+  const content =
+    variant === 'user'
+      ? '请把发布流程拆成可回滚的步骤。'
+      : variant === 'stopped'
+        ? ASSISTANT_FULL_TEXT.slice(0, 18)
+        : ASSISTANT_FULL_TEXT.slice(0, length)
+
   return (
     <div className="browser-demo-stack browser-demo-wide">
       <ChatMessage
         role={variant === 'user' ? 'user' : 'assistant'}
-        content={
-          variant === 'user'
-            ? '请把发布流程拆成可回滚的步骤。'
-            : '已整理三步发布流程：先构建产物，再执行灰度校验，最后切换流量。'
-        }
+        content={content}
         streaming={streaming && variant === 'assistant'}
         stopped={stopped}
       >
-        {variant === 'assistant' && (
+        {variant === 'assistant' && !streaming && length === ASSISTANT_FULL_TEXT.length && (
           <Citation
             citations={[{ id: 'c1', title: '分发与回退规范', source: 'docs/release.md' }]}
           />
         )}
       </ChatMessage>
-      {variant === 'assistant' && !stopped && (
-        <Button size="xs" variant="outline" onClick={() => setStreaming(v => !v)}>
+      {variant === 'assistant' && (
+        <Button
+          size="xs"
+          variant="outline"
+          onClick={() => {
+            if (streaming) {
+              setStreaming(false)
+              setStoppedByUser(true)
+            } else {
+              setStoppedByUser(false)
+              setLength(0)
+              setStreaming(true)
+            }
+          }}
+        >
           {streaming ? '停止流式' : '模拟流式输出'}
         </Button>
       )}
@@ -97,21 +132,38 @@ function ChatMessageDemo({ variant }: { variant: string }) {
 
 /* ---------- StreamingText ---------- */
 
+const STREAMING_SAMPLE = '正在生成发布检查清单：1. 核对类型与目录导出；2. 验证 WCAG 对比度；3. 执行离线回退演练。'
+
 function StreamingTextDemo({ variant }: { variant: string }) {
   const [streaming, setStreaming] = useState(variant === 'streaming')
   const [stopped, setStopped] = useState(variant === 'stopped')
-  const [text, setText] = useState('正在生成发布检查清单')
+  const [length, setLength] = useState(variant === 'streaming' ? 10 : STREAMING_SAMPLE.length)
+
+  useEffect(() => {
+    if (!streaming) return
+    const timer = window.setInterval(() => {
+      setLength(prev => {
+        if (prev >= STREAMING_SAMPLE.length) {
+          setStreaming(false)
+          return STREAMING_SAMPLE.length
+        }
+        return prev + 1
+      })
+    }, 55)
+    return () => window.clearInterval(timer)
+  }, [streaming])
+
   return (
     <div className="browser-demo-stack">
-      <StreamingText text={`${text}${streaming ? '，正在检查配置…' : '。'}`} streaming={streaming} stopped={stopped} />
+      <StreamingText text={STREAMING_SAMPLE.slice(0, length)} streaming={streaming} stopped={stopped} />
       <div className="browser-demo-row">
         <Button
           size="xs"
           variant="primary"
           onClick={() => {
             setStopped(false)
+            setLength(0)
             setStreaming(true)
-            setText(prev => (prev.endsWith('…') ? prev.slice(0, -1) : prev))
           }}
         >
           重新生成
@@ -132,7 +184,7 @@ function StreamingTextDemo({ variant }: { variant: string }) {
           onClick={() => {
             setStreaming(false)
             setStopped(false)
-            setText('发布检查清单已生成')
+            setLength(STREAMING_SAMPLE.length)
           }}
         >
           标记完成
