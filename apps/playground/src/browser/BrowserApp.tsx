@@ -17,6 +17,7 @@ import {
   Toast,
   UIProvider,
   useToast,
+  type UIPreset,
 } from '@wii/ui'
 import catalogData from '../../../../COMPONENTS.json'
 import apiManifest from '../api-manifest.json'
@@ -48,6 +49,7 @@ type ApiEntry = {
 
 type ThemeKey = 'light' | 'dark' | 'system'
 type DensityKey = 'default' | 'compact' | 'comfortable'
+type LocaleKey = 'zh-CN' | 'en-US' | 'ar-SA'
 
 const catalog = (catalogData as { components: CatalogEntry[] }).components
 const apiEntries = (apiManifest as { components: ApiEntry[] }).components
@@ -106,6 +108,19 @@ const DENSITIES: Array<{ id: DensityKey; label: string }> = [
   { id: 'comfortable', label: '宽松' },
 ]
 
+const PRESETS: Array<{ id: UIPreset; label: string }> = [
+  { id: 'clean', label: 'Clean' },
+  { id: 'studio', label: 'Studio' },
+  { id: 'expressive', label: 'Expressive' },
+  { id: 'touch', label: 'Touch' },
+]
+
+const LOCALES: Array<{ id: LocaleKey; label: string }> = [
+  { id: 'zh-CN', label: '中文' },
+  { id: 'en-US', label: 'English' },
+  { id: 'ar-SA', label: 'العربية (RTL)' },
+]
+
 function readSelectedFromUrl(): string {
   if (typeof window === 'undefined') return 'Button'
   const candidate = new URLSearchParams(window.location.search).get('c')
@@ -123,18 +138,26 @@ function matchesQuery(entry: CatalogEntry, query: string): boolean {
 type BrowserShellProps = {
   theme: ThemeKey
   density: DensityKey
+  preset: UIPreset
+  locale: LocaleKey
   reduced: boolean
   onThemeChange: (theme: ThemeKey) => void
   onDensityChange: (density: DensityKey) => void
+  onPresetChange: (preset: UIPreset) => void
+  onLocaleChange: (locale: LocaleKey) => void
   onReducedChange: (reduced: boolean) => void
 }
 
 function BrowserShell({
   theme,
   density,
+  preset,
+  locale,
   reduced,
   onThemeChange,
   onDensityChange,
+  onPresetChange,
+  onLocaleChange,
   onReducedChange,
 }: BrowserShellProps) {
   const toast = useToast()
@@ -308,6 +331,36 @@ function BrowserShell({
               <DropdownMenu.Content>
                 {DENSITIES.map(item => (
                   <DropdownMenu.Item key={item.id} onSelect={() => onDensityChange(item.id)}>
+                    {item.label}
+                  </DropdownMenu.Item>
+                ))}
+              </DropdownMenu.Content>
+            </DropdownMenu.Root>
+
+            <DropdownMenu.Root>
+              <DropdownMenu.Trigger>
+                <Button className="browser-density-trigger" size="sm" variant="ghost" aria-label={`视觉预设：${PRESETS.find(item => item.id === preset)?.label}`}>
+                  {PRESETS.find(item => item.id === preset)?.label}
+                </Button>
+              </DropdownMenu.Trigger>
+              <DropdownMenu.Content>
+                {PRESETS.map(item => (
+                  <DropdownMenu.Item key={item.id} onSelect={() => onPresetChange(item.id)}>
+                    {item.label}
+                  </DropdownMenu.Item>
+                ))}
+              </DropdownMenu.Content>
+            </DropdownMenu.Root>
+
+            <DropdownMenu.Root>
+              <DropdownMenu.Trigger>
+                <Button className="browser-density-trigger" size="sm" variant="ghost" aria-label={`语言与方向：${LOCALES.find(item => item.id === locale)?.label}`}>
+                  {LOCALES.find(item => item.id === locale)?.label}
+                </Button>
+              </DropdownMenu.Trigger>
+              <DropdownMenu.Content>
+                {LOCALES.map(item => (
+                  <DropdownMenu.Item key={item.id} onSelect={() => onLocaleChange(item.id)}>
                     {item.label}
                   </DropdownMenu.Item>
                 ))}
@@ -549,16 +602,28 @@ function BrowserShell({
 export function BrowserApp() {
   const [theme, setTheme] = useState<ThemeKey>('light')
   const [density, setDensity] = useState<DensityKey>('default')
+  const [preset, setPreset] = useState<UIPreset>('clean')
+  const [locale, setLocale] = useState<LocaleKey>('zh-CN')
   const [reduced, setReduced] = useState(false)
   return (
-    <UIProvider theme={theme} density={density} motion={reduced ? 'reduced' : 'system'}>
+    <UIProvider
+      theme={theme}
+      density={density}
+      preset={preset}
+      locale={locale}
+      motion={reduced ? 'reduced' : 'system'}
+    >
       <Toast.Provider>
         <BrowserShell
           theme={theme}
           density={density}
+          preset={preset}
+          locale={locale}
           reduced={reduced}
           onThemeChange={setTheme}
           onDensityChange={setDensity}
+          onPresetChange={setPreset}
+          onLocaleChange={setLocale}
           onReducedChange={setReduced}
         />
       </Toast.Provider>

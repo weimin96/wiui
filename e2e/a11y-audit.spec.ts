@@ -89,4 +89,15 @@ test.describe('Automated Accessibility & ARIA Contract Audit (Chromium)', () => 
       expect(overflow, `${name} horizontal overflow at 390px`).toBeLessThanOrEqual(2)
     }
   })
+
+  test('Playground live switches visual preset to Touch and locale to Arabic RTL', async ({ page }) => {
+    await page.goto('/?c=Banner')
+    await page.getByRole('button', { name: /视觉预设/ }).click()
+    await page.getByRole('menuitem', { name: 'Touch' }).click()
+    await expect(page.locator('[data-wii-preset="touch"]').first()).toBeVisible()
+
+    await page.getByRole('button', { name: /语言与方向/ }).click()
+    await page.getByRole('menuitem', { name: 'العربية (RTL)' }).click()
+    await expect(page.locator('[data-wii][dir="rtl"][lang="ar-SA"]').first()).toBeVisible()
+  })
 })
