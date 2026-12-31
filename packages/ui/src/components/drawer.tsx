@@ -18,7 +18,7 @@ import { assignRef, cn } from './cn.js'
 import { isPrimaryPointerDown } from './interaction-helpers.js'
 import { usePresence } from './presence.js'
 import { getFocusableElements, trapFocusKeyDown, type OpenChangeHandler, type OpenChangeReason } from './overlay-stack.js'
-import { useOverlayManager, UIPortal } from './provider.js'
+import { useOverlayManager, ModalPortal } from './provider.js'
 
 export type DrawerSide = 'right' | 'left' | 'bottom'
 
@@ -130,8 +130,9 @@ function DrawerContent({ className, style, children, ...props }: ComponentPropsW
 
   useEffect(() => {
     if (!open) return
+    const doc = contentRef.current?.ownerDocument ?? document
     previousFocusRef.current =
-      triggerRef.current ?? (document.activeElement as HTMLElement | null)
+      triggerRef.current ?? (doc.activeElement as HTMLElement | null)
 
     overlayManager.pushOverlay(overlayId)
     overlayManager.lockBodyScroll(overlayId)
@@ -140,6 +141,7 @@ function DrawerContent({ className, style, children, ...props }: ComponentPropsW
       const container = contentRef.current
       if (!container) return
       overlayManager.registerModalIsolation(overlayId, container)
+      if (!overlayManager.isTopOverlay(overlayId)) return
       const target = getFocusableElements(container)[0] ?? container
       target.focus()
     })
@@ -166,12 +168,12 @@ function DrawerContent({ className, style, children, ...props }: ComponentPropsW
       fallback.focus()
     }
 
-    document.addEventListener('keydown', onKeyDown, true)
-    document.addEventListener('focusin', onFocusIn, true)
+    doc.addEventListener('keydown', onKeyDown, true)
+    doc.addEventListener('focusin', onFocusIn, true)
     return () => {
       cancelAnimationFrame(raf)
-      document.removeEventListener('keydown', onKeyDown, true)
-      document.removeEventListener('focusin', onFocusIn, true)
+      doc.removeEventListener('keydown', onKeyDown, true)
+      doc.removeEventListener('focusin', onFocusIn, true)
       overlayManager.unregisterModalIsolation(overlayId)
       overlayManager.popOverlay(overlayId)
       overlayManager.unlockBodyScroll(overlayId)
@@ -214,7 +216,7 @@ function DrawerContent({ className, style, children, ...props }: ComponentPropsW
   const zIndex = 100 + layerIndex * 10
 
   return (
-    <UIPortal>
+    <ModalPortal id={overlayId}>
       <div
         className="wii-drawer-backdrop"
         data-wii-drawer-backdrop=""
@@ -259,7 +261,7 @@ function DrawerContent({ className, style, children, ...props }: ComponentPropsW
           {children}
         </div>
       </div>
-    </UIPortal>
+    </ModalPortal>
   )
 }
 

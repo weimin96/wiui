@@ -12,7 +12,7 @@ type ModalHostEntry = {
 }
 
 export type OverlayManager = {
-  pushOverlay: (id: string) => number
+  pushOverlay: (id: string, ancestors?: readonly string[]) => number
   popOverlay: (id: string) => void
   isTopOverlay: (id: string) => boolean
   getOverlayIndex: (id: string) => number
@@ -28,6 +28,7 @@ export type OverlayManager = {
  */
 export function createOverlayManager(defaultDoc?: Document): OverlayManager {
   const overlayStack: string[] = []
+  const parents = new Map<string, readonly string[]>()
   const scrollLockOwners = new Set<string>()
   let savedBodyOverflow: string | null = null
   const modalStack: ModalHostEntry[] = []
@@ -76,13 +77,17 @@ export function createOverlayManager(defaultDoc?: Document): OverlayManager {
   }
 
   return {
-    pushOverlay(id: string): number {
+    pushOverlay(id: string, ancestors: readonly string[] = []): number {
       const idx = overlayStack.indexOf(id)
       if (idx !== -1) overlayStack.splice(idx, 1)
-      overlayStack.push(id)
+      parents.set(id, ancestors)
+      // When several portals mount together React runs child effects first.
+      const child = overlayStack.findIndex(key => parents.get(key)?.includes(id))
+      overlayStack.splice(child < 0 ? overlayStack.length : child, 0, id)
       return overlayStack.length
     },
     popOverlay(id: string): void {
+      parents.delete(id)
       const idx = overlayStack.indexOf(id)
       if (idx !== -1) overlayStack.splice(idx, 1)
     },
@@ -124,6 +129,7 @@ export function createOverlayManager(defaultDoc?: Document): OverlayManager {
       const idx = modalStack.findIndex(m => m.id === id)
       if (idx !== -1) modalStack.splice(idx, 1)
       modalStack.push({ id, portalEl })
+      modalStack.sort((a, b) => overlayStack.indexOf(a.id) - overlayStack.indexOf(b.id))
       syncModalInert(doc)
     },
     unregisterModalIsolation(id: string, docOverride?: Document): void {
@@ -153,9 +159,9 @@ export function scopedOverlays(manager: OverlayManager): OverlayManager {
   const ids = new Set<string>()
   return {
     ...manager,
-    pushOverlay(id) {
+    pushOverlay(id, ancestors) {
       ids.add(id)
-      return manager.pushOverlay(id)
+      return manager.pushOverlay(id, ancestors)
     },
     popOverlay(id) {
       ids.delete(id)

@@ -25,6 +25,8 @@ export type UIOptions = {
   dir: UIDirection
 }
 
+const ModalAncestors = createContext<readonly string[]>([])
+
 const Scope = createContext<UIOptions>({
   theme: 'system',
   density: 'default',
@@ -41,8 +43,16 @@ export function useUIOptions(): UIOptions {
   return useContext(Scope)
 }
 
-export function useOverlayManager(): OverlayManager {
-  return useContext(OverlayManagerContext)
+export function useOverlayManager(target?: Element | null): OverlayManager {
+  const manager = useContext(OverlayManagerContext)
+  const container = useContext(PortalContainerContext)
+  const parentDoc = container?.ownerDocument ?? (typeof document !== 'undefined' ? document : undefined)
+  const owner = target && target.ownerDocument !== parentDoc ? documentOverlays(target.ownerDocument) : manager
+  const ancestors = useContext(ModalAncestors)
+  return useMemo(() => ancestors.length ? {
+    ...owner,
+    pushOverlay: (id: string) => owner.pushOverlay(id, ancestors),
+  } : owner, [owner, ancestors])
 }
 
 export type UIProviderProps = Partial<UIOptions> & {
@@ -116,6 +126,16 @@ export function UIProvider({
   )
 }
 
+export function ModalPortal({ id, children, target }: UIPortalProps & { id: string }) {
+  const parents = useContext(ModalAncestors)
+  const path = useMemo(() => [...parents, id], [parents, id])
+  return (
+    <ModalAncestors.Provider value={path}>
+      <UIPortal target={target}>{children}</UIPortal>
+    </ModalAncestors.Provider>
+  )
+}
+
 export type UIPortalProps = {
   target?: Element | null
   children: ReactNode
@@ -125,5 +145,5 @@ export function UIPortal({ target, children }: UIPortalProps) {
   const scopedTarget = useContext(PortalContainerContext)
   const host = target ?? scopedTarget ?? (typeof document !== 'undefined' ? document.body : null)
   if (!host) return null
-  return createPortal(<UIProvider>{children}</UIProvider>, host)
+  return createPortal(<UIProvider portalContainer={target ?? scopedTarget}>{children}</UIProvider>, host)
 }

@@ -272,28 +272,23 @@ export function reduceAIEvents(state: AIStoreState, events: AIEvent[]): AIStoreS
       msg.role = event.role
       msg.startSeq = event.seq
     } else if (event.type === 'message.delta') {
-      if (event.visibility === 'private_reasoning' || msg.status === 'stopped' ||
+      if (event.visibility === 'private_reasoning' || msg.hasAuthoritativeFinalText ||
           (msg.startSeq !== undefined && event.seq <= msg.startSeq)) {
         continue
       }
-      if (msg.status === 'completed') {
-        // Reject deltas after authoritative finalText or after terminalSeq; accept late out-of-order gaps with seq < terminalSeq
-        if (msg.hasAuthoritativeFinalText || (msg.terminalSeq !== undefined && event.seq >= msg.terminalSeq)) {
-          continue
-        }
-      }
+      if (msg.terminalSeq !== undefined && event.seq >= msg.terminalSeq) continue
       if (event.seq <= msg.lastSeq && (
         msg.chunks.length === 0 || msg.chunks.some(chunk => chunk.seq === event.seq)
       )) continue
       if (event.seq > msg.lastSeq) {
         msg.chunks.push({ seq: event.seq, text: event.chunk })
         msg.lastSeq = event.seq
-        msg.content += event.chunk
+        if (msg.status !== 'stopped') msg.content += event.chunk
       } else {
         msg.chunks.push({ seq: event.seq, text: event.chunk })
         msg.chunks.sort((a, b) => a.seq - b.seq)
         msg.lastSeq = msg.chunks[msg.chunks.length - 1]!.seq
-        msg.content = msg.chunks.map(c => c.text).join('')
+        if (msg.status !== 'stopped') msg.content = msg.chunks.map(c => c.text).join('')
       }
       compactCompleteMessage(msg)
     } else if (event.type === 'message.stop') {
@@ -306,6 +301,9 @@ export function reduceAIEvents(state: AIStoreState, events: AIEvent[]): AIStoreS
     } else if (event.type === 'message.done') {
       if (msg.status === 'stopped' && event.seq === msg.terminalSeq) continue
       if (msg.terminalSeq !== undefined && event.seq < msg.terminalSeq) continue
+      if (msg.status === 'stopped' && msg.chunks.length && !msg.hasAuthoritativeFinalText) {
+        msg.content = msg.chunks.map(chunk => chunk.text).join('')
+      }
       msg.status = 'completed'
       msg.terminalSeq = event.seq
       if (event.finalText !== undefined) {

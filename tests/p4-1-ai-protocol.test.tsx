@@ -74,6 +74,7 @@ describe('AI Event Protocol (P4.1)', () => {
       [delta(1), delta(2), done, delta(0)],
       [done, delta(2), delta(1), delta(0)],
       [delta(0), delta(1), delta(2), stop, done],
+      [{ ...stop, seq: 3 }, delta(0), delta(1), delta(2), { ...done, seq: 4 }],
       [delta(0), delta(1), delta(2), done, stop],
     ]) {
       const replay = [...events, { ...delta(1), eventId: 'replayed' }]

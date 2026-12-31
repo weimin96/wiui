@@ -18,7 +18,7 @@ import {
 import { assignRef, cn } from './cn.js'
 import { usePresence } from './presence.js'
 import { getFocusableElements, trapFocusKeyDown, type OpenChangeHandler, type OpenChangeReason } from './overlay-stack.js'
-import { useOverlayManager, UIPortal, useUIOptions } from './provider.js'
+import { useOverlayManager, ModalPortal, useUIOptions } from './provider.js'
 
 type DialogContextValue = {
   open: boolean
@@ -332,6 +332,7 @@ function DialogContent({
       const container = contentRef.current
       if (!container) return
       overlayManager.registerModalIsolation(overlayId, container)
+      if (!overlayManager.isTopOverlay(overlayId)) return
       // Do not steal focus if the user or autoFocus already focused an element inside the dialog
       if (
         doc.activeElement &&
@@ -408,7 +409,7 @@ function DialogContent({
   const zIndex = 100 + layerIndex * 10
 
   return (
-    <UIPortal>
+    <ModalPortal id={overlayId}>
       <div
         className="wii-dialog-backdrop"
         data-wii-dialog-backdrop=""
@@ -434,7 +435,7 @@ function DialogContent({
           {children}
         </div>
       </div>
-    </UIPortal>
+    </ModalPortal>
   )
 }
 

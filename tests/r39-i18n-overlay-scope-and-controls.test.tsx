@@ -165,6 +165,35 @@ describe('R39: i18n LocaleProvider, Touch Preset, Scoped OverlayManager & Core I
     expect(trigger).toHaveFocus()
   })
 
+  it('keeps the nested sheet above a simultaneously mounted dialog', async () => {
+    render(<UIProvider isolatedOverlays>
+      <Dialog.Root defaultOpen>
+        <Dialog.Content>
+          <Dialog.Title>Outer</Dialog.Title>
+          <BottomSheet defaultOpen title="Inner">body</BottomSheet>
+        </Dialog.Content>
+      </Dialog.Root>
+    </UIProvider>)
+    await waitFor(() => expect(screen.getByRole('dialog', { name: 'Inner' }).parentElement?.style.zIndex).toBe('110'))
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(screen.getByRole('dialog', { name: 'Outer' })).toBeVisible()
+  })
+
+  it('locks only the portal document', () => {
+    const frame = document.createElement('iframe')
+    document.body.appendChild(frame)
+    try {
+      const body = frame.contentDocument!.body
+      const { unmount } = render(<BottomSheet defaultOpen portalTarget={body} title="Sheet">body</BottomSheet>)
+      expect(document.body.style.overflow).toBe('')
+      expect(body.style.overflow).toBe('hidden')
+      unmount()
+      expect(body.style.overflow).toBe('')
+    } finally {
+      frame.remove()
+    }
+  })
+
   it('BottomSheet opens as modal dialog, closes on Escape, and restores focus', () => {
     const onOpenChange = vi.fn()
     render(

@@ -13,7 +13,7 @@ import {
   type OpenChangeHandler,
   type OpenChangeReason,
 } from './overlay-stack.js'
-import { UIPortal, useOverlayManager } from './provider.js'
+import { ModalPortal, useOverlayManager } from './provider.js'
 
 export type BottomSheetSnap = 'auto' | 'half' | 'full'
 
@@ -50,7 +50,7 @@ export function BottomSheet({
   const titleId = `${id}-title`
   const descId = `${id}-desc`
   const { messages } = useLocale()
-  const overlayManager = useOverlayManager()
+  const overlayManager = useOverlayManager(portalTarget)
   const [uncontrolled, setUncontrolled] = useState(defaultOpen)
   const isControlled = controlledOpen !== undefined
   const open = isControlled ? controlledOpen : uncontrolled
@@ -79,6 +79,11 @@ export function BottomSheet({
       panel.focus()
     }
 
+    const frame = view.requestAnimationFrame(() => {
+      if (panel?.parentElement) {
+        panel.parentElement.style.zIndex = String(100 + overlayManager.getOverlayIndex(id) * 10)
+      }
+    })
     const onKeyDown = (event: KeyboardEvent) => {
       if (!overlayManager.isTopOverlay(id)) return
       if (event.key === 'Escape' && dismissable && !event.isComposing && !event.defaultPrevented) {
@@ -93,6 +98,7 @@ export function BottomSheet({
 
     view.addEventListener('keydown', onKeyDown)
     return () => {
+      view.cancelAnimationFrame(frame)
       view.removeEventListener('keydown', onKeyDown)
       overlayManager.unregisterModalIsolation(id)
       overlayManager.unlockBodyScroll(id)
@@ -104,7 +110,7 @@ export function BottomSheet({
   if (!open) return null
 
   return (
-    <UIPortal target={portalTarget}>
+    <ModalPortal id={id} target={portalTarget}>
       <div
         className="wii-bottom-sheet-backdrop"
         data-wii-bottom-sheet-backdrop=""
@@ -148,6 +154,6 @@ export function BottomSheet({
           {footer && <div className="wii-bottom-sheet-footer">{footer}</div>}
         </div>
       </div>
-    </UIPortal>
+    </ModalPortal>
   )
 }
