@@ -22,6 +22,8 @@ export type AsyncButtonProps = Omit<ButtonProps, 'onClick' | 'loading'> & {
   timeoutMs?: number
   successDuration?: number
   onSuccess?: () => void
+  /** Called if `onSuccess` throws after the action itself already succeeded (prevents false retry). */
+  onCallbackError?: (error: unknown) => void
   onError?: (error: unknown) => void
   showStateIcon?: boolean
 }
@@ -87,6 +89,7 @@ export function AsyncButton({
   className,
   children,
   onSuccess,
+  onCallbackError,
   onError,
   showStateIcon = true,
   spinnerDelay = 120,
@@ -167,6 +170,7 @@ export function AsyncButton({
           })
         : null
 
+    let actionSucceeded = false
     try {
       const runPromise = Promise.resolve(action({ signal: controller.signal, idempotencyKey: key }))
       if (timeoutPromise) {
@@ -174,15 +178,7 @@ export function AsyncButton({
       } else {
         await runPromise
       }
-      if (!mountedRef.current) return
-      idempotencyKeyRef.current = null
-      setState('success')
-      onSuccess?.()
-      if (successDuration > 0 && Number.isFinite(successDuration)) {
-        timerRef.current = setTimeout(() => {
-          if (mountedRef.current) setState('idle')
-        }, successDuration)
-      }
+      actionSucceeded = true
     } catch (err) {
       if (!mountedRef.current) return
       setLastErrorMsg(err instanceof Error && err.message ? err.message : null)
@@ -193,12 +189,27 @@ export function AsyncButton({
       if (abortRef.current === controller) abortRef.current = null
       inFlightRef.current = false
     }
+
+    if (actionSucceeded && mountedRef.current) {
+      idempotencyKeyRef.current = null
+      setState('success')
+      if (successDuration > 0 && Number.isFinite(successDuration)) {
+        timerRef.current = setTimeout(() => {
+          if (mountedRef.current) setState('idle')
+        }, successDuration)
+      }
+      try {
+        onSuccess?.()
+      } catch (cbErr) {
+        onCallbackError?.(cbErr)
+      }
+    }
   }
 
   const cells: StateCell[] = [
     { state: 'idle', content: children },
     ...(confirmLabel ? [{ state: 'confirm' as const, content: confirmLabel }] : []),
-    ...(pendingLabel ? [{ state: 'pending' as const, content: pendingLabel }] : []),
+    { state: 'pending', content: pendingLabel ?? children },
     { state: 'success', content: successLabel },
     { state: 'error', content: retryLabel },
   ]

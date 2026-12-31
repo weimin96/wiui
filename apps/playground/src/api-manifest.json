@@ -208,6 +208,11 @@
           "required": false
         },
         {
+          "name": "onCallbackError",
+          "type": "(error: unknown) => void",
+          "required": false
+        },
+        {
           "name": "showStateIcon",
           "type": "boolean",
           "required": false
@@ -3130,6 +3135,21 @@
           "required": false
         },
         {
+          "name": "manualPagination",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "manualSorting",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "manualFiltering",
+          "type": "boolean",
+          "required": false
+        },
+        {
           "name": "onPageChange",
           "type": "(page: number) => void",
           "required": false
@@ -3217,6 +3237,21 @@
         {
           "name": "onRetry",
           "type": "() => void",
+          "required": false
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "ariaLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
           "required": false
         }
       ]
@@ -6736,6 +6771,11 @@
           "name": "aria-required",
           "type": "boolean",
           "required": false
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLInputElement>",
+          "required": false
         }
       ]
     },
@@ -6988,6 +7028,46 @@
           "name": "id",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "aria-describedby",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "aria-errormessage",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "aria-invalid",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "aria-required",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLButtonElement>",
+          "required": false
         }
       ]
     },
@@ -7119,6 +7199,11 @@
           "name": "aria-required",
           "type": "boolean",
           "required": false
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLButtonElement>",
+          "required": false
         }
       ]
     },
@@ -7249,6 +7334,11 @@
         {
           "name": "aria-required",
           "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLButtonElement>",
           "required": false
         }
       ]

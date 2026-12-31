@@ -20,16 +20,16 @@
 
   /* Text */
   --wii-text: light-dark(#171a18, #f4f7f4);
-  --wii-muted: light-dark(#666d68, #a9b3ac);
-  --wii-subtle: light-dark(#858c86, #7f8b84);
+  --wii-muted: light-dark(#5c635e, #a9b3ac);
+  --wii-subtle: light-dark(#6c736d, #93a098);
   --wii-on-solid: light-dark(#ffffff, #0c1410);
 
-  /* Borders: hairline rings instead of heavy outlines */
+  /* Borders: accessible control boundaries paired with quiet hairline dividers */
   --wii-border: light-dark(#e4e7e2, #303632);
   --wii-border-subtle: light-dark(#eef0ec, #252b27);
-  --wii-border-strong: light-dark(#d5d9d3, #414943);
-  --wii-control-border: light-dark(#d7dbd4, #4f5952);
-  --wii-control-border-hover: light-dark(#aeb6ae, #7d9085);
+  --wii-border-strong: light-dark(#c6cbc5, #475049);
+  --wii-control-border: light-dark(#8f9690, #68756d);
+  --wii-control-border-hover: light-dark(#69726c, #8da095);
 
   /* Accent: fresh mint with accessible text contrast */
   --wii-primary: light-dark(#0b7f63, #46d6aa);

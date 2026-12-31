@@ -3,6 +3,7 @@ export {
   UIPortal,
   useUIOptions,
   type UIPreset,
+  type UIDirection,
   type UIOptions,
   type UIProviderProps,
   type UIPortalProps,

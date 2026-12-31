@@ -32,8 +32,12 @@ function mergeProps(slotProps: Record<string, unknown>, childProps: Record<strin
       }
     } else if (/^on[A-Z]/.test(key) && typeof slotVal === 'function' && typeof childVal === 'function') {
       merged[key] = (...args: unknown[]) => {
-        ;(childVal as (...a: unknown[]) => void)(...args)
         ;(slotVal as (...a: unknown[]) => void)(...args)
+        const firstArg = args[0] as { defaultPrevented?: boolean } | undefined
+        if (firstArg && firstArg.defaultPrevented) {
+          return
+        }
+        ;(childVal as (...a: unknown[]) => void)(...args)
       }
     }
   }

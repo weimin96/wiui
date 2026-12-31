@@ -8,6 +8,7 @@ import {
 } from 'react'
 import { Button } from './button.js'
 import { cn } from './cn.js'
+import { useUIOptions } from './provider.js'
 
 export type SortDirection = 'asc' | 'desc'
 
@@ -16,7 +17,7 @@ export type SortState = {
   direction: SortDirection
 } | null
 
-export type SelectionScope = 'page' | 'all'
+export type SelectionScope = 'page' | 'cross-page' | 'all'
 
 export type SelectionState = {
   scope: SelectionScope
@@ -42,6 +43,12 @@ export type DataTableProps<T> = {
   page?: number
   pageSize?: number
   totalCount?: number
+  /** Disable client-side slicing when `rows` already contains only the current server page. */
+  manualPagination?: boolean
+  /** Disable client-side sorting when `rows` is already sorted on the server. */
+  manualSorting?: boolean
+  /** Disable client-side filtering when `rows` is already filtered on the server. */
+  manualFiltering?: boolean
   onPageChange?: (page: number) => void
   sort?: SortState
   onSortChange?: (sort: SortState) => void
@@ -101,6 +108,9 @@ export function DataTable<T>({
   page: controlledPage,
   pageSize = 10,
   totalCount,
+  manualPagination,
+  manualSorting = false,
+  manualFiltering = false,
   onPageChange,
   sort: controlledSort,
   onSortChange,
@@ -123,6 +133,7 @@ export function DataTable<T>({
   ariaLabel = '数据表格',
   className,
 }: DataTableProps<T>) {
+  const { locale } = useUIOptions()
   const [uncontrolledPage, setUncontrolledPage] = useState(1)
   const [uncontrolledSort, setUncontrolledSort] = useState<SortState>(null)
   const [uncontrolledSelection, setUncontrolledSelection] = useState<SelectionState>({
@@ -190,13 +201,14 @@ export function DataTable<T>({
   }
 
   const filteredRows = useMemo(() => {
+    if (manualFiltering) return rows
     const q = filterQuery.trim()
     if (!q || !filterPredicate) return rows
     return rows.filter(row => filterPredicate(row, q))
-  }, [rows, filterQuery, filterPredicate])
+  }, [rows, filterQuery, filterPredicate, manualFiltering])
 
   const sortedRows = useMemo(() => {
-    if (!sort) return filteredRows
+    if (manualSorting || !sort) return filteredRows
     const col = columns.find(c => c.id === sort.columnId)
     if (!col?.sortValue) return filteredRows
     const getter = col.sortValue
@@ -205,15 +217,23 @@ export function DataTable<T>({
       const vb = getter(b)
       const cmp = typeof va === 'number' && typeof vb === 'number'
         ? va - vb
-        : String(va).localeCompare(String(vb), 'zh-CN')
+        : String(va).localeCompare(String(vb), locale)
       return sort.direction === 'asc' ? cmp : -cmp
     })
-  }, [filteredRows, sort, columns])
+  }, [filteredRows, sort, columns, manualSorting, locale])
 
   const effectiveTotal = totalCount ?? sortedRows.length
   const totalPages = Math.max(1, Math.ceil(effectiveTotal / Math.max(1, pageSize)))
   const rawPage = controlledPage !== undefined ? controlledPage : uncontrolledPage
   const currentPage = clampValidPage(rawPage, effectiveTotal, pageSize)
+
+  const isServerPaginated =
+    manualPagination === true ||
+    (manualPagination === undefined &&
+      totalCount !== undefined &&
+      currentPage > 1 &&
+      sortedRows.length <= pageSize &&
+      sortedRows.length <= (currentPage - 1) * pageSize)
 
   const setPage = useCallback(
     (next: number) => {
@@ -225,9 +245,10 @@ export function DataTable<T>({
   )
 
   const pageRows = useMemo(() => {
+    if (isServerPaginated) return sortedRows
     const start = (currentPage - 1) * pageSize
     return sortedRows.slice(start, start + pageSize)
-  }, [sortedRows, currentPage, pageSize])
+  }, [sortedRows, currentPage, pageSize, isServerPaginated])
 
   const { visibleSelectedKeys: effectiveSelectedKeys, hiddenSelectedKeys } = useMemo(
     () => resolveEffectiveSelection(rows, getRowKey, selection.selectedKeys, filterQuery, filterPredicate),
@@ -236,8 +257,12 @@ export function DataTable<T>({
   const selectedSet = useMemo(() => new Set(effectiveSelectedKeys), [effectiveSelectedKeys])
 
   const pageKeys = useMemo(() => pageRows.map(getRowKey), [pageRows, getRowKey])
+  const pageKeySet = useMemo(() => new Set(pageKeys), [pageKeys])
   const allPageSelected = pageKeys.length > 0 && pageKeys.every(k => selectedSet.has(k))
   const somePageSelected = pageKeys.some(k => selectedSet.has(k))
+  const hasSelectionOutsidePage = effectiveSelectedKeys.some(k => !pageKeySet.has(k))
+  const effectiveScope: SelectionScope =
+    selection.scope === 'all' ? 'all' : hasSelectionOutsidePage ? 'cross-page' : 'page'
 
   const toggleSort = (col: DataTableColumn<T>) => {
     if (!col.sortable) return
@@ -254,16 +279,20 @@ export function DataTable<T>({
     const next = new Set(effectiveSelectedKeys)
     if (next.has(key)) next.delete(key)
     else next.add(key)
-    setSelection({ scope: 'page', selectedKeys: Array.from(next) })
+    const nextKeys = Array.from(next)
+    const spansPages = nextKeys.some(k => !pageKeySet.has(k))
+    setSelection({ scope: spansPages ? 'cross-page' : 'page', selectedKeys: nextKeys })
   }
 
   const togglePageSelection = () => {
     if (allPageSelected) {
       const remaining = effectiveSelectedKeys.filter(k => !pageKeys.includes(k))
-      setSelection({ scope: 'page', selectedKeys: remaining })
+      const spansPages = remaining.some(k => !pageKeySet.has(k))
+      setSelection({ scope: spansPages ? 'cross-page' : 'page', selectedKeys: remaining })
     } else {
-      const merged = new Set([...effectiveSelectedKeys, ...pageKeys])
-      setSelection({ scope: 'page', selectedKeys: Array.from(merged) })
+      const merged = Array.from(new Set([...effectiveSelectedKeys, ...pageKeys]))
+      const spansPages = merged.some(k => !pageKeySet.has(k))
+      setSelection({ scope: spansPages ? 'cross-page' : 'page', selectedKeys: merged })
     }
   }
 
@@ -309,6 +338,28 @@ export function DataTable<T>({
     window.addEventListener('pointerup', onUp)
   }
 
+  const hasLeftPinned = visibleColumns.some(col => col.pinned === 'left')
+  const pinOffsets = useMemo(() => {
+    const left: Record<string, number> = {}
+    const right: Record<string, number> = {}
+    let accLeft = 40 + (renderExpandedRow ? 34 : 0)
+    for (const col of visibleColumns) {
+      if (col.pinned === 'left') {
+        left[col.id] = accLeft
+        accLeft += widths[col.id] ?? col.width ?? 140
+      }
+    }
+    let accRight = 0
+    for (let i = visibleColumns.length - 1; i >= 0; i -= 1) {
+      const col = visibleColumns[i]!
+      if (col.pinned === 'right') {
+        right[col.id] = accRight
+        accRight += widths[col.id] ?? col.width ?? 140
+      }
+    }
+    return { left, right }
+  }, [visibleColumns, widths, renderExpandedRow])
+
   const colSpanTotal = visibleColumns.length + 1 + (renderExpandedRow ? 1 : 0)
 
   return (
@@ -350,7 +401,7 @@ export function DataTable<T>({
         <div className="wii-datatable-selection-bar" role="status" aria-live="polite">
           <span data-testid="datatable-selection-summary">
             已选择 {effectiveSelectedKeys.length} 项（范围：
-            {selection.scope === 'all' ? '当前筛选全量' : '当前页'}）
+            {effectiveScope === 'all' ? '当前筛选全量' : effectiveScope === 'cross-page' ? '跨页选择' : '当前页'}）
             {hiddenSelectedKeys.length > 0 && ` · 另有 ${hiddenSelectedKeys.length} 项被筛选隐藏`}
           </span>
           <div className="wii-datatable-selection-actions">
@@ -395,7 +446,11 @@ export function DataTable<T>({
         <table className="wii-table" aria-label={ariaLabel} aria-busy={loading || undefined}>
           <thead>
             <tr>
-              <th className="wii-table-check-col">
+              <th
+                className="wii-table-check-col"
+                data-pinned={hasLeftPinned ? 'left' : undefined}
+                style={hasLeftPinned ? { insetInlineStart: 0, width: '40px', minWidth: '40px' } : undefined}
+              >
                 <input
                   type="checkbox"
                   aria-label="选择当前页"
@@ -406,7 +461,14 @@ export function DataTable<T>({
                   onChange={togglePageSelection}
                 />
               </th>
-              {renderExpandedRow && <th className="wii-table-expand-col" aria-label="展开" />}
+              {renderExpandedRow && (
+                <th
+                  className="wii-table-expand-col"
+                  aria-label="展开"
+                  data-pinned={hasLeftPinned ? 'left' : undefined}
+                  style={hasLeftPinned ? { insetInlineStart: '40px', width: '34px', minWidth: '34px' } : undefined}
+                />
+              )}
               {visibleColumns.map(col => {
                 const isSorted = sort?.columnId === col.id
                 const ariaSort = isSorted
@@ -415,12 +477,21 @@ export function DataTable<T>({
                     : 'descending'
                   : 'none'
                 const width = widths[col.id] ?? col.width
+                const pinStyle =
+                  col.pinned === 'left'
+                    ? { insetInlineStart: `${pinOffsets.left[col.id] ?? 0}px` }
+                    : col.pinned === 'right'
+                      ? { insetInlineEnd: `${pinOffsets.right[col.id] ?? 0}px` }
+                      : undefined
                 return (
                   <th
                     key={col.id}
                     aria-sort={col.sortable ? ariaSort : undefined}
                     data-pinned={col.pinned}
-                    style={width ? { width: `${width}px`, minWidth: `${width}px` } : undefined}
+                    style={{
+                      ...(width ? { width: `${width}px`, minWidth: `${width}px` } : {}),
+                      ...pinStyle,
+                    }}
                   >
                     <div className="wii-table-th-inner">
                       {col.sortable ? (
@@ -495,7 +566,11 @@ export function DataTable<T>({
               return (
                 <Fragment key={key}>
                   <tr data-row-key={key} data-selected={checked ? '' : undefined} data-expanded={expanded ? '' : undefined}>
-                    <td className="wii-table-check-col">
+                    <td
+                      className="wii-table-check-col"
+                      data-pinned={hasLeftPinned ? 'left' : undefined}
+                      style={hasLeftPinned ? { insetInlineStart: 0 } : undefined}
+                    >
                       <input
                         type="checkbox"
                         aria-label={`选择行 ${key}`}
@@ -504,7 +579,11 @@ export function DataTable<T>({
                       />
                     </td>
                     {renderExpandedRow && (
-                      <td className="wii-table-expand-col">
+                      <td
+                        className="wii-table-expand-col"
+                        data-pinned={hasLeftPinned ? 'left' : undefined}
+                        style={hasLeftPinned ? { insetInlineStart: '40px' } : undefined}
+                      >
                         <button
                           type="button"
                           className="wii-table-expand-btn"
@@ -516,11 +595,19 @@ export function DataTable<T>({
                         </button>
                       </td>
                     )}
-                    {visibleColumns.map(col => (
-                      <td key={col.id} data-pinned={col.pinned}>
-                        {col.cell(row)}
-                      </td>
-                    ))}
+                    {visibleColumns.map(col => {
+                      const pinStyle =
+                        col.pinned === 'left'
+                          ? { insetInlineStart: `${pinOffsets.left[col.id] ?? 0}px` }
+                          : col.pinned === 'right'
+                            ? { insetInlineEnd: `${pinOffsets.right[col.id] ?? 0}px` }
+                            : undefined
+                      return (
+                        <td key={col.id} data-pinned={col.pinned} style={pinStyle}>
+                          {col.cell(row)}
+                        </td>
+                      )
+                    })}
                   </tr>
                   {renderExpandedRow && expanded && (
                     <tr className="wii-table-expanded-row" data-expanded-for={key}>

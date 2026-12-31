@@ -54,7 +54,7 @@ function extractPropsFromType(type, typeName) {
     const required = !(prop.flags & ts.SymbolFlags.Optional)
     props.push({ name: prop.getName(), type: typeStr, required })
   }
-  return { propsType: typeName, props: props.slice(0, 24) }
+  return { propsType: typeName, props }
 }
 
 function extractPropsFromCallable(sym, fallbackName) {

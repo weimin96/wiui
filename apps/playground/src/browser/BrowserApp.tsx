@@ -86,7 +86,7 @@ const FAMILY_LABEL: Record<string, string> = {
 }
 
 const STATUS_LABEL: Record<string, string> = {
-  preview: '可用',
+  preview: '预览',
   experimental: '实验',
   planned: '规划中',
   beta: 'Beta',

@@ -1,5 +1,6 @@
 import {
   useCallback,
+  useEffect,
   useId,
   useMemo,
   useRef,
@@ -55,7 +56,46 @@ export function VirtualList<T>({
     items.length > 0 ? getItemKey(items[0]!, 0) : null,
   )
   const viewportRef = useRef<HTMLDivElement | null>(null)
+  const observerRef = useRef<ResizeObserver | null>(null)
+  const observedNodesRef = useRef<Map<Element, string>>(new Map())
+  const nodeByKeyRef = useRef<Map<string, Element>>(new Map())
   const listId = useId()
+
+  useEffect(() => {
+    if (!dynamicHeight || typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(entries => {
+      const updates: Array<[string, number]> = []
+      for (const entry of entries) {
+        const key = observedNodesRef.current.get(entry.target)
+        if (!key) continue
+        const measured = Math.round(entry.target.getBoundingClientRect().height)
+        if (measured > 0) updates.push([key, measured])
+      }
+      if (updates.length === 0) return
+      setMeasuredHeights(prev => {
+        let changed = false
+        let next = prev
+        for (const [k, h] of updates) {
+          if (next[k] !== h) {
+            if (!changed) {
+              next = { ...prev }
+              changed = true
+            }
+            next[k] = h
+          }
+        }
+        return next
+      })
+    })
+    observerRef.current = ro
+    for (const [node] of observedNodesRef.current) {
+      ro.observe(node)
+    }
+    return () => {
+      ro.disconnect()
+      observerRef.current = null
+    }
+  }, [dynamicHeight])
 
   const safeRowH = Math.max(1, itemHeight)
   const useVariable = dynamicHeight || Boolean(estimateItemHeight)
@@ -142,7 +182,17 @@ export function VirtualList<T>({
 
   const measureRow = useCallback(
     (key: string, node: HTMLDivElement | null) => {
-      if (!dynamicHeight || !node) return
+      if (!dynamicHeight) return
+      const prevNode = nodeByKeyRef.current.get(key)
+      if (prevNode && prevNode !== node) {
+        observerRef.current?.unobserve(prevNode)
+        observedNodesRef.current.delete(prevNode)
+        nodeByKeyRef.current.delete(key)
+      }
+      if (!node) return
+      nodeByKeyRef.current.set(key, node)
+      observedNodesRef.current.set(node, key)
+      observerRef.current?.observe(node)
       const measured = Math.round(node.getBoundingClientRect().height)
       if (measured > 0) {
         setMeasuredHeights(prev => (prev[key] === measured ? prev : { ...prev, [key]: measured }))

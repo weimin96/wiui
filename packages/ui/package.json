@@ -17,7 +17,13 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./styles.css": "./styles.css"
+    "./styles.css": "./styles.css",
+    "./styles/base.css": "./styles/base.css",
+    "./styles/forms.css": "./styles/forms.css",
+    "./styles/data.css": "./styles/data.css",
+    "./styles/workspace.css": "./styles/workspace.css",
+    "./styles/ai.css": "./styles/ai.css",
+    "./styles/motion.css": "./styles/motion.css"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json"

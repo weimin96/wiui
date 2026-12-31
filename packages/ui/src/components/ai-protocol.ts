@@ -16,6 +16,7 @@ export type AIToolCallRecord = {
   summary?: string
   safeArgs?: Record<string, string>
   error?: string
+  lastSeq?: number
 }
 
 export type AIApprovalRecord = {
@@ -23,6 +24,7 @@ export type AIApprovalRecord = {
   target: string
   impact: string
   status: 'pending' | 'approved' | 'denied'
+  lastSeq?: number
 }
 
 export type AIMessageChunk = {
@@ -36,6 +38,8 @@ export type AIMessage = {
   role: AIRole
   status: 'streaming' | 'stopped' | 'completed' | 'failed'
   lastSeq: number
+  terminalSeq?: number
+  hasAuthoritativeFinalText?: boolean
   chunks: AIMessageChunk[]
   content: string
   citations: AICitation[]
@@ -48,6 +52,7 @@ export type AIConnectionStatus = 'connected' | 'reconnecting' | 'disconnected'
 export type AISessionState = {
   id: string
   connection: AIConnectionStatus
+  connectionSeq?: number
   messages: AIMessage[]
 }
 
@@ -128,6 +133,21 @@ export type AIEvent =
       seq: number
     }
 
+const TERMINAL_TOOL_STATUSES = new Set<AIToolStatus>(['completed', 'denied', 'failed'])
+
+/**
+ * Unambiguous composite key:
+ * - Uses `a:b` for simple colon-free IDs (preserves backwards-compatible key format).
+ * - Uses length-prefixed `\u001f`-delimited encoding whenever either ID contains `:` or `\u001f`,
+ *   making cross-session collisions mathematically impossible.
+ */
+function makeCompositeKey(a: string, b: string): string {
+  if (!a.includes(':') && !b.includes(':') && !a.includes('\u001f') && !b.includes('\u001f')) {
+    return `${a}:${b}`
+  }
+  return `\u001f${a.length}:${a}\u001f${b}`
+}
+
 export function createAIStore(initialSessionId: string): AIStoreState {
   return {
     activeSessionId: initialSessionId,
@@ -135,6 +155,7 @@ export function createAIStore(initialSessionId: string): AIStoreState {
       [initialSessionId]: {
         id: initialSessionId,
         connection: 'connected',
+        connectionSeq: -Infinity,
         messages: [],
       },
     },
@@ -147,6 +168,7 @@ function ensureSession(state: AIStoreState, sessionId: string): AISessionState {
     state.sessions[sessionId] ?? {
       id: sessionId,
       connection: 'connected',
+      connectionSeq: -Infinity,
       messages: [],
     }
   )
@@ -159,6 +181,8 @@ function createEmptyMessage(sessionId: string, messageId: string, role: AIRole):
     role,
     status: 'streaming',
     lastSeq: -Infinity,
+    terminalSeq: undefined,
+    hasAuthoritativeFinalText: false,
     chunks: [],
     content: '',
     citations: [],
@@ -167,151 +191,12 @@ function createEmptyMessage(sessionId: string, messageId: string, role: AIRole):
   }
 }
 
-function upsertMessage(messages: AIMessage[], next: AIMessage): AIMessage[] {
-  const idx = messages.findIndex(m => m.id === next.id)
-  if (idx === -1) return [...messages, next]
-  const copy = messages.slice()
-  copy[idx] = next
-  return copy
-}
-
-function addSeenEvent(seen: Set<string>, key: string): Set<string> {
-  // Always return a real native Set<string> so values(), Array.from(), and structuredClone() work identically.
-  const next = new Set<string>(seen)
-  next.add(key)
-  return next
-}
-
-export function reduceAIEvent(state: AIStoreState, event: AIEvent): AIStoreState {
-  const dedupeKey = `${event.sessionId}:${event.eventId}`
-  if (state.seenEvents.has(dedupeKey)) {
-    return state
-  }
-  const seenEvents = addSeenEvent(state.seenEvents, dedupeKey)
-
-  const session = ensureSession(state, event.sessionId)
-
-  if (event.type === 'connection.state') {
-    return {
-      ...state,
-      seenEvents,
-      sessions: {
-        ...state.sessions,
-        [event.sessionId]: { ...session, connection: event.status },
-      },
-    }
-  }
-
-  const existingMsg = session.messages.find(m => m.id === event.messageId)
-  const currentMsg =
-    existingMsg ??
-    createEmptyMessage(
-      session.id,
-      event.messageId,
-      event.type === 'message.start' ? event.role : 'assistant',
-    )
-  let nextMsg: AIMessage = currentMsg
-
-  if (event.type === 'message.start') {
-    nextMsg = { ...currentMsg, role: event.role }
-  } else if (event.type === 'message.delta') {
-    // Reject late chunks after stop/done and NEVER surface private_reasoning
-    if (
-      currentMsg.status === 'stopped' ||
-      currentMsg.status === 'completed' ||
-      event.visibility === 'private_reasoning'
-    ) {
-      return { ...state, seenEvents }
-    }
-
-    // Pure immutable in-order fast path (no sorting, no mutation of prior snapshots)
-    if (event.seq > currentMsg.lastSeq) {
-      nextMsg = {
-        ...currentMsg,
-        lastSeq: event.seq,
-        chunks: [...currentMsg.chunks, { seq: event.seq, text: event.chunk }],
-        content: currentMsg.content + event.chunk,
-      }
-    } else {
-      // Out-of-order fallback: insert sorted and rebuild content
-      const sorted = [...currentMsg.chunks, { seq: event.seq, text: event.chunk }].sort(
-        (a, b) => a.seq - b.seq,
-      )
-      nextMsg = {
-        ...currentMsg,
-        lastSeq: sorted[sorted.length - 1]!.seq,
-        chunks: sorted,
-        content: sorted.map(c => c.text).join(''),
-      }
-    }
-  } else if (event.type === 'message.stop') {
-    // Compact temporary chunk buffer on stop
-    nextMsg = { ...currentMsg, status: 'stopped', chunks: [] }
-  } else if (event.type === 'message.done') {
-    if (currentMsg.status === 'stopped') {
-      return { ...state, seenEvents }
-    }
-    // Compact temporary chunk buffer on finalize
-    nextMsg = {
-      ...currentMsg,
-      status: 'completed',
-      chunks: [],
-      content: event.finalText !== undefined ? event.finalText : currentMsg.content,
-    }
-  } else if (event.type === 'tool.update') {
-    // Explicitly omit rawSensitiveArgs from UI state
-    const record: AIToolCallRecord = {
-      id: event.toolCallId,
-      name: event.name,
-      status: event.status,
-      summary: event.summary,
-      safeArgs: event.safeArgs,
-      error: event.error,
-    }
-    const exists = currentMsg.toolCalls.some(t => t.id === record.id)
-    nextMsg = {
-      ...currentMsg,
-      toolCalls: exists
-        ? currentMsg.toolCalls.map(t => (t.id === record.id ? record : t))
-        : [...currentMsg.toolCalls, record],
-    }
-  } else if (event.type === 'citation.add') {
-    const exists = currentMsg.citations.some(c => c.id === event.citation.id)
-    nextMsg = {
-      ...currentMsg,
-      citations: exists ? currentMsg.citations : [...currentMsg.citations, event.citation],
-    }
-  } else if (event.type === 'approval.update') {
-    const exists = currentMsg.approvals.some(a => a.id === event.approval.id)
-    nextMsg = {
-      ...currentMsg,
-      approvals: exists
-        ? currentMsg.approvals.map(a => (a.id === event.approval.id ? event.approval : a))
-        : [...currentMsg.approvals, event.approval],
-    }
-  }
-
-  return {
-    ...state,
-    seenEvents,
-    sessions: {
-      ...state.sessions,
-      [event.sessionId]: {
-        ...session,
-        messages: upsertMessage(session.messages, nextMsg),
-      },
-    },
-  }
-}
-
 /**
- * Batch reducer: clones the native Set<string> and touched message buffers ONCE per batch
- * so 16,000+ streaming chunks run in true O(N) linear time while keeping prior snapshots
- * 100% immutable and native-Set/structuredClone compatible.
+ * Unified reducer for both single-event and batch processing.
+ * Guarantees `reduceAIEvents(state, events)` === `events.reduce(reduceAIEvent, state)`.
  */
 export function reduceAIEvents(state: AIStoreState, events: AIEvent[]): AIStoreState {
   if (events.length === 0) return state
-  if (events.length === 1) return reduceAIEvent(state, events[0]!)
 
   const seenEvents = new Set<string>(state.seenEvents)
   const sessions: Record<string, AISessionState> = { ...state.sessions }
@@ -329,18 +214,22 @@ export function reduceAIEvents(state: AIStoreState, events: AIEvent[]): AIStoreS
   }
 
   for (const event of events) {
-    const dedupeKey = `${event.sessionId}:${event.eventId}`
+    const dedupeKey = makeCompositeKey(event.sessionId, event.eventId)
     if (seenEvents.has(dedupeKey)) continue
     seenEvents.add(dedupeKey)
     changed = true
 
     const session = getMutableSession(event.sessionId)
     if (event.type === 'connection.state') {
-      session.connection = event.status
+      const prevConnSeq = session.connectionSeq ?? -Infinity
+      if (event.seq >= prevConnSeq) {
+        session.connection = event.status
+        session.connectionSeq = event.seq
+      }
       continue
     }
 
-    const msgKey = `${event.sessionId}:${event.messageId}`
+    const msgKey = makeCompositeKey(event.sessionId, event.messageId)
     let msg = clonedMsgs.get(msgKey)
     if (!msg) {
       const idx = session.messages.findIndex(m => m.id === event.messageId)
@@ -368,12 +257,14 @@ export function reduceAIEvents(state: AIStoreState, events: AIEvent[]): AIStoreS
     if (event.type === 'message.start') {
       msg.role = event.role
     } else if (event.type === 'message.delta') {
-      if (
-        msg.status === 'stopped' ||
-        msg.status === 'completed' ||
-        event.visibility === 'private_reasoning'
-      ) {
+      if (event.visibility === 'private_reasoning' || msg.status === 'stopped') {
         continue
+      }
+      if (msg.status === 'completed') {
+        // Reject deltas after authoritative finalText or after terminalSeq; accept late out-of-order gaps with seq < terminalSeq
+        if (msg.hasAuthoritativeFinalText || (msg.terminalSeq !== undefined && event.seq >= msg.terminalSeq)) {
+          continue
+        }
       }
       if (event.seq > msg.lastSeq) {
         msg.chunks.push({ seq: event.seq, text: event.chunk })
@@ -385,15 +276,44 @@ export function reduceAIEvents(state: AIStoreState, events: AIEvent[]): AIStoreS
         msg.lastSeq = msg.chunks[msg.chunks.length - 1]!.seq
         msg.content = msg.chunks.map(c => c.text).join('')
       }
+      // If a completed message was waiting for out-of-order gap chunks and is now contiguous, compact buffer.
+      if (msg.status === 'completed' && msg.terminalSeq !== undefined && msg.chunks.length >= msg.terminalSeq - 1) {
+        msg.chunks = []
+      }
     } else if (event.type === 'message.stop') {
+      // Reject stale stop arriving out of order after a newer done/terminal event
+      if (msg.terminalSeq !== undefined && event.seq < msg.terminalSeq) {
+        continue
+      }
       msg.status = 'stopped'
+      msg.terminalSeq = event.seq
       msg.chunks = []
     } else if (event.type === 'message.done') {
       if (msg.status === 'stopped') continue
+      if (msg.terminalSeq !== undefined && event.seq < msg.terminalSeq) continue
       msg.status = 'completed'
-      msg.chunks = []
-      if (event.finalText !== undefined) msg.content = event.finalText
+      msg.terminalSeq = event.seq
+      if (event.finalText !== undefined) {
+        msg.hasAuthoritativeFinalText = true
+        msg.content = event.finalText
+        msg.chunks = []
+      } else {
+        // Compact temporary chunk buffer immediately when stream has no missing sequence gap.
+        const hasGap = msg.chunks.length > 0 && msg.chunks.length < event.seq - 1
+        if (!hasGap) {
+          msg.chunks = []
+        }
+      }
     } else if (event.type === 'tool.update') {
+      const idx = msg.toolCalls.findIndex(t => t.id === event.toolCallId)
+      const prev = idx !== -1 ? msg.toolCalls[idx] : undefined
+      if (prev) {
+        const prevSeq = prev.lastSeq ?? -Infinity
+        if (event.seq < prevSeq) continue
+        if (TERMINAL_TOOL_STATUSES.has(prev.status) && !TERMINAL_TOOL_STATUSES.has(event.status) && event.seq <= prevSeq) {
+          continue
+        }
+      }
       const record: AIToolCallRecord = {
         id: event.toolCallId,
         name: event.name,
@@ -401,8 +321,8 @@ export function reduceAIEvents(state: AIStoreState, events: AIEvent[]): AIStoreS
         summary: event.summary,
         safeArgs: event.safeArgs,
         error: event.error,
+        lastSeq: event.seq,
       }
-      const idx = msg.toolCalls.findIndex(t => t.id === record.id)
       if (idx === -1) msg.toolCalls.push(record)
       else msg.toolCalls[idx] = record
     } else if (event.type === 'citation.add') {
@@ -411,10 +331,19 @@ export function reduceAIEvents(state: AIStoreState, events: AIEvent[]): AIStoreS
       }
     } else if (event.type === 'approval.update') {
       const idx = msg.approvals.findIndex(a => a.id === event.approval.id)
-      if (idx === -1) msg.approvals.push(event.approval)
-      else msg.approvals[idx] = event.approval
+      const prev = idx !== -1 ? msg.approvals[idx] : undefined
+      if (prev && prev.lastSeq !== undefined && event.seq < prev.lastSeq) {
+        continue
+      }
+      const nextApproval: AIApprovalRecord = { ...event.approval, lastSeq: event.seq }
+      if (idx === -1) msg.approvals.push(nextApproval)
+      else msg.approvals[idx] = nextApproval
     }
   }
 
   return changed ? { ...state, seenEvents, sessions } : state
+}
+
+export function reduceAIEvent(state: AIStoreState, event: AIEvent): AIStoreState {
+  return reduceAIEvents(state, [event])
 }

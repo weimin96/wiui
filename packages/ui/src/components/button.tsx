@@ -115,8 +115,9 @@ export function Button({
   }
 
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
-    if ((loading || softDisabled) && (event.key === 'Enter' || event.key === ' ')) {
+    if (isBlocked && (event.key === 'Enter' || event.key === ' ')) {
       event.preventDefault()
+      event.stopPropagation()
       return
     }
     onKeyDown?.(event)
@@ -124,7 +125,7 @@ export function Button({
 
   const sharedDataProps = {
     'aria-busy': loading || props['aria-busy'] || undefined,
-    'aria-disabled': loading || softDisabled ? true : props['aria-disabled'],
+    'aria-disabled': loading || softDisabled || (asChild && disabled) ? true : props['aria-disabled'],
     'aria-pressed': pressed !== undefined ? pressed : props['aria-pressed'],
     'data-wii-button': '',
     'data-variant': variant,
@@ -143,6 +144,7 @@ export function Button({
       <Slot
         {...(props as Record<string, unknown>)}
         {...sharedDataProps}
+        tabIndex={disabled ? -1 : props.tabIndex}
         ref={ref as Ref<HTMLElement>}
         onClick={handleClick as unknown as (e: MouseEvent<HTMLElement>) => void}
         onKeyDown={handleKeyDown as unknown as (e: KeyboardEvent<HTMLElement>) => void}
