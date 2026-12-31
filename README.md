@@ -23,7 +23,7 @@ pnpm dev
 
 ## 从哪里开始
 
-1. 开发者从 [计划](PLAN.md) 的 P5.4（真实项目接入复盘）、[精品组件规范](docs/flagship.md) 与 [Collect UI 借鉴记录](docs/collect-ui.md)、[Detail 借鉴记录](docs/detail-design.md)、[React Bits 借鉴记录](docs/reactbits.md) 与 [视觉语言对比与 Soft Mint 刷新](docs/visual-language.md) 与 [AI 工作台与媒体组件](docs/ai-media-components.md)、[展示布局与动效原语](docs/showcase-components.md) 与 [表单体系](docs/forms.md) 开始。AI 先读 [协作约定](AGENTS.md) 和 [检索入口](llms.txt)。
+1. 开发者从 [计划](PLAN.md) 的 P5.4（真实项目接入复盘）、[精品组件规范](docs/flagship.md) 与 [Collect UI 借鉴记录](docs/collect-ui.md)、[Detail 借鉴记录](docs/detail-design.md)、[React Bits 借鉴记录](docs/reactbits.md) 与 [视觉语言对比与 Soft Mint 刷新](docs/visual-language.md) 与 [AI 工作台与媒体组件](docs/ai-media-components.md)、[展示布局与动效原语](docs/showcase-components.md)、[表单体系](docs/forms.md) 与 [异步交互行为规范](docs/async-patterns.md) 开始。AI 先读 [协作约定](AGENTS.md) 和 [检索入口](llms.txt)。
 2. 选择组件时查 [组件地图](COMPONENTS.md) 和 [机器目录](COMPONENTS.json)。查看 [首批交互规格](docs/pilots.md) 后再拟定 API。
 3. 设计评审使用 [视觉](DESIGN.md)、[密度](docs/density.md)、[交互](INTERACTION.md)、[动效](MOTION.md)、[无障碍](docs/accessibility.md) 和 [拖拽与吸附](docs/spatial.md)。
 4. 工程实现遵循 [架构](docs/architecture.md)、[编码及 API](docs/component-api.md) 与 [贡献流程](CONTRIBUTING.md)。

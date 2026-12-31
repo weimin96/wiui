@@ -65,6 +65,12 @@ const ALLOWED_EXTRA_RUNTIME_EXPORTS = new Set([
   'useFormField',
   'useField',
   'FormSubmitError',
+  'useLatestAsync',
+  'useOptimisticAction',
+  'useIdempotentAction',
+  'useAsyncDialog',
+  'usePaginatedState',
+  'useScopedState',
 ])
 
 let verifiedUi = 0

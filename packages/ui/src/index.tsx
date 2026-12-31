@@ -475,6 +475,23 @@ export {
 } from './components/masked-input.js'
 
 export {
+  useLatestAsync,
+  useOptimisticAction,
+  useIdempotentAction,
+  useAsyncDialog,
+  usePaginatedState,
+  useScopedState,
+  type LatestAsyncState,
+  type OptimisticActionState,
+  type IdempotentActionOptions,
+  type IdempotentActionResult,
+  type AsyncDialogState,
+  type PaginatedStateOptions,
+  type PaginatedState,
+  type ScopedStateTuple,
+} from './components/async-hooks.js'
+
+export {
   FileUpload,
   type FileUploadProps,
   type UploadOutcome,
