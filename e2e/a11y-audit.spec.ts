@@ -99,5 +99,12 @@ test.describe('Automated Accessibility & ARIA Contract Audit (Chromium)', () => 
     await page.getByRole('button', { name: /语言与方向/ }).click()
     await page.getByRole('menuitem', { name: 'العربية (RTL)' }).click()
     await expect(page.locator('[data-wii][dir="rtl"][lang="ar-SA"]').first()).toBeVisible()
+
+    // Verify live Theme Token Editor opens and injects custom --wii-primary onto preview panel
+    await page.getByRole('button', { name: '主题 Token 编辑器' }).click()
+    const editor = page.getByRole('region', { name: '主题 Token 编辑器' })
+    await expect(editor).toBeVisible()
+    await editor.getByRole('button', { name: '海蓝' }).click()
+    await expect(page.locator('.browser-preview-panel')).toHaveCSS('--wii-primary', '#1d5fa7')
   })
 })

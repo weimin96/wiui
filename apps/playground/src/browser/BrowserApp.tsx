@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import {
   Layers,
   Menu,
@@ -165,6 +165,9 @@ function BrowserShell({
   const [selectedName, setSelectedName] = useState<string>(readSelectedFromUrl)
   const [variantByComponent, setVariantByComponent] = useState<Record<string, string>>({})
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
+  const [tokenEditorOpen, setTokenEditorOpen] = useState(false)
+  const [customPrimary, setCustomPrimary] = useState('')
+  const [customRadius, setCustomRadius] = useState<number | null>(null)
   const [demoState, setDemoState] = useState<DemoLoadState | null>(null)
   const [demoAttempt, setDemoAttempt] = useState(0)
   const searchRef = useRef<HTMLInputElement | null>(null)
@@ -377,6 +380,17 @@ function BrowserShell({
               减少动效
             </Button>
 
+            <Button
+              className="browser-density-trigger"
+              size="sm"
+              variant={tokenEditorOpen ? 'primary' : 'ghost'}
+              aria-expanded={tokenEditorOpen}
+              aria-label="主题 Token 编辑器"
+              onClick={() => setTokenEditorOpen(v => !v)}
+            >
+              主题变量
+            </Button>
+
             <a className="browser-lab-link" href="/?view=lab">
               工程验证
             </a>
@@ -487,7 +501,95 @@ function BrowserShell({
               )}
             </header>
 
-            <section className="browser-panel browser-preview-panel" aria-label={`${selectedEntry.name} 预览`}>
+            {tokenEditorOpen && (
+              <section
+                className="browser-panel"
+                aria-label="主题 Token 编辑器"
+                style={{ padding: 14, display: 'grid', gap: 12 }}
+              >
+                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+                  <strong style={{ fontSize: 13 }}>实时主题 Token 编辑器</strong>
+                  <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                    <CopyButton
+                      size="xs"
+                      variant="outline"
+                      label="复制 CSS 变量"
+                      copiedLabel="已复制 CSS"
+                      value={`[data-wii] {\n${customPrimary ? `  --wii-primary: ${customPrimary};\n` : ''}${customRadius !== null ? `  --wii-radius-control: ${customRadius}px;\n  --wii-radius-container: ${Math.min(28, customRadius + 4)}px;\n` : ''}}`}
+                      onError={reportCopyError}
+                    />
+                    <Button
+                      size="xs"
+                      variant="ghost"
+                      onClick={() => {
+                        setCustomPrimary('')
+                        setCustomRadius(null)
+                      }}
+                    >
+                      重置默认
+                    </Button>
+                  </div>
+                </div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, alignItems: 'center', fontSize: 12 }}>
+                  <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                    <span>主色 --wii-primary</span>
+                    <input
+                      type="color"
+                      aria-label="主色"
+                      value={customPrimary || '#0b7f63'}
+                      onChange={e => setCustomPrimary(e.target.value)}
+                    />
+                  </label>
+                  <div style={{ display: 'inline-flex', gap: 6 }}>
+                    {[
+                      { label: '薄荷', hex: '#0b7f63' },
+                      { label: '海蓝', hex: '#1d5fa7' },
+                      { label: '靛青', hex: '#4f46e5' },
+                      { label: '琥珀', hex: '#9a5b13' },
+                    ].map(sw => (
+                      <Button
+                        key={sw.hex}
+                        size="xs"
+                        variant={customPrimary === sw.hex ? 'primary' : 'outline'}
+                        onClick={() => setCustomPrimary(sw.hex)}
+                      >
+                        {sw.label}
+                      </Button>
+                    ))}
+                  </div>
+                  <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                    <span>控件圆角 {customRadius !== null ? `${customRadius}px` : '预设默认'}</span>
+                    <input
+                      type="range"
+                      min={0}
+                      max={20}
+                      step={2}
+                      aria-label="控件圆角"
+                      value={customRadius ?? 12}
+                      onChange={e => setCustomRadius(Number(e.target.value))}
+                    />
+                  </label>
+                </div>
+              </section>
+            )}
+
+            <section
+              className="browser-panel browser-preview-panel"
+              aria-label={`${selectedEntry.name} 预览`}
+              style={
+                customPrimary || customRadius !== null
+                  ? ({
+                      ...(customPrimary ? { '--wii-primary': customPrimary } : {}),
+                      ...(customRadius !== null
+                        ? {
+                            '--wii-radius-control': `${customRadius}px`,
+                            '--wii-radius-container': `${Math.min(28, customRadius + 4)}px`,
+                          }
+                        : {}),
+                    } as CSSProperties)
+                  : undefined
+              }
+            >
               {demo && variants.length > 1 && (
                 <div className="browser-panel-head">
                   <div className="browser-variant-group" role="group" aria-label="变体">

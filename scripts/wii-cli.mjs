@@ -1,5 +1,5 @@
-import { readdirSync, readFileSync, statSync } from 'node:fs'
-import { extname, join, resolve } from 'node:path'
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { dirname, extname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { execFileSync } from 'node:child_process'
 
@@ -25,11 +25,14 @@ function walkSourceFiles(dir, out = []) {
 if (!cmd || cmd === 'help' || cmd === '--help') {
   console.log(`Wii UI CLI
 Usage:
-  pnpm wii search <query>       Search components in COMPONENTS.json
-  pnpm wii info <Component>     Inspect component metadata & public props
-  pnpm wii list [--family <f>]  List registered components
-  pnpm wii audit <dir>          Audit @wii/ui imports in a source directory
-  pnpm wii doctor               Run docs & WCAG contrast health checks`)
+  pnpm wii search <query>                   Search components in COMPONENTS.json
+  pnpm wii info <Component>                 Inspect component metadata & public props
+  pnpm wii list [--family <f>]              List registered components
+  pnpm wii add <block> [--target <dir>]     Copy a Registry Block source file (with conflict check)
+  pnpm wii diff <block> <local-file>        Compare a local Block file against registry upstream
+  pnpm wii theme [--out <file>]             Export a starter Wii UI custom theme CSS override
+  pnpm wii audit <dir>                      Audit @wii/ui imports in a source directory
+  pnpm wii doctor                           Run docs, WCAG contrast & pure-Node SSR checks`)
   process.exit(0)
 }
 
@@ -106,9 +109,84 @@ if (cmd === 'audit') {
   process.exit(issues.length > 0 ? 1 : 0)
 }
 
+if (cmd === 'add') {
+  const blockArg = (rest[0] ?? '').toLowerCase()
+  const registry = JSON.parse(readFileSync(resolve(root, 'registry/registry.json'), 'utf8'))
+  const item = (registry.items ?? []).find(
+    i => i.name.toLowerCase() === blockArg || i.componentName.toLowerCase() === blockArg,
+  )
+  if (!item) {
+    console.error(`Registry block not found: ${rest[0] ?? '(empty)'}. Available: ${(registry.items ?? []).map(i => i.name).join(', ')}`)
+    process.exit(1)
+  }
+  const targetIdx = rest.indexOf('--target')
+  const targetBase = targetIdx !== -1 && rest[targetIdx + 1] ? resolve(process.cwd(), rest[targetIdx + 1]) : process.cwd()
+  const force = rest.includes('--force')
+
+  for (const file of item.files) {
+    const srcPath = resolve(root, file.source)
+    const destPath = resolve(targetBase, file.target)
+    if (existsSync(destPath) && !force) {
+      console.error(`Conflict: ${destPath} already exists. Run "pnpm wii diff ${item.name} ${destPath}" or pass --force.`)
+      process.exit(1)
+    }
+    mkdirSync(dirname(destPath), { recursive: true })
+    copyFileSync(srcPath, destPath)
+    console.log(`Added ${item.componentName} -> ${destPath}`)
+  }
+  process.exit(0)
+}
+
+if (cmd === 'diff') {
+  const blockArg = (rest[0] ?? '').toLowerCase()
+  const localFile = rest[1] ? resolve(process.cwd(), rest[1]) : null
+  const registry = JSON.parse(readFileSync(resolve(root, 'registry/registry.json'), 'utf8'))
+  const item = (registry.items ?? []).find(
+    i => i.name.toLowerCase() === blockArg || i.componentName.toLowerCase() === blockArg,
+  )
+  if (!item || !localFile || !existsSync(localFile)) {
+    console.error('Usage: pnpm wii diff <block-name> <existing-local-file>')
+    process.exit(1)
+  }
+  const upstream = readFileSync(resolve(root, item.files[0].source), 'utf8').split('\n')
+  const local = readFileSync(localFile, 'utf8').split('\n')
+  let diffs = 0
+  const maxLen = Math.max(upstream.length, local.length)
+  for (let i = 0; i < maxLen; i++) {
+    if (upstream[i] !== local[i]) {
+      diffs++
+      if (local[i] !== undefined) console.log(`- L${i + 1}: ${local[i]}`)
+      if (upstream[i] !== undefined) console.log(`+ L${i + 1}: ${upstream[i]}`)
+    }
+  }
+  console.log(diffs === 0 ? `No differences with registry block "${item.name}".` : `Total differing lines: ${diffs}`)
+  process.exit(0)
+}
+
+if (cmd === 'theme') {
+  const template = `/* Custom Wii UI Theme Override */
+[data-wii] {
+  --wii-primary: light-dark(#0b7f63, #46d6aa);
+  --wii-radius-control: 10px;
+  --wii-radius-container: 14px;
+}
+`
+  const outIdx = rest.indexOf('--out')
+  if (outIdx !== -1 && rest[outIdx + 1]) {
+    const outPath = resolve(process.cwd(), rest[outIdx + 1])
+    mkdirSync(dirname(outPath), { recursive: true })
+    writeFileSync(outPath, template, 'utf8')
+    console.log(`Wrote starter theme override to ${outPath}`)
+  } else {
+    process.stdout.write(template)
+  }
+  process.exit(0)
+}
+
 if (cmd === 'doctor') {
   execFileSync(process.execPath, [resolve(root, 'scripts/check-docs.mjs')], { stdio: 'inherit' })
   execFileSync(process.execPath, [resolve(root, 'scripts/check-contrast.mjs')], { stdio: 'inherit' })
+  execFileSync(process.execPath, [resolve(root, 'scripts/verify-ssr.mjs')], { stdio: 'inherit' })
   console.log('Doctor checks passed.')
   process.exit(0)
 }

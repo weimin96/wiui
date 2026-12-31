@@ -7,9 +7,13 @@
     "*.css"
   ],
   "files": [
-    "theme.css"
+    "theme.css",
+    "tokens.dtcg.json",
+    "figma-variables.json"
   ],
   "exports": {
-    "./theme.css": "./theme.css"
+    "./theme.css": "./theme.css",
+    "./tokens.dtcg.json": "./tokens.dtcg.json",
+    "./figma-variables.json": "./figma-variables.json"
   }
 }

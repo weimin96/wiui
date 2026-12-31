@@ -22,6 +22,7 @@
     "check:release": "node scripts/verify-release-rollback.mjs",
     "check:registry": "node scripts/registry-preview.mjs",
     "check:catalog": "node scripts/check-catalog-exports.mjs",
+    "tokens:export": "node scripts/export-design-tokens.mjs",
     "wii": "node scripts/wii-cli.mjs",
     "mcp": "node scripts/wii-mcp-server.mjs",
     "changeset": "changeset",

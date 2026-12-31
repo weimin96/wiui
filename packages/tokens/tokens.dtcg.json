@@ -1,0 +1,372 @@
+{
+  "$schema": "https://tr.designtokens.org/format/",
+  "$description": "Wii UI semantic design tokens generated from packages/tokens/theme.css",
+  "color": {
+    "light": {
+      "canvas": {
+        "$type": "color",
+        "$value": "#f4f5f2"
+      },
+      "surface": {
+        "$type": "color",
+        "$value": "#fffefd"
+      },
+      "surface-raised": {
+        "$type": "color",
+        "$value": "#ffffff"
+      },
+      "surface-sunken": {
+        "$type": "color",
+        "$value": "#f1f2ef"
+      },
+      "surface-hover": {
+        "$type": "color",
+        "$value": "#f3f4f1"
+      },
+      "surface-active": {
+        "$type": "color",
+        "$value": "#e9ece8"
+      },
+      "text": {
+        "$type": "color",
+        "$value": "#171a18"
+      },
+      "muted": {
+        "$type": "color",
+        "$value": "#5c635e"
+      },
+      "subtle": {
+        "$type": "color",
+        "$value": "#6c736d"
+      },
+      "on-solid": {
+        "$type": "color",
+        "$value": "#ffffff"
+      },
+      "border": {
+        "$type": "color",
+        "$value": "#e4e7e2"
+      },
+      "border-subtle": {
+        "$type": "color",
+        "$value": "#eef0ec"
+      },
+      "border-strong": {
+        "$type": "color",
+        "$value": "#c6cbc5"
+      },
+      "control-border": {
+        "$type": "color",
+        "$value": "#8f9690"
+      },
+      "control-border-hover": {
+        "$type": "color",
+        "$value": "#69726c"
+      },
+      "primary": {
+        "$type": "color",
+        "$value": "#0b7f63"
+      },
+      "primary-hover": {
+        "$type": "color",
+        "$value": "#096b53"
+      },
+      "primary-active": {
+        "$type": "color",
+        "$value": "#085c47"
+      },
+      "on-primary": {
+        "$type": "color",
+        "$value": "#ffffff"
+      },
+      "danger": {
+        "$type": "color",
+        "$value": "#b93b2f"
+      },
+      "danger-hover": {
+        "$type": "color",
+        "$value": "#a53328"
+      },
+      "on-danger": {
+        "$type": "color",
+        "$value": "#ffffff"
+      },
+      "success": {
+        "$type": "color",
+        "$value": "#14794e"
+      },
+      "warning": {
+        "$type": "color",
+        "$value": "#93600a"
+      },
+      "info": {
+        "$type": "color",
+        "$value": "#2c64ad"
+      },
+      "switch-track": {
+        "$type": "color",
+        "$value": "#dfe2de"
+      },
+      "switch-thumb-on": {
+        "$type": "color",
+        "$value": "#ffffff"
+      },
+      "switch-thumb-off": {
+        "$type": "color",
+        "$value": "#ffffff"
+      }
+    },
+    "dark": {
+      "canvas": {
+        "$type": "color",
+        "$value": "#121413"
+      },
+      "surface": {
+        "$type": "color",
+        "$value": "#1b1d1c"
+      },
+      "surface-raised": {
+        "$type": "color",
+        "$value": "#232625"
+      },
+      "surface-sunken": {
+        "$type": "color",
+        "$value": "#131514"
+      },
+      "surface-hover": {
+        "$type": "color",
+        "$value": "#242826"
+      },
+      "surface-active": {
+        "$type": "color",
+        "$value": "#2b302d"
+      },
+      "text": {
+        "$type": "color",
+        "$value": "#f4f7f4"
+      },
+      "muted": {
+        "$type": "color",
+        "$value": "#a9b3ac"
+      },
+      "subtle": {
+        "$type": "color",
+        "$value": "#93a098"
+      },
+      "on-solid": {
+        "$type": "color",
+        "$value": "#0c1410"
+      },
+      "border": {
+        "$type": "color",
+        "$value": "#303632"
+      },
+      "border-subtle": {
+        "$type": "color",
+        "$value": "#252b27"
+      },
+      "border-strong": {
+        "$type": "color",
+        "$value": "#475049"
+      },
+      "control-border": {
+        "$type": "color",
+        "$value": "#68756d"
+      },
+      "control-border-hover": {
+        "$type": "color",
+        "$value": "#8da095"
+      },
+      "primary": {
+        "$type": "color",
+        "$value": "#46d6aa"
+      },
+      "primary-hover": {
+        "$type": "color",
+        "$value": "#68e4bd"
+      },
+      "primary-active": {
+        "$type": "color",
+        "$value": "#32c799"
+      },
+      "on-primary": {
+        "$type": "color",
+        "$value": "#05261d"
+      },
+      "danger": {
+        "$type": "color",
+        "$value": "#ff9d92"
+      },
+      "danger-hover": {
+        "$type": "color",
+        "$value": "#ffb2a9"
+      },
+      "on-danger": {
+        "$type": "color",
+        "$value": "#2d0b07"
+      },
+      "success": {
+        "$type": "color",
+        "$value": "#5fdc9f"
+      },
+      "warning": {
+        "$type": "color",
+        "$value": "#f3c35d"
+      },
+      "info": {
+        "$type": "color",
+        "$value": "#8fb9f2"
+      },
+      "switch-track": {
+        "$type": "color",
+        "$value": "#3b423e"
+      },
+      "switch-thumb-on": {
+        "$type": "color",
+        "$value": "#04231b"
+      },
+      "switch-thumb-off": {
+        "$type": "color",
+        "$value": "#eef3ef"
+      }
+    }
+  },
+  "dimension": {
+    "radius": {
+      "$type": "dimension",
+      "$value": "14px"
+    },
+    "radius-xs": {
+      "$type": "dimension",
+      "$value": "6px"
+    },
+    "radius-control": {
+      "$type": "dimension",
+      "$value": "14px"
+    },
+    "radius-container": {
+      "$type": "dimension",
+      "$value": "18px"
+    },
+    "radius-overlay": {
+      "$type": "dimension",
+      "$value": "26px"
+    },
+    "radius-pill": {
+      "$type": "dimension",
+      "$value": "9999px"
+    },
+    "type-display": {
+      "$type": "dimension",
+      "$value": "1.875rem"
+    },
+    "type-title": {
+      "$type": "dimension",
+      "$value": "1.125rem"
+    },
+    "type-label": {
+      "$type": "dimension",
+      "$value": "0.8125rem"
+    },
+    "type-caption": {
+      "$type": "dimension",
+      "$value": "0.75rem"
+    },
+    "control": {
+      "$type": "dimension",
+      "$value": "2.75rem"
+    },
+    "touch-target": {
+      "$type": "dimension",
+      "$value": "44px"
+    },
+    "row": {
+      "$type": "dimension",
+      "$value": "3.75rem"
+    },
+    "gap": {
+      "$type": "dimension",
+      "$value": "1.5rem"
+    },
+    "font": {
+      "$type": "dimension",
+      "$value": "0.9375rem"
+    },
+    "icon": {
+      "$type": "dimension",
+      "$value": "1.125rem"
+    },
+    "card-pad": {
+      "$type": "dimension",
+      "$value": "1.5rem"
+    }
+  },
+  "duration": {
+    "motion-instant": {
+      "$type": "duration",
+      "$value": "0ms"
+    },
+    "motion-press": {
+      "$type": "duration",
+      "$value": "0ms"
+    },
+    "motion-micro": {
+      "$type": "duration",
+      "$value": "0ms"
+    },
+    "motion-fast": {
+      "$type": "duration",
+      "$value": "0ms"
+    },
+    "motion-normal": {
+      "$type": "duration",
+      "$value": "0ms"
+    },
+    "motion-smooth": {
+      "$type": "duration",
+      "$value": "0ms"
+    },
+    "motion-spatial": {
+      "$type": "duration",
+      "$value": "0ms"
+    },
+    "duration": {
+      "$type": "duration",
+      "$value": "0ms"
+    },
+    "duration-fast": {
+      "$type": "duration",
+      "$value": "0ms"
+    },
+    "duration-normal": {
+      "$type": "duration",
+      "$value": "0ms"
+    },
+    "duration-smooth": {
+      "$type": "duration",
+      "$value": "0ms"
+    },
+    "duration-spatial": {
+      "$type": "duration",
+      "$value": "0ms"
+    }
+  },
+  "cubicBezier": {
+    "ease-standard": {
+      "$type": "cubicBezier",
+      "$value": "cubic-bezier(0.2, 0, 0, 1)"
+    },
+    "ease-enter": {
+      "$type": "cubicBezier",
+      "$value": "cubic-bezier(0.16, 1, 0.3, 1)"
+    },
+    "ease-exit": {
+      "$type": "cubicBezier",
+      "$value": "cubic-bezier(0.4, 0, 1, 1)"
+    },
+    "ease-spring": {
+      "$type": "cubicBezier",
+      "$value": "cubic-bezier(0.22, 1.2, 0.36, 1)"
+    }
+  }
+}

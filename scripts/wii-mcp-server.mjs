@@ -74,6 +74,34 @@ export const MCP_TOOLS = [
       required: ['component'],
     },
   },
+  {
+    name: 'get_patterns',
+    description: 'List production Registry Blocks and multi-component composition patterns.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        query: { type: 'string', description: 'Optional keyword filter.' },
+      },
+    },
+  },
+  {
+    name: 'get_accessibility',
+    description: 'Get accessibility guidelines, keyboard contracts, and WCAG 2.2 AA contrast verification summary.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        component: { type: 'string', description: 'Optional component name to inspect.' },
+      },
+    },
+  },
+  {
+    name: 'get_compatibility',
+    description: 'Get React peer requirements, ESM/CSS exports, SSR verification status, and platform support matrix.',
+    inputSchema: {
+      type: 'object',
+      properties: {},
+    },
+  },
 ]
 
 function callTool(name, args = {}) {
@@ -135,6 +163,44 @@ function callTool(name, args = {}) {
       status: entry.status,
       unknownProps,
       knownPropCount: knownProps.size,
+    }
+  }
+
+  if (name === 'get_patterns') {
+    const registry = JSON.parse(readFileSync(resolve(root, 'registry/registry.json'), 'utf8'))
+    const q = String(args.query ?? '').trim().toLowerCase()
+    const items = (registry.items ?? []).filter(
+      item =>
+        !q ||
+        item.name.toLowerCase().includes(q) ||
+        item.componentName.toLowerCase().includes(q) ||
+        String(item.description ?? '').toLowerCase().includes(q),
+    )
+    return { total: items.length, patterns: items }
+  }
+
+  if (name === 'get_accessibility') {
+    const compName = args.component ? String(args.component) : null
+    const entry = compName ? catalog.components.find(c => c.name === compName) : null
+    return {
+      wcagTarget: 'WCAG 2.2 AA',
+      automatedChecks: ['pnpm check:contrast (22 light/dark token pairs)', 'e2e/a11y-audit.spec.ts (Chromium ARIA IDREF, duplicate ID, named controls, 390px overflow)'],
+      docs: ['docs/accessibility.md', 'INTERACTION.md'],
+      component: entry ? { name: entry.name, zhName: entry.zhName, use: entry.use, spec: entry.spec } : null,
+    }
+  }
+
+  if (name === 'get_compatibility') {
+    const uiPkg = JSON.parse(readFileSync(resolve(root, 'packages/ui/package.json'), 'utf8'))
+    return {
+      peerDependencies: uiPkg.peerDependencies,
+      moduleFormat: uiPkg.type,
+      exports: Object.keys(uiPkg.exports ?? {}),
+      ssrVerified: true,
+      ssrCommand: 'pnpm check:ssr',
+      supportedPresets: ['clean', 'studio', 'expressive', 'touch'],
+      builtinLocales: ['zh-CN', 'en-US', 'ja-JP', 'ar-SA'],
+      maturityNote: 'All 160 catalog entries are currently at preview maturity (0.0.0).',
     }
   }
 
