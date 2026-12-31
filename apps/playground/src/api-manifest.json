@@ -663,6 +663,9 @@
         "Trigger",
         "Content",
         "Item",
+        "CheckboxItem",
+        "RadioGroup",
+        "RadioItem",
         "Separator",
         "Sub",
         "SubTrigger",
@@ -2649,6 +2652,26 @@
           "name": "action",
           "type": "ReactNode",
           "required": false
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "dismissible",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "dismissLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "onDismiss",
+          "type": "() => void",
+          "required": false
         }
       ]
     },
@@ -2669,6 +2692,21 @@
         {
           "name": "max",
           "type": "number",
+          "required": false
+        },
+        {
+          "name": "tone",
+          "type": "ProgressTone",
+          "required": false
+        },
+        {
+          "name": "striped",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "segments",
+          "type": "ProgressSegment[]",
           "required": false
         },
         {
@@ -2709,6 +2747,16 @@
         },
         {
           "name": "circle",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "lines",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "loading",
           "type": "boolean",
           "required": false
         }
@@ -2825,6 +2873,11 @@
           "name": "separator",
           "type": "ReactNode",
           "required": false
+        },
+        {
+          "name": "maxItems",
+          "type": "number",
+          "required": false
         }
       ]
     },
@@ -2851,6 +2904,41 @@
           "name": "onPageChange",
           "type": "(page: number) => void",
           "required": true
+        },
+        {
+          "name": "total",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "pageSize",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "pageSizeOptions",
+          "type": "number[]",
+          "required": false
+        },
+        {
+          "name": "onPageSizeChange",
+          "type": "(pageSize: number) => void",
+          "required": false
+        },
+        {
+          "name": "siblingCount",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "showQuickJumper",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "compact",
+          "type": "boolean",
+          "required": false
         },
         {
           "name": "ariaLabel",
@@ -4173,6 +4261,11 @@
           "required": true
         },
         {
+          "name": "diff",
+          "type": "ApprovalDiffLine[]",
+          "required": false
+        },
+        {
           "name": "onApprove",
           "type": "(id: string) => void",
           "required": true
@@ -4215,6 +4308,21 @@
         },
         {
           "name": "showLineNumbers",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "highlightLines",
+          "type": "number[]",
+          "required": false
+        },
+        {
+          "name": "collapsible",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "defaultCollapsed",
           "type": "boolean",
           "required": false
         },

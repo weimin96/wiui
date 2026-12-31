@@ -260,6 +260,11 @@ export type CodeBlockProps = {
   language?: string
   filename?: string
   showLineNumbers?: boolean
+  /** 1-indexed line numbers to visually highlight. */
+  highlightLines?: number[]
+  /** Allow collapsing long code blocks while keeping the header & copy action accessible. */
+  collapsible?: boolean
+  defaultCollapsed?: boolean
   onCopy?: (code: string) => void
   onCopyError?: (error: unknown) => void
   className?: string
@@ -270,13 +275,18 @@ export function CodeBlock({
   language = 'text',
   filename,
   showLineNumbers = true,
+  highlightLines,
+  collapsible = false,
+  defaultCollapsed = false,
   onCopy,
   onCopyError,
   className,
 }: CodeBlockProps) {
   const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'failed'>('idle')
   const [wrap, setWrap] = useState(false)
+  const [collapsed, setCollapsed] = useState(defaultCollapsed)
   const lines = code.split('\n')
+  const highlightSet = new Set(highlightLines ?? [])
 
   const handleCopy = async () => {
     if (typeof navigator === 'undefined' || !navigator.clipboard?.writeText) {
@@ -300,14 +310,22 @@ export function CodeBlock({
     <section
       aria-label={filename ? `代码块 ${filename}` : `代码块 ${language}`}
       data-wii-code-block=""
+      data-collapsed={collapsed ? '' : undefined}
       className={cn('wii-code-block', className)}
     >
       <div className="wii-code-header">
         <span className="wii-code-meta">{filename ? `${filename} (${language})` : language}</span>
         <div className="wii-code-actions">
-          <Button size="xs" variant="ghost" onClick={() => setWrap(v => !v)}>
-            {wrap ? '取消换行' : '自动换行'}
-          </Button>
+          {collapsible && (
+            <Button size="xs" variant="ghost" aria-expanded={!collapsed} onClick={() => setCollapsed(v => !v)}>
+              {collapsed ? `展开 (${lines.length} 行)` : '收起'}
+            </Button>
+          )}
+          {!collapsed && (
+            <Button size="xs" variant="ghost" onClick={() => setWrap(v => !v)}>
+              {wrap ? '取消换行' : '自动换行'}
+            </Button>
+          )}
           <Button
             size="xs"
             variant={copyStatus === 'failed' ? 'danger' : 'outline'}
@@ -318,20 +336,26 @@ export function CodeBlock({
           </Button>
         </div>
       </div>
-      <pre className={cn('wii-code-pre', wrap && 'wii-code-wrap')}>
-        <code>
-          {lines.map((line, i) => (
-            <span key={i} className="wii-code-line">
-              {showLineNumbers && (
-                <span className="wii-code-ln" aria-hidden="true">
-                  {i + 1}
+      {!collapsed && (
+        <pre className={cn('wii-code-pre', wrap && 'wii-code-wrap')}>
+          <code>
+            {lines.map((line, i) => {
+              const lineNumber = i + 1
+              const highlighted = highlightSet.has(lineNumber)
+              return (
+                <span key={i} className="wii-code-line" data-highlighted={highlighted ? '' : undefined}>
+                  {showLineNumbers && (
+                    <span className="wii-code-ln" aria-hidden="true">
+                      {lineNumber}
+                    </span>
+                  )}
+                  <span>{line || ' '}</span>
                 </span>
-              )}
-              <span>{line || ' '}</span>
-            </span>
-          ))}
-        </code>
-      </pre>
+              )
+            })}
+          </code>
+        </pre>
+      )}
     </section>
   )
 }

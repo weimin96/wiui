@@ -214,7 +214,7 @@ function DropdownMenuContentPortal({
 
   const getItems = () =>
     Array.from(
-      menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]:not([aria-disabled="true"])') ?? [],
+      menuRef.current?.querySelectorAll<HTMLElement>('[role^="menuitem"]:not([aria-disabled="true"])') ?? [],
     )
 
   useEffect(() => {
@@ -694,7 +694,7 @@ function DropdownMenuSubContentPortal({
     if (!el) return
     pushOverlay(overlayId)
     const getItems = () =>
-      Array.from(el.querySelectorAll<HTMLElement>('[role="menuitem"]:not([aria-disabled="true"])'))
+      Array.from(el.querySelectorAll<HTMLElement>('[role^="menuitem"]:not([aria-disabled="true"])'))
 
     const update = () => {
       const anchorRect = getTriggerRect()
@@ -835,11 +835,123 @@ function DropdownMenuSubContentPortal({
   )
 }
 
+export type DropdownMenuCheckboxItemProps = Omit<ComponentPropsWithRef<'button'>, 'onSelect'> & {
+  checked: boolean
+  onCheckedChange: (checked: boolean) => void
+  /** Keep menu open after toggling (default true for multi-select checkboxes). */
+  keepOpen?: boolean
+}
+
+function DropdownMenuCheckboxItem({
+  checked,
+  onCheckedChange,
+  keepOpen = true,
+  disabled = false,
+  className,
+  children,
+  onClick,
+  ...props
+}: DropdownMenuCheckboxItemProps) {
+  const ctx = useContext(MenuContext)
+  if (!ctx) throw new Error('DropdownMenu.CheckboxItem must be used inside DropdownMenu.Root')
+
+  return (
+    <button
+      {...props}
+      type="button"
+      role="menuitemcheckbox"
+      aria-checked={checked}
+      aria-disabled={disabled || undefined}
+      disabled={disabled}
+      tabIndex={-1}
+      data-wii-menu-item=""
+      data-checked={checked ? '' : undefined}
+      className={cn('wii-menu-item wii-menu-check-item', className)}
+      onClick={event => {
+        if (disabled) return
+        onClick?.(event)
+        onCheckedChange(!checked)
+        if (!keepOpen) ctx.requestOpenChange(false, 'close', true)
+      }}
+    >
+      <span className="wii-menu-indicator" aria-hidden="true">{checked ? '✓' : ''}</span>
+      <span>{children}</span>
+    </button>
+  )
+}
+
+type RadioGroupContextValue = {
+  value: string
+  onValueChange?: (value: string) => void
+}
+
+const MenuRadioGroupContext = createContext<RadioGroupContextValue | null>(null)
+
+export type DropdownMenuRadioGroupProps = {
+  value: string
+  onValueChange?: (value: string) => void
+  children: ReactNode
+}
+
+function DropdownMenuRadioGroup({ value, onValueChange, children }: DropdownMenuRadioGroupProps) {
+  return (
+    <MenuRadioGroupContext.Provider value={{ value, onValueChange }}>
+      <div role="group">{children}</div>
+    </MenuRadioGroupContext.Provider>
+  )
+}
+
+export type DropdownMenuRadioItemProps = Omit<ComponentPropsWithRef<'button'>, 'onSelect' | 'value'> & {
+  value: string
+}
+
+function DropdownMenuRadioItem({
+  value,
+  disabled = false,
+  className,
+  children,
+  onClick,
+  ...props
+}: DropdownMenuRadioItemProps) {
+  const ctx = useContext(MenuContext)
+  const radio = useContext(MenuRadioGroupContext)
+  if (!ctx || !radio) {
+    throw new Error('DropdownMenu.RadioItem must be used inside DropdownMenu.RadioGroup')
+  }
+  const checked = radio.value === value
+  return (
+    <button
+      {...props}
+      type="button"
+      role="menuitemradio"
+      aria-checked={checked}
+      aria-disabled={disabled || undefined}
+      disabled={disabled}
+      tabIndex={-1}
+      data-wii-menu-item=""
+      data-checked={checked ? '' : undefined}
+      className={cn('wii-menu-item wii-menu-check-item', className)}
+      onClick={event => {
+        if (disabled) return
+        onClick?.(event)
+        radio.onValueChange?.(value)
+        ctx.requestOpenChange(false, 'close', true)
+      }}
+    >
+      <span className="wii-menu-indicator" aria-hidden="true">{checked ? '●' : ''}</span>
+      <span>{children}</span>
+    </button>
+  )
+}
+
 export const DropdownMenu = {
   Root: DropdownMenuRoot,
   Trigger: DropdownMenuTrigger,
   Content: DropdownMenuContent,
   Item: DropdownMenuItem,
+  CheckboxItem: DropdownMenuCheckboxItem,
+  RadioGroup: DropdownMenuRadioGroup,
+  RadioItem: DropdownMenuRadioItem,
   Separator: DropdownMenuSeparator,
   Sub: DropdownMenuSub,
   SubTrigger: DropdownMenuSubTrigger,

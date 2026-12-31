@@ -128,14 +128,25 @@ export type BreadcrumbItem = {
 export type BreadcrumbProps = ComponentPropsWithRef<'nav'> & {
   items: BreadcrumbItem[]
   separator?: ReactNode
+  /** Collapse middle items into an expandable ellipsis button when items exceed maxItems. */
+  maxItems?: number
 }
 
 export function Breadcrumb({
   items,
   separator = '/',
+  maxItems,
   className,
   ...props
 }: BreadcrumbProps) {
+  const [expanded, setExpanded] = useState(false)
+  const shouldCollapse =
+    !expanded && maxItems !== undefined && maxItems >= 2 && items.length > maxItems
+  const visibleItems = shouldCollapse
+    ? [items[0]!, ...items.slice(-(maxItems - 1))]
+    : items
+  const collapsedCount = shouldCollapse ? items.length - maxItems : 0
+
   return (
     <nav
       {...props}
@@ -144,8 +155,9 @@ export function Breadcrumb({
       className={cn('wii-breadcrumb', className)}
     >
       <ol className="wii-breadcrumb-list">
-        {items.map((item, idx) => {
-          const isLast = idx === items.length - 1
+        {visibleItems.map((item, idx) => {
+          const isLast = idx === visibleItems.length - 1
+          const showEllipsisAfter = shouldCollapse && idx === 0
           return (
             <li key={item.id} className="wii-breadcrumb-item">
               {isLast ? (
@@ -165,6 +177,21 @@ export function Breadcrumb({
                 <span className="wii-breadcrumb-sep" aria-hidden="true">
                   {separator}
                 </span>
+              )}
+              {showEllipsisAfter && (
+                <>
+                  <button
+                    type="button"
+                    className="wii-breadcrumb-link wii-breadcrumb-ellipsis"
+                    aria-label={`展开折叠的 ${collapsedCount} 级路径`}
+                    onClick={() => setExpanded(true)}
+                  >
+                    …
+                  </button>
+                  <span className="wii-breadcrumb-sep" aria-hidden="true">
+                    {separator}
+                  </span>
+                </>
               )}
             </li>
           )

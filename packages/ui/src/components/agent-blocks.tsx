@@ -81,8 +81,15 @@ export function Citation({ citations, onSelect, className }: CitationProps) {
   )
 }
 
+export type ApprovalDiffLine = {
+  type: 'add' | 'remove' | 'context'
+  line: string
+}
+
 export type ApprovalCardProps = {
   approval: AIApprovalRecord
+  /** Optional structured diff lines to preview code or config changes before approving. */
+  diff?: ApprovalDiffLine[]
   onApprove: (id: string) => void
   onDeny: (id: string) => void
   className?: string
@@ -90,6 +97,7 @@ export type ApprovalCardProps = {
 
 export function ApprovalCard({
   approval,
+  diff,
   onApprove,
   onDeny,
   className,
@@ -120,6 +128,18 @@ export function ApprovalCard({
         <strong>影响：</strong>
         {approval.impact}
       </p>
+      {diff && diff.length > 0 && (
+        <pre className="wii-approval-diff" aria-label="变更预览">
+          <code>
+            {diff.map((entry, idx) => (
+              <span key={idx} className="wii-approval-diff-line" data-diff={entry.type}>
+                <span aria-hidden="true">{entry.type === 'add' ? '+ ' : entry.type === 'remove' ? '- ' : '  '}</span>
+                {entry.line}
+              </span>
+            ))}
+          </code>
+        </pre>
+      )}
       {isPending && (
         <div className="wii-approval-actions">
           <Button size="sm" variant="outline" onClick={() => onDeny(approval.id)}>

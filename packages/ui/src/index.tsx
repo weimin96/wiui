@@ -100,6 +100,9 @@ export {
   DropdownMenu,
   type DropdownMenuRootProps,
   type DropdownMenuItemProps,
+  type DropdownMenuCheckboxItemProps,
+  type DropdownMenuRadioGroupProps,
+  type DropdownMenuRadioItemProps,
 } from './components/dropdown-menu.js'
 
 export {
@@ -549,6 +552,7 @@ export {
   type ToolCallProps,
   type CitationProps,
   type ApprovalCardProps,
+  type ApprovalDiffLine,
   type AgentTimelineStep,
   type AgentTimelineProps,
 } from './components/agent-blocks.js'
@@ -601,6 +605,8 @@ export {
   Empty,
   type AlertProps,
   type AlertVariant,
+  type ProgressTone,
+  type ProgressSegment,
   type ProgressProps,
   type SpinnerProps,
   type SkeletonProps,
