@@ -145,16 +145,7 @@ function validateRect(raw: unknown): Rect | null {
 
 const DEFAULT_RECT: Rect = { x: 24, y: 24, width: 320, height: 220 }
 
-const RESIZE_EDGES: Array<{ edge: ResizeEdge; label: string }> = [
-  { edge: 'n', label: '上边' },
-  { edge: 's', label: '下边' },
-  { edge: 'e', label: '右边' },
-  { edge: 'w', label: '左边' },
-  { edge: 'ne', label: '右上角' },
-  { edge: 'nw', label: '左上角' },
-  { edge: 'se', label: '右下角' },
-  { edge: 'sw', label: '左下角' },
-]
+const RESIZE_EDGES: ResizeEdge[] = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw']
 
 type ActiveGesture = {
   kind: 'move' | 'resize'
@@ -202,6 +193,7 @@ export function FloatingWindow({
     return saved ?? defaultRect
   })
   const [guides, setGuides] = useState<SnapGuide[]>([])
+  const [boundsWidth, setBoundsWidth] = useState(1024)
   const [dockPreview, setDockPreview] = useState<FloatingDockSide | null>(null)
   const dockPreviewRef = useRef<FloatingDockSide | null>(null)
   const scopeStateRef = useRef<WindowScopeState | null>(null)
@@ -259,6 +251,8 @@ export function FloatingWindow({
   // Re-clamp on container/viewport resize (e.g. external monitor removal or window shrink)
   useEffect(() => {
     const reclamp = () => {
+      const width = getBounds().width
+      setBoundsWidth(prev => (prev === width ? prev : width))
       const next = clampRectToBounds(rectRef.current, getBounds(), { minWidth, minHeight })
       if (
         next.x !== rectRef.current.x ||
@@ -527,12 +521,25 @@ export function FloatingWindow({
           </div>
         </div>
         <div className="wii-floating-body">{children}</div>
-        {RESIZE_EDGES.map(({ edge, label }) => (
+        {RESIZE_EDGES.map(edge => (
           <div
             key={edge}
             role={edge === 'se' ? 'separator' : undefined}
             tabIndex={edge === 'se' ? 0 : undefined}
-            aria-label={edge === 'se' ? `调整 ${title} 尺寸` : `拖动${label}调整 ${title} 尺寸`}
+            aria-label={edge === 'se' ? `调整 ${title} 尺寸` : undefined}
+            aria-orientation={edge === 'se' ? 'vertical' : undefined}
+            aria-valuenow={edge === 'se' ? Math.round(rect.width) : undefined}
+            aria-valuemin={edge === 'se' ? minWidth : undefined}
+            aria-valuemax={
+              edge === 'se'
+                ? Math.max(minWidth, Math.round(rect.width), Math.round(boundsWidth - rect.x))
+                : undefined
+            }
+            aria-valuetext={
+              edge === 'se'
+                ? `宽 ${Math.round(rect.width)} 像素，高 ${Math.round(rect.height)} 像素`
+                : undefined
+            }
             data-wii-resizer={edge}
             className={cn('wii-floating-resizer', `wii-floating-resizer-${edge}`)}
             onPointerDown={e => startGesture('resize', e, edge)}

@@ -149,7 +149,7 @@ export function SidebarNav({
                           className="wii-sidebar-link"
                           data-active={item.active ? '' : undefined}
                           aria-current={item.active ? 'page' : undefined}
-                          aria-label={item.label}
+                          aria-label={collapsed ? item.label : undefined}
                           title={collapsed ? item.label : undefined}
                           onClick={event => {
                             if (item.onSelect) {
@@ -166,7 +166,7 @@ export function SidebarNav({
                           className="wii-sidebar-link"
                           data-active={item.active ? '' : undefined}
                           aria-current={item.active ? 'page' : undefined}
-                          aria-label={item.label}
+                          aria-label={collapsed ? item.label : undefined}
                           title={collapsed ? item.label : undefined}
                           disabled={item.disabled}
                           onClick={() => item.onSelect?.()}

@@ -22,7 +22,7 @@
 .wii-badge[data-tone="primary"],
 .wii-tag[data-tone="primary"] {
   background: color-mix(in srgb, var(--wii-primary, #09765d) 12%, transparent);
-  color: var(--wii-primary, #09765d);
+  color: var(--wii-primary-hover, #096b53);
 }
 
 .wii-badge[data-tone="success"],

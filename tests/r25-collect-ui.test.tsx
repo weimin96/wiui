@@ -51,7 +51,13 @@ describe('R25 Collect UI inspired components', () => {
     expect(rules).toHaveAttribute('aria-selected', 'true')
     await waitFor(() => expect(rules).toHaveFocus())
 
-    await user.click(screen.getByRole('button', { name: '关闭规则（有未保存修改）' }))
+    const closeAffordance = rules.querySelector<HTMLElement>('[data-wii-workspace-tab-close]')!
+    expect(closeAffordance).not.toBeNull()
+    await user.click(closeAffordance)
+    expect(onClose).toHaveBeenCalledWith('rules')
+
+    rules.focus()
+    fireEvent.keyDown(rules, { key: 'Delete' })
     expect(onClose).toHaveBeenCalledWith('rules')
 
     await user.click(screen.getByRole('button', { name: '全部标签' }))

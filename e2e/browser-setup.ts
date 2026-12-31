@@ -14,6 +14,11 @@ export default function setup() {
   return () => {
     if (previous === undefined) delete process.env.CFFIXED_USER_HOME
     else process.env.CFFIXED_USER_HOME = previous
-    rmSync(home, { recursive: true, force: true, maxRetries: 3 })
+    try {
+      rmSync(home, { recursive: true, force: true, maxRetries: 8, retryDelay: 200 })
+    } catch (error) {
+      // Browser child processes may still flush cache files on macOS right after teardown.
+      console.warn(`Browser test home cleanup skipped for ${home}: ${(error as Error).message}`)
+    }
   }
 }

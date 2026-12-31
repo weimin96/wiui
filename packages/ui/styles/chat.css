@@ -104,6 +104,14 @@
   color: var(--wii-muted, #52525b);
 }
 
+.wii-streaming-failed,
+.wii-chat-failed-badge {
+  margin-inline-start: 6px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--wii-danger, #b91c1c);
+}
+
 .wii-chat-composer-shell {
   display: grid;
   gap: 8px;
@@ -379,6 +387,33 @@
 .wii-chat-attachment-status {
   margin-inline-start: 4px;
   color: var(--wii-muted, #52525b);
+}
+
+.wii-chat-send-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.75rem;
+  color: var(--wii-danger, #b91c1c);
+}
+
+.wii-chat-send-error-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.wii-chat-file-errors {
+  display: grid;
+  gap: 2px;
+  font-size: 0.75rem;
+  color: var(--wii-danger, #b91c1c);
+}
+
+.wii-chat-file-error {
+  margin: 0;
 }
 
 /* ---------- ToolCall, Citation, ApprovalCard & AgentTimeline ---------- */

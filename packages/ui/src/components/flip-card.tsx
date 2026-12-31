@@ -42,7 +42,6 @@ export function FlipCard({
       data-trigger={trigger}
       className={cn('wii-flip-card', className)}
       aria-pressed={flipped}
-      aria-label={label}
       disabled={disabled}
       style={
         {
@@ -57,6 +56,7 @@ export function FlipCard({
         if (trigger === 'hover') setFlipped(false)
       }}
     >
+      {label ? <span className="wii-sr-only">{label}</span> : null}
       <span className="wii-flip-card-inner">
         <span className="wii-flip-card-face wii-flip-card-front" aria-hidden={flipped ? true : undefined}>
           {front}

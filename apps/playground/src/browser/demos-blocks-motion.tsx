@@ -124,7 +124,8 @@ function FileManagerDemo({ variant }: { variant: string }) {
   )
 }
 
-const FILE_MANAGER_SYNC_CODE = `import { FileManager } from '../../../registry/blocks/FileManager.js'
+const FILE_MANAGER_SYNC_CODE = `// 安装（写入 src/blocks/）：pnpm wii add file-manager
+import { FileManager } from './blocks/FileManager'
 import type { TreeNode } from '@wii/ui'
 
 const tree: TreeNode[] = [
@@ -155,7 +156,8 @@ export function FileManagerExample() {
   )
 }`
 
-const FILE_MANAGER_READONLY_CODE = `import { FileManager } from '../../../registry/blocks/FileManager.js'
+const FILE_MANAGER_READONLY_CODE = `// 安装（写入 src/blocks/）：pnpm wii add file-manager
+import { FileManager } from './blocks/FileManager'
 import type { TreeNode } from '@wii/ui'
 
 const tree: TreeNode[] = [
@@ -310,8 +312,9 @@ function ChatWorkspaceDemo({ variant }: { variant: string }) {
   )
 }
 
-const CHAT_APPROVAL_CODE = `import { useState } from 'react'
-import { ChatWorkspace } from '../../../registry/blocks/ChatWorkspace.js'
+const CHAT_APPROVAL_CODE = `// 安装（写入 src/blocks/）：pnpm wii add chat-workspace
+import { useState } from 'react'
+import { ChatWorkspace } from './blocks/ChatWorkspace'
 import type { AIMessage } from '@wii/ui'
 
 const sessionId = 'demo'
@@ -375,7 +378,8 @@ export function ChatExample() {
   )
 }`
 
-const CHAT_STOPPED_CODE = `import { ChatWorkspace } from '../../../registry/blocks/ChatWorkspace.js'
+const CHAT_STOPPED_CODE = `// 安装（写入 src/blocks/）：pnpm wii add chat-workspace
+import { ChatWorkspace } from './blocks/ChatWorkspace'
 import type { AIMessage } from '@wii/ui'
 
 const messages: AIMessage[] = [
@@ -396,10 +400,9 @@ const messages: AIMessage[] = [
   },
 ]
 
-<ChatWorkspace
-  messages={messages}
-  onSend={text => appendUserMessage(text)}
-/>`
+export function ChatWorkspaceStoppedExample() {
+  return <ChatWorkspace messages={messages} onSend={text => console.info(text)} />
+}`
 
 /* ---------- SettingsPage ---------- */
 
@@ -434,7 +437,8 @@ function SettingsPageDemo({ variant }: { variant: string }) {
   )
 }
 
-const SETTINGS_DEFAULT_CODE = `import { SettingsPage } from '../../../registry/blocks/SettingsPage.js'
+const SETTINGS_DEFAULT_CODE = `// 安装（写入 src/blocks/）：pnpm wii add settings-page
+import { SettingsPage } from './blocks/SettingsPage'
 
 export function SettingsExample() {
   return (
@@ -447,7 +451,8 @@ export function SettingsExample() {
   )
 }`
 
-const SETTINGS_VALIDATION_CODE = `import { SettingsPage } from '../../../registry/blocks/SettingsPage.js'
+const SETTINGS_VALIDATION_CODE = `// 安装（写入 src/blocks/）：pnpm wii add settings-page
+import { SettingsPage } from './blocks/SettingsPage'
 
 export function EmptyNameSettings() {
   return (
@@ -508,11 +513,12 @@ function DashboardDemo({ variant }: { variant: string }) {
   )
 }
 
-const DASHBOARD_RUNNING_CODE = `import {
+const DASHBOARD_RUNNING_CODE = `// 安装（写入 src/blocks/）：pnpm wii add dashboard
+import {
   Dashboard,
   type DashboardMetric,
   type DashboardTask,
-} from '../../../registry/blocks/Dashboard.js'
+} from './blocks/Dashboard'
 
 const metrics: DashboardMetric[] = [
   { id: 'running', label: '处理中', value: '3' },
@@ -534,11 +540,12 @@ export function DashboardExample() {
   )
 }`
 
-const DASHBOARD_HEALTHY_CODE = `import {
+const DASHBOARD_HEALTHY_CODE = `// 安装（写入 src/blocks/）：pnpm wii add dashboard
+import {
   Dashboard,
   type DashboardMetric,
   type DashboardTask,
-} from '../../../registry/blocks/Dashboard.js'
+} from './blocks/Dashboard'
 
 const metrics: DashboardMetric[] = [
   { id: 'running', label: '处理中', value: '0' },
@@ -826,20 +833,31 @@ const SPOTLIGHT_PANEL_CODE = `import { Spotlight } from '@wii/ui'
 
 const SPOTLIGHT_LIST_CODE = `import { Spotlight } from '@wii/ui'
 
-{items.map(item => (
-  <Spotlight
-    key={item.id}
-    style={{
-      display: 'flex',
-      justifyContent: 'space-between',
-      padding: '12px 14px',
-      borderRadius: 10,
-    }}
-  >
-    <span>{item.label}</span>
-    <span>{item.status}</span>
-  </Spotlight>
-))}`
+const items = [
+  { id: 'build', label: '构建产物', status: '已完成' },
+  { id: 'preview', label: '文档预览', status: '排队中' },
+]
+
+export function SpotlightListExample() {
+  return (
+    <div style={{ display: 'grid', gap: 8, maxWidth: 480 }}>
+      {items.map(item => (
+        <Spotlight
+          key={item.id}
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            padding: '12px 14px',
+            borderRadius: 10,
+          }}
+        >
+          <span>{item.label}</span>
+          <span>{item.status}</span>
+        </Spotlight>
+      ))}
+    </div>
+  )
+}`
 
 /* ---------- TextEffect ---------- */
 

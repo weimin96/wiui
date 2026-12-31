@@ -45,6 +45,8 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium firefox webkit
       - name: Browser tests (Playwright)
         run: pnpm test:e2e
+      - name: Demo examples compile & consumer render verification
+        run: pnpm check:examples
       - name: Consumer tarball verification
         run: pnpm check:consumer
       - name: Offline release & rollback drill

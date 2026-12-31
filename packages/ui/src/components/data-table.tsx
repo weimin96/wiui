@@ -43,6 +43,7 @@ export type DataTableProps<T> = {
   columns: DataTableColumn<T>[]
   getRowKey: (row: T) => string
   page?: number
+  /** Page size. Non-finite or <= 0 falls back to 10; positive fractions are floored to >= 1. */
   pageSize?: number
   totalCount?: number
   /** Disable client-side slicing when `rows` already contains only the current server page. */
@@ -79,9 +80,30 @@ export type DataTableProps<T> = {
   className?: string
 }
 
+const DEFAULT_PAGE_SIZE = 10
+
+/**
+ * Normalization rule for pageSize:
+ * - non-finite (NaN, ±Infinity) or non-positive (<= 0): fall back to DEFAULT_PAGE_SIZE (10)
+ * - finite positive: Math.max(1, Math.floor(pageSize)) so slicing and totalPages always agree
+ */
+function normalizePageSize(pageSize: number): number {
+  if (!Number.isFinite(pageSize) || pageSize <= 0) return DEFAULT_PAGE_SIZE
+  return Math.max(1, Math.floor(pageSize))
+}
+
+/** Invalid totalCount (NaN, ±Infinity, < 0) falls back to the local row count so footer and rows stay consistent. */
+function normalizeTotalCount(totalCount: number | undefined, fallback: number): number {
+  if (totalCount === undefined || !Number.isFinite(totalCount) || totalCount < 0) return fallback
+  return Math.floor(totalCount)
+}
+
 export function clampValidPage(page: number, totalItems: number, pageSize: number): number {
-  const totalPages = Math.max(1, Math.ceil(totalItems / Math.max(1, pageSize)))
-  return Math.max(1, Math.min(totalPages, page))
+  const safePageSize = normalizePageSize(pageSize)
+  const safeTotal = Number.isFinite(totalItems) && totalItems > 0 ? Math.floor(totalItems) : 0
+  const safePage = Number.isFinite(page) ? Math.max(1, Math.floor(page)) : 1
+  const totalPages = Math.max(1, Math.ceil(safeTotal / safePageSize))
+  return Math.max(1, Math.min(totalPages, safePage))
 }
 
 export function resolveEffectiveSelection<T>(
@@ -227,32 +249,33 @@ export function DataTable<T>({
     })
   }, [filteredRows, sort, columns, manualSorting, locale])
 
-  const effectiveTotal = totalCount ?? sortedRows.length
-  const totalPages = Math.max(1, Math.ceil(effectiveTotal / Math.max(1, pageSize)))
+  const safePageSize = normalizePageSize(pageSize)
+  const effectiveTotal = normalizeTotalCount(totalCount, sortedRows.length)
+  const totalPages = Math.max(1, Math.ceil(effectiveTotal / safePageSize))
   const rawPage = controlledPage !== undefined ? controlledPage : uncontrolledPage
-  const currentPage = clampValidPage(rawPage, effectiveTotal, pageSize)
+  const currentPage = clampValidPage(rawPage, effectiveTotal, safePageSize)
 
   const isServerPaginated =
     manualPagination === true ||
     (manualPagination === undefined &&
       totalCount !== undefined &&
-      totalCount > rows.length &&
-      rows.length <= pageSize)
+      effectiveTotal > rows.length &&
+      rows.length <= safePageSize)
 
   const setPage = useCallback(
     (next: number) => {
-      const clamped = clampValidPage(next, effectiveTotal, pageSize)
+      const clamped = clampValidPage(next, effectiveTotal, safePageSize)
       if (controlledPage === undefined) setUncontrolledPage(clamped)
       onPageChange?.(clamped)
     },
-    [controlledPage, effectiveTotal, pageSize, onPageChange],
+    [controlledPage, effectiveTotal, safePageSize, onPageChange],
   )
 
   const pageRows = useMemo(() => {
     if (isServerPaginated) return sortedRows
-    const start = (currentPage - 1) * pageSize
-    return sortedRows.slice(start, start + pageSize)
-  }, [sortedRows, currentPage, pageSize, isServerPaginated])
+    const start = (currentPage - 1) * safePageSize
+    return sortedRows.slice(start, start + safePageSize)
+  }, [sortedRows, currentPage, safePageSize, isServerPaginated])
 
   const { visibleSelectedKeys: effectiveSelectedKeys, hiddenSelectedKeys } = useMemo(
     () => {
@@ -570,7 +593,7 @@ export function DataTable<T>({
           </thead>
           <tbody>
             {loading && (
-              Array.from({ length: Math.min(pageSize, 5) }, (_, idx) => (
+              Array.from({ length: Math.min(safePageSize, 5) }, (_, idx) => (
                 <tr key={`skeleton-${idx}`} className="wii-table-skeleton-row" aria-hidden="true">
                   <td colSpan={colSpanTotal}>
                     <span className="wii-table-skeleton-bar" />

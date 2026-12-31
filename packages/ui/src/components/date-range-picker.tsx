@@ -325,7 +325,7 @@ export function DateRangePicker({
           name={name}
           type="button"
           className="wii-date-range-trigger"
-          aria-label={ariaLabel ?? `日期范围：${displayText}`}
+          aria-label={ariaLabel ? `${ariaLabel}：${displayText}` : `日期范围：${displayText}`}
           aria-haspopup="dialog"
           aria-expanded={open}
           aria-describedby={ariaDescribedBy}

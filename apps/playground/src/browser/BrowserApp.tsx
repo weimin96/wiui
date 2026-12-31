@@ -27,6 +27,11 @@ import {
   PreviewErrorBoundary,
   PreviewPropsContext,
 } from './preview-props-context.js'
+import { applyPropOverridesToCode } from './preview-code.js'
+import {
+  PreviewPropsPanel,
+  type PreviewEventLogItem,
+} from './preview-props-panel.js'
 import type { DemoDefinition, DemoVariant } from './types.js'
 import './browser.css'
 
@@ -39,7 +44,24 @@ type CatalogEntry = {
   use?: string
 }
 
-type ApiProp = { name: string; type: string; required: boolean; description?: string }
+type ApiProp = {
+  name: string
+  type: string
+  required: boolean
+  description?: string
+  enumOptions?: Array<string | number>
+  defaultValue?: string
+  min?: number
+  max?: number
+  unit?: string
+}
+
+type ApiPart = {
+  name: string
+  exportName?: string
+  propsType: string | null
+  props: ApiProp[]
+}
 
 type ApiEntry = {
   name: string
@@ -50,6 +72,8 @@ type ApiEntry = {
   compoundMembers: string[]
   propsType: string | null
   props: ApiProp[]
+  propTargetMember?: string | null
+  parts?: ApiPart[]
 }
 
 type ThemeKey = 'light' | 'dark' | 'system'
@@ -132,6 +156,45 @@ function readSelectedFromUrl(): string {
   return candidate && catalog.some(entry => entry.name === candidate) ? candidate : 'Button'
 }
 
+function parsePrimitiveProps(raw: string | null): Record<string, unknown> | null {
+  if (!raw) return null
+  try {
+    const parsed: unknown = JSON.parse(raw)
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null
+    const clean: Record<string, unknown> = {}
+    for (const [key, value] of Object.entries(parsed as Record<string, unknown>)) {
+      if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
+        clean[key] = value
+      }
+    }
+    return Object.keys(clean).length > 0 ? clean : null
+  } catch {
+    return null
+  }
+}
+
+function readInitialVariantByComponent(): Record<string, string> {
+  if (typeof window === 'undefined') return {}
+  const params = new URLSearchParams(window.location.search)
+  const variant = params.get('v')
+  return variant ? { [readSelectedFromUrl()]: variant } : {}
+}
+
+const EMPTY_OVERRIDES: Record<string, unknown> = {}
+const FIRST_VARIANT_SCOPE = '__first_variant__'
+
+// Canonicalize the default/first variant key so overrides made while the lazy demo
+// module is still loading are not orphaned when real variant ids resolve.
+function scopeVariantKey(explicitVariant: string | undefined, firstVariantId: string | undefined): string {
+  if (!explicitVariant) return FIRST_VARIANT_SCOPE
+  if (firstVariantId && explicitVariant === firstVariantId) return FIRST_VARIANT_SCOPE
+  return explicitVariant
+}
+
+function scopeKeyOf(componentName: string, variantKey: string): string {
+  return `${componentName}::${variantKey}`
+}
+
 function matchesQuery(entry: CatalogEntry, query: string): boolean {
   const needle = query.trim().toLowerCase()
   if (!needle) return true
@@ -168,21 +231,55 @@ function BrowserShell({
   const toast = useToast()
   const [query, setQuery] = useState('')
   const [selectedName, setSelectedName] = useState<string>(readSelectedFromUrl)
-  const [variantByComponent, setVariantByComponent] = useState<Record<string, string>>({})
+  const [variantByComponent, setVariantByComponent] = useState<Record<string, string>>(readInitialVariantByComponent)
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const [tokenEditorOpen, setTokenEditorOpen] = useState(false)
   const [customPrimary, setCustomPrimary] = useState('')
   const [customRadius, setCustomRadius] = useState<number | null>(null)
-  const [propOverrides, setPropOverrides] = useState<Record<string, unknown>>({})
+  const [overridesByScope, setOverridesByScope] = useState<Record<string, Record<string, unknown>>>({})
+  const [urlPropsVersion, setUrlPropsVersion] = useState(0)
+  const [undoByScope, setUndoByScope] = useState<Record<string, Array<Record<string, unknown>>>>({})
   const [propsInspectorOpen, setPropsInspectorOpen] = useState(true)
   const [demoState, setDemoState] = useState<DemoLoadState | null>(null)
   const [demoAttempt, setDemoAttempt] = useState(0)
+  const [eventLogState, setEventLogState] = useState<{ scopeKey: string; items: PreviewEventLogItem[] }>({
+    scopeKey: '',
+    items: [],
+  })
   const searchRef = useRef<HTMLInputElement | null>(null)
+  const pendingUrlPropsRef = useRef<Record<string, unknown> | null>(
+    typeof window !== 'undefined'
+      ? parsePrimitiveProps(new URLSearchParams(window.location.search).get('props'))
+      : null,
+  )
+  const eventBufferRef = useRef<PreviewEventLogItem[]>([])
+  const eventTimerRef = useRef<number | null>(null)
+  const eventIdRef = useRef(0)
 
   useEffect(() => {
-    const onPopState = () => setSelectedName(readSelectedFromUrl())
+    const onPopState = () => {
+      const nextName = readSelectedFromUrl()
+      const params = new URLSearchParams(window.location.search)
+      const urlVariant = params.get('v')
+      setSelectedName(nextName)
+      setMobileNavOpen(false)
+      if (urlVariant) {
+        setVariantByComponent(prev => ({ ...prev, [nextName]: urlVariant }))
+      }
+      const urlProps = parsePrimitiveProps(params.get('props'))
+      if (urlProps) {
+        pendingUrlPropsRef.current = urlProps
+        setUrlPropsVersion(value => value + 1)
+      }
+    }
     window.addEventListener('popstate', onPopState)
     return () => window.removeEventListener('popstate', onPopState)
+  }, [])
+
+  useEffect(() => {
+    return () => {
+      if (eventTimerRef.current !== null) window.clearTimeout(eventTimerRef.current)
+    }
   }, [])
 
   useEffect(() => {
@@ -219,10 +316,27 @@ function BrowserShell({
   const selectedEntry = catalog.find(entry => entry.name === selectedName) ?? catalog[0]!
   const activeName = selectedEntry.name
   const api = apiByName.get(selectedEntry.name)
+  const rootPropKeys = useMemo(() => (api?.props ?? []).map(prop => prop.name), [api])
+  const memberPropKeys = useMemo(() => {
+    const map: Record<string, string[]> = {}
+    for (const part of api?.parts ?? []) {
+      const shortName = part.name.includes('.') ? part.name.split('.').pop()! : part.name
+      map[shortName] = part.props.map(prop => prop.name)
+      if (part.name !== shortName) map[part.name] = map[shortName]!
+    }
+    return map
+  }, [api])
+  const propTargetMember = useMemo(() => {
+    if (api?.propTargetMember !== undefined) return api.propTargetMember
+    if (api?.compoundMembers.includes('Root')) return 'Root'
+    if (api?.compoundMembers.includes('Group')) return 'Group'
+    if (api?.compoundMembers.includes('Provider')) return 'Provider'
+    return null
+  }, [api])
   const editableProps = useMemo(
     () =>
       (api?.props ?? [])
-        .map(prop => ({ prop, editable: parseEditableProp(prop.name, prop.type) }))
+        .map(prop => ({ prop, editable: parseEditableProp(prop.name, prop.type, prop.enumOptions) }))
         .filter((item): item is { prop: ApiProp; editable: NonNullable<ReturnType<typeof parseEditableProp>> } => item.editable !== null),
     [api],
   )
@@ -255,19 +369,130 @@ function BrowserShell({
   const variants: DemoVariant[] = demo?.variants?.length
     ? demo.variants
     : [{ id: 'default', label: '默认' }]
-  const activeVariant = variantByComponent[selectedEntry.name] ?? variants[0]!.id
-  const codeText = demo ? demo.code(activeVariant) : ''
+  const activeVariant = variants.some(item => item.id === variantByComponent[selectedEntry.name])
+    ? variantByComponent[selectedEntry.name]!
+    : variants[0]!.id
+  const scopeKey = scopeKeyOf(
+    activeName,
+    scopeVariantKey(variantByComponent[selectedEntry.name], demo ? variants[0]?.id : undefined),
+  )
+  const propOverrides = overridesByScope[scopeKey] ?? EMPTY_OVERRIDES
+  const scopeUndoStack = undoByScope[scopeKey] ?? []
+  const codeTagCandidates = useMemo(() => {
+    const list: string[] = []
+    if (propTargetMember) list.push(`${selectedEntry.name}.${propTargetMember}`)
+    for (const member of ['Root', 'Group', 'Provider']) {
+      if (api?.compoundMembers.includes(member)) list.push(`${selectedEntry.name}.${member}`)
+    }
+    list.push(selectedEntry.name)
+    return Array.from(new Set(list))
+  }, [api, propTargetMember, selectedEntry.name])
+  const rawDemoCode = demo ? demo.code(activeVariant) : ''
+  const codeKindLabel = rawDemoCode.includes("from './blocks/") || rawDemoCode.includes('pnpm wii add ')
+    ? 'Registry 模板'
+    : /^import\s/m.test(rawDemoCode)
+      ? '可运行示例'
+      : 'API 片段'
+  const codeText = demo ? applyPropOverridesToCode(rawDemoCode, propOverrides, codeTagCandidates) : ''
   const summary =
     demo?.summary ??
     selectedEntry.use ??
     (FAMILY_LABEL[selectedEntry.family] ?? selectedEntry.family)
 
+  useEffect(() => {
+    eventBufferRef.current = []
+    return () => {
+      eventBufferRef.current = []
+      if (eventTimerRef.current !== null) {
+        window.clearTimeout(eventTimerRef.current)
+        eventTimerRef.current = null
+      }
+    }
+  }, [scopeKey])
+
+  const eventLogs = eventLogState.scopeKey === scopeKey ? eventLogState.items : []
+
+  useEffect(() => {
+    const pending = pendingUrlPropsRef.current
+    if (!pending || !demo) return
+    pendingUrlPropsRef.current = null
+    setOverridesByScope(prev => ({ ...prev, [scopeKey]: pending }))
+  }, [demo, scopeKey, urlPropsVersion])
+
+  const updateScopeOverrides = (updater: (prev: Record<string, unknown>) => Record<string, unknown>, recordUndo = true) => {
+    const current = overridesByScope[scopeKey] ?? EMPTY_OVERRIDES
+    const next = updater(current)
+    if (next === current) return
+    if (recordUndo) {
+      setUndoByScope(prev => ({
+        ...prev,
+        [scopeKey]: [...(prev[scopeKey] ?? []).slice(-49), current],
+      }))
+    }
+    setOverridesByScope(prev => ({ ...prev, [scopeKey]: next }))
+  }
+
+  const clearCurrentOverrides = () => {
+    updateScopeOverrides(prev => (Object.keys(prev).length > 0 ? {} : prev))
+  }
+
+  const handleControlledChange = (propName: string, value: string | number | boolean) => {
+    setOverridesByScope(prev => {
+      const current = prev[scopeKey] ?? EMPTY_OVERRIDES
+      if (current[propName] === value) return prev
+      return { ...prev, [scopeKey]: { ...current, [propName]: value } }
+    })
+  }
+
+  const handlePreviewEvent = (name: string, summary: string) => {
+    const capturedScope = scopeKey
+    eventBufferRef.current.unshift({ id: ++eventIdRef.current, name, summary })
+    if (eventTimerRef.current !== null) return
+    eventTimerRef.current = window.setTimeout(() => {
+      eventTimerRef.current = null
+      const batch = eventBufferRef.current.splice(0, 20)
+      if (batch.length === 0) return
+      setEventLogState(prev => ({
+        scopeKey: capturedScope,
+        items: [...batch, ...(prev.scopeKey === capturedScope ? prev.items : [])].slice(0, 30),
+      }))
+    }, 150)
+  }
+
+  const handleUndo = () => {
+    if (scopeUndoStack.length === 0) return
+    const previous = scopeUndoStack[scopeUndoStack.length - 1]!
+    setUndoByScope(prev => ({ ...prev, [scopeKey]: (prev[scopeKey] ?? []).slice(0, -1) }))
+    setOverridesByScope(prev => ({ ...prev, [scopeKey]: previous }))
+  }
+
+  const handleShareParams = () => {
+    const url = new URL(window.location.href)
+    url.searchParams.set('c', activeName)
+    url.searchParams.set('v', activeVariant)
+    if (Object.keys(propOverrides).length > 0) {
+      url.searchParams.set('props', JSON.stringify(propOverrides))
+    } else {
+      url.searchParams.delete('props')
+    }
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable')
+      navigator.clipboard.writeText(url.toString()).then(
+        () => toast.show({ title: '已复制参数链接' }),
+        () => reportCopyError(),
+      )
+    } catch {
+      reportCopyError()
+    }
+  }
+
   const selectComponent = (name: string) => {
     setSelectedName(name)
-    setPropOverrides({})
     setMobileNavOpen(false)
     const url = new URL(window.location.href)
     url.searchParams.set('c', name)
+    url.searchParams.delete('v')
+    url.searchParams.delete('props')
     window.history.pushState({}, '', url)
     window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' })
   }
@@ -616,11 +841,14 @@ function BrowserShell({
                           variant={variant.id === activeVariant ? 'primary' : 'outline'}
                           aria-pressed={variant.id === activeVariant}
                           onClick={() => {
-                            setPropOverrides({})
                             setVariantByComponent(prev => ({
                               ...prev,
                               [selectedEntry.name]: variant.id,
                             }))
+                            const url = new URL(window.location.href)
+                            url.searchParams.delete('props')
+                            url.searchParams.set('v', variant.id)
+                            window.history.replaceState({}, '', url)
                           }}
                         >
                           {variant.label}
@@ -634,7 +862,7 @@ function BrowserShell({
                         <span style={{ color: 'var(--wii-primary)', fontWeight: 600 }}>
                           已改 {Object.keys(propOverrides).length} 项
                         </span>
-                        <Button size="xs" variant="ghost" onClick={() => setPropOverrides({})}>
+                        <Button size="xs" variant="ghost" onClick={clearCurrentOverrides}>
                           重置参数
                         </Button>
                       </>
@@ -674,11 +902,16 @@ function BrowserShell({
                         componentName: selectedEntry.name,
                         overrides: propOverrides,
                         hasOverrides: Object.keys(propOverrides).length > 0,
+                        rootPropKeys,
+                        memberPropKeys,
+                        propTargetMember,
+                        onControlledChange: handleControlledChange,
+                        onEvent: handlePreviewEvent,
                       }}
                     >
                       <PreviewErrorBoundary
                         resetKey={`${selectedEntry.name}:${activeVariant}:${JSON.stringify(propOverrides)}`}
-                        onReset={() => setPropOverrides({})}
+                        onReset={clearCurrentOverrides}
                       >
                         {demo.render(activeVariant)}
                       </PreviewErrorBoundary>
@@ -692,112 +925,40 @@ function BrowserShell({
                 </div>
 
                 {propsInspectorOpen && editableProps.length > 0 && (
-                  <aside className="browser-props-inspector" aria-label="实时参数面板">
-                    <div className="browser-props-inspector-head">
-                      <span>实时参数（{editableProps.length}）</span>
-                      {Object.keys(propOverrides).length > 0 && (
-                        <Button size="xs" variant="ghost" onClick={() => setPropOverrides({})}>
-                          重置
-                        </Button>
-                      )}
-                    </div>
-                    <div className="browser-props-inspector-list">
-                      {editableProps.map(({ prop, editable }) => {
-                        const hasOverride = Object.prototype.hasOwnProperty.call(propOverrides, prop.name)
-                        const currentVal = propOverrides[prop.name]
-                        const setOverride = (val: unknown) =>
-                          setPropOverrides(prev => ({ ...prev, [prop.name]: val }))
-                        const clearOverride = () =>
-                          setPropOverrides(prev => {
-                            const next = { ...prev }
-                            delete next[prop.name]
-                            return next
-                          })
-
-                        return (
-                          <div key={prop.name} className="browser-props-inspector-row">
-                            <label className="browser-props-inspector-label" htmlFor={`wii-live-prop-${prop.name}`}>
-                              <code>{prop.name}</code>
-                              {hasOverride && (
-                                <span style={{ color: 'var(--wii-primary)', fontSize: 11 }}>已修改</span>
-                              )}
-                            </label>
-                            {prop.description && (
-                              <p className="browser-props-inspector-desc">{prop.description}</p>
-                            )}
-                            {editable.kind === 'boolean' ? (
-                              <select
-                                id={`wii-live-prop-${prop.name}`}
-                                aria-label={`调试 ${prop.name}`}
-                                className="browser-props-inspector-control"
-                                value={hasOverride ? String(currentVal) : '__default__'}
-                                onChange={e => {
-                                  if (e.target.value === '__default__') clearOverride()
-                                  else setOverride(e.target.value === 'true')
-                                }}
-                              >
-                                <option value="__default__">默认</option>
-                                <option value="true">true</option>
-                                <option value="false">false</option>
-                              </select>
-                            ) : editable.kind === 'enum' ? (
-                              <select
-                                id={`wii-live-prop-${prop.name}`}
-                                aria-label={`调试 ${prop.name}`}
-                                className="browser-props-inspector-control"
-                                value={hasOverride ? String(currentVal) : '__default__'}
-                                onChange={e => {
-                                  if (e.target.value === '__default__') clearOverride()
-                                  else setOverride(e.target.value)
-                                }}
-                              >
-                                <option value="__default__">默认</option>
-                                {editable.options.map(opt => (
-                                  <option key={opt} value={opt}>{opt}</option>
-                                ))}
-                              </select>
-                            ) : editable.kind === 'number' ? (
-                              <input
-                                id={`wii-live-prop-${prop.name}`}
-                                type="number"
-                                aria-label={`调试 ${prop.name}`}
-                                placeholder="默认"
-                                className="browser-props-inspector-control"
-                                value={hasOverride ? String(currentVal) : ''}
-                                onChange={e => {
-                                  if (e.target.value === '') clearOverride()
-                                  else {
-                                    const num = Number(e.target.value)
-                                    if (!Number.isNaN(num)) setOverride(num)
-                                  }
-                                }}
-                              />
-                            ) : (
-                              <input
-                                id={`wii-live-prop-${prop.name}`}
-                                type="text"
-                                aria-label={`调试 ${prop.name}`}
-                                placeholder="默认"
-                                className="browser-props-inspector-control"
-                                value={hasOverride ? String(currentVal) : ''}
-                                onChange={e => {
-                                  if (e.target.value === '') clearOverride()
-                                  else setOverride(e.target.value)
-                                }}
-                              />
-                            )}
-                          </div>
-                        )
-                      })}
-                    </div>
-                  </aside>
+                  <PreviewPropsPanel
+                    items={editableProps}
+                    overrides={propOverrides}
+                    onSetProp={(name, value) =>
+                      updateScopeOverrides(prev => ({ ...prev, [name]: value }))
+                    }
+                    onClearProp={name =>
+                      updateScopeOverrides(prev => {
+                        if (!Object.prototype.hasOwnProperty.call(prev, name)) return prev
+                        const next = { ...prev }
+                        delete next[name]
+                        return next
+                      })
+                    }
+                    onReset={clearCurrentOverrides}
+                    canUndo={scopeUndoStack.length > 0}
+                    onUndo={handleUndo}
+                    onShare={handleShareParams}
+                    events={eventLogs}
+                    onClearEvents={() => {
+                      eventBufferRef.current = []
+                      setEventLogState({ scopeKey, items: [] })
+                    }}
+                  />
                 )}
               </div>
             </section>
 
             <section className="browser-panel browser-code-panel" aria-label="示例代码">
               <div className="browser-panel-head">
-                <h2>示例代码</h2>
+                <div className="browser-code-title">
+                  <h2>示例代码</h2>
+                  {demo && <span className="browser-code-kind">{codeKindLabel}</span>}
+                </div>
                 <CopyButton
                   value={codeText}
                   label="复制代码"
@@ -853,6 +1014,42 @@ function BrowserShell({
                       ? 'Registry 组合模板，源码位于上方导入路径。'
                       : '使用标准 HTML 属性或复合子组件 Props。'}
                   </p>
+                )}
+                {api.parts && api.parts.filter(part => part.props.length > 0 && part.name !== (propTargetMember ?? '')).length > 0 && (
+                  <div className="browser-api-parts">
+                    {api.parts
+                      .filter(part => part.props.length > 0 && part.name !== (propTargetMember ?? '') && part.name !== selectedEntry.name)
+                      .map(part => (
+                        <details key={part.name} className="browser-api-part">
+                          <summary>
+                            <code>{part.name.includes('.') ? part.name : `${selectedEntry.name}.${part.name}`}</code>
+                            <span>{part.propsType ?? `${part.props.length} 项属性`}</span>
+                          </summary>
+                          <div className="browser-table-wrap">
+                            <table className="browser-api-table">
+                              <thead>
+                                <tr>
+                                  <th scope="col">属性</th>
+                                  <th scope="col">类型</th>
+                                  <th scope="col">必填</th>
+                                  <th scope="col">说明</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {part.props.map(prop => (
+                                  <tr key={prop.name}>
+                                    <td><code>{prop.name}</code></td>
+                                    <td><code>{prop.type}</code></td>
+                                    <td>{prop.required ? '是' : '否'}</td>
+                                    <td>{prop.description ?? '—'}</td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        </details>
+                      ))}
+                  </div>
                 )}
               </section>
             )}

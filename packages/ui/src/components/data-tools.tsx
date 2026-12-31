@@ -478,24 +478,26 @@ export function FilterBar({
         {actions && <div className="wii-filter-actions">{actions}</div>}
       </div>
       {chips.length > 0 && (
-        <div className="wii-filter-chips" role="list" aria-label="已启用筛选条件">
-          {chips.map(chip => (
-            <span key={chip.id} role="listitem" className="wii-tag" data-tone="primary">
-              <span>
-                {chip.label}: {chip.value}
+        <div className="wii-filter-chips">
+          <div className="wii-filter-chips-list" role="list" aria-label="已启用筛选条件">
+            {chips.map(chip => (
+              <span key={chip.id} role="listitem" className="wii-tag" data-tone="primary">
+                <span>
+                  {chip.label}: {chip.value}
+                </span>
+                {onRemoveChip && (
+                  <button
+                    type="button"
+                    aria-label={`移除筛选 ${chip.label}`}
+                    className="wii-tag-remove"
+                    onClick={() => onRemoveChip(chip.id)}
+                  >
+                    ×
+                  </button>
+                )}
               </span>
-              {onRemoveChip && (
-                <button
-                  type="button"
-                  aria-label={`移除筛选 ${chip.label}`}
-                  className="wii-tag-remove"
-                  onClick={() => onRemoveChip(chip.id)}
-                >
-                  ×
-                </button>
-              )}
-            </span>
-          ))}
+            ))}
+          </div>
           {onClearAll && (
             <Button size="xs" variant="ghost" onClick={onClearAll}>
               清空筛选

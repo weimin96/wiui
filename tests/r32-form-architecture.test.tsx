@@ -313,7 +313,7 @@ describe('R32 Form architecture: fine-grained subscriptions, typed facade, resil
         />
       </UIProvider>,
     )
-    await user.click(screen.getByRole('button', { name: '排期' }))
+    await user.click(screen.getByRole('button', { name: /排期/ }))
     await user.click(await screen.findByRole('button', { name: '本周' }))
     expect(onRange).toHaveBeenLastCalledWith({ start: '2026-12-28', end: '2027-01-03' })
 

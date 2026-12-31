@@ -208,7 +208,7 @@ describe('R28 AI input, conversation, sidebar and media components', () => {
     await user.click(screen.getByRole('link', { name: '文档' }))
     expect(onDocs).toHaveBeenCalledTimes(1)
     expect(screen.getByRole('button', { name: '禁用项' })).toBeDisabled()
-    expect(screen.getByRole('button', { name: '发布复盘' })).toHaveTextContent('2')
+    expect(screen.getByRole('button', { name: /发布复盘/ })).toHaveTextContent('2')
     expect(aside).not.toHaveAttribute('data-collapsed')
 
     const collapse = screen.getByRole('button', { name: '收起侧边栏' })

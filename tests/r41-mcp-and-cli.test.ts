@@ -48,6 +48,7 @@ describe('R41: Wii UI Read-Only MCP Server & CLI', () => {
       'get_component',
       'get_design_tokens',
       'validate_usage',
+      'validate_props',
       'get_patterns',
       'get_accessibility',
       'get_compatibility',

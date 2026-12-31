@@ -543,7 +543,8 @@ export const aiDemos: DemoRegistry = {
       { id: 'streaming', label: '生成中' },
     ],
     render: variant => <ChatComposerDemo variant={variant} />,
-    code: () => `<ChatComposer\n  value={value}\n  onChange={setValue}\n  streaming={streaming}\n  onSend={({ text, attachments }) => send(text, attachments)}\n  onStop={stopStreaming}\n/>`,
+    code: variant =>
+      `import { useState } from 'react'\nimport { ChatComposer } from '@wii/ui'\n\nconst models = [\n  { id: 'wii-pro', label: 'Wii Pro' },\n  { id: 'wii-flash', label: 'Wii Flash' },\n]\nconst modes = [\n  { id: 'deep-think', label: '深度思考' },\n  { id: 'web-search', label: '联网搜索' },\n]\nconst slashCommands = [\n  { id: 'summarize', command: '/summarize', label: '总结要点', template: '/summarize ' },\n]\n\nexport function ChatComposerExample() {\n  const [value, setValue] = useState('')\n  const [streaming, setStreaming] = useState(${variant === 'streaming'})\n  const [quote, setQuote] = useState<string | undefined>(${variant === 'streaming' ? 'undefined' : "'src/components/chat.tsx: 支持附件与斜杠指令'"})\n\n  return (\n    <ChatComposer\n      value={value}\n      onChange={setValue}\n      streaming={streaming}\n      models={models}\n      defaultModelId="wii-pro"\n      modes={modes}\n      defaultActiveModes={['deep-think']}\n      slashCommands={slashCommands}\n      accept="image/*"\n      quotedText={quote}\n      onClearQuote={() => setQuote(undefined)}\n      showVoice\n      maxLength={2000}\n      onSend={async ({ text, modelId, activeModes }) => {\n        // 替换为宿主发送接口；失败时抛出异常，ChatComposer 自动保留草稿\n        console.info('send', { text, modelId, activeModes })\n      }}\n      onStop={() => setStreaming(false)}\n    />\n  )\n}`,
   },
   ChatMessage: {
     summary: '按角色展示会话消息，区分流式、停止与附加引用。',

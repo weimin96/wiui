@@ -201,17 +201,21 @@ export function WorkspaceTabs({
                   {tab.icon && <span className="wii-workspace-tab-icon">{tab.icon}</span>}
                   <span className="wii-workspace-tab-label">{tab.label}</span>
                   {tab.dirty && <span className="wii-workspace-tab-dirty" aria-hidden="true" />}
+                  {closable && (
+                    <span
+                      className="wii-workspace-tab-close"
+                      data-wii-workspace-tab-close=""
+                      title={`关闭${tab.label}`}
+                      onClick={event => {
+                        event.preventDefault()
+                        event.stopPropagation()
+                        closeTab(tab)
+                      }}
+                    >
+                      <CloseIcon />
+                    </span>
+                  )}
                 </button>
-                {closable && (
-                  <button
-                    type="button"
-                    className="wii-workspace-tab-close"
-                    aria-label={`关闭${tab.label}${tab.dirty ? '（有未保存修改）' : ''}`}
-                    onClick={() => closeTab(tab)}
-                  >
-                    <CloseIcon />
-                  </button>
-                )}
               </div>
             )
           })}

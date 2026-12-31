@@ -3,7 +3,7 @@
 [data-wii] .wii-button[data-variant="soft"] {
   border-color: transparent;
   background: var(--wii-primary-soft);
-  color: var(--wii-primary);
+  color: var(--wii-primary-hover);
   box-shadow: none;
 }
 
@@ -27,7 +27,7 @@
 
 [data-wii] .wii-button[data-pressed] {
   background: var(--wii-primary-soft);
-  color: var(--wii-primary);
+  color: var(--wii-primary-hover);
   border-color: color-mix(in srgb, var(--wii-primary) 28%, transparent);
 }
 

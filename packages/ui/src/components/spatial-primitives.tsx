@@ -267,69 +267,77 @@ export function Resizable({
       style={{ width: `${size.width}px`, height: `${size.height}px`, ...style }}
     >
       <div className="wii-resizable-body">{children}</div>
-      {edges.map(edge => (
-        <div
-          key={edge}
-          role="separator"
-          tabIndex={0}
-          aria-label={`调整尺寸 (${edge})`}
-          data-wii-resizer={edge}
-          className={cn('wii-floating-resizer', `wii-floating-resizer-${edge}`)}
-          onPointerDown={e => {
-            if (!isPrimaryPointerDown(e)) return
-            e.preventDefault()
-            try {
-              e.currentTarget.setPointerCapture?.(e.pointerId)
-            } catch {
-              // Synthetic
-            }
-            gestureRef.current = {
-              edge,
-              pointerId: e.pointerId,
-              startX: e.clientX,
-              startY: e.clientY,
-              origin: { x: 0, y: 0, width: sizeRef.current.width, height: sizeRef.current.height },
-            }
-          }}
-          onPointerMove={e => {
-            const g = gestureRef.current
-            if (!g || g.pointerId !== e.pointerId) return
-            const next = computeResizeRect(
-              g.origin,
-              g.edge,
-              { dx: e.clientX - g.startX, dy: e.clientY - g.startY },
-              bounds,
-              { minWidth, minHeight, maxWidth, maxHeight },
-            )
-            applySize({ width: next.width, height: next.height }, false)
-          }}
-          onPointerUp={e => {
-            const g = gestureRef.current
-            if (!g || g.pointerId !== e.pointerId) return
-            gestureRef.current = null
-            applySize(sizeRef.current, true)
-          }}
-          onPointerCancel={cancel}
-          onLostPointerCapture={cancel}
-          onKeyDown={e => {
-            const step = 16
-            const cur = sizeRef.current
-            if (e.key === 'ArrowRight') {
+      {edges.map(edge => {
+        const horizontal = edge === 'n' || edge === 's'
+        return (
+          <div
+            key={edge}
+            role="separator"
+            tabIndex={0}
+            aria-label={`调整尺寸 (${edge})`}
+            aria-orientation={horizontal ? 'horizontal' : 'vertical'}
+            aria-valuenow={Math.round(horizontal ? size.height : size.width)}
+            aria-valuemin={horizontal ? minHeight : minWidth}
+            aria-valuemax={horizontal ? maxHeight : maxWidth}
+            aria-valuetext={`宽 ${Math.round(size.width)} 像素，高 ${Math.round(size.height)} 像素`}
+            data-wii-resizer={edge}
+            className={cn('wii-floating-resizer', `wii-floating-resizer-${edge}`)}
+            onPointerDown={e => {
+              if (!isPrimaryPointerDown(e)) return
               e.preventDefault()
-              applySize({ width: Math.min(maxWidth, cur.width + step), height: cur.height }, true)
-            } else if (e.key === 'ArrowLeft') {
-              e.preventDefault()
-              applySize({ width: Math.max(minWidth, cur.width - step), height: cur.height }, true)
-            } else if (e.key === 'ArrowDown') {
-              e.preventDefault()
-              applySize({ width: cur.width, height: Math.min(maxHeight, cur.height + step) }, true)
-            } else if (e.key === 'ArrowUp') {
-              e.preventDefault()
-              applySize({ width: cur.width, height: Math.max(minHeight, cur.height - step) }, true)
-            }
-          }}
-        />
-      ))}
+              try {
+                e.currentTarget.setPointerCapture?.(e.pointerId)
+              } catch {
+                // Synthetic
+              }
+              gestureRef.current = {
+                edge,
+                pointerId: e.pointerId,
+                startX: e.clientX,
+                startY: e.clientY,
+                origin: { x: 0, y: 0, width: sizeRef.current.width, height: sizeRef.current.height },
+              }
+            }}
+            onPointerMove={e => {
+              const g = gestureRef.current
+              if (!g || g.pointerId !== e.pointerId) return
+              const next = computeResizeRect(
+                g.origin,
+                g.edge,
+                { dx: e.clientX - g.startX, dy: e.clientY - g.startY },
+                bounds,
+                { minWidth, minHeight, maxWidth, maxHeight },
+              )
+              applySize({ width: next.width, height: next.height }, false)
+            }}
+            onPointerUp={e => {
+              const g = gestureRef.current
+              if (!g || g.pointerId !== e.pointerId) return
+              gestureRef.current = null
+              applySize(sizeRef.current, true)
+            }}
+            onPointerCancel={cancel}
+            onLostPointerCapture={cancel}
+            onKeyDown={e => {
+              const step = 16
+              const cur = sizeRef.current
+              if (e.key === 'ArrowRight') {
+                e.preventDefault()
+                applySize({ width: Math.min(maxWidth, cur.width + step), height: cur.height }, true)
+              } else if (e.key === 'ArrowLeft') {
+                e.preventDefault()
+                applySize({ width: Math.max(minWidth, cur.width - step), height: cur.height }, true)
+              } else if (e.key === 'ArrowDown') {
+                e.preventDefault()
+                applySize({ width: cur.width, height: Math.min(maxHeight, cur.height + step) }, true)
+              } else if (e.key === 'ArrowUp') {
+                e.preventDefault()
+                applySize({ width: cur.width, height: Math.max(minHeight, cur.height - step) }, true)
+              }
+            }}
+          />
+        )
+      })}
     </div>
   )
 }

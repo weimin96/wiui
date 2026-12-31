@@ -131,6 +131,7 @@ test.describe('Component browser', () => {
 
   test('adaptive panel switches from inline panel to modal sheet and keeps the draft', async ({ page }) => {
     await page.goto('/?c=AdaptivePanel')
+    await expect(page.locator('.wii-adaptive-panel-host')).toHaveAttribute('data-mode', 'inline')
     await page.getByRole('button', { name: '编辑属性' }).click()
     await expect(page.getByRole('complementary', { name: '对象属性面板' })).toBeVisible()
     const note = page.getByRole('textbox', { name: '备注' })
@@ -141,6 +142,17 @@ test.describe('Component browser', () => {
     await expect(page.getByRole('textbox', { name: '备注' })).toHaveValue('保留的草稿')
     await page.keyboard.press('Escape')
     await expect(dialog).toHaveCount(0)
+
+    // Draft survives close/reopen in narrow mode and the wide-container transition back to inline.
+    await page.getByRole('button', { name: '编辑属性' }).click()
+    await expect(page.getByRole('dialog', { name: '对象属性面板' })).toBeVisible()
+    await expect(page.getByRole('textbox', { name: '备注' })).toHaveValue('保留的草稿')
+    await page.getByRole('button', { name: '关闭面板' }).click()
+    await expect(page.getByRole('dialog', { name: '对象属性面板' })).toHaveCount(0)
+    await page.getByRole('button', { name: '宽容器', exact: true }).click()
+    await page.getByRole('button', { name: '编辑属性' }).click()
+    await expect(page.getByRole('complementary', { name: '对象属性面板' })).toBeVisible()
+    await expect(page.getByRole('textbox', { name: '备注' })).toHaveValue('保留的草稿')
   })
 
   test('mobile layout has no horizontal overflow and the nav becomes a drawer', async ({ page }) => {
@@ -184,7 +196,7 @@ test.describe('Component browser', () => {
     const copyStage = page.locator('[data-preview-stage]')
     await copyStage.getByRole('button', { name: '复制命令' }).click()
     await expect(copyStage.locator('[data-wii-copy-button]')).toHaveAttribute('data-state', 'copied')
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('npx wii-ui add GlassSurface')
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('pnpm wii add file-manager')
 
     await page.goto('/?c=AnimatedNumber')
     await expect(page.locator('.browser-number-display')).toContainText('合计 1,280 条')
@@ -227,7 +239,8 @@ test.describe('Component browser', () => {
   }) => {
     await page.goto('/?c=WorkspaceTabs')
     await expect(page.getByRole('tab', { name: '工作区概览' })).toHaveAttribute('aria-selected', 'true')
-    await page.getByRole('button', { name: '关闭同步规则（有未保存修改）' }).click()
+    await page.getByRole('tab', { name: /同步规则/ }).focus()
+    await page.keyboard.press('Delete')
     await expect(page.getByRole('alertdialog', { name: '放弃未保存的修改？' })).toBeVisible()
     await page.getByRole('button', { name: '继续编辑' }).click()
     await expect(page.getByRole('tab', { name: '同步规则，未保存' })).toBeVisible()

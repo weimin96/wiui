@@ -40,7 +40,7 @@ describe('R43: Workbench & AI Flagship Components', () => {
       </UIProvider>,
     )
 
-    const btn = screen.getByRole('button', { name: '快捷键录入' })
+    const btn = screen.getByRole('button', { name: /快捷键录入/ })
     fireEvent.click(btn)
     fireEvent.keyDown(btn, { key: 's', ctrlKey: true })
     expect(screen.getByRole('alert')).toHaveTextContent('快捷键冲突')

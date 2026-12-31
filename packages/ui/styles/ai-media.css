@@ -217,7 +217,7 @@
 
 [data-wii] .wii-prompt-tool[data-active] {
   background: var(--wii-primary-soft);
-  color: var(--wii-primary);
+  color: var(--wii-primary-hover);
   font-weight: 600;
 }
 
@@ -736,7 +736,7 @@
 
 .wii-sidebar-link[data-active] {
   background: var(--wii-primary-soft);
-  color: var(--wii-primary);
+  color: var(--wii-primary-hover);
   font-weight: 600;
 }
 
@@ -787,8 +787,8 @@
 }
 
 .wii-sidebar-link[data-active] .wii-sidebar-item-badge {
-  background: var(--wii-primary-soft-strong);
-  color: var(--wii-primary);
+  background: var(--wii-surface);
+  color: var(--wii-primary-hover);
 }
 
 .wii-sidebar-footer {

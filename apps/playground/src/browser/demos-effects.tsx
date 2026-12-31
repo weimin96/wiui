@@ -75,17 +75,17 @@ function CopyButtonDemo({ variant }: { variant: string }) {
   const iconOnly = variant === 'icon'
   const value =
     variant === 'icon'
-      ? 'npx wii-ui add GlassSurface'
+      ? "import { GlassSurface } from '@wii/ui'"
       : variant === 'link'
         ? 'https://wii-ui.local/components/glass-surface'
-        : 'npx wii-ui add GlassSurface'
+        : 'pnpm wii add file-manager'
   return (
     <div className="browser-demo-stack">
       <div className="browser-demo-row">
         <CopyButton
           key={variant}
           value={value}
-          label={variant === 'link' ? '复制链接' : '复制命令'}
+          label={variant === 'link' ? '复制链接' : variant === 'icon' ? '复制导入语句' : '复制命令'}
           copiedLabel="已复制"
           variant={variant === 'icon' ? 'outline' : 'primary'}
           showLabel={!iconOnly}
@@ -232,8 +232,8 @@ export const effectsDemos: DemoRegistry = {
     render: variant => <CopyButtonDemo variant={variant} />,
     code: variant =>
       variant === 'icon'
-        ? `<CopyButton\n  value="npx wii-ui add GlassSurface"\n  label="复制命令"\n  showLabel={false}\n/>`
-        : `<CopyButton\n  value="${variant === 'link' ? 'https://example.com/glass' : 'npx wii-ui add GlassSurface'}"\n  label="${variant === 'link' ? '复制链接' : '复制命令'}"\n  copiedLabel="已复制"\n  onCopy={value => logCopy(value)}\n  onError={error => report(error)}\n/>`,
+        ? `<CopyButton\n  value="import { GlassSurface } from '@wii/ui'"\n  label="复制导入语句"\n  showLabel={false}\n/>`
+        : `<CopyButton\n  value="${variant === 'link' ? 'https://wii-ui.local/components/glass-surface' : 'pnpm wii add file-manager'}"\n  label="${variant === 'link' ? '复制链接' : '复制命令'}"\n  copiedLabel="已复制"\n/>`,
   },
   AnimatedNumber: {
     summary: '逐位滚动的数字组件，支持 Intl 货币、百分比、前后缀与增减方向。',

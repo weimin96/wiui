@@ -1,4 +1,4 @@
-import { useState, type ComponentPropsWithRef, type KeyboardEvent } from 'react'
+import { Fragment, useState, type ComponentPropsWithRef, type KeyboardEvent } from 'react'
 import { cn } from './cn.js'
 
 export type ShortcutRecorderProps = Omit<ComponentPropsWithRef<'div'>, 'onChange'> & {
@@ -41,6 +41,11 @@ export function ShortcutRecorder({
   const value = isControlled ? controlledValue : uncontrolled
   const [recording, setRecording] = useState(false)
   const [conflict, setConflict] = useState<string | null>(null)
+  const visibleContent = recording
+    ? '请按下组合键（Esc 取消）…'
+    : value
+      ? value.split('+').join(' ')
+      : placeholder
 
   const commit = (next: string) => {
     if (!isControlled) setUncontrolled(next)
@@ -87,7 +92,7 @@ export function ShortcutRecorder({
         <button
           type="button"
           disabled={disabled}
-          aria-label={ariaLabel}
+          aria-label={`${ariaLabel}：${visibleContent}`}
           aria-pressed={recording}
           className="wii-shortcut-recorder-btn"
           onClick={() => {
@@ -103,8 +108,11 @@ export function ShortcutRecorder({
             <span className="wii-shortcut-recording-text">请按下组合键（Esc 取消）…</span>
           ) : value ? (
             <span className="wii-shortcut-keys">
-              {value.split('+').map(k => (
-                <kbd key={k} className="wii-shortcut-kbd">{k}</kbd>
+              {value.split('+').map((k, index) => (
+                <Fragment key={`${k}-${index}`}>
+                  {index > 0 ? ' ' : null}
+                  <kbd className="wii-shortcut-kbd">{k}</kbd>
+                </Fragment>
               ))}
             </span>
           ) : (

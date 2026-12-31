@@ -737,7 +737,7 @@ function AdaptivePanelDemo({ variant }: { variant: string }) {
           </Button>
         </div>
         <div className="browser-stage-object">
-          <span className="browser-stage-object-chip">当前对象</span>
+          <span className="browser-stage-object-chip" style={{ color: 'var(--wii-primary-hover)' }}>当前对象</span>
           <strong>{title || '未命名对象'}</strong>
           <span>{note || '尚未填写备注'}</span>
           <div>
@@ -752,7 +752,7 @@ function AdaptivePanelDemo({ variant }: { variant: string }) {
         open={open}
         onOpenChange={setOpen}
         boundsRef={boundsRef}
-        breakpoint={620}
+        breakpoint={520}
         mobilePlacement={variant === 'side' ? 'side' : 'bottom'}
         width={320}
         footer={
@@ -898,7 +898,7 @@ export const featuredDemos: DemoRegistry = {
       { id: 'side', label: '侧边抽屉' },
     ],
     render: variant => <AdaptivePanelDemo variant={variant} />,
-    code: variant => `const boundsRef = useRef<HTMLDivElement>(null)\n\n<div ref={boundsRef}>\n  <Button onClick={() => setOpen(true)}>编辑属性</Button>\n  <AdaptivePanel\n    title="对象属性面板"\n    open={open}\n    onOpenChange={setOpen}\n    boundsRef={boundsRef}\n    breakpoint={620}${variant === 'side' ? '\n    mobilePlacement="side"' : ''}\n    footer={<Button variant="primary" onClick={() => setOpen(false)}>应用</Button>}\n  >\n    <Input value={title} onChange={e => setTitle(e.target.value)} />\n    <Textarea value={note} onChange={e => setNote(e.target.value)} />\n  </AdaptivePanel>\n</div>`,
+    code: variant => `const boundsRef = useRef<HTMLDivElement>(null)\n\n<div ref={boundsRef}>\n  <Button onClick={() => setOpen(true)}>编辑属性</Button>\n  <AdaptivePanel\n    title="对象属性面板"\n    open={open}\n    onOpenChange={setOpen}\n    boundsRef={boundsRef}\n    breakpoint={520}\n    width={320}${variant === 'side' ? '\n    mobilePlacement="side"' : ''}\n    footer={<Button variant="primary" onClick={() => setOpen(false)}>应用</Button>}\n  >\n    <Input value={title} onChange={e => setTitle(e.target.value)} />\n    <Textarea value={note} onChange={e => setNote(e.target.value)} />\n  </AdaptivePanel>\n</div>`,
   },
 }
 

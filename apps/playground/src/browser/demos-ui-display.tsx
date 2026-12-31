@@ -2625,23 +2625,43 @@ function TableWidePreview() {
 const tableWideCode = `
 import { Badge, Table } from '@wii/ui'
 
+const rows = [
+  { id: 'run-1', name: '全量索引同步', env: '生产', status: '成功', startedAt: '20:00', duration: '4.2s', owner: '平台组', lastError: '—' },
+  { id: 'run-2', name: '向量增量更新', env: '预发布', status: '运行中', startedAt: '20:04', duration: '—', owner: '检索组', lastError: '—' },
+]
+
 export function WideRunsTable() {
   return (
     <div style={{ maxWidth: 640 }}>
       <Table.Root aria-label="运行记录" style={{ minWidth: 1080 }}>
         <Table.Header>
           <Table.Row>
-            <Table.Head>运行 ID</Table.Head>
-            <Table.Head>任务名称</Table.Head>
-            <Table.Head>环境</Table.Head>
-            <Table.Head>状态</Table.Head>
-            <Table.Head>开始时间</Table.Head>
-            <Table.Head>耗时</Table.Head>
-            <Table.Head>负责人</Table.Head>
-            <Table.Head>最近错误</Table.Head>
+            <Table.Head scope="col">运行 ID</Table.Head>
+            <Table.Head scope="col">任务名称</Table.Head>
+            <Table.Head scope="col">环境</Table.Head>
+            <Table.Head scope="col">状态</Table.Head>
+            <Table.Head scope="col">开始时间</Table.Head>
+            <Table.Head scope="col">耗时</Table.Head>
+            <Table.Head scope="col">负责人</Table.Head>
+            <Table.Head scope="col">最近错误</Table.Head>
           </Table.Row>
         </Table.Header>
-        <Table.Body>{rows.map(row => <WideRow key={row.id} row={row} />)}</Table.Body>
+        <Table.Body>
+          {rows.map(row => (
+            <Table.Row key={row.id}>
+              <Table.Cell>{row.id}</Table.Cell>
+              <Table.Cell>{row.name}</Table.Cell>
+              <Table.Cell>{row.env}</Table.Cell>
+              <Table.Cell>
+                <Badge tone={row.status === '成功' ? 'success' : 'primary'}>{row.status}</Badge>
+              </Table.Cell>
+              <Table.Cell>{row.startedAt}</Table.Cell>
+              <Table.Cell>{row.duration}</Table.Cell>
+              <Table.Cell>{row.owner}</Table.Cell>
+              <Table.Cell>{row.lastError}</Table.Cell>
+            </Table.Row>
+          ))}
+        </Table.Body>
       </Table.Root>
     </div>
   )

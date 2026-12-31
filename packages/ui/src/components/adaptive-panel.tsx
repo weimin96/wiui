@@ -69,27 +69,62 @@ function AdaptivePanel({
   }, [open])
 
   useLayoutEffect(() => {
+    let observer: ResizeObserver | null = null
+    let observedTarget: HTMLElement | null = null
+    let raf = 0
+    let disposed = false
+
+    const bindTarget = () => {
+      const nextTarget = boundsRef?.current ?? hostRef.current
+      if (nextTarget === observedTarget) return nextTarget
+      observer?.disconnect()
+      observer = null
+      observedTarget = nextTarget
+      if (nextTarget && typeof ResizeObserver !== 'undefined') {
+        observer = new ResizeObserver(scheduleMeasure)
+        observer.observe(nextTarget)
+      }
+      return nextTarget
+    }
+
     const measure = () => {
-      const target = boundsRef?.current ?? hostRef.current
+      if (disposed) return
+      // Re-resolve on every measure: an ancestor's boundsRef is attached after this
+      // component's layout effect and may later point to a different element.
+      const target = bindTarget()
       if (!target) return
       const measured = target.getBoundingClientRect().width
       if (measured <= 0) return
       const nextMode = measured < breakpoint ? 'overlay' : 'inline'
       setMode(prev => (prev === nextMode ? prev : nextMode))
     }
-    // Defer the initial sync measure to rAF so it runs outside the layout-effect setState path.
-    const raf = requestAnimationFrame(measure)
-    let observer: ResizeObserver | null = null
-    const target = boundsRef?.current ?? hostRef.current
-    if (target && typeof ResizeObserver !== 'undefined') {
-      observer = new ResizeObserver(measure)
-      observer.observe(target)
+
+    const scheduleMeasure = () => {
+      if (disposed) return
+      cancelAnimationFrame(raf)
+      raf = requestAnimationFrame(measure)
     }
-    window.addEventListener('resize', measure)
+
+    bindTarget()
+    // Microtask runs after all commit-phase refs are attached and before first paint.
+    queueMicrotask(measure)
+    scheduleMeasure()
+    window.addEventListener('resize', scheduleMeasure)
+
+    // Track late ref attachment or ref target swaps that never resize the old target.
+    const doc = hostRef.current?.ownerDocument
+    let mutationObserver: MutationObserver | null = null
+    if (doc?.body && typeof MutationObserver !== 'undefined') {
+      mutationObserver = new MutationObserver(scheduleMeasure)
+      mutationObserver.observe(doc.body, { childList: true, subtree: true })
+    }
+
     return () => {
+      disposed = true
       cancelAnimationFrame(raf)
       observer?.disconnect()
-      window.removeEventListener('resize', measure)
+      mutationObserver?.disconnect()
+      window.removeEventListener('resize', scheduleMeasure)
     }
   }, [boundsRef, breakpoint])
 

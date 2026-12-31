@@ -30,4 +30,12 @@
 
 运行 `pnpm tokens:export` 更新两个 JSON 文件，`pnpm check:tokens` 校验它们与主题源码一致。尺寸和时长以数值和单位输出，色彩以 sRGB 分量输出。默认值在根组，预设、密度和减少动效覆盖放在 `modes` 下。Figma 交换文件以轴和模式作为变量路径，rem 按 16px 转换，时间以毫秒计。它只包含可映射的颜色和数值，复合阴影等沿用 CSS。旧版读取字符串的消费代码需适配新的结构。
 
-MCP 与 CLI 返回的 Registry 路径对应源码文件。只有包导出可以直接 import。validate_usage 校验属性名，无法确定时返回 valid 为 null，完整类型检查以调用方的 TypeScript 编译为准。
+MCP 与 CLI 返回的 Registry 路径对应源码文件。只有包导出可以直接 import。运行 `pnpm mcp` 提供只读 MCP 工具：`search_components`、`get_component`、`get_design_tokens`、`validate_usage`、`validate_props`、`get_patterns`、`get_accessibility`、`get_compatibility`。
+
+`validate_usage` 传入 `props` 字符串数组时校验属性名（含原生 HTML 属性清单），无法确定时返回 `valid` 为 `null`；传入属性值对象（或指定 `member`）时与 `validate_props` 走同一套富校验。`validate_props` 入参为 `{ component, props?, member?, code? }`：不传 `member` 时按组件 `propTargetMember` 对应的顶层 `props` 校验（直接函数组件 `propTargetMember` 为 `null`），传 `member` 时校验 `parts` 中同名部件的 `props`。校验规则：
+
+- 错误项（`errors`，含 `prop`、`code`、中文 `message`）：`UNKNOWN_COMPONENT`（未知组件）、`UNKNOWN_MEMBER`（未知部件，返回 `availableMembers`）、`MISSING_REQUIRED_PROP`（非 `children`/`ref` 的必填属性缺失）、`ENUM_VALUE_INVALID`（不在 `enumOptions` 内，附可选值）、`TYPE_MISMATCH`（string/number/boolean/数组/对象基本类型不符）、`MIN_VALUE_EXCEEDED` / `MAX_VALUE_EXCEEDED`（超出 `min`/`max` 数值范围）。必填 `children` 缺失按组件嵌套语义以 `MISSING_CHILDREN` 警告提示；回调函数、Ref 与 DOM 元素引用等 JSON 无法表达的函数/引用类型以 `TYPE_NOT_VERIFIABLE` 警告跳过实现检查。
+- 警告项（`warnings`）：`UNKNOWN_PROP` 用于不在目标部件自定义属性、也不在组件可调用属性清单（含原生 HTML 属性）且非 `aria-*` / `data-*` 的属性；因其可能透传至底层 DOM，`UNKNOWN_PROP` 只产生警告而不使 `valid` 变为 `false`。
+- 可选 `code` 字符串用于从 TSX 片段对应标签提取字面量属性（显式 `props` 优先；动态 JSX 表达式跳过值与类型比较），属于基础审计，完整类型检查仍以调用方的 TypeScript 编译为准。
+
+`get_component` 返回的 `api` 及顶层 `propTargetMember`、`parts` 来自自动生成的 `apps/playground/src/api-manifest.json`：`propTargetMember` 约定直接组件为 `null`、复合组件为主参数所在成员短名（如 `Root`/`Group`/`Provider`）；`parts` 为全部可调用大写成员（`name` 为成员短名、`exportName` 为如 `Dialog.Content` 的限定名），直接组件 `parts` 为 `[]`。`props` 与 `parts[].props` 中 `enumOptions` 为 `Array<string | number>`，`nullable` 表示类型含 `null`，`defaultValue` 为源码核实默认值的字符串形式，`unit` 为明确单位（如 `'ms'`、`'px'`、`'字节'`），`min`/`max` 为核实的数值范围；无法确定的字段省略不输出。

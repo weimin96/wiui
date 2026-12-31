@@ -442,7 +442,7 @@ describe('R30 advanced form controls', () => {
       )
     }
     render(<UIProvider><Demo /></UIProvider>)
-    const trigger = screen.getByRole('button', { name: '上线窗口' })
+    const trigger = screen.getByRole('button', { name: /上线窗口/ })
     expect(trigger).toHaveTextContent('2026')
     await user.click(trigger)
     const dialog = await screen.findByRole('dialog', { name: '选择日期范围' })

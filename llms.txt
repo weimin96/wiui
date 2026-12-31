@@ -29,7 +29,7 @@ React 组件系统的本地设计仓库。先查状态再引用。planned 仅代
 
 ## 工具与按域样式入口
 
-- 只读 MCP Server：`pnpm mcp`（`search_components` / `get_component` / `get_design_tokens` / `validate_usage`）
+- 只读 MCP Server：`pnpm mcp`（`search_components` / `get_component` / `get_design_tokens` / `validate_usage` / `validate_props` / `get_patterns` / `get_accessibility` / `get_compatibility`；`validate_props` 支持按 `member` 校验属性值类型、必填、`enumOptions` 与数值上下限）
 - 命令行工具：`pnpm wii search|info|list|audit|doctor`
 - 对比度与纯 Node SSR 校验：`pnpm check:contrast`、`pnpm check:ssr`
 - 全量样式：`@wii/ui/styles.css`；按域样式：`@wii/ui/styles/{base,forms,data,workspace,ai,motion}.css`

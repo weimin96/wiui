@@ -15,29 +15,60 @@ import { Button } from './button.js'
 import { cn } from './cn.js'
 import type { AIRole } from './ai-protocol.js'
 
+export type ChatMessageStatus = 'pending' | 'streaming' | 'completed' | 'stopped' | 'failed'
+
 export type StreamingTextProps = {
   text: string
   streaming?: boolean
   stopped?: boolean
+  status?: ChatMessageStatus
   className?: string
+}
+
+function resolveMessageState(
+  status: ChatMessageStatus | undefined,
+  streaming: boolean | undefined,
+  stopped: boolean | undefined,
+) {
+  if (status !== undefined) {
+    return {
+      status,
+      isStreaming: status === 'streaming',
+      isStopped: status === 'stopped',
+      isFailed: status === 'failed',
+    }
+  }
+  // Terminal state wins over legacy boolean props when both streaming and stopped are true.
+  const isStopped = Boolean(stopped)
+  const isStreaming = !isStopped && Boolean(streaming)
+  return {
+    status: undefined,
+    isStreaming,
+    isStopped,
+    isFailed: false,
+  }
 }
 
 export function StreamingText({
   text,
   streaming = false,
   stopped = false,
+  status,
   className,
 }: StreamingTextProps) {
+  const state = resolveMessageState(status, streaming, stopped)
   return (
     <div
       data-wii-streaming-text=""
-      data-streaming={streaming ? '' : undefined}
-      data-stopped={stopped ? '' : undefined}
+      data-streaming={state.isStreaming ? '' : undefined}
+      data-stopped={state.isStopped ? '' : undefined}
+      data-status={state.status}
       className={cn('wii-streaming-text', className)}
     >
       <span>{text}</span>
-      {streaming && <span className="wii-streaming-cursor" aria-hidden="true" />}
-      {stopped && <span className="wii-streaming-stopped">（已停止）</span>}
+      {state.isStreaming && <span className="wii-streaming-cursor" aria-hidden="true" />}
+      {state.isStopped && <span className="wii-streaming-stopped">（已停止）</span>}
+      {state.isFailed && <span className="wii-streaming-failed">（生成失败）</span>}
     </div>
   )
 }
@@ -47,6 +78,7 @@ export type ChatMessageProps = {
   content: string
   streaming?: boolean
   stopped?: boolean
+  status?: ChatMessageStatus
   children?: ReactNode
   className?: string
 }
@@ -56,28 +88,38 @@ export function ChatMessage({
   content,
   streaming = false,
   stopped = false,
+  status,
   children,
   className,
 }: ChatMessageProps) {
   const roleLabel = role === 'user' ? '用户' : role === 'assistant' ? '助手' : '系统'
+  const state = resolveMessageState(status, streaming, stopped)
   return (
     <article
       aria-label={`${roleLabel}消息`}
       data-wii-chat-message=""
       data-role={role}
-      data-streaming={streaming ? '' : undefined}
+      data-streaming={state.isStreaming ? '' : undefined}
+      data-stopped={state.isStopped ? '' : undefined}
+      data-status={state.status}
       className={cn('wii-chat-message', className)}
     >
       <div className="wii-chat-role">
         <span>{roleLabel}</span>
-        {streaming && (
+        {state.isStreaming && (
           <span className="wii-chat-streaming-badge">
             <span className="wii-chat-streaming-dot" aria-hidden="true" />
             生成中…
           </span>
         )}
+        {state.isFailed && <span className="wii-chat-failed-badge">生成失败</span>}
       </div>
-      <StreamingText text={content} streaming={streaming} stopped={stopped} />
+      <StreamingText
+        text={content}
+        status={status}
+        streaming={state.isStreaming}
+        stopped={state.isStopped}
+      />
       {children}
     </article>
   )
@@ -117,13 +159,16 @@ export type ChatSendPayload = {
   modelId?: string
   activeModes?: string[]
   quotedText?: string
+  /** Idempotency key for a logical message; reused across retries of the same submission. */
+  submissionId?: string
 }
 
 export type ChatComposerProps = {
   value?: string
   defaultValue?: string
   onChange?: (next: string) => void
-  onSend: (payload: ChatSendPayload) => void
+  onSend: (payload: ChatSendPayload) => void | boolean | Promise<void | boolean>
+  onSendError?: (error: unknown, payload: ChatSendPayload) => void
   onStop?: () => void
   onAttach?: (file: File) => Promise<{ status: 'ready' | 'failed'; error?: string }>
   streaming?: boolean
@@ -154,10 +199,29 @@ export type ChatComposerProps = {
   /** Optional character limit & counter display. */
   maxLength?: number
   showCount?: boolean
-  /** Accepted file types for upload/paste/drop. */
+  /** Accepted file types for upload/paste/drop (MIME, wildcard MIME, or extensions). */
   accept?: string
+  /** Maximum number of attachments retained in the composer. */
+  maxFiles?: number
+  /** Maximum size of a single file in bytes. */
+  maxSize?: number
+  onFilesRejected?: (rejected: { file: File; reason: string }[]) => void
   className?: string
 }
+
+type SendSnapshot = {
+  submissionId: string
+  draftText: string
+  payload: ChatSendPayload
+  fingerprint: string
+}
+
+type SendFailureState = {
+  snapshot: SendSnapshot
+  error: unknown
+}
+
+let composerInstanceSeq = 0
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`
@@ -165,11 +229,33 @@ function formatBytes(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
 }
 
+function matchesAccept(file: File, accept?: string): boolean {
+  if (!accept?.trim()) return true
+  return accept.split(',').some(rawToken => {
+    const token = rawToken.trim().toLowerCase()
+    if (!token) return false
+    if (token.startsWith('.')) return file.name.toLowerCase().endsWith(token)
+    if (token.endsWith('/*')) return file.type.toLowerCase().startsWith(token.slice(0, -1))
+    return file.type.toLowerCase() === token
+  })
+}
+
+function computePayloadFingerprint(payload: ChatSendPayload): string {
+  return JSON.stringify([
+    payload.text,
+    payload.attachments.map(a => a.id),
+    payload.modelId ?? '',
+    payload.activeModes ?? [],
+    payload.quotedText ?? '',
+  ])
+}
+
 export function ChatComposer({
   value: controlledValue,
   defaultValue = '',
   onChange,
   onSend,
+  onSendError,
   onStop,
   onAttach,
   streaming = false,
@@ -194,6 +280,9 @@ export function ChatComposer({
   maxLength,
   showCount = false,
   accept,
+  maxFiles,
+  maxSize,
+  onFilesRejected,
   className,
 }: ChatComposerProps) {
   const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue)
@@ -211,17 +300,42 @@ export function ChatComposer({
   const [dragging, setDragging] = useState(false)
   const [slashIndex, setSlashIndex] = useState(0)
   const [slashDismissed, setSlashDismissed] = useState(false)
+  const [sendFailure, setSendFailure] = useState<SendFailureState | null>(null)
+  const [fileRejectionReasons, setFileRejectionReasons] = useState<string[]>([])
 
+  const [instanceId] = useState(() => `chat-${++composerInstanceSeq}`)
   const composingRef = useRef(false)
   const fileRef = useRef<HTMLInputElement | null>(null)
   const textareaRef = useRef<HTMLTextAreaElement | null>(null)
   const seqRef = useRef(0)
-  const previewUrlsRef = useRef<string[]>([])
+  const submitSeqRef = useRef(0)
+  const valueRef = useRef(value)
+  const attachmentsRef = useRef<ChatAttachmentItem[]>([])
+  const ownedUrlsRef = useRef<Set<string>>(new Set())
+  const pendingSubmissionsRef = useRef<Map<string, SendSnapshot>>(new Map())
+  const pendingFingerprintsRef = useRef<Set<string>>(new Set())
+  const sendFailureRef = useRef<SendFailureState | null>(null)
+  const mountedRef = useRef(true)
+
+  // Keep the synchronous ref aligned with the latest committed input value (including controlled hosts
+  // that retain their value after onChange), while setValue keeps it fresh within a single tick.
+  useLayoutEffect(() => {
+    valueRef.current = value
+  })
 
   useEffect(() => {
-    const urls = previewUrlsRef.current
+    mountedRef.current = true
+    const ownedUrls = ownedUrlsRef.current
+    const pendingSubmissions = pendingSubmissionsRef.current
+    const pendingFingerprints = pendingFingerprintsRef.current
     return () => {
-      for (const url of urls) URL.revokeObjectURL(url)
+      mountedRef.current = false
+      if (typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
+        for (const url of ownedUrls) URL.revokeObjectURL(url)
+      }
+      ownedUrls.clear()
+      pendingSubmissions.clear()
+      pendingFingerprints.clear()
     }
   }, [])
 
@@ -236,11 +350,53 @@ export function ChatComposer({
 
   const setValue = (next: string) => {
     const clamped = maxLength !== undefined ? next.slice(0, maxLength) : next
+    valueRef.current = clamped
     if (controlledValue === undefined) setUncontrolledValue(clamped)
     onChange?.(clamped)
     setSlashDismissed(false)
     setSlashIndex(0)
   }
+
+  const commitAttachments = useCallback(
+    (updater: (prev: ChatAttachmentItem[]) => ChatAttachmentItem[]) => {
+      const next = updater(attachmentsRef.current)
+      attachmentsRef.current = next
+      setAttachments(next)
+    },
+    [],
+  )
+
+  const commitSendFailure = useCallback((next: SendFailureState | null) => {
+    sendFailureRef.current = next
+    setSendFailure(next)
+  }, [])
+
+  // Only revoke internally created blob URLs that are no longer shown in the composer
+  // and no longer retained by a pending or failed submission snapshot.
+  const revokeUnusedUrls = useCallback(() => {
+    if (typeof URL === 'undefined' || typeof URL.revokeObjectURL !== 'function') return
+    const referenced = new Set<string>()
+    for (const att of attachmentsRef.current) {
+      if (att.previewUrl) referenced.add(att.previewUrl)
+    }
+    for (const snapshot of pendingSubmissionsRef.current.values()) {
+      for (const att of snapshot.payload.attachments) {
+        if (att.previewUrl) referenced.add(att.previewUrl)
+      }
+    }
+    const failure = sendFailureRef.current
+    if (failure) {
+      for (const att of failure.snapshot.payload.attachments) {
+        if (att.previewUrl) referenced.add(att.previewUrl)
+      }
+    }
+    for (const url of Array.from(ownedUrlsRef.current)) {
+      if (!referenced.has(url)) {
+        URL.revokeObjectURL(url)
+        ownedUrlsRef.current.delete(url)
+      }
+    }
+  }, [])
 
   const slashQuery = useMemo(() => {
     if (!slashCommands || slashCommands.length === 0 || slashDismissed) return null
@@ -262,23 +418,23 @@ export function ChatComposer({
   const uploadAttachment = useCallback(
     async (entry: ChatAttachmentItem) => {
       if (!onAttach) {
-        setAttachments(prev =>
+        commitAttachments(prev =>
           prev.map(a => (a.id === entry.id ? { ...a, status: 'ready', error: undefined } : a)),
         )
         return
       }
-      setAttachments(prev =>
+      commitAttachments(prev =>
         prev.map(a => (a.id === entry.id ? { ...a, status: 'uploading', error: undefined } : a)),
       )
       try {
         const res = await onAttach(entry.file)
-        setAttachments(prev =>
+        commitAttachments(prev =>
           prev.map(a =>
             a.id === entry.id ? { ...a, status: res.status, error: res.error } : a,
           ),
         )
       } catch (err) {
-        setAttachments(prev =>
+        commitAttachments(prev =>
           prev.map(a =>
             a.id === entry.id
               ? { ...a, status: 'failed', error: err instanceof Error ? err.message : '附件上传失败' }
@@ -287,7 +443,7 @@ export function ChatComposer({
         )
       }
     },
-    [onAttach],
+    [onAttach, commitAttachments],
   )
 
   const addFiles = useCallback(
@@ -295,25 +451,68 @@ export function ChatComposer({
       if (disabled) return
       const arr = Array.from(fileList)
       if (arr.length === 0) return
-      const next: ChatAttachmentItem[] = arr.map(file => {
-        let previewUrl: string | undefined
-        if (file.type.startsWith('image/') && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
-          previewUrl = URL.createObjectURL(file)
-          previewUrlsRef.current.push(previewUrl)
+
+      const rejected: { file: File; reason: string }[] = []
+      const next: ChatAttachmentItem[] = []
+      const currentCount = attachmentsRef.current.length
+      let acceptedCount = 0
+
+      for (const file of arr) {
+        let reason: string | undefined
+        if (!matchesAccept(file, accept)) {
+          reason = '文件类型不支持'
+        } else if (maxSize !== undefined && file.size > maxSize) {
+          reason = `超出大小限制（最大 ${formatBytes(maxSize)}）`
+        } else if (maxFiles !== undefined && currentCount + acceptedCount >= maxFiles) {
+          reason = `超出数量限制（最多 ${maxFiles} 个）`
         }
-        return {
+
+        if (reason) {
+          rejected.push({ file, reason })
+          continue
+        }
+        acceptedCount += 1
+
+        let previewUrl: string | undefined
+        if (
+          file.type.startsWith('image/') &&
+          typeof URL !== 'undefined' &&
+          typeof URL.createObjectURL === 'function'
+        ) {
+          try {
+            const url = URL.createObjectURL(file)
+            if (typeof url === 'string' && url) {
+              previewUrl = url
+              ownedUrlsRef.current.add(url)
+            }
+          } catch {
+            previewUrl = undefined
+          }
+        }
+        next.push({
           id: `att-${++seqRef.current}`,
           file,
           status: 'uploading',
           previewUrl,
+        })
+      }
+
+      setFileRejectionReasons(Array.from(new Set(rejected.map(item => item.reason))))
+      if (rejected.length > 0) {
+        try {
+          onFilesRejected?.(rejected)
+        } catch {
+          // Host notification errors must not break file intake.
         }
-      })
-      setAttachments(prev => [...prev, ...next])
+      }
+      if (next.length === 0) return
+
+      commitAttachments(prev => [...prev, ...next])
       for (const item of next) {
         void uploadAttachment(item)
       }
     },
-    [disabled, uploadAttachment],
+    [disabled, accept, maxSize, maxFiles, onFilesRejected, uploadAttachment, commitAttachments],
   )
 
   const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -376,18 +575,143 @@ export function ChatComposer({
     !hasUploadingAttachment &&
     (value.trim().length > 0 || attachments.some(a => a.status === 'ready'))
 
+  const removeAttachment = (id: string) => {
+    commitAttachments(prev => prev.filter(a => a.id !== id))
+    revokeUnusedUrls()
+  }
+
+  const handleSendFailure = (snapshot: SendSnapshot, error: unknown) => {
+    try {
+      onSendError?.(error, snapshot.payload)
+    } catch {
+      // Host error handler failures must not become unhandled rejections.
+    }
+    if (!mountedRef.current) return
+
+    const inputEmpty = valueRef.current.trim().length === 0
+    if (inputEmpty) {
+      setValue(snapshot.draftText)
+      const restoreItems = snapshot.payload.attachments
+      if (restoreItems.length > 0) {
+        commitAttachments(prev => {
+          const existingIds = new Set(prev.map(a => a.id))
+          const missing = restoreItems.filter(a => !existingIds.has(a.id))
+          return missing.length > 0 ? [...prev, ...missing] : prev
+        })
+      }
+    }
+    commitSendFailure({ snapshot, error })
+  }
+
+  const executeSend = (snapshot: SendSnapshot, isRetry: boolean) => {
+    if (pendingSubmissionsRef.current.has(snapshot.submissionId)) return
+    if (pendingFingerprintsRef.current.has(snapshot.fingerprint)) return
+
+    pendingSubmissionsRef.current.set(snapshot.submissionId, snapshot)
+    pendingFingerprintsRef.current.add(snapshot.fingerprint)
+
+    // Invoke onSend synchronously (preserving legacy timing), then settle via promise
+    // with full catch/finally coverage so neither sync throws nor async rejections leak.
+    const run = async () => {
+      try {
+        const result = await onSend(snapshot.payload)
+        if (!mountedRef.current) return
+        if (result === false) {
+          handleSendFailure(snapshot, new Error('发送失败'))
+          return
+        }
+        if (isRetry) {
+          if (valueRef.current === snapshot.draftText) {
+            setValue('')
+          }
+          const sentIds = new Set(snapshot.payload.attachments.map(a => a.id))
+          commitAttachments(prev => prev.filter(a => !sentIds.has(a.id)))
+        }
+        if (sendFailureRef.current?.snapshot.submissionId === snapshot.submissionId) {
+          commitSendFailure(null)
+        }
+      } catch (error) {
+        handleSendFailure(snapshot, error)
+      } finally {
+        pendingSubmissionsRef.current.delete(snapshot.submissionId)
+        pendingFingerprintsRef.current.delete(snapshot.fingerprint)
+        revokeUnusedUrls()
+      }
+    }
+
+    void run().catch(error => {
+      pendingSubmissionsRef.current.delete(snapshot.submissionId)
+      pendingFingerprintsRef.current.delete(snapshot.fingerprint)
+      revokeUnusedUrls()
+      try {
+        onSendError?.(error, snapshot.payload)
+      } catch {
+        // Swallow secondary errors so no unhandled rejection ever escapes.
+      }
+    })
+  }
+
   const submit = () => {
-    if (!canSend) return
-    const ready = attachments.filter(a => a.status === 'ready')
-    onSend({
-      text: value.trim(),
+    if (disabled || streaming) return
+    const currentValue = valueRef.current
+    const currentAttachments = attachmentsRef.current
+    const ready = currentAttachments.filter(a => a.status === 'ready')
+    if (
+      currentAttachments.some(a => a.status === 'failed' || a.status === 'uploading') ||
+      (currentValue.trim().length === 0 && ready.length === 0)
+    ) {
+      return
+    }
+
+    const basePayload: ChatSendPayload = {
+      text: currentValue.trim(),
       attachments: ready,
       modelId: activeModelId || undefined,
       activeModes: activeModes.length > 0 ? activeModes : undefined,
       quotedText: quotedText || undefined,
-    })
+    }
+    const fingerprint = computePayloadFingerprint(basePayload)
+    if (pendingFingerprintsRef.current.has(fingerprint)) return
+
+    const submissionId = `${instanceId}-sub-${++submitSeqRef.current}`
+    const snapshot: SendSnapshot = {
+      submissionId,
+      draftText: currentValue,
+      payload: { ...basePayload, submissionId },
+      fingerprint,
+    }
+
+    // Optimistically clear draft so the next message can be typed while sending.
+    commitSendFailure(null)
     setValue('')
-    setAttachments([])
+    const sentIds = new Set(ready.map(a => a.id))
+    commitAttachments(prev => prev.filter(a => !sentIds.has(a.id)))
+    setFileRejectionReasons([])
+
+    executeSend(snapshot, false)
+  }
+
+  const retryFailed = (failure: SendFailureState) => {
+    if (disabled || streaming) return
+    if (pendingSubmissionsRef.current.has(failure.snapshot.submissionId)) return
+    commitSendFailure(null)
+    executeSend(failure.snapshot, true)
+  }
+
+  const restoreFailedDraft = (failure: SendFailureState) => {
+    if (disabled) return
+    setValue(failure.snapshot.draftText)
+    const restoreItems = failure.snapshot.payload.attachments
+    if (restoreItems.length > 0) {
+      commitAttachments(prev => {
+        const existingIds = new Set(prev.map(a => a.id))
+        const missing = restoreItems.filter(a => !existingIds.has(a.id))
+        return missing.length > 0 ? [...prev, ...missing] : prev
+      })
+    }
+    commitSendFailure(null)
+    revokeUnusedUrls()
+    textareaRef.current?.focus()
   }
 
   const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -521,13 +845,54 @@ export function ChatComposer({
                   size="xs"
                   variant="ghost"
                   aria-label={`移除 ${att.file.name}`}
-                  onClick={() => setAttachments(prev => prev.filter(a => a.id !== att.id))}
+                  onClick={() => removeAttachment(att.id)}
                 >
                   ×
                 </Button>
               </li>
             ))}
           </ul>
+        )}
+
+        {sendFailure && (
+          <div className="wii-chat-send-error" role="alert">
+            <span
+              className="wii-chat-send-error-text"
+              title={sendFailure.error instanceof Error ? sendFailure.error.message : undefined}
+            >
+              发送失败
+            </span>
+            <div className="wii-chat-send-error-actions">
+              <Button
+                size="xs"
+                variant="outline"
+                disabled={disabled}
+                onClick={() => retryFailed(sendFailure)}
+              >
+                重试
+              </Button>
+              {value !== sendFailure.snapshot.draftText && (
+                <Button
+                  size="xs"
+                  variant="ghost"
+                  disabled={disabled}
+                  onClick={() => restoreFailedDraft(sendFailure)}
+                >
+                  恢复草稿
+                </Button>
+              )}
+            </div>
+          </div>
+        )}
+
+        {fileRejectionReasons.length > 0 && (
+          <div className="wii-chat-file-errors" role="alert">
+            {fileRejectionReasons.map(reason => (
+              <p key={reason} className="wii-chat-file-error">
+                {reason}
+              </p>
+            ))}
+          </div>
         )}
 
         <textarea

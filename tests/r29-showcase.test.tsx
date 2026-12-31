@@ -228,7 +228,7 @@ describe('R29 showcase layout and motion primitives', () => {
         onFlippedChange={onFlip}
       />,
     )
-    const card = screen.getByRole('button', { name: '知识卡' })
+    const card = screen.getByRole('button', { name: /知识卡/ })
     expect(card).toHaveAttribute('aria-pressed', 'false')
     expect(card.style.getPropertyValue('--wii-flip-height')).toBe('200px')
     expect(card.querySelector('.wii-flip-card-back')).toHaveAttribute('aria-hidden', 'true')
@@ -241,7 +241,7 @@ describe('R29 showcase layout and motion primitives', () => {
     rerender(
       <FlipCard key="hover" front={<span>正面</span>} back={<span>背面</span>} label="悬停卡片" trigger="hover" />,
     )
-    const hoverCard = screen.getByRole('button', { name: '悬停卡片' })
+    const hoverCard = screen.getByRole('button', { name: /悬停卡片/ })
     fireEvent.pointerEnter(hoverCard)
     expect(hoverCard).toHaveAttribute('aria-pressed', 'true')
     fireEvent.pointerLeave(hoverCard)
@@ -250,7 +250,7 @@ describe('R29 showcase layout and motion primitives', () => {
     rerender(
       <FlipCard key="controlled" front={<span>正面</span>} back={<span>背面</span>} label="受控卡片" flipped />,
     )
-    const controlled = screen.getByRole('button', { name: '受控卡片' })
+    const controlled = screen.getByRole('button', { name: /受控卡片/ })
     expect(controlled).toHaveAttribute('aria-pressed', 'true')
     await user.click(controlled)
     expect(controlled).toHaveAttribute('aria-pressed', 'true')

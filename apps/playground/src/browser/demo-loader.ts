@@ -1,4 +1,7 @@
 import type { DemoDefinition, DemoRegistry } from './types.js'
+import { prepareDemoCode } from './demo-code.js'
+
+const preparedDemoCache = new WeakMap<DemoDefinition, DemoDefinition>()
 
 type DemoGroup =
   | 'collect'
@@ -182,7 +185,18 @@ export async function loadDemoForComponent(name: string): Promise<DemoDefinition
   const group = demoGroupByComponent[name]
   if (!group) return null
   const registry = await loadGroup(group)
-  return registry[name] ?? null
+  const base = registry[name] ?? null
+  if (!base) return null
+
+  const cached = preparedDemoCache.get(base)
+  if (cached) return cached
+
+  const wrapped: DemoDefinition = {
+    ...base,
+    code: variant => prepareDemoCode(base.code(variant), name).code,
+  }
+  preparedDemoCache.set(base, wrapped)
+  return wrapped
 }
 
 export function prefetchDemoForComponent(name: string): void {

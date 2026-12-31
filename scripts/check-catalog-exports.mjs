@@ -70,6 +70,8 @@ const ALLOWED_EXTRA_RUNTIME_EXPORTS = new Set([
   'createAIStore',
   'reduceAIEvent',
   'reduceAIEvents',
+  'getAIEventDiagnostics',
+  'validateAIEventSequence',
   'useTaskNotifications',
   'createForm',
   'useFormState',
