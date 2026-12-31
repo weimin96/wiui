@@ -13,6 +13,9 @@ export type VirtualListProps<T> = {
   items: T[]
   getItemKey: (item: T, index: number) => string
   itemHeight: number
+  /** Enable dynamic per-row height measurement (uses itemHeight or estimateItemHeight as initial estimate). */
+  dynamicHeight?: boolean
+  estimateItemHeight?: (item: T, index: number) => number
   height: number
   overscan?: number
   renderItem: (item: T, meta: { index: number; active: boolean }) => ReactNode
@@ -21,10 +24,24 @@ export type VirtualListProps<T> = {
   className?: string
 }
 
+function findOffsetIndex(offsets: number[], scrollTop: number): number {
+  let lo = 0
+  let hi = offsets.length - 2
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1
+    if (offsets[mid + 1]! <= scrollTop) lo = mid + 1
+    else if (offsets[mid]! > scrollTop) hi = mid - 1
+    else return mid
+  }
+  return Math.max(0, Math.min(offsets.length - 2, lo))
+}
+
 export function VirtualList<T>({
   items,
   getItemKey,
   itemHeight,
+  dynamicHeight = false,
+  estimateItemHeight,
   height,
   overscan = 4,
   renderItem,
@@ -33,6 +50,7 @@ export function VirtualList<T>({
   className,
 }: VirtualListProps<T>) {
   const [scrollTop, setScrollTop] = useState(0)
+  const [measuredHeights, setMeasuredHeights] = useState<Record<string, number>>({})
   const [activeKey, setActiveKey] = useState<string | null>(() =>
     items.length > 0 ? getItemKey(items[0]!, 0) : null,
   )
@@ -40,14 +58,46 @@ export function VirtualList<T>({
   const listId = useId()
 
   const safeRowH = Math.max(1, itemHeight)
-  const totalHeight = items.length * safeRowH
-  const visibleCount = Math.ceil(height / safeRowH)
-  const visibleStart = Math.max(0, Math.floor(scrollTop / safeRowH))
-  const visibleEnd = Math.min(items.length - 1, visibleStart + visibleCount - 1)
-  const startIndex = Math.max(0, visibleStart - overscan)
-  const endIndex = Math.min(items.length, startIndex + visibleCount + overscan * 2)
+  const useVariable = dynamicHeight || Boolean(estimateItemHeight)
 
-  // Resolve activeIndex by stable key so insertions/deletions/reorders preserve active object
+  const layout = useMemo(() => {
+    if (!useVariable) {
+      return {
+        offsets: null as number[] | null,
+        totalHeight: items.length * safeRowH,
+      }
+    }
+    const offsets = new Array<number>(items.length + 1)
+    offsets[0] = 0
+    for (let i = 0; i < items.length; i += 1) {
+      const key = getItemKey(items[i]!, i)
+      const h =
+        measuredHeights[key] ??
+        (estimateItemHeight ? Math.max(1, estimateItemHeight(items[i]!, i)) : safeRowH)
+      offsets[i + 1] = offsets[i]! + h
+    }
+    return { offsets, totalHeight: offsets[items.length] ?? 0 }
+  }, [useVariable, items, safeRowH, getItemKey, measuredHeights, estimateItemHeight])
+
+  const { visibleStart, visibleEnd, startIndex, endIndex } = useMemo(() => {
+    if (items.length === 0) {
+      return { visibleStart: 0, visibleEnd: -1, startIndex: 0, endIndex: 0 }
+    }
+    if (!layout.offsets) {
+      const visibleCount = Math.ceil(height / safeRowH)
+      const vStart = Math.max(0, Math.floor(scrollTop / safeRowH))
+      const vEnd = Math.min(items.length - 1, vStart + visibleCount - 1)
+      const sIdx = Math.max(0, vStart - overscan)
+      const eIdx = Math.min(items.length, sIdx + visibleCount + overscan * 2)
+      return { visibleStart: vStart, visibleEnd: vEnd, startIndex: sIdx, endIndex: eIdx }
+    }
+    const vStart = findOffsetIndex(layout.offsets, scrollTop)
+    const vEnd = findOffsetIndex(layout.offsets, scrollTop + height)
+    const sIdx = Math.max(0, vStart - overscan)
+    const eIdx = Math.min(items.length, vEnd + 1 + overscan)
+    return { visibleStart: vStart, visibleEnd: vEnd, startIndex: sIdx, endIndex: eIdx }
+  }, [items.length, layout.offsets, height, safeRowH, scrollTop, overscan])
+
   const safeActiveIndex = useMemo(() => {
     if (items.length === 0) return -1
     if (activeKey !== null) {
@@ -61,8 +111,8 @@ export function VirtualList<T>({
     (index: number) => {
       const el = viewportRef.current
       if (!el) return
-      const top = index * safeRowH
-      const bottom = top + safeRowH
+      const top = layout.offsets ? (layout.offsets[index] ?? 0) : index * safeRowH
+      const bottom = layout.offsets ? (layout.offsets[index + 1] ?? top + safeRowH) : top + safeRowH
       if (top < el.scrollTop) {
         el.scrollTop = top
         setScrollTop(top)
@@ -72,21 +122,34 @@ export function VirtualList<T>({
         setScrollTop(next)
       }
     },
-    [safeRowH, height],
+    [layout.offsets, safeRowH, height],
   )
 
   const handleScroll = (nextScrollTop: number) => {
     setScrollTop(nextScrollTop)
     if (items.length === 0) return
-    const nextVisStart = Math.max(0, Math.floor(nextScrollTop / safeRowH))
-    const nextVisEnd = Math.min(items.length - 1, nextVisStart + visibleCount - 1)
-    // Keep virtual focus inside the mounted visible window so aria-activedescendant never dangles
-    // and switching to keyboard navigation continues from current viewport instead of jumping to top
+    const nextVisStart = layout.offsets
+      ? findOffsetIndex(layout.offsets, nextScrollTop)
+      : Math.max(0, Math.floor(nextScrollTop / safeRowH))
+    const nextVisEnd = layout.offsets
+      ? findOffsetIndex(layout.offsets, nextScrollTop + height)
+      : Math.min(items.length - 1, nextVisStart + Math.ceil(height / safeRowH) - 1)
     if (safeActiveIndex < nextVisStart || safeActiveIndex > nextVisEnd) {
       const clampedIdx = Math.max(0, Math.min(items.length - 1, nextVisStart))
       setActiveKey(getItemKey(items[clampedIdx]!, clampedIdx))
     }
   }
+
+  const measureRow = useCallback(
+    (key: string, node: HTMLDivElement | null) => {
+      if (!dynamicHeight || !node) return
+      const measured = Math.round(node.getBoundingClientRect().height)
+      if (measured > 0) {
+        setMeasuredHeights(prev => (prev[key] === measured ? prev : { ...prev, [key]: measured }))
+      }
+    },
+    [dynamicHeight],
+  )
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (items.length === 0) return
@@ -140,14 +203,19 @@ export function VirtualList<T>({
       onScroll={e => handleScroll(e.currentTarget.scrollTop)}
       onKeyDown={handleKeyDown}
     >
-      <div style={{ position: 'relative', height: `${totalHeight}px`, width: '100%' }}>
+      <div style={{ position: 'relative', height: `${layout.totalHeight}px`, width: '100%' }}>
         {visibleSlice.map((item, offset) => {
           const index = startIndex + offset
           const key = getItemKey(item, index)
           const active = index === safeActiveIndex
+          const top = layout.offsets ? (layout.offsets[index] ?? 0) : index * safeRowH
+          const rowHeight = layout.offsets
+            ? (layout.offsets[index + 1] ?? top + safeRowH) - top
+            : safeRowH
           return (
             <div
               key={key}
+              ref={dynamicHeight ? node => measureRow(key, node) : undefined}
               id={`${listId}-${key}`}
               role="option"
               aria-selected={active}
@@ -157,10 +225,10 @@ export function VirtualList<T>({
               className="wii-virtual-item"
               style={{
                 position: 'absolute',
-                top: `${index * safeRowH}px`,
+                top: `${top}px`,
                 left: 0,
                 right: 0,
-                height: `${safeRowH}px`,
+                ...(dynamicHeight ? { minHeight: `${rowHeight}px` } : { height: `${rowHeight}px` }),
               }}
               onClick={() => {
                 setActiveKey(key)

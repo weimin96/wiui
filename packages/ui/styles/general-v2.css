@@ -239,3 +239,170 @@
     outline-offset: 2px;
   }
 }
+
+/* ---------- DataTable P0 upgrades (pinned, expand, column toggle, loading/error) ---------- */
+.wii-datatable-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 8px;
+}
+
+.wii-datatable-col-toggle {
+  position: relative;
+}
+
+.wii-datatable-col-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  inset-inline-end: 0;
+  z-index: 30;
+  display: grid;
+  gap: 4px;
+  min-width: 164px;
+  padding: 8px;
+  border: 1px solid var(--wii-border-subtle);
+  border-radius: 12px;
+  background: var(--wii-surface-raised);
+  box-shadow: var(--wii-shadow-menu);
+}
+
+.wii-datatable-col-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  font-size: 0.8125rem;
+  cursor: default;
+}
+
+.wii-datatable-col-item:hover {
+  background: var(--wii-surface-hover);
+}
+
+[data-wii] .wii-table th[data-pinned="left"],
+[data-wii] .wii-table td[data-pinned="left"] {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 2;
+  background: var(--wii-surface);
+  box-shadow: inset -1px 0 0 var(--wii-border-subtle);
+}
+
+[data-wii] .wii-table th[data-pinned="right"],
+[data-wii] .wii-table td[data-pinned="right"] {
+  position: sticky;
+  inset-inline-end: 0;
+  z-index: 2;
+  background: var(--wii-surface);
+  box-shadow: inset 1px 0 0 var(--wii-border-subtle);
+}
+
+.wii-table-expand-col {
+  width: 34px;
+  text-align: center;
+}
+
+[data-wii] .wii-table-expand-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--wii-muted);
+  cursor: default;
+}
+
+[data-wii] .wii-table-expand-btn:hover {
+  background: var(--wii-surface-hover);
+  color: var(--wii-text);
+}
+
+.wii-table-expanded-row td {
+  background: var(--wii-surface-sunken);
+  padding: 12px 16px;
+}
+
+.wii-table-skeleton-bar {
+  display: block;
+  height: 16px;
+  border-radius: 6px;
+  background: var(--wii-surface-sunken);
+}
+
+.wii-table-error-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 18px;
+  color: var(--wii-danger);
+  font-size: 0.8125rem;
+}
+
+/* ---------- Badge, Tag, Avatar & AvatarGroup ---------- */
+.wii-badge-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: currentColor;
+}
+
+[data-wii] .wii-badge[data-variant="solid"][data-tone="primary"] { background: var(--wii-primary); color: var(--wii-on-primary); }
+[data-wii] .wii-badge[data-variant="solid"][data-tone="success"] { background: var(--wii-success); color: #fff; }
+[data-wii] .wii-badge[data-variant="solid"][data-tone="warning"] { background: var(--wii-warning); color: #fff; }
+[data-wii] .wii-badge[data-variant="solid"][data-tone="danger"] { background: var(--wii-danger); color: #fff; }
+
+[data-wii] .wii-tag-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: default;
+}
+
+[data-wii] .wii-tag[data-selected] {
+  border-color: var(--wii-primary);
+  background: var(--wii-primary-soft);
+  color: var(--wii-primary);
+}
+
+[data-wii] .wii-avatar {
+  position: relative;
+}
+
+[data-wii] .wii-avatar[data-shape="rounded"] {
+  border-radius: 10px;
+}
+
+.wii-avatar-status {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--wii-surface);
+  border-radius: 9999px;
+  background: var(--wii-muted);
+}
+
+.wii-avatar-status[data-status="online"] { background: var(--wii-success); }
+.wii-avatar-status[data-status="busy"] { background: var(--wii-danger); }
+.wii-avatar-status[data-status="away"] { background: var(--wii-warning); }
+
+.wii-avatar-group {
+  display: inline-flex;
+  align-items: center;
+}
+
+.wii-avatar-group > .wii-avatar:not(:first-child) {
+  margin-inline-start: -8px;
+  box-shadow: 0 0 0 2px var(--wii-surface);
+}

@@ -1,7 +1,9 @@
 import {
+  Fragment,
   useCallback,
   useMemo,
   useState,
+  type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from 'react'
 import { Button } from './button.js'
@@ -25,7 +27,10 @@ export type DataTableColumn<T> = {
   id: string
   header: string
   width?: number
+  minWidth?: number
   sortable?: boolean
+  /** Pin this column to the left or right edge during horizontal scroll. */
+  pinned?: 'left' | 'right'
   sortValue?: (row: T) => string | number
   cell: (row: T) => ReactNode
 }
@@ -46,6 +51,20 @@ export type DataTableProps<T> = {
   onSelectionChange?: (next: SelectionState) => void
   columnWidths?: Record<string, number>
   onColumnWidthsChange?: (widths: Record<string, number>) => void
+  /** Controlled hidden column IDs. */
+  hiddenColumnIds?: string[]
+  onHiddenColumnIdsChange?: (ids: string[]) => void
+  /** Show a built-in column visibility toggle menu. */
+  showColumnToggle?: boolean
+  /** Render expanded detail content beneath a row. */
+  renderExpandedRow?: (row: T) => ReactNode
+  expandedRowKeys?: string[]
+  onExpandedRowKeysChange?: (keys: string[]) => void
+  /** Show skeleton placeholder rows while data is loading. */
+  loading?: boolean
+  /** Show inline error state with optional retry button. */
+  error?: string | null
+  onRetry?: () => void
   emptyText?: string
   ariaLabel?: string
   className?: string
@@ -91,6 +110,15 @@ export function DataTable<T>({
   onSelectionChange,
   columnWidths: controlledWidths,
   onColumnWidthsChange,
+  hiddenColumnIds: controlledHiddenIds,
+  onHiddenColumnIdsChange,
+  showColumnToggle = false,
+  renderExpandedRow,
+  expandedRowKeys: controlledExpandedKeys,
+  onExpandedRowKeysChange,
+  loading = false,
+  error = null,
+  onRetry,
   emptyText = '没有匹配的数据',
   ariaLabel = '数据表格',
   className,
@@ -102,10 +130,22 @@ export function DataTable<T>({
     selectedKeys: [],
   })
   const [uncontrolledWidths, setUncontrolledWidths] = useState<Record<string, number>>({})
+  const [uncontrolledHiddenIds, setUncontrolledHiddenIds] = useState<string[]>([])
+  const [uncontrolledExpandedKeys, setUncontrolledExpandedKeys] = useState<string[]>([])
+  const [columnMenuOpen, setColumnMenuOpen] = useState(false)
 
   const sort = controlledSort !== undefined ? controlledSort : uncontrolledSort
   const selection = controlledSelection !== undefined ? controlledSelection : uncontrolledSelection
   const widths = controlledWidths !== undefined ? controlledWidths : uncontrolledWidths
+  const hiddenIds = controlledHiddenIds !== undefined ? controlledHiddenIds : uncontrolledHiddenIds
+  const expandedKeys = controlledExpandedKeys !== undefined ? controlledExpandedKeys : uncontrolledExpandedKeys
+
+  const hiddenSet = useMemo(() => new Set(hiddenIds), [hiddenIds])
+  const expandedSet = useMemo(() => new Set(expandedKeys), [expandedKeys])
+  const visibleColumns = useMemo(
+    () => columns.filter(col => !hiddenSet.has(col.id)),
+    [columns, hiddenSet],
+  )
 
   const setSort = useCallback(
     (next: SortState) => {
@@ -122,6 +162,32 @@ export function DataTable<T>({
     },
     [controlledSelection, onSelectionChange],
   )
+
+  const setWidths = useCallback(
+    (next: Record<string, number>) => {
+      if (controlledWidths === undefined) setUncontrolledWidths(next)
+      onColumnWidthsChange?.(next)
+    },
+    [controlledWidths, onColumnWidthsChange],
+  )
+
+  const toggleColumnVisibility = (colId: string) => {
+    const next = hiddenSet.has(colId)
+      ? hiddenIds.filter(id => id !== colId)
+      : visibleColumns.length > 1
+        ? [...hiddenIds, colId]
+        : hiddenIds
+    if (controlledHiddenIds === undefined) setUncontrolledHiddenIds(next)
+    onHiddenColumnIdsChange?.(next)
+  }
+
+  const toggleRowExpanded = (key: string) => {
+    const next = expandedSet.has(key)
+      ? expandedKeys.filter(k => k !== key)
+      : [...expandedKeys, key]
+    if (controlledExpandedKeys === undefined) setUncontrolledExpandedKeys(next)
+    onExpandedRowKeysChange?.(next)
+  }
 
   const filteredRows = useMemo(() => {
     const q = filterQuery.trim()
@@ -163,7 +229,6 @@ export function DataTable<T>({
     return sortedRows.slice(start, start + pageSize)
   }, [sortedRows, currentPage, pageSize])
 
-  // Intersect selected keys with current filtered set so filtering NEVER implicitly expands scope
   const { visibleSelectedKeys: effectiveSelectedKeys, hiddenSelectedKeys } = useMemo(
     () => resolveEffectiveSelection(rows, getRowKey, selection.selectedKeys, filterQuery, filterPredicate),
     [rows, getRowKey, selection.selectedKeys, filterQuery, filterPredicate],
@@ -217,14 +282,70 @@ export function DataTable<T>({
     setSelection({ scope: selection.scope, selectedKeys: effectiveSelectedKeys })
   }
 
-  const widenColumn = (colId: string, defaultWidth = 160) => {
-    const next = { ...widths, [colId]: (widths[colId] ?? defaultWidth) + 24 }
-    if (controlledWidths === undefined) setUncontrolledWidths(next)
-    onColumnWidthsChange?.(next)
+  const widenColumn = (colId: string, defaultWidth = 160, delta = 24) => {
+    const minW = columns.find(c => c.id === colId)?.minWidth ?? 72
+    const next = { ...widths, [colId]: Math.max(minW, (widths[colId] ?? defaultWidth) + delta) }
+    setWidths(next)
   }
 
+  const startResizeDrag = (event: ReactPointerEvent<HTMLButtonElement>, col: DataTableColumn<T>) => {
+    if (event.button !== 0) return
+    const startX = event.clientX
+    const startW = widths[col.id] ?? col.width ?? 160
+    const minW = col.minWidth ?? 72
+    let moved = false
+
+    const onMove = (moveEvt: PointerEvent) => {
+      const dx = moveEvt.clientX - startX
+      if (Math.abs(dx) > 3) moved = true
+      if (!moved) return
+      setWidths({ ...widths, [col.id]: Math.max(minW, Math.round(startW + dx)) })
+    }
+    const onUp = () => {
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerup', onUp)
+    }
+    window.addEventListener('pointermove', onMove)
+    window.addEventListener('pointerup', onUp)
+  }
+
+  const colSpanTotal = visibleColumns.length + 1 + (renderExpandedRow ? 1 : 0)
+
   return (
-    <div className={cn('wii-datatable', className)} data-wii-datatable="">
+    <div className={cn('wii-datatable', className)} data-wii-datatable="" data-loading={loading ? '' : undefined}>
+      {showColumnToggle && (
+        <div className="wii-datatable-toolbar">
+          <div className="wii-datatable-col-toggle">
+            <Button
+              size="xs"
+              variant="outline"
+              aria-expanded={columnMenuOpen}
+              onClick={() => setColumnMenuOpen(v => !v)}
+            >
+              列显示 ({visibleColumns.length}/{columns.length})
+            </Button>
+            {columnMenuOpen && (
+              <div className="wii-datatable-col-menu" role="group" aria-label="切换列显示">
+                {columns.map(col => {
+                  const visible = !hiddenSet.has(col.id)
+                  return (
+                    <label key={col.id} className="wii-datatable-col-item">
+                      <input
+                        type="checkbox"
+                        checked={visible}
+                        disabled={visible && visibleColumns.length <= 1}
+                        onChange={() => toggleColumnVisibility(col.id)}
+                      />
+                      <span>{col.header}</span>
+                    </label>
+                  )
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
       {(effectiveSelectedKeys.length > 0 || hiddenSelectedKeys.length > 0) && (
         <div className="wii-datatable-selection-bar" role="status" aria-live="polite">
           <span data-testid="datatable-selection-summary">
@@ -271,7 +392,7 @@ export function DataTable<T>({
       )}
 
       <div className="wii-datatable-scroll">
-        <table className="wii-table" aria-label={ariaLabel}>
+        <table className="wii-table" aria-label={ariaLabel} aria-busy={loading || undefined}>
           <thead>
             <tr>
               <th className="wii-table-check-col">
@@ -285,7 +406,8 @@ export function DataTable<T>({
                   onChange={togglePageSelection}
                 />
               </th>
-              {columns.map(col => {
+              {renderExpandedRow && <th className="wii-table-expand-col" aria-label="展开" />}
+              {visibleColumns.map(col => {
                 const isSorted = sort?.columnId === col.id
                 const ariaSort = isSorted
                   ? sort.direction === 'asc'
@@ -297,6 +419,7 @@ export function DataTable<T>({
                   <th
                     key={col.id}
                     aria-sort={col.sortable ? ariaSort : undefined}
+                    data-pinned={col.pinned}
                     style={width ? { width: `${width}px`, minWidth: `${width}px` } : undefined}
                   >
                     <div className="wii-table-th-inner">
@@ -320,7 +443,17 @@ export function DataTable<T>({
                         type="button"
                         className="wii-table-resize-btn"
                         aria-label={`加宽 ${col.header} 列`}
-                        title="加宽列"
+                        title="点击加宽或拖拽调整列宽"
+                        onPointerDown={event => startResizeDrag(event, col)}
+                        onKeyDown={event => {
+                          if (event.key === 'ArrowRight') {
+                            event.preventDefault()
+                            widenColumn(col.id, col.width, 16)
+                          } else if (event.key === 'ArrowLeft') {
+                            event.preventDefault()
+                            widenColumn(col.id, col.width, -16)
+                          }
+                        }}
                         onClick={() => widenColumn(col.id, col.width)}
                       >
                         ↔
@@ -332,28 +465,74 @@ export function DataTable<T>({
             </tr>
           </thead>
           <tbody>
-            {pageRows.map(row => {
+            {loading && (
+              Array.from({ length: Math.min(pageSize, 5) }, (_, idx) => (
+                <tr key={`skeleton-${idx}`} className="wii-table-skeleton-row" aria-hidden="true">
+                  <td colSpan={colSpanTotal}>
+                    <span className="wii-table-skeleton-bar" />
+                  </td>
+                </tr>
+              ))
+            )}
+            {!loading && error && (
+              <tr>
+                <td colSpan={colSpanTotal} className="wii-table-error-cell">
+                  <div role="alert" className="wii-table-error-inner">
+                    <span>{error}</span>
+                    {onRetry && (
+                      <Button size="xs" variant="outline" onClick={onRetry}>
+                        重试加载
+                      </Button>
+                    )}
+                  </div>
+                </td>
+              </tr>
+            )}
+            {!loading && !error && pageRows.map(row => {
               const key = getRowKey(row)
               const checked = selectedSet.has(key)
+              const expanded = expandedSet.has(key)
               return (
-                <tr key={key} data-row-key={key} data-selected={checked ? '' : undefined}>
-                  <td className="wii-table-check-col">
-                    <input
-                      type="checkbox"
-                      aria-label={`选择行 ${key}`}
-                      checked={checked}
-                      onChange={() => toggleRow(key)}
-                    />
-                  </td>
-                  {columns.map(col => (
-                    <td key={col.id}>{col.cell(row)}</td>
-                  ))}
-                </tr>
+                <Fragment key={key}>
+                  <tr data-row-key={key} data-selected={checked ? '' : undefined} data-expanded={expanded ? '' : undefined}>
+                    <td className="wii-table-check-col">
+                      <input
+                        type="checkbox"
+                        aria-label={`选择行 ${key}`}
+                        checked={checked}
+                        onChange={() => toggleRow(key)}
+                      />
+                    </td>
+                    {renderExpandedRow && (
+                      <td className="wii-table-expand-col">
+                        <button
+                          type="button"
+                          className="wii-table-expand-btn"
+                          aria-expanded={expanded}
+                          aria-label={expanded ? `收起行 ${key}` : `展开行 ${key}`}
+                          onClick={() => toggleRowExpanded(key)}
+                        >
+                          {expanded ? '▾' : '▸'}
+                        </button>
+                      </td>
+                    )}
+                    {visibleColumns.map(col => (
+                      <td key={col.id} data-pinned={col.pinned}>
+                        {col.cell(row)}
+                      </td>
+                    ))}
+                  </tr>
+                  {renderExpandedRow && expanded && (
+                    <tr className="wii-table-expanded-row" data-expanded-for={key}>
+                      <td colSpan={colSpanTotal}>{renderExpandedRow(row)}</td>
+                    </tr>
+                  )}
+                </Fragment>
               )
             })}
-            {pageRows.length === 0 && (
+            {!loading && !error && pageRows.length === 0 && (
               <tr>
-                <td colSpan={columns.length + 1} className="wii-table-empty">
+                <td colSpan={colSpanTotal} className="wii-table-empty">
                   {emptyText}
                 </td>
               </tr>

@@ -1564,6 +1564,21 @@
           "name": "tone",
           "type": "SemanticTone",
           "required": false
+        },
+        {
+          "name": "variant",
+          "type": "\"outline\" | \"subtle\" | \"solid\"",
+          "required": false
+        },
+        {
+          "name": "size",
+          "type": "\"sm\" | \"md\"",
+          "required": false
+        },
+        {
+          "name": "dot",
+          "type": "boolean",
+          "required": false
         }
       ]
     },
@@ -1579,6 +1594,21 @@
         {
           "name": "tone",
           "type": "SemanticTone",
+          "required": false
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "selected",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
           "required": false
         },
         {
@@ -1625,6 +1655,16 @@
         {
           "name": "size",
           "type": "\"sm\" | \"md\" | \"lg\"",
+          "required": false
+        },
+        {
+          "name": "shape",
+          "type": "\"circle\" | \"rounded\"",
+          "required": false
+        },
+        {
+          "name": "status",
+          "type": "AvatarStatus",
           "required": false
         },
         {
@@ -3047,18 +3087,48 @@
           "required": false
         },
         {
-          "name": "emptyText",
+          "name": "hiddenColumnIds",
+          "type": "string[]",
+          "required": false
+        },
+        {
+          "name": "onHiddenColumnIdsChange",
+          "type": "(ids: string[]) => void",
+          "required": false
+        },
+        {
+          "name": "showColumnToggle",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "renderExpandedRow",
+          "type": "(row: T) => ReactNode",
+          "required": false
+        },
+        {
+          "name": "expandedRowKeys",
+          "type": "string[]",
+          "required": false
+        },
+        {
+          "name": "onExpandedRowKeysChange",
+          "type": "(keys: string[]) => void",
+          "required": false
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "error",
           "type": "string",
           "required": false
         },
         {
-          "name": "ariaLabel",
-          "type": "string",
-          "required": false
-        },
-        {
-          "name": "className",
-          "type": "string",
+          "name": "onRetry",
+          "type": "() => void",
           "required": false
         }
       ]
@@ -3147,6 +3217,16 @@
           "name": "itemHeight",
           "type": "number",
           "required": true
+        },
+        {
+          "name": "dynamicHeight",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "estimateItemHeight",
+          "type": "(item: T, index: number) => number",
+          "required": false
         },
         {
           "name": "height",

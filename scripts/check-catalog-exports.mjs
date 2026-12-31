@@ -53,6 +53,7 @@ const ALLOWED_EXTRA_RUNTIME_EXPORTS = new Set([
   'useUIOptions',
   'useToast',
   'OverflowTooltip',
+  'AvatarGroup',
   'ChatTranscript',
   'clampValidPage',
   'resolveEffectiveSelection',

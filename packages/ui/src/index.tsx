@@ -584,9 +584,12 @@ export {
   Badge,
   Tag,
   Avatar,
+  AvatarGroup,
   type BadgeProps,
   type TagProps,
   type AvatarProps,
+  type AvatarStatus,
+  type AvatarGroupProps,
   type SemanticTone,
 } from './components/display.js'
 

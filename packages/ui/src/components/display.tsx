@@ -1,25 +1,45 @@
-import { useState, type ComponentPropsWithRef, type ReactNode } from 'react'
+import { Children, isValidElement, useState, type ComponentPropsWithRef, type ReactNode } from 'react'
 import { cn } from './cn.js'
 
 export type SemanticTone = 'neutral' | 'primary' | 'success' | 'warning' | 'danger'
 
 export type BadgeProps = ComponentPropsWithRef<'span'> & {
   tone?: SemanticTone
+  variant?: 'subtle' | 'solid' | 'outline'
+  size?: 'sm' | 'md'
+  dot?: boolean
 }
 
-export function Badge({ tone = 'neutral', className, ...props }: BadgeProps) {
+export function Badge({
+  tone = 'neutral',
+  variant = 'subtle',
+  size = 'md',
+  dot = false,
+  className,
+  children,
+  ...props
+}: BadgeProps) {
   return (
     <span
       {...props}
       data-wii-badge=""
       data-tone={tone}
+      data-variant={variant}
+      data-size={size}
       className={cn('wii-badge', className)}
-    />
+    >
+      {dot && <span className="wii-badge-dot" aria-hidden="true" />}
+      {children}
+    </span>
   )
 }
 
 export type TagProps = ComponentPropsWithRef<'span'> & {
   tone?: SemanticTone
+  icon?: ReactNode
+  selected?: boolean
+  onSelect?: (selected: boolean) => void
+  disabled?: boolean
   removable?: boolean
   removeLabel?: string
   onRemove?: () => void
@@ -27,6 +47,10 @@ export type TagProps = ComponentPropsWithRef<'span'> & {
 
 export function Tag({
   tone = 'neutral',
+  icon,
+  selected,
+  onSelect,
+  disabled = false,
   removable = false,
   removeLabel = '移除标签',
   onRemove,
@@ -34,19 +58,39 @@ export function Tag({
   children,
   ...props
 }: TagProps) {
+  const selectable = selected !== undefined || Boolean(onSelect)
   return (
     <span
       {...props}
       data-wii-tag=""
       data-tone={tone}
+      data-selected={selected ? '' : undefined}
+      data-disabled={disabled ? '' : undefined}
       className={cn('wii-tag', className)}
     >
-      <span className="wii-tag-label">{children}</span>
+      {selectable ? (
+        <button
+          type="button"
+          className="wii-tag-select"
+          aria-pressed={Boolean(selected)}
+          disabled={disabled}
+          onClick={() => onSelect?.(!selected)}
+        >
+          {icon && <span className="wii-tag-icon" aria-hidden="true">{icon}</span>}
+          <span className="wii-tag-label">{children}</span>
+        </button>
+      ) : (
+        <>
+          {icon && <span className="wii-tag-icon" aria-hidden="true">{icon}</span>}
+          <span className="wii-tag-label">{children}</span>
+        </>
+      )}
       {removable && (
         <button
           type="button"
           className="wii-tag-remove"
           aria-label={removeLabel}
+          disabled={disabled}
           onClick={() => onRemove?.()}
         >
           ×
@@ -56,17 +100,29 @@ export function Tag({
   )
 }
 
+export type AvatarStatus = 'online' | 'offline' | 'busy' | 'away'
+
 export type AvatarProps = {
   src?: string
   alt: string
   fallback?: ReactNode
   size?: 'sm' | 'md' | 'lg'
+  shape?: 'circle' | 'rounded'
+  status?: AvatarStatus
   className?: string
 }
 
-export function Avatar({ src, alt, fallback, size = 'md', className }: AvatarProps) {
-  const [imgFailed, setImgFailed] = useState(false)
-  const showImage = Boolean(src) && !imgFailed
+export function Avatar({
+  src,
+  alt,
+  fallback,
+  size = 'md',
+  shape = 'circle',
+  status,
+  className,
+}: AvatarProps) {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null)
+  const showImage = Boolean(src) && failedSrc !== src
   const initials =
     fallback ??
     alt
@@ -83,6 +139,7 @@ export function Avatar({ src, alt, fallback, size = 'md', className }: AvatarPro
       aria-label={alt}
       data-wii-avatar=""
       data-size={size}
+      data-shape={shape}
       className={cn('wii-avatar', className)}
     >
       {showImage ? (
@@ -90,13 +147,54 @@ export function Avatar({ src, alt, fallback, size = 'md', className }: AvatarPro
           src={src}
           alt=""
           className="wii-avatar-img"
-          onError={() => setImgFailed(true)}
+          onError={() => setFailedSrc(src ?? null)}
         />
       ) : (
         <span className="wii-avatar-fallback" aria-hidden="true">
           {initials}
         </span>
       )}
+      {status && (
+        <span
+          className="wii-avatar-status"
+          data-status={status}
+          aria-hidden="true"
+        />
+      )}
     </span>
+  )
+}
+
+export type AvatarGroupProps = ComponentPropsWithRef<'div'> & {
+  max?: number
+  size?: 'sm' | 'md' | 'lg'
+}
+
+export function AvatarGroup({
+  max,
+  size = 'md',
+  className,
+  children,
+  ...props
+}: AvatarGroupProps) {
+  const items = Children.toArray(children).filter(isValidElement)
+  const visible = max !== undefined && items.length > max ? items.slice(0, max) : items
+  const overflow = max !== undefined && items.length > max ? items.length - max : 0
+
+  return (
+    <div
+      {...props}
+      role="group"
+      data-wii-avatar-group=""
+      data-size={size}
+      className={cn('wii-avatar-group', className)}
+    >
+      {visible}
+      {overflow > 0 && (
+        <span className="wii-avatar wii-avatar-overflow" data-size={size} aria-label={`另有 ${overflow} 人`}>
+          <span className="wii-avatar-fallback" aria-hidden="true">+{overflow}</span>
+        </span>
+      )}
+    </div>
   )
 }
