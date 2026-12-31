@@ -102,6 +102,25 @@ function extractPropsFor(componentName) {
   return { propsType: null, props: [] }
 }
 
+// Documentation omits native React props. Keep the callable surface for name validation.
+const propNames = {}
+for (const [name, symbol] of runtimeSymMap) {
+  if (!catalog.components.some(c => c.name === name && c.family !== 'blocks')) continue
+  const type = checker.getTypeOfSymbolAtLocation(symbol, sourceFile)
+  const root = type.getProperty('Root')
+  const callable = root ? checker.getTypeOfSymbolAtLocation(root, sourceFile) : type
+  const names = new Set()
+  for (const signature of callable.getCallSignatures()) {
+    const param = signature.getParameters()[0]
+    if (!param) continue
+    const props = checker.getTypeOfSymbolAtLocation(param, sourceFile)
+    for (const variant of props.isUnion() ? props.types : [props]) {
+      for (const prop of checker.getPropertiesOfType(variant)) names.add(prop.name)
+    }
+  }
+  if (names.size) propNames[name] = [...names].sort().join(' ')
+}
+
 const entries = catalog.components.map(c => {
   const compoundMembers = runtimeMap.get(c.name) ?? []
   const { propsType, props } =
@@ -121,5 +140,5 @@ const entries = catalog.components.map(c => {
   }
 })
 
-writeFileSync(outPath, JSON.stringify({ generatedFrom: 'packages/ui/dist/index.d.ts', count: entries.length, components: entries }, null, 2) + '\n')
+writeFileSync(outPath, JSON.stringify({ generatedFrom: 'packages/ui/dist/index.d.ts', count: entries.length, components: entries, propNames }, null, 2) + '\n')
 console.log(`Generated API manifest: ${entries.length} components -> apps/playground/src/api-manifest.json`)

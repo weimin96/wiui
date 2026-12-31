@@ -10,13 +10,11 @@ function loadCatalog() {
 }
 
 function loadApiManifest() {
-  try {
-    const raw = JSON.parse(readFileSync(resolve(root, 'apps/playground/src/api-manifest.json'), 'utf8'))
-    const list = Array.isArray(raw.components) ? raw.components : []
-    return Object.fromEntries(list.map(item => [item.name, item]))
-  } catch {
-    return {}
-  }
+  const raw = JSON.parse(readFileSync(resolve(root, 'apps/playground/src/api-manifest.json'), 'utf8'))
+  return Object.fromEntries(raw.components.map(item => [item.name, {
+    ...item,
+    propNames: raw.propNames?.[item.name]?.split(' '),
+  }]))
 }
 
 function loadTokens() {
@@ -134,7 +132,8 @@ function callTool(name, args = {}) {
     return {
       found: true,
       component: entry,
-      importSnippet: `import { ${entry.name} } from '@wii/ui'`,
+      distribution: entry.family === 'blocks' ? 'registry' : 'package',
+      importSnippet: manifest[entry.name]?.importSnippet ?? null,
       api: manifest[entry.name] ?? null,
     }
   }
@@ -152,12 +151,16 @@ function callTool(name, args = {}) {
       return { valid: false, errors: [`Component "${compName}" is not registered in COMPONENTS.json.`] }
     }
     const api = manifest[compName]
-    const knownProps = new Set((api?.props ?? []).map(p => p.name))
+    if (!api?.propNames?.length || entry.family === 'blocks') {
+      return { valid: null, validation: 'unknown', reason: 'No callable package props for this item', component: compName }
+    }
+    const knownProps = new Set(api.propNames)
     const inputProps = Array.isArray(args.props) ? args.props.map(String) : []
     const unknownProps = knownProps.size > 0
-      ? inputProps.filter(p => !knownProps.has(p) && !p.startsWith('aria-') && !p.startsWith('data-') && p !== 'className' && p !== 'style' && p !== 'children' && p !== 'ref')
+      ? inputProps.filter(p => !knownProps.has(p) && !p.startsWith('aria-') && !p.startsWith('data-'))
       : []
     return {
+      validation: unknownProps.length ? 'invalid' : 'valid',
       valid: unknownProps.length === 0,
       component: compName,
       status: entry.status,

@@ -70,7 +70,7 @@ if (cmd === 'info') {
     process.exit(1)
   }
   const api = manifest[name]
-  console.log(JSON.stringify({ ...entry, import: `import { ${entry.name} } from '@wii/ui'`, propCount: api?.props?.length ?? 0, props: api?.props ?? [] }, null, 2))
+  console.log(JSON.stringify({ ...entry, import: api?.importSnippet ?? null, propCount: api?.props?.length ?? 0, props: api?.props ?? [] }, null, 2))
   process.exit(0)
 }
 
@@ -97,6 +97,9 @@ if (cmd === 'audit') {
         .map(s => s.split(/\s+as\s+/)[0]?.trim())
         .filter(Boolean)
       for (const n of names) {
+        if (catalogMap.get(n)?.family === 'blocks') {
+          issues.push(`${file}: "${n}" is a registry block, not a package export`)
+        }
         if (/^[A-Z]/.test(n) && !catalogMap.has(n) && !['UIProvider', 'UIPortal', 'LocaleProvider', 'Slot', 'OverflowTooltip', 'AvatarGroup', 'ChatTranscript', 'FormSubmitError'].includes(n) && !n.endsWith('Props') && !n.endsWith('Option') && !n.endsWith('Item') && !n.endsWith('State') && !n.endsWith('Event') && !n.endsWith('Value') && !n.endsWith('Config') && !n.endsWith('Schema') && !n.endsWith('Messages') && !n.endsWith('Manager')) {
           issues.push(`${file}: uncataloged @wii/ui symbol "${n}"`)
         }

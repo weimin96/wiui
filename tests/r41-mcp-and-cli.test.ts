@@ -74,6 +74,18 @@ describe('R41: Wii UI Read-Only MCP Server & CLI', () => {
     expect(validData.unknownProps).toContain('nonExistentProp123')
   })
 
+  it('validates native props and distinguishes Registry files from npm exports', () => {
+    const results = callMcpBatch([
+      { name: 'validate_usage', arguments: { component: 'Button', props: ['onFocus', 'title', 'id'] } },
+      { name: 'get_component', arguments: { name: 'WorkbenchIDE' } },
+      { name: 'validate_usage', arguments: { component: 'WorkbenchIDE', props: ['nonsense'] } },
+    ].map((params, id) => ({ id: id + 1, method: 'tools/call', params })))
+    const payloads = results.map(row => JSON.parse((row.result as { content: { text: string }[] }).content[0]!.text))
+    expect(payloads[0].valid).toBe(true)
+    expect(payloads[1].importSnippet).toBe('registry/blocks/WorkbenchIDE.tsx')
+    expect(payloads[2]).toMatchObject({ valid: null, validation: 'unknown' })
+  })
+
   it('Wii UI CLI executes search, info, and doctor cleanly', () => {
     const searchOut = execFileSync(process.execPath, [cliPath, 'search', 'PasswordInput'], {
       encoding: 'utf8',
