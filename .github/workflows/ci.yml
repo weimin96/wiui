@@ -49,7 +49,33 @@ jobs:
         run: pnpm test:e2e
       - name: Demo examples compile & consumer render verification
         run: pnpm check:examples
+      - name: Bundle, rendering and memory budgets
+        run: pnpm check:bundles && pnpm check:performance
+      - name: Next.js production SSR and RSC navigation
+        run: pnpm check:next
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
       - name: Consumer tarball verification
         run: pnpm check:consumer
       - name: Offline release & rollback drill
         run: pnpm check:release
+
+  visual:
+    name: Chromium pixel comparison
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm exec playwright install chromium
+      - run: pnpm test:visual
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: visual-diffs
+          path: test-results/

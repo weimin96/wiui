@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { expect, test, type Page, type TestInfo } from '@playwright/test'
 
@@ -77,6 +77,18 @@ async function choose(page: Page, trigger: RegExp, option: string) {
 async function attachPreview(page: Page, testInfo: TestInfo, name: string) {
   const shot = await page.locator('[data-preview-stage]').screenshot({ animations: 'disabled' })
   await testInfo.attach(`visual-${name}.png`, { body: shot, contentType: 'image/png' })
+  // The reviewed reference uses macOS system fonts. Linux still checks computed
+  // styles; the separate macOS CI job enforces the pixel contract.
+  if (process.platform === 'darwin') {
+    const path = testInfo.snapshotPath(name + '.png')
+    if (UPDATE) {
+      mkdirSync(dirname(path), { recursive: true })
+      writeFileSync(path, shot)
+    } else {
+      expect(existsSync(path), 'Missing reviewed screenshot: ' + path).toBe(true)
+      expect(shot).toMatchSnapshot(name + '.png', { maxDiffPixels: 25, threshold: 0.1 })
+    }
+  }
 }
 
 async function scenario(page: Page, testInfo: TestInfo, name: string, build: () => Promise<Record<string, Record<string, string>>>) {
@@ -89,6 +101,7 @@ test.describe('Phase 3 visual regression contracts (Chromium baseline)', () => {
   test.skip(({ browserName }) => browserName !== 'chromium', 'Visual token baselines are tracked in Chromium.')
 
   test('design-system computed style snapshots match committed baseline', async ({ page }, testInfo) => {
+    await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'light' })
     const results: Record<string, { name: string; snapshot: Record<string, Record<string, string>> }> = {}
 
     results.lightClean = await scenario(page, testInfo, 'light-clean', async () => {

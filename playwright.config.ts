@@ -3,6 +3,7 @@ import { defineConfig, devices } from '@playwright/test'
 export default defineConfig({
   testDir: './e2e',
   globalSetup: './e2e/browser-setup.ts',
+  snapshotPathTemplate: '{testDir}/visual-baselines/{platform}/{arg}{ext}',
   fullyParallel: true,
   workers: 4,
   forbidOnly: Boolean(process.env.CI),

@@ -12,7 +12,16 @@
 |可访问性|自动扫描、键盘、读屏与触摸|无名称、无法退出、必须拖动才能完成|
 |真实集成|干净消费项目、候选应用试点|升级后丢数据、重复依赖、无法回退|
 
-当前已落地 `pnpm check:docs`、`pnpm check:i18n`、`pnpm lint`、`pnpm typecheck`、`pnpm check:catalog`、`pnpm check:api`、`pnpm check:examples`、`pnpm check:tokens`、`pnpm check:contrast`、`pnpm check:ssr`、`pnpm check:registry`、`pnpm test`、`pnpm build:storybook`、`pnpm test:e2e`（Chromium、Firefox、WebKit）与 `pnpm test:visual`（Chromium 视觉契约基线）、`pnpm check:consumer` 与 `pnpm check:release`。组件预览区接入 axe，并在 Chromium 扩展为全部 160 个默认预览的浅/深色全量扫描与选中模式、打开命令面板等关键状态扫描；真实消费项目 `wii-ui-demo` 通过离线包构建与 5 条 Chromium 集成 E2E（见 [真实项目接入复盘](real-project.md)）。仍需人工读屏、审阅视觉基线截图与第二个真实项目试点。测试按用户可见角色与名称定位，等待可观察结果，避免固定 sleep。视觉基线不得批量无审阅更新；更新时先运行 `UPDATE_VISUAL=1` 生成新基线并查看测试附件截图。
+当前已落地 `pnpm check:docs`、`pnpm check:i18n`、`pnpm lint`、`pnpm typecheck`、`pnpm check:catalog`、`pnpm check:api`、`pnpm check:examples`、`pnpm check:bundles`、`pnpm check:performance`、`pnpm check:next`、`pnpm check:tokens`、`pnpm check:contrast`、`pnpm check:ssr`、`pnpm check:registry`、`pnpm test`、`pnpm build:storybook`、`pnpm test:e2e`（Chromium、Firefox、WebKit）与 `pnpm test:visual`（Chromium 视觉契约基线与像素截图基线）、`pnpm check:consumer` 与 `pnpm check:release`。组件预览区接入 axe，并在 Chromium 扩展为全部 160 个默认预览的浅/深色全量扫描与选中模式、打开命令面板等关键状态扫描；真实消费项目 `wii-ui-demo` 通过离线包构建与 5 条 Chromium 集成 E2E（见 [真实项目接入复盘](real-project.md)）。仍需人工读屏、审阅视觉基线截图与第二个真实项目试点。测试按用户可见角色与名称定位，等待可观察结果，避免固定 sleep。视觉基线不得批量无审阅更新；更新时先运行 `UPDATE_VISUAL=1 pnpm test:visual`（需先 `pnpm build` 且在 macOS 上执行）生成新基线并查看截图附件。像素 PNG 基线位于 `e2e/visual-baselines/darwin/`，录制环境为本仓库开发机 macOS Chromium；不同 macOS 大版本系统字体光栅化可能有细微差异，GitHub `macos-latest` 若超出容差需在目标 runner 上重新录制审阅后更新，Linux CI 仍执行计算样式 JSON 基线。
+
+### 第二阶段工程与性能门禁（已落地）
+
+- 统一虚拟窗口计算：`packages/ui/src/components/virtualizer.ts` 的 `virtualRange` 供 `DataTable`、`VirtualList`、`Tree`（及内部复用 `Tree` 的 `FileTree`）共用，处理变量高度二分、视口/overscan 夹取以及非有限尺寸/滚动输入归一化；其他组件（如 `LogViewer` 长日志）尚未全部迁移到该引擎。`VirtualList` 动态高度缓存以 Map 存储并按 key 回收，收缩/替换数据时同步浏览器原生滚动夹取与锚点。
+- `pnpm check:bundles`（`scripts/check-bundles.mjs` + `scripts/bundle-baseline.json`）：分别测量全部公开 CSS 出口按域 gzip 体积与 `Button`/`Dialog`/`DataTable`/`Workspace`/`ChatComposer` 单入口 JS gzip 增量（React 外置），单入口预算为基线 +10%，并比对打入的 JS 模块清单（依赖图）防止新增未审阅模块混入基础组件路径。确认合理体积变化后需人工审阅更新 `bundle-baseline.json`。
+- `pnpm check:performance`：先以 `node --expose-gc` 跑 `benchmark-ai.mjs`（500 轮、51,000 个事件包含乱序补发与重复事件回放的最终一致性断言，以及长会话存活堆增量 <128 MiB、释放会话后驻留增量 <8 MiB），再运行 `check-performance.mjs` 在真实 Chromium 测量：100,000 行 `DataTable` 与 10,000 行动态高度 `VirtualList` 滚动定位到可见行的 p95 <100ms 且视口 DOM 行数有界（峰值 ≤40）；100,000 行缩为 3 行滚动位置收敛；连续 100 次嵌套 Dialog + BottomSheet 开关与卸载后强制 GC，监听器数、DOM 节点数（±10）与堆增长（<2 MiB）不持续增长。
+- `pnpm check:examples`：364/364 变体通过严格类型检查，并将全部 111 个可运行模块/Registry 示例与 2 个实时调参示例共 113 个用例分别放进独立新文档的 Chromium 页面逐个渲染验证（非只挂在同一 DOM 里），零页面运行时错误。
+- `pnpm check:next`（`tests/next-host`）：Next.js App Router（当前 `16.5.3`）生产构建后启动 `next start`，在无 JavaScript 浏览器上下文验证服务端 HTML 直出包含 DataTable 单元格文本，在启用 JS 页面验证 hydration 计数器点击、Dialog 打开/关闭、跨路由 `text/x-component` RSC 导航响应及零 console/page 错误；结束时优雅停止服务进程（超时强制回收）。
+- `pnpm test:visual` 像素门禁：在 macOS Chromium 上对 7 个主题/密度/RTL 场景同时执行计算样式 JSON 基线与像素截图 `toMatchSnapshot`（`maxDiffPixels: 25`，动画关闭与减少动效设置），CI 独立 `visual` job 在 macOS 运行并上传失败 diff 附件。
 
 ## 场景矩阵
 

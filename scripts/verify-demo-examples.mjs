@@ -343,25 +343,24 @@ try {
     const buttonCode = applyPropOverridesToCode(buttonModuleCode, { variant: targetVariant }, ['Button'])
     caseSpecs.push({ label: `Button-${caseSpecs.length}`, code: buttonCode, rec: buttonRec, expectedVariant: targetVariant })
 
-    const extraNames = ['Tooltip', 'Badge', 'Alert', 'Progress', 'Card', 'Tag', 'Avatar', 'Pagination']
-    for (const name of extraNames) {
-      const match = exportedModuleCases.find(item => item.rec.name === name)
-      if (match && caseSpecs.length < 12) {
-        caseSpecs.push({ label: `${match.rec.name}-${caseSpecs.length}`, code: match.code, rec: match.rec })
-      }
+    assert.equal(exportedModuleCases.length, moduleCount, 'Every standalone variant needs a renderable export')
+    for (const item of exportedModuleCases) {
+      caseSpecs.push({ ...item, label: item.rec.name + '/' + item.rec.variant })
     }
 
     const imports = []
-    const elements = []
+    const components = []
     caseSpecs.forEach((spec, index) => {
-      const exportName = `ConsumerCase${index}`
-      const code = spec.code.replace(/export\s+(?:default\s+)?function\s+\w+/, `export function ${exportName}`)
       const filePath = resolve(consumerDir, 'src', `case${index}.tsx`)
-      writeFileSync(filePath, code, 'utf8')
+      writeFileSync(filePath, spec.code, 'utf8')
       consumerCaseFiles.push(filePath)
-      imports.push(`import { ${exportName} } from './case${index}'`)
-      elements.push(`<section data-case="${spec.label}"><${exportName} /></section>`)
-      spec.exportName = exportName
+      const sf = ts.createSourceFile(filePath, spec.code, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
+      const fn = sf.statements.find(s => ts.isFunctionDeclaration(s) &&
+        s.modifiers?.some(m => m.kind === ts.SyntaxKind.ExportKeyword))
+      assert(fn?.name, `Missing consumer component: ${spec.label}`)
+      const symbol = fn.modifiers.some(m => m.kind === ts.SyntaxKind.DefaultKeyword) ? 'default' : fn.name.text
+      imports.push(`import { ${symbol} as Case${index} } from './case${index}'`)
+      components.push('Case' + index)
     })
 
     writeFileSync(
@@ -377,7 +376,9 @@ try {
         "import { UIProvider } from '@wii/ui'",
         "import '@wii/ui/styles.css'",
         ...imports,
-        `createRoot(document.getElementById('root')!).render(<UIProvider>${elements.join('')}</UIProvider>)`,
+        `const cases = [${components.join(', ')}]`,
+        'const Example = cases[Number(location.search.slice(1))]',
+        "createRoot(document.getElementById('root')!).render(<UIProvider><section data-case><Example /></section></UIProvider>)",
       ].join('\n'),
       'utf8',
     )
@@ -429,19 +430,28 @@ try {
 
     let browser
     try {
-      browser = await chromium.launch()
+      browser = await chromium.launch({ args: ['--use-mock-keychain'] })
       const page = await browser.newPage()
       const pageErrors = []
       page.on('pageerror', err => pageErrors.push(err.message))
-      await page.goto(`http://127.0.0.1:${port}/`)
-      await page.waitForSelector('[data-case]', { timeout: 15000 })
-      const renderedCount = await page.locator('[data-case]').count()
-      assert.equal(renderedCount, caseSpecs.length, 'All bundled example cases must mount')
-      assert.deepEqual(pageErrors, [], `Consumer page runtime errors: ${pageErrors.join('; ')}`)
-      const pressed = await page.locator('[data-case^="FlipCard-"] [data-wii-flip-card]').first().getAttribute('aria-pressed')
-      assert.equal(pressed, 'true', 'Copied patched FlipCard code must render flipped=true')
-      await page.locator(`[data-case^="Button-"] .wii-button[data-variant="${targetVariant}"]`).first().waitFor()
-      console.log(`Independent consumer tsc + Vite build + Chromium render passed for ${caseSpecs.length} patched/copy-pasted examples (0 tsc errors, 0 page errors).`)
+      // Use a fresh document per example so duplicate IDs and global handlers cannot mask a failed mount.
+      for (const [index, spec] of caseSpecs.entries()) {
+        await page.goto(`http://127.0.0.1:${port}/?${index}`)
+        try {
+          await page.locator('[data-case] > *').first().waitFor({ state: 'attached', timeout: 5000 })
+          await page.evaluate(() => new Promise(resolve => globalThis.requestAnimationFrame(() => globalThis.requestAnimationFrame(resolve))))
+          assert.deepEqual(pageErrors, [])
+          if (spec.rec === flipRec && index === 0) {
+            assert.equal(await page.locator('[data-wii-flip-card]').first().getAttribute('aria-pressed'), 'true')
+          }
+          if (spec.expectedVariant) {
+            await page.locator(`.wii-button[data-variant="${spec.expectedVariant}"]`).first().waitFor()
+          }
+        } catch (error) {
+          throw new Error(`${spec.label} failed to render: ${pageErrors.join('; ')}`, { cause: error })
+        }
+      }
+      console.log(`Consumer tsc + Vite + Chromium passed: ${moduleCount} standalone variants and 2 live edits`)
     } finally {
       await browser?.close()
       await new Promise(resolveClose => server.close(resolveClose))

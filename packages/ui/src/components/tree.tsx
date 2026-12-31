@@ -104,7 +104,7 @@ export function Tree({
   onLoadError,
   onSearch,
   searchable = false,
-  height = 260,
+  height: requestedHeight = 260,
   itemHeight = 32,
   ariaLabel,
   className,
@@ -113,7 +113,8 @@ export function Tree({
   const { dir } = useLocale()
   const baseId = useId()
   const resolvedAriaLabel = ariaLabel ?? text('treeLabel')
-  const safeItemHeight = Math.max(16, Math.floor(itemHeight))
+  const height = Number.isFinite(requestedHeight) ? Math.max(1, requestedHeight) : 260
+  const safeItemHeight = Number.isFinite(itemHeight) ? Math.max(16, Math.floor(itemHeight)) : 32
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set())
   const [loadedChildren, setLoadedChildren] = useState<Record<string, TreeNode[]>>({})
   const [loadingIds, setLoadingIds] = useState<Set<string>>(() => new Set())

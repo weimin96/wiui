@@ -82,3 +82,4 @@
 - [ ] P5.18 旗舰组件深度验收：真实万行以上性能剖析、跨浏览器读屏实测、独立 DockLayout/WindowManager 布局编排 API、真实 AI 流式接入与虚拟化消息列表；根据证据再决定是否新增独立目录组件与提升成熟度。
 - [x] P5.19 真实项目接入复盘（`wii-ui-demo`）：升级第三/四阶段离线 tarball，接入宿主三语与 RTL/高对比度/预设、全局 CommandCenter、Dock、FloatingWindow 最小化/最大化、Tree + 分栏 DiffViewer + StreamingMarkdown + PropertyGrid 评审流；移除重复停靠样式，修复带边框舞台内最大化溢出 1px 的缺陷，记录锁文件校验、体积预算与离线回退演练。
 - [x] P5.20 第四轮复审第一阶段（R60）：AI 新代次隔离工具/审批/引用并拒绝迟到旧 start；ChatComposer 按提交维护失败队列与草稿所有权，防止新旧附件混合与 `maxFiles` 突破；DataTable 数据缩小时收敛虚拟窗口与滚动；Playground 数组/对象/嵌套参数同步到示例代码；修复 ChatComposer 选中态对比度并扩展全量浅/深色 axe 与关键状态扫描；macOS 自动化临时目录清理改为退避重试。
+- [x] P5.21 第四轮复审第二阶段（工程与性能深化）：统一 `virtualRange` 窗口计算与输入归一化（DataTable、VirtualList、Tree/FileTree）并修复虚拟列表键与滚动夹取边界；10 万行表格与动态高度渲染预算、AI 多轮回放与 GC 内存剖析、100 次嵌套浮层卸载资源检查、CSS 按域体积与 JS 依赖图门禁、macOS Chromium 像素基线门禁、111 个可运行示例逐个独立文档消费端渲染、Next.js App Router SSR/RSC 宿主验证并接入 `pnpm check` 与 CI。

@@ -1,0 +1,58 @@
+import assert from 'node:assert/strict'
+import { gzipSync } from 'node:zlib'
+import { resolve, sep } from 'node:path'
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { build } from 'vite'
+
+const rootDir = fileURLToPath(new URL('../', import.meta.url))
+const pkg = JSON.parse(readFileSync(new URL('../packages/ui/package.json', import.meta.url)))
+const styles = Object.keys(pkg.exports).filter(path => path.endsWith('.css'))
+const sizes = {}
+const edges = {}
+async function measure(name, source) {
+  const input = resolve(rootDir, 'scripts/consumer-entry.js')
+  const { output } = await build({
+    root: rootDir,
+    configFile: false, logLevel: 'error',
+    plugins: [{
+      name: 'consumer-entry',
+      resolveId: id => id === input ? id : null,
+      load: id => id === input ? source : null,
+    }],
+    build: {
+      write: false,
+      rollupOptions: {
+        input, external: [/^react(\/|$)/, /^react-dom(\/|$)/],
+        preserveEntrySignatures: 'strict',
+      },
+    },
+  })
+  const isCss = name.endsWith('.css')
+  const files = output.filter(f => isCss ? f.fileName.endsWith('.css') : f.type === 'chunk')
+  assert(files.length, 'Empty bundle: ' + name)
+  sizes[name] = files.reduce((size, f) => size + gzipSync(isCss ? f.source : f.code).length, 0)
+  if (!isCss) {
+    edges[name] = files.flatMap(file => Object.entries(file.modules)
+      .filter(([, m]) => m.renderedLength > 0)
+      .map(([id]) => id.replace(rootDir.endsWith(sep) ? rootDir : rootDir + sep, '')))
+  }
+}
+for (const path of styles) await measure(path, `import '@wii/ui${path.slice(1)}'`)
+for (const name of ['Button', 'Dialog', 'DataTable', 'Workspace', 'ChatComposer']) {
+  await measure(name, `export { ${name} } from '@wii/ui'`)
+}
+console.table(sizes)
+console.log('Included JS modules', edges)
+
+// Gzip bytes, React external. Review new dependencies explicitly even if total size falls.
+const baseline = JSON.parse(readFileSync(new URL('./bundle-baseline.json', import.meta.url)))
+assert.deepEqual(Object.keys(sizes).sort(), Object.keys(baseline.sizes).sort())
+for (const [name, bytes] of Object.entries(sizes)) {
+  const limit = Math.ceil(baseline.sizes[name] * 1.1)
+  assert(bytes <= limit, name + ' exceeds gzip budget ' + limit)
+}
+for (const [name, ids] of Object.entries(edges)) {
+  const added = ids.filter(id => !baseline.edges[name].includes(id))
+  assert.deepEqual(added, [], name + ' includes new modules: ' + added.join(', '))
+}

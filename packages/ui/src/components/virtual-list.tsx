@@ -57,7 +57,7 @@ export function VirtualList<T>({
   itemHeight,
   dynamicHeight = false,
   estimateItemHeight,
-  height,
+  height: requestedHeight,
   overscan = 4,
   renderItem,
   onSelect,
@@ -69,7 +69,7 @@ export function VirtualList<T>({
   const text = useText()
   const ariaLabel = customAriaLabel ?? text('virtualList')
   const [scrollTop, setScrollTop] = useState(0)
-  const [measuredHeights, setMeasuredHeights] = useState<Record<string, number>>({})
+  const [measuredHeights, setMeasuredHeights] = useState(() => new Map<string, number>())
   const [activeKey, setActiveKey] = useState<string | null>(() =>
     items.length > 0 ? getItemKey(items[0]!, 0) : null,
   )
@@ -79,7 +79,8 @@ export function VirtualList<T>({
   const nodeByKeyRef = useRef<Map<string, Element>>(new Map())
   const listId = useId()
 
-  const safeRowH = Math.max(1, itemHeight)
+  const safeRowH = Number.isFinite(itemHeight) ? Math.max(1, itemHeight) : 40
+  const height = Number.isFinite(requestedHeight) ? Math.max(1, requestedHeight) : safeRowH
   const useVariable = dynamicHeight || Boolean(estimateItemHeight)
 
   const layout = useMemo(() => {
@@ -93,9 +94,8 @@ export function VirtualList<T>({
     offsets[0] = 0
     for (let i = 0; i < items.length; i += 1) {
       const key = getItemKey(items[i]!, i)
-      const h =
-        measuredHeights[key] ??
-        (estimateItemHeight ? Math.max(1, estimateItemHeight(items[i]!, i)) : safeRowH)
+      const size = measuredHeights.get(key) ?? estimateItemHeight?.(items[i]!, i) ?? safeRowH
+      const h = Number.isFinite(size) ? Math.max(1, size) : safeRowH
       offsets[i + 1] = offsets[i]! + h
     }
     return { offsets, totalHeight: offsets[items.length] ?? 0 }
@@ -140,58 +140,26 @@ export function VirtualList<T>({
     const el = viewportRef.current
     const anchor = anchorRef.current
     if (!el) return
+    let target = el.scrollTop
     if (anchor && items.length > 0) {
-      const direct = indexByKey.get(anchor.key) ?? -1
-      // Anchor row removed: keep the nearest surviving row in view.
-      const nextIndex = direct !== -1 ? direct : Math.max(0, Math.min(items.length - 1, anchor.index))
-      const nextTop = layout.offsets
-        ? (layout.offsets[nextIndex] ?? 0)
-        : nextIndex * safeRowH
-      const maxScroll = Math.max(0, layout.totalHeight - height)
-      const nextScroll = Math.max(0, Math.min(maxScroll, nextTop + (direct !== -1 ? anchor.offset : 0)))
-      if (Math.abs(nextScroll - el.scrollTop) > 0.5) {
-        el.scrollTop = nextScroll
-        setScrollTop(nextScroll)
-      }
-      const keyAtAnchor = getItemKey(items[nextIndex]!, nextIndex)
-      anchorRef.current = { key: keyAtAnchor, offset: nextScroll - nextTop, index: nextIndex }
-    } else if (items.length > 0) {
-      const maxScroll = Math.max(0, layout.totalHeight - height)
-      if (el.scrollTop > maxScroll) {
-        el.scrollTop = maxScroll
-        setScrollTop(maxScroll)
-      }
+      const direct = indexByKey.get(anchor.key)
+      const index = direct ?? Math.min(items.length - 1, anchor.index)
+      const top = layout.offsets?.[index] ?? index * safeRowH
+      target = top + (direct === undefined ? 0 : anchor.offset)
     }
-  }, [layout, items, getItemKey, height, safeRowH, indexByKey])
+    const next = Math.max(0, Math.min(layout.totalHeight - height, target))
+    if (Math.abs(next - el.scrollTop) > 0.5) el.scrollTop = next
+    // The browser can clamp before it dispatches scroll. Synchronize even if no DOM write was needed.
+    setScrollTop(el.scrollTop)
+    captureAnchor(el.scrollTop)
+  }, [layout, items.length, height, safeRowH, indexByKey, captureAnchor])
 
   // Prune measurement cache entries that no longer exist to avoid unbounded growth in long sessions.
   // Deferred to the next frame so the effect never triggers a synchronous cascading render.
   useEffect(() => {
-    const keys = indexByKey
-    let hasStale = false
-    for (const key of Object.keys(measuredHeights)) {
-      if (!keys.has(key)) {
-        hasStale = true
-        break
-      }
-    }
-    if (!hasStale) return
+    if (![...measuredHeights.keys()].some(key => !indexByKey.has(key))) return
     const frame = requestAnimationFrame(() => {
-      setMeasuredHeights(prev => {
-        let changed = false
-        for (const key of Object.keys(prev)) {
-          if (!keys.has(key)) {
-            changed = true
-            break
-          }
-        }
-        if (!changed) return prev
-        const next: Record<string, number> = {}
-        for (const [key, value] of Object.entries(prev)) {
-          if (keys.has(key)) next[key] = value
-        }
-        return next
-      })
+      setMeasuredHeights(prev => new Map([...prev].filter(([key]) => indexByKey.has(key))))
     })
     return () => cancelAnimationFrame(frame)
   }, [indexByKey, measuredHeights])
@@ -202,7 +170,7 @@ export function VirtualList<T>({
       const updates: Array<[string, number]> = []
       for (const entry of entries) {
         const key = observedNodesRef.current.get(entry.target)
-        if (!key) continue
+        if (key === undefined) continue
         const measured = Math.round(entry.target.getBoundingClientRect().height)
         if (measured > 0) updates.push([key, measured])
       }
@@ -211,12 +179,12 @@ export function VirtualList<T>({
         let changed = false
         let next = prev
         for (const [k, h] of updates) {
-          if (next[k] !== h) {
+          if (next.get(k) !== h) {
             if (!changed) {
-              next = { ...prev }
+              next = new Map(prev)
               changed = true
             }
-            next[k] = h
+            next.set(k, h)
           }
         }
         return changed ? next : prev
@@ -348,7 +316,7 @@ export function VirtualList<T>({
       observerRef.current?.observe(node)
       const measured = Math.round(node.getBoundingClientRect().height)
       if (measured > 0) {
-        setMeasuredHeights(prev => (prev[key] === measured ? prev : { ...prev, [key]: measured }))
+        setMeasuredHeights(prev => (prev.get(key) === measured ? prev : new Map(prev).set(key, measured)))
       }
     },
     [dynamicHeight],

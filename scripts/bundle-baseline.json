@@ -1,0 +1,52 @@
+{
+  "sizes": {
+    "./styles.css": 41731,
+    "./styles/base.css": 13357,
+    "./styles/forms.css": 19552,
+    "./styles/data.css": 18493,
+    "./styles/workspace.css": 19816,
+    "./styles/ai.css": 21188,
+    "./styles/motion.css": 18648,
+    "./styles/rtl.css": 127,
+    "./styles/a11y.css": 371,
+    "Button": 1359,
+    "Dialog": 22741,
+    "DataTable": 24497,
+    "Workspace": 288,
+    "ChatComposer": 23955
+  },
+  "edges": {
+    "Button": [
+      "packages/ui/dist/components/cn.js",
+      "packages/ui/dist/components/slot.js",
+      "packages/ui/dist/components/button.js"
+    ],
+    "Dialog": [
+      "packages/ui/dist/components/locale.js",
+      "packages/ui/dist/components/overlay-stack.js",
+      "packages/ui/dist/components/provider.js",
+      "packages/ui/dist/components/cn.js",
+      "packages/ui/dist/components/presence.js",
+      "packages/ui/dist/components/dialog.js"
+    ],
+    "DataTable": [
+      "packages/ui/dist/components/locale.js",
+      "packages/ui/dist/components/cn.js",
+      "packages/ui/dist/components/slot.js",
+      "packages/ui/dist/components/button.js",
+      "packages/ui/dist/components/virtualizer.js",
+      "packages/ui/dist/components/data-table.js"
+    ],
+    "Workspace": [
+      "packages/ui/dist/components/cn.js",
+      "packages/ui/dist/components/workbench.js"
+    ],
+    "ChatComposer": [
+      "packages/ui/dist/components/locale.js",
+      "packages/ui/dist/components/cn.js",
+      "packages/ui/dist/components/slot.js",
+      "packages/ui/dist/components/button.js",
+      "packages/ui/dist/components/chat.js"
+    ]
+  }
+}

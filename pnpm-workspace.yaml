@@ -2,5 +2,6 @@ packages:
   - 'apps/*'
   - 'packages/*'
   - 'demo'
+  - 'tests/next-host'
 allowBuilds:
   esbuild: true

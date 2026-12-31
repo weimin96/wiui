@@ -29,6 +29,27 @@ const COLUMNS: DataTableColumn<Row>[] = [
 ]
 
 describe('Stage 4: VirtualList virtualizer engine', () => {
+  it.each([0, 3])('recovers after native scroll clamping to %i rows before the scroll event', count => {
+    const items = Array.from({ length: 1000 }, (_, i) => i)
+    const view = (rows: number[]) => <VirtualList items={rows} getItemKey={String}
+      itemHeight={25} height={100} renderItem={String} />
+    const { container, rerender } = render(view(items))
+    const el = container.querySelector<HTMLElement>('[data-wii-virtual-list]')!
+    el.scrollTop = 5000
+    fireEvent.scroll(el)
+    el.scrollTop = 0
+    rerender(view(items.slice(0, count)))
+    rerender(view(items))
+    expect(el.scrollTop).toBe(0)
+    expect(el.querySelector('[data-index="0"]')).not.toBeNull()
+  })
+
+  it('measures arbitrary string keys without inheriting object properties', () => {
+    const { container } = render(<VirtualList items={['constructor', 'toString', '__proto__', '']}
+      getItemKey={String} dynamicHeight itemHeight={30} height={120} renderItem={String} />)
+    expect(container.querySelector('[data-index="3"]')).toHaveStyle({ top: '90px' })
+  })
+
   it('virtualizes 10,000 rows, exposes scrollToIndex/range, and preserves scroll anchor on prepend', () => {
     const items = Array.from({ length: 10000 }, (_, i) => ({ id: `item-${i}`, label: `条目 ${i}` }))
     const ref = createRef<VirtualListHandle>()

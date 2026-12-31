@@ -460,8 +460,8 @@ export function DataTable<T>({
   const colSpanTotal = visibleColumns.length + 1 + (renderExpandedRow ? 1 : 0)
 
   const virtualActive = virtualized && !renderExpandedRow && !loading && !error && pageRows.length > 0
-  const clampedRowHeight = Math.max(24, Math.floor(rowHeight))
-  const virtualViewport = Math.max(120, maxHeight)
+  const clampedRowHeight = Number.isFinite(rowHeight) ? Math.max(24, Math.floor(rowHeight)) : 44
+  const virtualViewport = Number.isFinite(maxHeight) ? Math.max(120, maxHeight) : 420
   const virtualScrollKey = `${currentPage}|${safePageSize}|${sort?.columnId ?? ''}|${sort?.direction ?? ''}|${filterQuery}`
   const maxRenderScrollTop = virtualActive
     ? Math.max(0, pageRows.length * clampedRowHeight - virtualViewport)

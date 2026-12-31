@@ -5,6 +5,7 @@
   },
   "include": [
     "tests",
+    "scripts/perf-fixture.tsx",
     "stories",
     "e2e",
     "registry",

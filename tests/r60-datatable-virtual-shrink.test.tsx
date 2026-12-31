@@ -13,6 +13,14 @@ function makeRows(count: number): Row[] {
 }
 
 describe('R60 DataTable virtual scroll shrink', () => {
+  it('keeps the DOM bounded with non-finite viewport inputs', () => {
+    const { container } = render(<DataTable rows={makeRows(1000)} columns={COLUMNS}
+      getRowKey={row => row.id} pageSize={1000} virtualized
+      rowHeight={NaN} maxHeight={NaN} overscan={Infinity} />)
+    expect(container.querySelector('[data-row-key="row-0"]')).not.toBeNull()
+    expect(container.querySelectorAll('[data-row-key]').length).toBeLessThan(20)
+  })
+
   it('clamps stale virtual scroll when 10,000 rows refresh to 3 and recovers without jumping', async () => {
     const big = makeRows(10_000)
     const small = big.slice(0, 3)

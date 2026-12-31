@@ -7,6 +7,9 @@
   "scripts": {
     "check:docs": "node scripts/check-docs.mjs",
     "check:contrast": "node scripts/check-contrast.mjs",
+    "check:bundles": "node scripts/check-bundles.mjs",
+    "check:performance": "node --expose-gc scripts/benchmark-ai.mjs && node scripts/check-performance.mjs",
+    "check:next": "pnpm --filter @wii/next-host build && node scripts/verify-next.mjs",
     "check:ssr": "node scripts/verify-ssr.mjs",
     "lint": "eslint .",
     "build:ui": "pnpm --filter @wii/interaction build && pnpm --filter @wii/ui build && node scripts/generate-api-manifest.mjs",
@@ -31,7 +34,7 @@
     "changeset": "changeset",
     "version-packages": "changeset version",
     "build": "pnpm typecheck && pnpm --filter @wii/playground build && pnpm --filter @wii/demo build",
-    "check": "pnpm check:docs && pnpm check:i18n && pnpm lint && pnpm build && pnpm check:catalog && pnpm check:api && pnpm check:examples && pnpm check:tokens && pnpm check:contrast && pnpm check:ssr && pnpm check:registry && pnpm test && pnpm build:storybook && pnpm test:e2e && pnpm check:consumer && pnpm check:release",
+    "check": "pnpm check:docs && pnpm check:i18n && pnpm lint && pnpm build && pnpm check:catalog && pnpm check:api && pnpm check:examples && pnpm check:bundles && pnpm check:performance && pnpm check:next && pnpm check:tokens && pnpm check:contrast && pnpm check:ssr && pnpm check:registry && pnpm test && pnpm build:storybook && pnpm test:e2e && pnpm check:consumer && pnpm check:release",
     "check:i18n": "node scripts/check-i18n.mjs",
     "test:visual": "playwright test e2e/visual-regression.spec.ts --project=chromium"
   },
