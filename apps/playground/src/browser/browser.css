@@ -466,6 +466,7 @@
   flex-direction: column;
   min-width: 0;
   max-height: 480px;
+  padding-bottom: 10px;
   border-inline-start: 1px solid var(--wii-border);
   background: var(--wii-surface-sunken);
   box-shadow: inset 1px 0 0 var(--wii-border-subtle);
@@ -496,10 +497,10 @@
 .browser-props-inspector-list {
   flex: 1 1 auto;
   overflow-y: auto;
-  padding: 12px;
+  padding: 14px 14px 20px;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 8px;
+  gap: 12px;
   align-content: start;
 }
 
