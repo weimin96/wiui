@@ -7,6 +7,7 @@
   "scripts": {
     "check:docs": "node scripts/check-docs.mjs",
     "check:contrast": "node scripts/check-contrast.mjs",
+    "check:ssr": "node scripts/verify-ssr.mjs",
     "lint": "eslint .",
     "build:ui": "pnpm --filter @wii/interaction build && pnpm --filter @wii/ui build && node scripts/generate-api-manifest.mjs",
     "dev": "pnpm build:ui && pnpm --filter @wii/playground dev",

@@ -20,7 +20,18 @@ React 组件系统的本地设计仓库。先查状态再引用。planned 仅代
 - [视觉语言对比与 Soft Mint 刷新](docs/visual-language.md)
 - [AI 工作台与媒体组件](docs/ai-media-components.md)
 - [展示布局与动效原语](docs/showcase-components.md)
+- [表单体系](docs/forms.md)
+- [异步交互行为规范](docs/async-patterns.md)
 - [组件浏览站与工程验证区](docs/playground.md)
 - [验证](docs/quality.md)
+- [变更记录](CHANGELOG.md)
+- [安全策略](SECURITY.md)
+
+## 工具与按域样式入口
+
+- 只读 MCP Server：`pnpm mcp`（`search_components` / `get_component` / `get_design_tokens` / `validate_usage`）
+- 命令行工具：`pnpm wii search|info|list|audit|doctor`
+- 对比度与纯 Node SSR 校验：`pnpm check:contrast`、`pnpm check:ssr`
+- 全量样式：`@wii/ui/styles.css`；按域样式：`@wii/ui/styles/{base,forms,data,workspace,ai,motion}.css`
 
 读取已实现项时继续核对 exports、类型和示例。找不到导出就说明差距，不自行假定版本、包名或 registry 地址。
