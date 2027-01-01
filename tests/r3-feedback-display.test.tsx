@@ -15,6 +15,26 @@ import {
 } from '@weimin96/wiui'
 
 describe('R3 Feedback & Display Controls', () => {
+  it('plain Badge keeps status text accessible with only an explicitly requested decorative dot', () => {
+    render(<UIProvider>
+      <Badge variant="plain" tone="success" dot>协作中</Badge>
+      <Badge variant="plain" tone="primary">已配置</Badge>
+      <Badge tone="warning">默认样式</Badge>
+      <Badge tone="danger" variant="solid">原实心样式</Badge>
+      <Badge tone="neutral" variant="outline">原轮廓样式</Badge>
+    </UIProvider>)
+    const status = screen.getByText('协作中')
+    expect(status).toHaveAttribute('data-variant', 'plain')
+    expect(status).toHaveAttribute('data-tone', 'success')
+    const dots = status.querySelectorAll('.wii-badge-dot')
+    expect(dots).toHaveLength(1)
+    expect(dots[0]).toHaveAttribute('aria-hidden', 'true')
+    expect(screen.getByText('已配置').querySelector('.wii-badge-dot')).toBeNull()
+    expect(screen.getByText('默认样式')).toHaveAttribute('data-variant', 'subtle')
+    expect(screen.getByText('原实心样式')).toHaveAttribute('data-variant', 'solid')
+    expect(screen.getByText('原轮廓样式')).toHaveAttribute('data-variant', 'outline')
+  })
+
   it('renders Badge, removable Tag, and Avatar fallback when image fails', () => {
     const onRemove = vi.fn()
     render(

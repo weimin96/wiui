@@ -409,6 +409,12 @@ function BadgeStatusPreview() {
       <Badge tone="success">运行中</Badge>
       <Badge tone="warning">待同步</Badge>
       <Badge tone="danger">已停用</Badge>
+      <Badge variant="plain" tone="success" dot>协作中</Badge>
+      <Badge variant="plain" tone="warning" dot>待处理</Badge>
+      <Badge variant="plain" tone="danger" dot>异常</Badge>
+      <Badge variant="plain" tone="neutral" dot>离线</Badge>
+      <Badge variant="plain" tone="primary" dot>已就绪</Badge>
+      <Badge variant="plain" tone="primary" dot={false}>已配置</Badge>
     </div>
   )
 }
@@ -432,6 +438,12 @@ export function ServiceBadges() {
       <Badge tone="success">运行中</Badge>
       <Badge tone="warning">待同步</Badge>
       <Badge tone="danger">已停用</Badge>
+      <Badge variant="plain" tone="success" dot>协作中</Badge>
+      <Badge variant="plain" tone="warning" dot>待处理</Badge>
+      <Badge variant="plain" tone="danger" dot>异常</Badge>
+      <Badge variant="plain" tone="neutral" dot>离线</Badge>
+      <Badge variant="plain" tone="primary" dot>已就绪</Badge>
+      <Badge variant="plain" tone="primary" dot={false}>已配置</Badge>
     </div>
   )
 }

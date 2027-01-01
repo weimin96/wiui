@@ -107,6 +107,30 @@
   background: currentColor;
   flex-shrink: 0;
 }
+[data-wii] .wii-badge[data-variant="plain"] {
+  --_wii-badge-dot-color: var(--wii-muted, #5b6b64);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  color: var(--wii-text, #16211d);
+  font-weight: var(--wii-weight-body, 400);
+}
+[data-wii] .wii-badge[data-variant="plain"][data-tone="primary"] { --_wii-badge-dot-color: var(--wii-primary, #09765d); }
+[data-wii] .wii-badge[data-variant="plain"][data-tone="success"] { --_wii-badge-dot-color: var(--wii-success, #157a4c); }
+[data-wii] .wii-badge[data-variant="plain"][data-tone="warning"] { --_wii-badge-dot-color: var(--wii-warning, #9a5d08); }
+[data-wii] .wii-badge[data-variant="plain"][data-tone="danger"] { --_wii-badge-dot-color: var(--wii-danger, #bb3a2f); }
+[data-wii] .wii-badge[data-variant="plain"]::before { content: none; }
+[data-wii] .wii-badge[data-variant="plain"] .wii-badge-dot {
+  flex: 0 0 auto;
+  background: var(--_wii-badge-dot-color);
+}
+@media (forced-colors: active) {
+  [data-wii] .wii-badge[data-variant="plain"] .wii-badge-dot {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}
 .wii-progress-track {
   position: relative;
   flex: 1 1 auto;

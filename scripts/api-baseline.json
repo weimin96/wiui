@@ -2563,10 +2563,11 @@
           ]
         },
         "variant": {
-          "type": "\"outline\" | \"subtle\" | \"solid\"",
+          "type": "\"outline\" | \"subtle\" | \"solid\" | \"plain\"",
           "required": false,
           "enumOptions": [
             "outline",
+            "plain",
             "solid",
             "subtle"
           ],

@@ -4028,11 +4028,12 @@
         },
         {
           "name": "variant",
-          "type": "\"outline\" | \"subtle\" | \"solid\"",
+          "type": "\"outline\" | \"subtle\" | \"solid\" | \"plain\"",
           "required": false,
           "description": "视觉变体风格（默认：subtle）",
           "enumOptions": [
             "outline",
+            "plain",
             "solid",
             "subtle"
           ],

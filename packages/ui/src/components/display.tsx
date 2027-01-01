@@ -6,7 +6,7 @@ export type SemanticTone = 'neutral' | 'primary' | 'success' | 'warning' | 'dang
 
 export type BadgeProps = ComponentPropsWithRef<'span'> & {
   tone?: SemanticTone
-  variant?: 'subtle' | 'solid' | 'outline'
+  variant?: 'subtle' | 'solid' | 'outline' | 'plain'
   size?: 'sm' | 'md'
   dot?: boolean
 }
