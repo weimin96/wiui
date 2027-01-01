@@ -31,7 +31,7 @@ export {
 import { Button } from './button.js'
 import { cn } from './cn.js'
 import { isImeComposing, isPrimaryPointerDown } from './interaction-helpers.js'
-import { useText } from './locale.js'
+import { useLocale, useText } from './locale.js'
 import { scrollOffsetToIndex, virtualRange } from './virtualizer.js'
 
 export type DataGridCellValue = string | number | boolean
@@ -128,6 +128,7 @@ type GridPatchEntry = {
   rowId: string
   columnId: string
   value: DataGridCellValue
+  expected: DataGridCellValue
 }
 
 type GridPatch = GridPatchEntry[]
@@ -231,38 +232,13 @@ function buildGridTransaction(
       if (!nextRow) nextRow = { ...row }
       nextRow[columnId] = value
       cells.push({ rowId: row.id, columnId, before: prev, after: value })
-      before.push({ rowId: row.id, columnId, value: prev })
-      after.push({ rowId: row.id, columnId, value })
+      before.push({ rowId: row.id, columnId, value: prev, expected: value })
+      after.push({ rowId: row.id, columnId, value, expected: prev })
     }
     return nextRow ?? row
   })
 
   return { nextRows, cells, before, after }
-}
-
-/** Resolves a rowId/columnId patch against current rows/columns; deleted rows or missing columns are skipped. */
-function patchToWrites(
-  rows: DataGridRow[],
-  columns: DataGridColumn[],
-  patch: GridPatch,
-): Array<{ row: number; col: number; value: DataGridCellValue }> {
-  const rowIndexById = new Map<string, number>()
-  rows.forEach((row, index) => {
-    if (!rowIndexById.has(row.id)) rowIndexById.set(row.id, index)
-  })
-  const colIndexById = new Map<string, number>()
-  columns.forEach((col, index) => {
-    if (!colIndexById.has(col.id)) colIndexById.set(col.id, index)
-  })
-
-  const writes: Array<{ row: number; col: number; value: DataGridCellValue }> = []
-  for (const entry of patch) {
-    const row = rowIndexById.get(entry.rowId)
-    const col = colIndexById.get(entry.columnId)
-    if (row === undefined || col === undefined) continue
-    writes.push({ row, col, value: entry.value })
-  }
-  return writes
 }
 
 async function writeGridClipboard(value: string): Promise<void> {
@@ -305,6 +281,8 @@ type DataGridRowViewProps = {
   colWidths: number[]
   pinnedLeftOffsets: Map<number, number>
   pinnedRightOffsets: Map<number, number>
+  scrollLeft: number
+  viewportWidth: number
   rowHeight: number
   gridTemplateColumns: string
   totalColWidth: number
@@ -328,6 +306,8 @@ function DataGridRowView({
   colWidths,
   pinnedLeftOffsets,
   pinnedRightOffsets,
+  scrollLeft,
+  viewportWidth,
   rowHeight,
   gridTemplateColumns,
   totalColWidth,
@@ -350,30 +330,50 @@ function DataGridRowView({
     const pinSide = col.pinned
     const pinLeft = pinSide === 'left' ? pinnedLeftOffsets.get(c) : undefined
     const pinRight = pinSide === 'right' ? pinnedRightOffsets.get(c) : undefined
+    const colW = colWidths[c] ?? DEFAULT_COL_WIDTH
     const cellStyle =
-      pinSide === 'left' && pinLeft !== undefined
+      virtualCols && pinSide === 'left' && pinLeft !== undefined
         ? {
-            position: 'sticky' as const,
-            insetInlineStart: pinLeft,
-            width: colWidths[c] ?? DEFAULT_COL_WIDTH,
-            zIndex: isActive ? 3 : 2,
+            position: 'absolute' as const,
+            top: 0,
+            bottom: 0,
+            insetInlineStart: scrollLeft + pinLeft,
+            width: colW,
+            zIndex: isActive ? 4 : 3,
           }
-        : pinSide === 'right' && pinRight !== undefined
+        : virtualCols && pinSide === 'right' && pinRight !== undefined
           ? {
-              position: 'sticky' as const,
-              insetInlineEnd: pinRight,
-              width: colWidths[c] ?? DEFAULT_COL_WIDTH,
-              zIndex: isActive ? 3 : 2,
+              position: 'absolute' as const,
+              top: 0,
+              bottom: 0,
+              insetInlineStart: scrollLeft + Math.max(0, viewportWidth - pinRight - colW),
+              width: colW,
+              zIndex: isActive ? 4 : 3,
             }
-          : virtualCols
+          : pinSide === 'left' && pinLeft !== undefined
             ? {
-                position: 'absolute' as const,
-                top: 0,
-                bottom: 0,
-                left: colOffsets[c] ?? 0,
-                width: colWidths[c] ?? DEFAULT_COL_WIDTH,
+                position: 'sticky' as const,
+                insetInlineStart: pinLeft,
+                width: colW,
+                zIndex: isActive ? 3 : 2,
               }
-            : undefined
+            : pinSide === 'right' && pinRight !== undefined
+              ? {
+                  position: 'sticky' as const,
+                  insetInlineEnd: pinRight,
+                  width: colW,
+                  zIndex: isActive ? 3 : 2,
+                }
+              : virtualCols
+                ? {
+                    position: 'absolute' as const,
+                    top: 0,
+                    bottom: 0,
+                    insetInlineStart: colOffsets[c] ?? 0,
+                    width: colW,
+                    zIndex: 1,
+                  }
+                : undefined
     return (
       <div
         key={col.id}
@@ -412,7 +412,7 @@ function DataGridRowView({
           ? {
               position: 'absolute',
               top: r * rowHeight,
-              left: 0,
+              insetInlineStart: 0,
               height: rowHeight,
               width: totalColWidth,
               minWidth: totalColWidth,
@@ -469,6 +469,7 @@ export function DataGrid({
   className,
 }: DataGridProps): JSX.Element {
   const text = useText()
+  const { dir } = useLocale()
   const baseId = `wii-dg-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
 
   const safeHeight = Number.isFinite(height) && height > 0 ? height : DEFAULT_HEIGHT
@@ -572,6 +573,16 @@ export function DataGrid({
     editTargetCol.editable === true
   const activeEdit = isEditTargetValid ? edit : null
 
+  // R1: Permanently terminate an edit session once its target row/column disappears or becomes read-only
+  // so re-inserting a row with the same ID can never resurrect stale draft content.
+  useEffect(() => {
+    if (!edit || isEditTargetValid) return
+    const deadSessionId = edit.sessionId
+    queueMicrotask(() => {
+      setEdit(prev => (prev && prev.sessionId === deadSessionId ? null : prev))
+    })
+  }, [edit, isEditTargetValid])
+
   const visibleColIndices = virtualizeCols
     ? computeVisibleColumnIndices(
         colOffsets,
@@ -650,12 +661,12 @@ export function DataGrid({
         const colLeft = colOffsets[next.active.col] ?? 0
         const colW = colWidths[next.active.col] ?? DEFAULT_COL_WIDTH
         const viewW = container && container.clientWidth > 0 ? container.clientWidth : viewportWidth
-        const curLeft = container ? container.scrollLeft : scrollLeft
+        const curLeft = container ? Math.abs(container.scrollLeft) : scrollLeft
         let targetLeft = curLeft
         if (colLeft < curLeft) targetLeft = colLeft
         else if (colLeft + colW > curLeft + viewW) targetLeft = Math.max(0, colLeft + colW - viewW)
         if (targetLeft !== curLeft) {
-          if (container) container.scrollLeft = targetLeft
+          if (container) container.scrollLeft = dir === 'rtl' ? -targetLeft : targetLeft
           setScrollLeft(targetLeft)
         }
       }
@@ -681,25 +692,89 @@ export function DataGrid({
     const entry = direction === 'undo' ? history.undo() : history.redo()
     bumpHistoryVersion(n => n + 1)
     if (!entry) return
-    const tx = buildGridTransaction(rows, columns, patchToWrites(rows, columns, entry.patch))
+    const rowIndexById = new Map<string, number>()
+    rows.forEach((row, idx) => {
+      if (!rowIndexById.has(row.id)) rowIndexById.set(row.id, idx)
+    })
+    const colIndexById = new Map<string, number>()
+    columns.forEach((col, idx) => {
+      if (!colIndexById.has(col.id)) colIndexById.set(col.id, idx)
+    })
+
+    const safeWrites: Array<{ row: number; col: number; value: DataGridCellValue }> = []
+    let skipped = 0
+    for (const item of entry.patch) {
+      const rIdx = rowIndexById.get(item.rowId)
+      const cIdx = colIndexById.get(item.columnId)
+      if (rIdx === undefined || cIdx === undefined) {
+        skipped += 1
+        onEditConflict?.({
+          rowId: item.rowId,
+          columnId: item.columnId,
+          originalValue: item.expected,
+          currentValue: '',
+          draftValue: item.value,
+        })
+        continue
+      }
+      const row = rows[rIdx]!
+      const col = columns[cIdx]!
+      const currentVal = row[col.id] ?? ''
+      if (col.editable !== true || !Object.is(currentVal, item.expected)) {
+        skipped += 1
+        onEditConflict?.({
+          rowId: item.rowId,
+          columnId: item.columnId,
+          originalValue: item.expected,
+          currentValue: currentVal,
+          draftValue: item.value,
+        })
+        continue
+      }
+      const err = col.validate?.(item.value, row)
+      if (err && err.length > 0) {
+        skipped += 1
+        continue
+      }
+      safeWrites.push({ row: rIdx, col: cIdx, value: item.value })
+    }
+
+    const tx = buildGridTransaction(rows, columns, safeWrites)
     if (tx.cells.length > 0) {
       onRowsChange(tx.nextRows, { source: direction, cells: tx.cells })
     }
-    setLiveStatus(direction === 'undo' ? text('undo') : text('redo'))
+    setLiveStatus(
+      skipped > 0 && tx.cells.length === 0
+        ? text('statusDenied')
+        : direction === 'undo'
+          ? text('undo')
+          : text('redo'),
+    )
   }
 
   const clearSelection = () => {
-    if (!rect || edit) return
+    if (!rect || activeEdit) return
     const writes: Array<{ row: number; col: number; value: DataGridCellValue }> = []
+    let rejectedReason: string | null = null
     for (let r = rect.rowStart; r <= rect.rowEnd; r += 1) {
+      const row = rows[r]
+      if (!row) continue
       for (let c = rect.colStart; c <= rect.colEnd; c += 1) {
         const col = columns[c]
         if (!col || col.editable !== true) continue
-        writes.push({ row: r, col: c, value: col.defaultValue ?? '' })
+        const nextVal = col.defaultValue ?? ''
+        const err = col.validate?.(nextVal, row)
+        if (err && err.length > 0) {
+          if (!rejectedReason) rejectedReason = err
+          continue
+        }
+        writes.push({ row: r, col: c, value: nextVal })
       }
     }
     if (commitWrites(writes, 'clear')) {
-      setLiveStatus(text('dataGridClear'))
+      setLiveStatus(rejectedReason ?? text('dataGridClear'))
+    } else if (rejectedReason) {
+      setLiveStatus(rejectedReason)
     }
   }
 
@@ -1051,10 +1126,16 @@ export function DataGrid({
 
     if (event.key === ' ' && !mod && !event.altKey) {
       const col = columns[active.col]
-      if (col?.editable === true && col.type === 'boolean' && rowCount > 0 && colCount > 0) {
+      const row = rows[active.row]
+      if (col?.editable === true && col.type === 'boolean' && row && rowCount > 0 && colCount > 0) {
         event.preventDefault()
-        const current = rows[active.row]?.[col.id] === true
-        commitWrites([{ row: active.row, col: active.col, value: !current }], 'edit')
+        const nextVal = !(row[col.id] === true)
+        const err = col.validate?.(nextVal, row)
+        if (err && err.length > 0) {
+          setLiveStatus(err)
+          return
+        }
+        commitWrites([{ row: active.row, col: active.col, value: nextVal }], 'edit')
         return
       }
     }
@@ -1079,7 +1160,7 @@ export function DataGrid({
 
   const handleCellPointerDown = (r: number, c: number, event: ReactPointerEvent<HTMLDivElement>) => {
     if (!isPrimaryPointerDown(event)) return
-    if (edit && isEditTargetValid && editRowIndex === r && editColIndex === c) return
+    if (activeEdit && editRowIndex === r && editColIndex === c) return
     draggingRef.current = true
     const pos = { row: r, col: c }
     focusGrid()
@@ -1210,7 +1291,7 @@ export function DataGrid({
         style={{ maxHeight: `${safeHeight}px`, overflow: 'auto', position: 'relative' }}
         onScroll={event => {
           setScrollTop(event.currentTarget.scrollTop)
-          if (virtualizeCols) setScrollLeft(event.currentTarget.scrollLeft)
+          if (virtualizeCols) setScrollLeft(Math.abs(event.currentTarget.scrollLeft))
         }}
         onKeyDown={handleGridKeyDown}
         onPaste={handlePasteEvent}
@@ -1243,27 +1324,33 @@ export function DataGrid({
                 if (!col) return null
                 const pinLeft = col.pinned === 'left' ? pinnedLeftOffsets.get(index) : undefined
                 const pinRight = col.pinned === 'right' ? pinnedRightOffsets.get(index) : undefined
+                const colW = colWidths[index] ?? DEFAULT_COL_WIDTH
                 const hdrStyle =
                   col.pinned === 'left' && pinLeft !== undefined
                     ? {
-                        position: 'sticky' as const,
-                        insetInlineStart: pinLeft,
-                        width: colWidths[index] ?? DEFAULT_COL_WIDTH,
-                        zIndex: 3,
+                        position: 'absolute' as const,
+                        top: 0,
+                        bottom: 0,
+                        insetInlineStart: scrollLeft + pinLeft,
+                        width: colW,
+                        zIndex: 4,
                       }
                     : col.pinned === 'right' && pinRight !== undefined
                       ? {
-                          position: 'sticky' as const,
-                          insetInlineEnd: pinRight,
-                          width: colWidths[index] ?? DEFAULT_COL_WIDTH,
-                          zIndex: 3,
+                          position: 'absolute' as const,
+                          top: 0,
+                          bottom: 0,
+                          insetInlineStart: scrollLeft + Math.max(0, viewportWidth - pinRight - colW),
+                          width: colW,
+                          zIndex: 4,
                         }
                       : {
                           position: 'absolute' as const,
                           top: 0,
                           bottom: 0,
-                          left: colOffsets[index] ?? 0,
-                          width: colWidths[index] ?? DEFAULT_COL_WIDTH,
+                          insetInlineStart: colOffsets[index] ?? 0,
+                          width: colW,
+                          zIndex: 1,
                         }
                 return (
                   <div
@@ -1323,6 +1410,8 @@ export function DataGrid({
                 colWidths={colWidths}
                 pinnedLeftOffsets={pinnedLeftOffsets}
                 pinnedRightOffsets={pinnedRightOffsets}
+                scrollLeft={scrollLeft}
+                viewportWidth={viewportWidth}
                 rowHeight={safeRowH}
                 gridTemplateColumns={gridTemplateColumns}
                 totalColWidth={totalColWidth}
