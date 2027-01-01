@@ -28,6 +28,8 @@ function validateBool(raw: unknown): boolean | null {
 }
 
 export type SidebarRootProps = ComponentPropsWithRef<'aside'> & {
+  /** Fixed compact navigation with vertically arranged icon and label. List is the default. */
+  variant?: 'list' | 'rail'
   defaultCollapsed?: boolean
   storageKey?: string
   'aria-label'?: string
@@ -35,6 +37,7 @@ export type SidebarRootProps = ComponentPropsWithRef<'aside'> & {
 }
 
 function SidebarRoot({
+  variant = 'list',
   defaultCollapsed = false,
   storageKey,
   'aria-label': ariaLabel,
@@ -63,6 +66,7 @@ function SidebarRoot({
         {...props}
         aria-label={resolvedAriaLabel}
         data-wii-sidebar=""
+        data-sidebar-variant={variant === 'rail' ? 'rail' : undefined}
         data-collapsed={collapsed ? '' : undefined}
         className={cn('wii-sidebar', className)}
       >
@@ -80,11 +84,17 @@ function SidebarNav({ className, ...props }: ComponentPropsWithRef<'nav'>) {
   return <nav {...props} className={cn('wii-sidebar-nav', className)} />
 }
 
+function SidebarFooter({ className, ...props }: ComponentPropsWithRef<'div'>) {
+  return <div {...props} data-wii-sidebar-footer="" className={cn('wii-sidebar-panel-footer', className)} />
+}
+
 export type SidebarItemProps = ComponentPropsWithRef<'button'> & {
+  /** Decorative icon; the children provide the accessible navigation label. */
+  icon?: ReactNode
   active?: boolean
 }
 
-function SidebarItem({ active = false, className, ...props }: SidebarItemProps) {
+function SidebarItem({ active = false, icon, children, className, ...props }: SidebarItemProps) {
   return (
     <button
       {...props}
@@ -92,7 +102,12 @@ function SidebarItem({ active = false, className, ...props }: SidebarItemProps) 
       aria-current={active ? 'page' : undefined}
       data-active={active ? '' : undefined}
       className={cn('wii-sidebar-item', className)}
-    />
+    >
+      {icon != null ? (<>
+        <span className="wii-sidebar-panel-icon" aria-hidden="true">{icon}</span>
+        <span className="wii-sidebar-panel-label">{children}</span>
+      </>) : children}
+    </button>
   )
 }
 
@@ -118,6 +133,7 @@ export const Sidebar = {
   Root: SidebarRoot,
   Header: SidebarHeader,
   Nav: SidebarNav,
+  Footer: SidebarFooter,
   Item: SidebarItem,
   Toggle: SidebarToggle,
 }

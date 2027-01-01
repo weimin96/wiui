@@ -892,6 +892,18 @@
 .wii-sidebar[data-collapsed] .wii-sidebar-nav {
   display: none;
 }
+.wii-sidebar[data-sidebar-variant="rail"]:not([data-collapsed]) > .wii-sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.1875rem;
+  flex: 1 1 auto;
+  min-block-size: 0;
+  padding: 0.25rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
 @media (forced-colors: active) {
 
   [data-wii] .wii-button[data-variant],

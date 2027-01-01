@@ -1,0 +1,122 @@
+import { expect, test, type Locator } from '@playwright/test'
+
+async function geometry(rail: Locator) {
+  return rail.evaluate(el => {
+    const root = el.getBoundingClientRect()
+    const header = el.querySelector('.wii-sidebar-header')!.getBoundingClientRect()
+    const nav = el.querySelector('.wii-sidebar-nav')!
+    const footer = el.querySelector('[data-wii-sidebar-footer]')!.getBoundingClientRect()
+    const items = [...el.querySelectorAll<HTMLButtonElement>('.wii-sidebar-item')].map(item => {
+      const box = item.getBoundingClientRect()
+      const icon = item.querySelector('svg')!.getBoundingClientRect()
+      const tile = item.querySelector('.wii-sidebar-panel-icon')!
+      const label = item.querySelector('.wii-sidebar-panel-label')!.getBoundingClientRect()
+      const style = getComputedStyle(item)
+      return { height: box.height, width: box.width, iconSize: icon.width,
+        iconCenter: icon.x + icon.width / 2, labelCenter: label.x + label.width / 2,
+        center: box.x + box.width / 2, gap: label.y - icon.bottom,
+        fontSize: parseFloat(style.fontSize), fontWeight: style.fontWeight,
+        background: style.backgroundColor, tile: getComputedStyle(tile).backgroundColor,
+        active: item.getAttribute('aria-current'), disabled: item.disabled,
+        transition: style.transitionDuration,
+        indicatorStart: getComputedStyle(item, '::before').insetInlineStart,
+      }
+    })
+    return { width: root.width, height: root.height,
+      headerBottom: header.bottom, footerTop: footer.top, footerBottom: footer.bottom,
+      navTop: nav.getBoundingClientRect().top, navBottom: nav.getBoundingClientRect().bottom,
+      navScroll: nav.scrollHeight - nav.clientHeight, items,
+    }
+  })
+}
+
+test('fixed rail centers labeled icons in an accessible compact layout, with restrained selection and ordinary hover', async ({ page, browserName }) => {
+  await page.setViewportSize({ width: 960, height: 780 })
+  await page.goto('/?c=Sidebar&v=rail')
+  const rail = page.locator('[data-wii-sidebar][data-sidebar-variant="rail"]').first()
+  await expect(rail).toBeVisible()
+  await expect(rail.getByRole('button', { name: '概览' })).toHaveAttribute('aria-current', 'page')
+  await page.mouse.move(0, 0)
+  const layout = await geometry(rail)
+  expect(layout.width).toBe(68)
+  expect(layout.headerBottom).toBeLessThanOrEqual(layout.navTop)
+  expect(layout.navBottom).toBeLessThanOrEqual(layout.footerTop)
+  expect(layout.items).toHaveLength(5)
+  for (const item of layout.items) {
+    expect(item.height).toBeGreaterThanOrEqual(44)
+    expect(item.height).toBeLessThanOrEqual(49)
+    expect(item.width).toBeGreaterThanOrEqual(44)
+    expect(item.iconSize).toBe(18)
+    expect(item.fontSize).toBe(12)
+    expect(item.fontWeight).toBe('500')
+    expect(item.gap).toBeGreaterThan(2)
+    expect(Math.abs(item.iconCenter - item.center)).toBeLessThan(1)
+    expect(Math.abs(item.labelCenter - item.center)).toBeLessThan(1)
+  }
+  expect(layout.items[0]!.background).toBe('rgba(0, 0, 0, 0)')
+  expect(layout.items[0]!.tile).not.toBe(layout.items[1]!.tile)
+  expect(layout.items[0]!.indicatorStart).toBe('0px')
+  const documents = rail.getByRole('button', { name: '文档' })
+  await documents.hover()
+  await expect.poll(async () => (await geometry(rail)).items[1]!.background).not.toBe('rgba(0, 0, 0, 0)')
+  await documents.focus()
+  await expect(documents).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(documents).toHaveAttribute('aria-current', 'page')
+  await expect(rail.getByRole('button', { name: '概览' })).not.toHaveAttribute('aria-current', 'page')
+  await expect(rail.getByRole('button', { name: '历史' })).toBeDisabled()
+  // Safari/macOS's native full keyboard traversal uses Option-Tab.
+  const tab = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab'
+  await page.keyboard.press(tab)
+  await expect(rail.getByRole('button', { name: '成员' })).toBeFocused()
+  await page.keyboard.press(tab)
+  await page.keyboard.press(tab)
+  await expect(rail.getByRole('button', { name: '个人资料' })).toBeFocused()
+  await expect(rail.getByRole('button', { name: /收起导航|展开导航/ })).toHaveCount(0)
+  await rail.screenshot({ path: test.info().outputPath('rail-light.png') })
+})
+
+test('rail respects narrow containers, text zoom, RTL, dark/reduced motion and high contrast without shrinking targets', async ({ page, browserName }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/?c=Sidebar&v=rail')
+  await page.getByRole('button', { name: /语言与方向/ }).click()
+  await page.getByRole('menuitem', { name: 'العربية (RTL)' }).click()
+  await page.setViewportSize({ width: 390, height: 680 })
+  const rail = page.locator('[data-wii-sidebar][data-sidebar-variant="rail"]').first()
+  await expect(rail).toBeVisible()
+  await rail.evaluate(el => {
+    el.closest('[data-wii]')!.setAttribute('data-wii-theme', 'dark')
+    el.style.height = '225px'
+  })
+  await page.mouse.move(0, 0)
+  const dark = await geometry(rail)
+  expect(dark.width).toBe(68)
+  expect(dark.navScroll).toBeGreaterThan(0)
+  expect(dark.items[0]!.indicatorStart).toBe('0px')
+  expect(dark.items[0]!.tile).not.toBe(dark.items[1]!.tile)
+  await page.addStyleTag({ content: 'html { font-size: 125%; }' })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const zoomed = await geometry(rail)
+  expect(zoomed.width).toBe(85)
+  for (const item of zoomed.items) {
+    expect(item.height).toBeGreaterThanOrEqual(44)
+    expect(item.fontSize).toBe(15)
+    expect(item.transition).toBe('0s')
+  }
+  const settings = rail.getByRole('button', { name: '设置' })
+  await settings.focus()
+  await expect(settings).toBeFocused()
+  await page.keyboard.press('Space')
+  await expect(settings).toHaveAttribute('aria-current', 'page')
+  const visible = await settings.evaluate(el => {
+    const box = el.getBoundingClientRect()
+    const nav = el.closest('nav')!.getBoundingClientRect()
+    return box.top >= nav.top - 1 && box.bottom <= nav.bottom + 1
+  })
+  expect(visible).toBe(true)
+  if (browserName === 'chromium') {
+    await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' })
+    await expect.poll(() => settings.evaluate(el => getComputedStyle(el, '::before').backgroundColor)).not.toBe('rgba(0, 0, 0, 0)')
+    await expect(settings).toHaveCSS('outline-style', 'solid')
+  }
+})

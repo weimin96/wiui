@@ -102,4 +102,36 @@ describe('P2.3 Workspace components', () => {
     expect(screen.getByRole('button', { name: '展开导航' })).toBeInTheDocument()
     window.localStorage.removeItem(dockKey)
   })
+  it('opts into a fixed rail with decorative icon slots, a footer and native selection semantics', () => {
+    const choose = vi.fn()
+    render(
+      <UIProvider>
+        <Sidebar.Root variant="rail" aria-label="Compact navigation">
+          <Sidebar.Header>Brand</Sidebar.Header>
+          <Sidebar.Nav aria-label="Sections">
+            <Sidebar.Item active icon={<svg><title>Decorative dashboard</title></svg>}>Overview</Sidebar.Item>
+            <Sidebar.Item icon={<svg />} onClick={choose}>Documents</Sidebar.Item>
+            <Sidebar.Item disabled icon={<svg />} onClick={choose}>History</Sidebar.Item>
+          </Sidebar.Nav>
+          <Sidebar.Footer><button>Profile</button></Sidebar.Footer>
+        </Sidebar.Root>
+        <Sidebar.Root aria-label="Normal navigation"><Sidebar.Nav>Standard list</Sidebar.Nav></Sidebar.Root>
+      </UIProvider>,
+    )
+    expect(screen.getByRole('complementary', { name: 'Compact navigation' })).toHaveAttribute('data-sidebar-variant', 'rail')
+    expect(screen.getByRole('complementary', { name: 'Normal navigation' })).not.toHaveAttribute('data-sidebar-variant')
+    const overview = screen.getByRole('button', { name: 'Overview' })
+    expect(overview).toHaveAttribute('aria-current', 'page')
+    expect(overview.querySelector('.wii-sidebar-panel-icon')).toHaveAttribute('aria-hidden', 'true')
+    expect(screen.getByRole('button', { name: 'Profile' }).parentElement).toHaveAttribute('data-wii-sidebar-footer')
+    const documents = screen.getByRole('button', { name: 'Documents' })
+    documents.focus()
+    expect(documents).toHaveFocus()
+    fireEvent.click(documents)
+    expect(choose).toHaveBeenCalledTimes(1)
+    fireEvent.click(screen.getByRole('button', { name: 'History' }))
+    expect(choose).toHaveBeenCalledTimes(1)
+    expect(screen.queryByRole('button', { name: /收起导航|展开导航/ })).not.toBeInTheDocument()
+  })
+
 })

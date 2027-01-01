@@ -60,6 +60,24 @@ import '@weimin96/wiui/styles/terminal.css'
 
 通过 `onData` 接受真实用户输入，通过 `onResize` 获取有效行列，宿主把已授权 PTY 的输出逐块 `await handle.write(...)`。`reset()` 与 `clear()` 同样可等待；终端不执行命令。默认严格 VT 显示白名单，不执行 OSC/DCS、剪贴板/标题/外链/窗口或设备查询回复。粘贴仅接受用户明确触发的安全单行（含包装最多 8 KiB）；`readOnly` / `disabled` 阻断输入但保留选择与主动复制。详见 [xterm.js 官方 API](https://xtermjs.org/docs/api/terminal/classes/terminal/) 与仓库说明。
 
+## 固定紧凑导航栏
+
+使用 `Sidebar.Root variant="rail"` 选择固定窄栏；不传 variant 时保留普通列表及原折叠行为。图标由宿主提供，`Sidebar.Item` 的 children 是可访问的文字标签，`active` 自动设置 `aria-current="page"`。
+
+```tsx
+<Sidebar.Root variant="rail" aria-label="主导航">
+  <Sidebar.Header><BrandMark /></Sidebar.Header>
+  <Sidebar.Nav>
+    <Sidebar.Item active icon={<HomeIcon />}>首页</Sidebar.Item>
+    <Sidebar.Item icon={<FilesIcon />}>文件</Sidebar.Item>
+    <Sidebar.Item disabled icon={<HistoryIcon />}>历史</Sidebar.Item>
+  </Sidebar.Nav>
+  <Sidebar.Footer><IconButton aria-label="账号"><UserIcon /></IconButton></Sidebar.Footer>
+</Sidebar.Root>
+```
+
+默认宽度 68px、点击目标高度至少 44px，短容器内导航独立滚动。可以在宿主覆盖 `--wii-sidebar-rail-width`、`--wii-sidebar-rail-item-height`、`--wii-sidebar-rail-icon-size`、`--wii-sidebar-rail-font-size`、`--wii-sidebar-rail-surface`、`--wii-sidebar-rail-active-color` 和 `--wii-sidebar-rail-active-bg`。选中颜色定位在图标底和逻辑边缘，hover 复用中性按钮 token；暗色、RTL、高对比度与减少动效保持一致。没有默认折叠按钮。
+
 ## 多语言
 
 默认内置 `zh-CN`。`locale` 仅负责 `Intl` 格式与文字方向；切换语言时必须同时传入对应 `messages` 语言包：
