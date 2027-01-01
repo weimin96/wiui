@@ -1,7 +1,9 @@
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ComponentPropsWithRef,
   type KeyboardEvent,
@@ -39,6 +41,8 @@ export type ButtonProps = Omit<ComponentPropsWithRef<'button'>, 'type'> & {
   /** Optional text shown alongside the spinner while loading. */
   loadingText?: ReactNode
   spinnerDelay?: number
+  /** Brief activation feedback for one explicitly marked data-wii-feedback-icon. */
+  feedback?: 'rotate'
   /** Marks a toggle button as pressed (sets aria-pressed and data-pressed). */
   pressed?: boolean
   /** Keeps the button focusable (for Tooltip/disabledReason) while preventing activation. */
@@ -47,6 +51,72 @@ export type ButtonProps = Omit<ComponentPropsWithRef<'button'>, 'type'> & {
   asChild?: boolean
   /** Value identifier when used inside a selectable ButtonGroup. */
   groupValue?: string
+}
+
+type RotateFeedbackRun = { cancel: () => void; finished: Promise<void> }
+
+/** A real activation may be synchronous. Feedback is purely decorative and
+ * must never hold up the action, change loading, or imply completion. */
+function startRotateFeedback(button: HTMLElement): RotateFeedbackRun | null {
+  const targets = button.querySelectorAll('[data-wii-feedback-icon]')
+  if (targets.length !== 1) return null
+  const glyph = targets[0]!
+  const view = glyph.ownerDocument.defaultView
+  if (!view || typeof glyph.animate !== 'function') return null
+  const scope = glyph.closest('[data-wii]')
+  if (scope?.getAttribute('data-wii-motion') === 'reduced') return null
+  const media = typeof view.matchMedia === 'function'
+    ? ['(prefers-reduced-motion: reduce)', '(forced-colors: active)'].map(query => view.matchMedia(query)) : []
+  if (media.some(query => query.matches)) return null
+  const style = view.getComputedStyle(glyph)
+  const scaleText = style.getPropertyValue('--wii-motion-scale').trim()
+  const scale = scaleText ? Number(scaleText) : 1
+  const duration = 520 * scale
+  if (!Number.isFinite(duration) || duration <= 0) return null
+  let animation: Animation
+  try {
+    // Individual rotate preserves the icon's existing CSS transform. A
+    // finished animation has no fill mode, so the exact original style returns.
+    animation = glyph.animate([
+      { rotate: '0deg', transformOrigin: 'center' },
+      { rotate: '360deg', transformOrigin: 'center' },
+    ], { duration, easing: style.getPropertyValue('--wii-ease-standard').trim() || 'ease-out' })
+  } catch {
+    // Unsupported/custom visual styling cannot prevent the underlying action.
+    return null
+  }
+  let resolveFinished!: () => void
+  const finished = new Promise<void>(resolve => { resolveFinished = resolve })
+  let disposed = false
+  let observer: MutationObserver | null = null
+  const cleanup = (cancel: boolean) => {
+    if (disposed) return
+    disposed = true
+    for (const query of media) query.removeEventListener?.('change', onPreferenceChange)
+    observer?.disconnect()
+    animation.removeEventListener('finish', onFinished)
+    animation.removeEventListener('cancel', onFinished)
+    try {
+      if (cancel) animation.cancel()
+    } catch {
+      // A visual cleanup failure must not affect the pending action.
+    } finally {
+      resolveFinished()
+    }
+  }
+  const onFinished = () => cleanup(false)
+  const onPreferenceChange = () => {
+    const currentScale = view.getComputedStyle(glyph).getPropertyValue('--wii-motion-scale').trim()
+    if (scope?.getAttribute('data-wii-motion') === 'reduced' || media.some(query => query.matches) || (currentScale && Number(currentScale) <= 0)) cleanup(true)
+  }
+  animation.addEventListener('finish', onFinished)
+  animation.addEventListener('cancel', onFinished)
+  for (const query of media) query.addEventListener?.('change', onPreferenceChange)
+  if (scope && typeof view.MutationObserver === 'function') {
+    observer = new view.MutationObserver(onPreferenceChange)
+    observer.observe(scope, { attributes: true, attributeFilter: ['data-wii-motion', 'style'] })
+  }
+  return { cancel: () => cleanup(true), finished }
 }
 
 export function Button({
@@ -60,6 +130,7 @@ export function Button({
   loading = false,
   loadingText,
   spinnerDelay = 150,
+  feedback,
   disabled: disabledProp = false,
   softDisabled: softDisabledProp = false,
   pressed: pressedProp,
@@ -81,20 +152,31 @@ export function Button({
   const pressed = pressedProp ?? isGroupSelected
 
   const [showSpinner, setShowSpinner] = useState(false)
+  const feedbackRun = useRef<RotateFeedbackRun | null>(null)
+  const stopFeedback = useCallback(() => {
+    feedbackRun.current?.cancel()
+    feedbackRun.current = null
+  }, [])
+
+  useEffect(() => feedback ? stopFeedback : undefined, [feedback, stopFeedback])
+  useEffect(() => {
+    if (feedback && (disabled || softDisabled)) stopFeedback()
+  }, [feedback, disabled, softDisabled, stopFeedback])
 
   useEffect(() => {
-    if (!loading) {
-      return
-    }
-    if (spinnerDelay <= 0) {
-      const id = setTimeout(() => setShowSpinner(true), 0)
-      return () => {
-        clearTimeout(id)
-        setShowSpinner(false)
-      }
-    }
-    const timer = setTimeout(() => setShowSpinner(true), spinnerDelay)
+    if (!loading) return
+    const activation = feedbackRun.current
+    let active = true
+    const show = () => { if (active) setShowSpinner(true) }
+    const timer = setTimeout(() => {
+      // Let a one-shot icon finish its full turn before swapping it for a real
+      // pending spinner. Loading/disabled semantics and the request are already
+      // active; only the visual handoff waits. Completion cancels this handoff.
+      if (activation) void activation.finished.then(show)
+      else show()
+    }, Math.max(0, spinnerDelay))
     return () => {
+      active = false
       clearTimeout(timer)
       setShowSpinner(false)
     }
@@ -107,6 +189,18 @@ export function Button({
       event.preventDefault()
       event.stopPropagation()
       return
+    }
+    if (feedback === 'rotate') {
+      stopFeedback()
+      try {
+        const run = startRotateFeedback(event.currentTarget)
+        feedbackRun.current = run
+        if (run) void run.finished.then(() => {
+          if (feedbackRun.current === run) feedbackRun.current = null
+        })
+      } catch {
+        // Optional animation must never prevent the accepted click.
+      }
     }
     const doc = event.currentTarget.ownerDocument
     if (event.detail > 0 && doc.activeElement === doc.body) {
@@ -137,6 +231,7 @@ export function Button({
     'data-shape': shape,
     'data-full-width': fullWidth ? '' : undefined,
     'data-loading': loading ? '' : undefined,
+    'data-feedback': feedback,
     'data-pressed': pressed || props['aria-pressed'] === true ? '' : undefined,
     'data-disabled': isBlocked ? '' : undefined,
     'data-soft-disabled': softDisabled ? '' : undefined,

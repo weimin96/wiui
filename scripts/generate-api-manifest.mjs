@@ -271,6 +271,7 @@ const PROP_DESCRIPTIONS = {
   indicator: '替代圆点的非交互装饰图标，不加入无障碍名称',
   pulse: '显式让状态圆点或装饰图标缓慢呼吸，遵循减少动效设置',
   pulsePattern: '状态图标动效形式：整体呼吸或逐段点亮显式标记的 SVG 图形',
+  feedback: '真实激活后对唯一显式标记 data-wii-feedback-icon 的图标短暂旋转，不代表操作已完成',
   draft: '表单草稿本地或异步持久化与挂载恢复配置',
   dynamicHeight: '是否启用列表项动态高度测量（以 itemHeight 或估算函数作为初始值）',
   edges: '允许用户调整尺寸的边缘或方向列表',

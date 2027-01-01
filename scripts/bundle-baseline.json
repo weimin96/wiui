@@ -15,14 +15,14 @@
     "./styles/dialog.css": 4128,
     "./styles/data-table.css": 6882,
     "./styles/chat-composer.css": 6658,
-    "Button": 1359,
+    "Button": 2148,
     "UIProvider": 9071,
     "Button+UIProvider": 10280,
     "Dialog": 12546,
     "DataTable": 14061,
     "Workspace": 288,
     "ChatComposer": 12759,
-    "Button/entry": 1359
+    "Button/entry": 2148
   },
   "edges": {
     "Button": [
