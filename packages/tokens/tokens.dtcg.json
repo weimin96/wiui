@@ -1153,7 +1153,7 @@
           "radius": {
             "$type": "dimension",
             "$value": {
-              "value": 5,
+              "value": 6,
               "unit": "px"
             }
           },
@@ -1167,21 +1167,21 @@
           "radius-control": {
             "$type": "dimension",
             "$value": {
-              "value": 6,
+              "value": 8,
               "unit": "px"
             }
           },
           "radius-container": {
             "$type": "dimension",
             "$value": {
-              "value": 8,
+              "value": 10,
               "unit": "px"
             }
           },
           "radius-overlay": {
             "$type": "dimension",
             "$value": {
-              "value": 12,
+              "value": 14,
               "unit": "px"
             }
           },

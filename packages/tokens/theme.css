@@ -150,11 +150,11 @@
 }
 
 [data-wii][data-wii-preset="studio"] {
-  --wii-radius: 5px;
+  --wii-radius: 6px;
   --wii-radius-xs: 4px;
-  --wii-radius-control: 6px;
-  --wii-radius-container: 8px;
-  --wii-radius-overlay: 12px;
+  --wii-radius-control: 8px;
+  --wii-radius-container: 10px;
+  --wii-radius-overlay: 14px;
   --wii-control: 1.875rem;
   --wii-row: 2.25rem;
   --wii-card-pad: 0.875rem;

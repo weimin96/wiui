@@ -115,11 +115,18 @@ export type DatePickerProps = Omit<
   max?: string
   disabledDates?: (date: Date) => boolean
   locale?: string
+  /** First day of week: 0 = Sunday, 1 = Monday. Defaults automatically by locale. */
   weekStartsOn?: 0 | 1
   clearable?: boolean
   showToday?: boolean
   label?: string
   invalid?: boolean
+}
+
+function defaultWeekStartsOnForLocale(locale: string): 0 | 1 {
+  const lower = locale.toLowerCase()
+  if (lower.startsWith('ar') || lower === 'en-us' || lower.startsWith('ja')) return 0
+  return 1
 }
 
 export function DatePicker({
@@ -132,7 +139,7 @@ export function DatePicker({
   max,
   disabledDates,
   locale,
-  weekStartsOn = 1,
+  weekStartsOn,
   clearable = true,
   showToday = true,
   label,
@@ -150,6 +157,7 @@ export function DatePicker({
   const text = useText()
   const { locale: contextLocale, dir } = useLocale()
   const effectiveLocale = locale ?? contextLocale
+  const effectiveWeekStartsOn = weekStartsOn ?? defaultWeekStartsOnForLocale(effectiveLocale)
   const overlayManager = useOverlayManager()
   const autoId = useId()
   const id = providedId ?? autoId
@@ -268,7 +276,7 @@ export function DatePicker({
   const monthIndex = cursorDate.getMonth()
   const daysInMonth = new Date(year, monthIndex + 1, 0).getDate()
   const firstWeekday = new Date(year, monthIndex, 1).getDay()
-  const leading = (firstWeekday - weekStartsOn + 7) % 7
+  const leading = (firstWeekday - effectiveWeekStartsOn + 7) % 7
   const cells: Array<Date | null> = []
   for (let i = 0; i < leading; i += 1) cells.push(null)
   for (let d = 1; d <= daysInMonth; d += 1) cells.push(new Date(year, monthIndex, d))
@@ -277,9 +285,11 @@ export function DatePicker({
   const weekdayLabels = useMemo(
     () =>
       Array.from({ length: 7 }, (_, i) =>
-        new Intl.DateTimeFormat(effectiveLocale, { weekday: 'short' }).format(new Date(2024, 0, 7 + ((i + weekStartsOn) % 7))),
+        new Intl.DateTimeFormat(effectiveLocale, { weekday: 'short' }).format(
+          new Date(2024, 0, 7 + ((i + effectiveWeekStartsOn) % 7)),
+        ),
       ),
-    [effectiveLocale, weekStartsOn],
+    [effectiveLocale, effectiveWeekStartsOn],
   )
   const monthLabels = useMemo(
     () => Array.from({ length: 12 }, (_, m) => new Intl.DateTimeFormat(effectiveLocale, { month: 'short' }).format(new Date(2024, m, 1))),
