@@ -1376,6 +1376,22 @@
       "family": "ai",
       "status": "preview",
       "use": "可视化多版本 AI 对话分支树，高亮当前活跃祖先路径并支持切换分支节点"
+    },
+    {
+      "name": "HistoryPanel",
+      "zhName": "操作历史面板",
+      "phase": "P5",
+      "family": "workspace",
+      "status": "preview",
+      "use": "绑定 TransactionBus 或静态事务列表的操作历史面板，区分人工/AI 来源并提供撤销重做"
+    },
+    {
+      "name": "LayerPanel",
+      "zhName": "图层面板",
+      "phase": "P5",
+      "family": "workspace",
+      "status": "preview",
+      "use": "面向设计器与 GIS 工作台的层级图层管理面板，支持可见性切换、锁定、搜索筛选与分组折叠"
     }
   ]
 }

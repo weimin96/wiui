@@ -1026,6 +1026,15 @@ export {
   type ConversationTreeNode,
   type ConversationTreeProps,
 } from './components/conversation-tree.js'
+export {
+  HistoryPanel,
+  type HistoryPanelProps,
+} from './components/history-panel.js'
+export {
+  LayerPanel,
+  type LayerPanelItem,
+  type LayerPanelProps,
+} from './components/layer-panel.js'
 export type {
   DockNode,
   DockTree,

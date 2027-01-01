@@ -223,6 +223,8 @@
     "./styles/sparkline.css": "./styles/components/sparkline.css",
     "./styles/approval-queue.css": "./styles/components/approval-queue.css",
     "./styles/conversation-tree.css": "./styles/components/conversation-tree.css",
+    "./styles/history-panel.css": "./styles/components/history-panel.css",
+    "./styles/layer-panel.css": "./styles/components/layer-panel.css",
     "./button": {
       "types": "./dist/entries/button.d.ts",
       "import": "./dist/entries/button.js"
@@ -878,6 +880,14 @@
     "./conversation-tree": {
       "types": "./dist/entries/conversation-tree.d.ts",
       "import": "./dist/entries/conversation-tree.js"
+    },
+    "./history-panel": {
+      "types": "./dist/entries/history-panel.d.ts",
+      "import": "./dist/entries/history-panel.js"
+    },
+    "./layer-panel": {
+      "types": "./dist/entries/layer-panel.d.ts",
+      "import": "./dist/entries/layer-panel.js"
     }
   },
   "scripts": {

@@ -1,6 +1,6 @@
 import { useRef, useState, type CSSProperties } from 'react'
 import {
-  Button, CommandCenter, Draggable, Input, Inspector, Resizable, Sortable,
+  Button, CommandCenter, Draggable, HistoryPanel, Input, Inspector, LayerPanel, Resizable, Sortable,
   StatusBar, Switch, Workspace, type CommandItem, type DraggablePosition,
   type ResizableSize, type SortableItemBase,
 } from '@weimin96/wiui'
@@ -458,6 +458,43 @@ const demos: Record<string, DemoDefinition> = {
     variants: [{ id: 'editor', label: '发布工作区' }, { id: 'review', label: '审核工作区' }],
     render: variant => <WorkspaceDemo key={variant} variant={variant} />,
     code: variant => (variant === 'review' ? WORKSPACE_REVIEW_CODE : WORKSPACE_EDITOR_CODE),
+  },
+  HistoryPanel: {
+    summary: '统一操作历史面板，支持展示人工与 AI 事务记录并提供撤销/重做。',
+    variants: [{ id: 'default', label: '事务时间线' }],
+    render: () => (
+      <HistoryPanel
+        title="操作历史"
+        cursor={1}
+        entries={[
+          { id: '1', label: '修改网格间距 8px → 12px', source: 'user', domain: 'inspector', timestamp: 1 },
+          { id: '2', label: 'AI 优化停靠分栏比例', source: 'ai', domain: 'layout', timestamp: 2 },
+        ]}
+      />
+    ),
+    code: () => `<HistoryPanel title="操作历史" bus={transactionBus} />`,
+  },
+  LayerPanel: {
+    summary: '层级图层面板，支持搜索过滤、分组折叠、可见性与锁定切换。',
+    variants: [{ id: 'default', label: '图层树' }],
+    render: () => (
+      <LayerPanel
+        title="场景图层"
+        selectedId="l1"
+        layers={[
+          {
+            id: 'g1',
+            name: '矢量底图',
+            type: 'group',
+            children: [
+              { id: 'l1', name: '道路网络', visible: true, locked: false, opacity: 0.9 },
+              { id: 'l2', name: '建筑轮廓', visible: true, locked: true, opacity: 0.75 },
+            ],
+          },
+        ]}
+      />
+    ),
+    code: () => `<LayerPanel title="场景图层" layers={layers} selectedId={selectedId} onSelect={setSelectedId} />`,
   },
 }
 
