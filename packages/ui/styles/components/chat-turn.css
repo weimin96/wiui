@@ -120,18 +120,18 @@
 }
 [data-wii] .wii-button[data-size="xs"] {
   border-radius: var(--wii-radius-pill, 9999px);
-  padding-inline: 0.625rem;
+  padding-inline: var(--_wii-button-padding-inline, 0.625rem);
 }
 [data-wii] .wii-button[data-size="sm"] {
   border-radius: var(--wii-radius-pill, 9999px);
-  padding-inline: 0.75rem;
+  padding-inline: var(--_wii-button-padding-inline, 0.75rem);
 }
 [data-wii] .wii-button[data-size="md"] {
-  padding-inline: 0.875rem;
+  padding-inline: var(--_wii-button-padding-inline, 0.875rem);
 }
 [data-wii] .wii-button[data-size="lg"] {
   border-radius: var(--wii-radius-pill, 9999px);
-  padding-inline: 1rem;
+  padding-inline: var(--_wii-button-padding-inline, 1rem);
 }
 [data-wii] .wii-button[data-variant="primary"] {
   border-color: transparent;
@@ -630,6 +630,7 @@
   --_wii-neutral-button-hover: var(--wii-button-neutral-hover);
   --_wii-neutral-button-active: var(--wii-button-neutral-active);
   --wii-btn-h: var(--wii-control, 2.25rem);
+  --_wii-button-padding-inline: initial;
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -647,7 +648,7 @@
   cursor: pointer;
   user-select: none;
   min-height: max(var(--wii-btn-h), var(--wii-touch-target, 0px));
-  padding: 0 0.875rem;
+  padding: 0 var(--_wii-button-padding-inline, 0.875rem);
   color: var(--wii-text, #16211d);
   background: transparent;
   box-shadow: none;
@@ -659,28 +660,31 @@
     transform var(--wii-motion-press, 100ms) var(--wii-ease-standard, cubic-bezier(0.2, 0, 0, 1)),
     opacity var(--wii-duration-fast, 140ms) var(--wii-ease-standard, cubic-bezier(0.2, 0, 0, 1));
 }
+.wii-button:not(.wii-icon-button) {
+  --_wii-button-padding-inline: var(--wii-button-padding-inline);
+}
 .wii-button:where([data-pressed]) {
   --_wii-neutral-button-hover: initial;
   --_wii-neutral-button-active: initial;
 }
 .wii-button[data-size="xs"] {
   --wii-btn-h: 1.5rem;
-  padding: 0 0.5rem;
+  padding: 0 var(--_wii-button-padding-inline, 0.5rem);
   border-radius: 6px;
   font-size: 0.75rem;
 }
 .wii-button[data-size="sm"] {
   --wii-btn-h: 1.75rem;
-  padding: 0 0.625rem;
+  padding: 0 var(--_wii-button-padding-inline, 0.625rem);
   font-size: 0.8125rem;
 }
 .wii-button[data-size="md"] {
   --wii-btn-h: var(--wii-control, 2.25rem);
-  padding: 0 0.875rem;
+  padding: 0 var(--_wii-button-padding-inline, 0.875rem);
 }
 .wii-button[data-size="lg"] {
   --wii-btn-h: 2.625rem;
-  padding: 0 1.125rem;
+  padding: 0 var(--_wii-button-padding-inline, 1.125rem);
   border-radius: 10px;
   font-size: 0.9375rem;
 }
@@ -790,10 +794,10 @@
   pointer-events: none;
 }
 .wii-button:not(.wii-icon-button):has(> .wii-button-content > svg:first-child) {
-  padding-inline-start: 0.68em;
+  padding-inline-start: var(--_wii-button-padding-inline, 0.68em);
 }
 .wii-button:not(.wii-icon-button):has(> .wii-button-content > svg:last-child) {
-  padding-inline-end: 0.68em;
+  padding-inline-end: var(--_wii-button-padding-inline, 0.68em);
 }
 .wii-button-content[data-hidden] {
   visibility: hidden;

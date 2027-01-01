@@ -38,6 +38,8 @@ import { Button } from '@weimin96/wiui/button'
 import '@weimin96/wiui/styles/button.css'
 ```
 
+普通 Button 的水平内边距可通过单一 CSS 长度 `--wii-button-padding-inline` 定制（例如 `0px` 对齐全宽列表内容）。该 token 优先于各尺寸与前后图标的原默认值，不改变 IconButton 的独立方形几何。
+
 业务域样式入口包括 `@weimin96/wiui/styles/{base,forms,data,workspace,ai,motion,rtl,a11y}.css`。JS 不自动载入 CSS：使用完整样式、对应业务域入口或组件级 CSS。基础 `base.css` 包含 Button、Input、Badge、Progress、Spinner 和 ProgressRing 的必要规则及进度环动效；打包门禁验证实际导入图，消费者构建检查真实 SVG 描边和尺寸，不将工作台或 AI 样式塞入 base。
 
 ## 可选交互终端

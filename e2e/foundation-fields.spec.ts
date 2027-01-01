@@ -3,7 +3,7 @@ import { dirname, resolve } from 'node:path'
 import { createElement as h } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, test } from '@playwright/test'
-import { Button } from '@weimin96/wiui/button'
+import { Button, IconButton } from '@weimin96/wiui'
 import { Avatar } from '@weimin96/wiui/avatar'
 import { Card } from '@weimin96/wiui/card'
 import { Checkbox } from '@weimin96/wiui/checkbox'
@@ -178,6 +178,60 @@ test('fullWidth changes only width, preserving start/end/center in real base, fu
         expect(result.outer).toBe('center')
         expect(result.inner).toBe('center')
         expect(Math.abs(result.start-result.end)).toBeLessThan(2)
+      }
+    }
+  }
+})
+
+
+test('public Button inline padding controls every size and direct leading/trailing icon without changing defaults or IconButton', async ({ page }) => {
+  await page.setViewportSize({ width: 640, height: 900 })
+  const defaults = { xs: 10, sm: 12, md: 14, lg: 16 }
+  for (const entry of ['packages/ui/styles/base.css','packages/ui/styles.css','packages/ui/styles/components/button.css']) {
+    for (const dir of ['ltr','rtl']) {
+      const icon = () => h('svg', { viewBox: '0 0 16 16', 'aria-hidden': true })
+      const controls = (['xs','sm','md','lg'] as const).flatMap(size => [
+        ...(['text','leading','trailing','both','slot'] as const).map(kind =>
+          h(Button, {
+            id: size+'-'+kind, key: size+'-'+kind, size, align:'start', fullWidth:true, variant:'ghost',
+            ...(kind === 'slot' ? { leftIcon: icon(), rightIcon: icon() } : {}),
+          }, ...(kind === 'leading' || kind === 'both' ? [icon()] : []), 'Folder',
+          ...(kind === 'trailing' || kind === 'both' ? [icon()] : []))),
+        h(IconButton, { key:size+'-icon-only', id:size+'-icon-only', size, 'aria-label':'Icon' }, icon()),
+      ])
+      await page.setContent('<style>'+expandStyle(entry)+'</style>'+renderToStaticMarkup(h('main',{
+        'data-wii':'','data-wii-density':'compact','data-wii-preset':'clean',dir,style:{width:300},
+      },...controls)))
+      const measure = () => page.locator('main button').evaluateAll(elements => elements.map(el => {
+        const style = getComputedStyle(el)
+        const content = el.querySelector('.wii-button-content')!.getBoundingClientRect()
+        const box = el.getBoundingClientRect()
+        return { id:el.id, start:parseFloat(style.paddingInlineStart), end:parseFloat(style.paddingInlineEnd),
+          font:parseFloat(style.fontSize), width:box.width, height:box.height,
+          logicalInset:style.direction === 'rtl' ? box.right-content.right : content.left-box.left,
+          border:parseFloat(style.borderInlineStartWidth) }
+      }))
+      const original = await measure()
+      for (const result of original) {
+        const [size, kind] = result.id.split('-')
+        if (kind === 'icon') continue
+        const defaultPad = defaults[size as keyof typeof defaults]
+        // The historical direct SVG selectors count element children, not raw
+        // text nodes: a single SVG is both first-child and last-child.
+        const hasDirectSvg = kind === 'leading' || kind === 'trailing' || kind === 'both'
+        expect(Math.abs(result.start - (hasDirectSvg ? result.font * 0.68 : defaultPad)), result.id).toBeLessThan(.25)
+        expect(Math.abs(result.end - (hasDirectSvg ? result.font * 0.68 : defaultPad)), result.id).toBeLessThan(.25)
+      }
+      for (const value of [0,5]) {
+        await page.locator('main').evaluate((el, px) => el.style.setProperty('--wii-button-padding-inline', px+'px'), value)
+        const custom = await measure()
+        custom.forEach((result,index) => {
+          if (result.id.includes('icon-only')) { expect(result).toEqual(original[index]); return }
+          expect([result.start,result.end],result.id+' '+entry+' '+dir).toEqual([value,value])
+          expect(result.width).toBe(original[index]!.width)
+          expect(result.height).toBe(original[index]!.height)
+          expect(Math.abs(result.logicalInset-(value+result.border))).toBeLessThan(1)
+        })
       }
     }
   }

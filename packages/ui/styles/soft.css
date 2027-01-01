@@ -24,21 +24,21 @@
 
 [data-wii] .wii-button[data-size="xs"] {
   border-radius: var(--wii-radius-pill, 9999px);
-  padding-inline: 0.625rem;
+  padding-inline: var(--_wii-button-padding-inline, 0.625rem);
 }
 
 [data-wii] .wii-button[data-size="sm"] {
   border-radius: var(--wii-radius-pill, 9999px);
-  padding-inline: 0.75rem;
+  padding-inline: var(--_wii-button-padding-inline, 0.75rem);
 }
 
 [data-wii] .wii-button[data-size="md"] {
-  padding-inline: 0.875rem;
+  padding-inline: var(--_wii-button-padding-inline, 0.875rem);
 }
 
 [data-wii] .wii-button[data-size="lg"] {
   border-radius: var(--wii-radius-pill, 9999px);
-  padding-inline: 1rem;
+  padding-inline: var(--_wii-button-padding-inline, 1rem);
 }
 
 [data-wii] .wii-button[data-variant="primary"] {
