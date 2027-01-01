@@ -4,10 +4,17 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+    inputs:
+      update_visual:
+        description: Regenerate macOS visual baselines on the runner
+        type: boolean
+        default: false
 
 jobs:
   verify:
     name: Lint, Typecheck, Test, Build & E2E
+    if: ${{ inputs.update_visual != true }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -62,7 +69,18 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - run: pnpm exec playwright install chromium
-      - run: pnpm test:visual
+      - name: Run visual regression
+        if: ${{ inputs.update_visual != true }}
+        run: pnpm test:visual
+      - name: Regenerate visual baselines
+        if: ${{ inputs.update_visual == true }}
+        run: UPDATE_VISUAL=1 pnpm test:visual
+      - name: Upload regenerated baselines
+        if: ${{ inputs.update_visual == true }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-baselines
+          path: e2e/visual-baselines/darwin/*.png
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
