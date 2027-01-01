@@ -108,6 +108,8 @@ export type AvatarStatus = 'online' | 'offline' | 'busy' | 'away'
 export type AvatarProps = {
   src?: string
   alt: string
+  /** Treat a repeated icon beside an existing text label as decorative. */
+  decorative?: boolean
   fallback?: ReactNode
   size?: 'sm' | 'md' | 'lg'
   shape?: 'circle' | 'rounded'
@@ -118,6 +120,7 @@ export type AvatarProps = {
 export function Avatar({
   src,
   alt,
+  decorative = false,
   fallback,
   size = 'md',
   shape = 'circle',
@@ -138,8 +141,9 @@ export function Avatar({
 
   return (
     <span
-      role="img"
-      aria-label={alt}
+      role={decorative ? undefined : 'img'}
+      aria-label={decorative ? undefined : alt}
+      aria-hidden={decorative || undefined}
       data-wii-avatar=""
       data-size={size}
       data-shape={shape}

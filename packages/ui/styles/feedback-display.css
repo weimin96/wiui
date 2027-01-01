@@ -83,6 +83,13 @@
 .wii-avatar[data-size="sm"] { width: 24px; height: 24px; font-size: 0.6875rem; }
 .wii-avatar[data-size="lg"] { width: 40px; height: 40px; font-size: 0.875rem; }
 
+/* Glyph fallbacks are centered without an inline SVG baseline offset. */
+.wii-avatar-fallback {
+  display: inline-grid;
+  place-items: center;
+  line-height: 1;
+}
+
 .wii-avatar-img {
   width: 100%;
   height: 100%;

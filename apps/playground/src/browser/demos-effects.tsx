@@ -72,6 +72,24 @@ function MagneticDemo({ variant }: { variant: string }) {
 
 function CopyButtonDemo({ variant }: { variant: string }) {
   const [copied, setCopied] = useState('')
+  const [reads, setReads] = useState(0)
+  if (variant === 'async') {
+    return <div className="browser-demo-stack">
+      <CopyButton
+        label="复制完整编号"
+        value={async () => {
+          setReads(count => count + 1)
+          await new Promise(resolve => setTimeout(resolve, 450))
+          return 'DEMO-123456'
+        }}
+        writer={async raw => { await navigator.clipboard.writeText(raw) }}
+        onCopy={() => setCopied('已复制完整编号')}
+        onError={() => setCopied('复制失败')}
+      />
+      <span>读取次数：{reads}</span>
+      <span role="status">{copied}</span>
+    </div>
+  }
   const iconOnly = variant === 'icon'
   const value =
     variant === 'icon'
@@ -228,10 +246,13 @@ export const effectsDemos: DemoRegistry = {
       { id: 'command', label: '复制命令' },
       { id: 'link', label: '复制链接' },
       { id: 'icon', label: '仅图标' },
+      { id: 'async', label: '按需异步复制' },
     ],
     render: variant => <CopyButtonDemo variant={variant} />,
     code: variant =>
-      variant === 'icon'
+      variant === 'async'
+        ? `<CopyButton\n  label="复制完整编号"\n  value={async () => {\n    await new Promise(resolve => setTimeout(resolve, 450))\n    return 'DEMO-123456'\n  }}\n  writer={async raw => { await navigator.clipboard.writeText(raw) }}\n/>`
+        : variant === 'icon'
         ? `<CopyButton\n  value="import { GlassSurface } from '@weimin96/wiui'"\n  label="复制导入语句"\n  showLabel={false}\n/>`
         : `<CopyButton\n  value="${variant === 'link' ? 'https://wii-ui.local/components/glass-surface' : 'pnpm wii add file-manager'}"\n  label="${variant === 'link' ? '复制链接' : '复制命令'}"\n  copiedLabel="已复制"\n/>`,
   },

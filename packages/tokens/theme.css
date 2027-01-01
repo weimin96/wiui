@@ -6,6 +6,10 @@
 [data-wii] {
   /* Typography */
   --wii-font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Noto Sans JP", "Noto Sans Arabic", "Microsoft YaHei", Tahoma, sans-serif;
+  /* Component titles inherit the body family by default. Consumers can opt
+     into their display family without changing control or monospace fonts. */
+  --wii-font-heading: var(--wii-font-sans);
+  --wii-weight-heading: 600;
   --wii-font-display: "Space Grotesk", "Inter", "Noto Sans SC", "Noto Sans JP", "Noto Sans Arabic", var(--wii-font-sans);
   --wii-font-mono: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Consolas, "Noto Sans Mono", monospace;
   --wii-font-numeric: normal;

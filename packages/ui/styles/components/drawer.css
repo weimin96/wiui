@@ -106,7 +106,8 @@
 }
 [data-wii] .wii-dialog-title {
   font-size: 1.1875rem;
-  font-weight: 600;
+  font-family: var(--wii-font-heading, inherit);
+  font-weight: var(--wii-weight-heading, 600);
   letter-spacing: -0.02em;
 }
 [data-wii] .wii-dialog-body {
@@ -146,7 +147,8 @@
   margin: 0;
   padding-top: 0.125rem;
   font-size: 1.125rem;
-  font-weight: 600;
+  font-family: var(--wii-font-heading, inherit);
+  font-weight: var(--wii-weight-heading, 600);
   line-height: 1.4;
   letter-spacing: -0.012em;
 }

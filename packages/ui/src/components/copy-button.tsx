@@ -1,16 +1,18 @@
-import { useEffect, useRef, useState } from 'react'
+import { useClipboardCopy, type ClipboardCopyState, type ClipboardWriter } from './clipboard-copy.js'
 import { Button, type ButtonProps } from './button.js'
 import { cn } from './cn.js'
 import { useText } from './locale.js'
 import { Tooltip } from './tooltip.js'
 
-export type CopyButtonState = 'idle' | 'copied' | 'error'
+export type CopyButtonState = ClipboardCopyState
 
 export type CopyButtonProps = Omit<ButtonProps, 'children' | 'onClick' | 'loading' | 'value' | 'onCopy'> & {
   /** Text (or lazy/async generator) written to the clipboard. */
   value: string | (() => string | Promise<string>)
   /** Optional HTML representation for rich-text paste alongside plain text. */
   html?: string | (() => string | Promise<string>)
+  /** Optional host clipboard writer. Resolving indicates success; reject on failure. */
+  writer?: ClipboardWriter
   label?: string
   copiedLabel?: string
   errorLabel?: string
@@ -20,53 +22,6 @@ export type CopyButtonProps = Omit<ButtonProps, 'children' | 'onClick' | 'loadin
   onError?: (error: unknown) => void
 }
 
-async function writeClipboard(value: string, html?: string): Promise<void> {
-  let clipboardError: unknown = null
-  if (
-    html &&
-    typeof navigator !== 'undefined' &&
-    navigator.clipboard?.write &&
-    typeof ClipboardItem !== 'undefined'
-  ) {
-    try {
-      const item = new ClipboardItem({
-        'text/plain': new Blob([value], { type: 'text/plain' }),
-        'text/html': new Blob([html], { type: 'text/html' }),
-      })
-      await navigator.clipboard.write([item])
-      return
-    } catch (error) {
-      clipboardError = error
-    }
-  }
-  if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-    try {
-      await navigator.clipboard.writeText(value)
-      return
-    } catch (error) {
-      clipboardError = error
-    }
-  }
-  if (typeof document !== 'undefined') {
-    const textarea = document.createElement('textarea')
-    textarea.value = value
-    textarea.setAttribute('readonly', '')
-    textarea.style.position = 'fixed'
-    textarea.style.opacity = '0'
-    textarea.style.pointerEvents = 'none'
-    document.body.appendChild(textarea)
-    textarea.select()
-    let ok: boolean
-    try {
-      ok = Boolean(document.execCommand?.('copy'))
-    } catch {
-      ok = false
-    }
-    document.body.removeChild(textarea)
-    if (ok) return
-  }
-  throw clipboardError ?? new Error('Clipboard API unavailable')
-}
 
 function CopyGlyph({ state }: { state: CopyButtonState }) {
   return (
@@ -95,6 +50,7 @@ function CopyGlyph({ state }: { state: CopyButtonState }) {
 export function CopyButton({
   value,
   html,
+  writer,
   label,
   copiedLabel,
   errorLabel,
@@ -111,42 +67,7 @@ export function CopyButton({
   const resolvedLabel = label ?? text('copy')
   const resolvedCopiedLabel = copiedLabel ?? text('copied')
   const resolvedErrorLabel = errorLabel ?? text('copyFailed')
-  const [state, setState] = useState<CopyButtonState>('idle')
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const mountedRef = useRef(true)
-
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-      if (timerRef.current) clearTimeout(timerRef.current)
-    }
-  }, [])
-
-  const scheduleReset = (delay: number) => {
-    if (timerRef.current) clearTimeout(timerRef.current)
-    timerRef.current = setTimeout(() => {
-      timerRef.current = null
-      if (mountedRef.current) setState('idle')
-    }, Math.max(0, delay))
-  }
-
-  const handleClick = async () => {
-    try {
-      const resolvedText = typeof value === 'function' ? await value() : value
-      const resolvedHtml = typeof html === 'function' ? await html() : html
-      await writeClipboard(resolvedText, resolvedHtml)
-      if (!mountedRef.current) return
-      setState('copied')
-      onCopy?.(resolvedText)
-      if (resetAfterMs > 0) scheduleReset(resetAfterMs)
-    } catch (error) {
-      if (!mountedRef.current) return
-      setState('error')
-      onError?.(error)
-      if (resetAfterMs > 0) scheduleReset(Math.max(resetAfterMs, 2200))
-    }
-  }
+  const { state, pending, copy } = useClipboardCopy(resetAfterMs)
 
   const labels: Array<{ state: CopyButtonState; text: string }> = [
     { state: 'idle', text: resolvedLabel },
@@ -162,12 +83,14 @@ export function CopyButton({
       type="button"
       variant={state === 'error' ? 'danger' : variant}
       size={size}
-      aria-label={showLabel ? props['aria-label'] : (props['aria-label'] ?? resolvedLabel)}
+      loading={pending}
+      aria-label={showLabel && !pending ? props['aria-label'] : (props['aria-label'] ?? resolvedLabel)}
       data-wii-copy-button=""
       data-state={state}
+      data-pending={pending ? '' : undefined}
       data-icon-only={showLabel ? undefined : ''}
       className={cn('wii-copy-button', className)}
-      onClick={() => void handleClick()}
+      onClick={() => void copy({ value, html, writer, onCopy, onError })}
     >
       <CopyGlyph state={state} />
       {showLabel && (

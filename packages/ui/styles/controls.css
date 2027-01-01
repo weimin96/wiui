@@ -410,7 +410,8 @@
   min-width: 0;
   flex: 1 1 auto;
   font-size: 1rem;
-  font-weight: 600;
+  font-family: var(--wii-font-heading, inherit);
+  font-weight: var(--wii-weight-heading, 600);
   line-height: 1.4;
   letter-spacing: -0.005em;
 }
@@ -688,7 +689,8 @@
   margin: 0;
   padding-top: 0.125rem;
   font-size: 1.125rem;
-  font-weight: 600;
+  font-family: var(--wii-font-heading, inherit);
+  font-weight: var(--wii-weight-heading, 600);
   line-height: 1.4;
   letter-spacing: -0.012em;
 }

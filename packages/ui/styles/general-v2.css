@@ -703,7 +703,8 @@
 .wii-bottom-sheet-title {
   margin: 0;
   font-size: 1rem;
-  font-weight: 600;
+  font-family: var(--wii-font-heading, inherit);
+  font-weight: var(--wii-weight-heading, 600);
 }
 
 .wii-bottom-sheet-desc {

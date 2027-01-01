@@ -335,7 +335,8 @@
 }
 
 [data-wii] .wii-card-title {
-  font-weight: 600;
+  font-family: var(--wii-font-heading, inherit);
+  font-weight: var(--wii-weight-heading, 600);
   letter-spacing: -0.015em;
 }
 
@@ -359,7 +360,8 @@
 
 [data-wii] .wii-dialog-title {
   font-size: 1.1875rem;
-  font-weight: 600;
+  font-family: var(--wii-font-heading, inherit);
+  font-weight: var(--wii-weight-heading, 600);
   letter-spacing: -0.02em;
 }
 

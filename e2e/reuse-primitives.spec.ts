@@ -1,0 +1,67 @@
+import { expect, test } from '@playwright/test'
+
+test('async CopyButton resolves raw data on click once and waits for the actual clipboard receipt', async ({ page, context, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Clipboard permission and readback fixture uses Chromium')
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.goto('/?c=CopyButton&v=async')
+  const stage = page.locator('[data-preview-stage]').first()
+  const copy = stage.locator('[data-wii-copy-button]')
+  await expect(copy).toHaveAccessibleName('复制完整编号')
+  await expect(stage.getByText('读取次数：0')).toBeVisible()
+  await copy.click()
+  await expect(copy).toHaveAttribute('aria-busy', 'true')
+  await expect(copy).toHaveAttribute('data-pending', '')
+  await copy.evaluate((element: HTMLButtonElement) => element.click())
+  await expect(stage.getByText('读取次数：1')).toBeVisible()
+  await expect(copy).toHaveAttribute('data-state', 'copied')
+  await expect(copy).not.toHaveAttribute('data-pending', '')
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('DEMO-123456')
+  await expect(stage.getByText('已复制完整编号')).toBeVisible()
+})
+
+test('KeyValue does not claim success in a browser without usable clipboard APIs', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined })
+    Object.defineProperty(document, 'execCommand', { configurable: true, value: () => false })
+  })
+  await page.goto('/?c=KeyValue')
+  const stage = page.locator('[data-preview-stage]').first()
+  await stage.getByRole('button', { name: '复制 commit' }).click()
+  await expect(stage.getByRole('button', { name: '复制失败' })).toBeVisible()
+  await expect(stage.getByRole('status')).toContainText('复制失败')
+})
+
+test('device avatar icon is decorative, geometrically centered, and named only when meaningful', async ({ page }) => {
+  await page.goto('/?c=Avatar&v=icon')
+  const stage = page.locator('[data-preview-stage]').first()
+  const decorative = stage.locator('[data-wii-avatar][aria-hidden="true"]')
+  await expect(decorative).toBeVisible()
+  await expect(stage.getByRole('img', { name: '工作设备' })).toHaveCount(0)
+  await expect(stage.getByRole('img', { name: '备用设备' })).toBeVisible()
+  const avatar = (await decorative.boundingBox())!
+  const glyph = (await decorative.locator('svg').boundingBox())!
+  expect(Math.abs((avatar.x + avatar.width / 2) - (glyph.x + glyph.width / 2))).toBeLessThanOrEqual(1)
+  expect(Math.abs((avatar.y + avatar.height / 2) - (glyph.y + glyph.height / 2))).toBeLessThanOrEqual(1)
+})
+
+test('heading typography is independently overridable for Card and portaled Dialog without changing body font', async ({ page }) => {
+  await page.goto('/?c=Card')
+  const title = page.locator('[data-preview-stage] .wii-card-title').first()
+  const body = page.locator('[data-preview-stage] .wii-card-content').first()
+  await expect(title).toBeVisible()
+  const oldBody = await body.evaluate(el => getComputedStyle(el).fontFamily)
+  const oldTitle = await title.evaluate(el => getComputedStyle(el).fontFamily)
+  expect(oldTitle).toBe(oldBody)
+  await page.addStyleTag({ content: '[data-wii] { --wii-font-heading: Georgia, serif; --wii-weight-heading: 700; }' })
+  await expect(title).toHaveCSS('font-family', 'Georgia, serif')
+  await expect(title).toHaveCSS('font-weight', '700')
+  expect(await body.evaluate(el => getComputedStyle(el).fontFamily)).toBe(oldBody)
+  await page.goto('/?c=Dialog&v=dynamic')
+  await page.addStyleTag({ content: '[data-wii] { --wii-font-heading: Georgia, serif; --wii-weight-heading: 700; }' })
+  await page.getByRole('button', { name: '打开动态内容弹窗' }).click()
+  const dialog = page.getByRole('dialog')
+  const dialogTitle = dialog.getByRole('heading')
+  await expect(dialogTitle).toHaveCSS('font-family', 'Georgia, serif')
+  await expect(dialogTitle).toHaveCSS('font-weight', '700')
+  expect(await dialog.getByRole('textbox', { name: '配置名称' }).evaluate(el => getComputedStyle(el).fontFamily)).not.toContain('Georgia')
+})

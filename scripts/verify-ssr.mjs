@@ -17,6 +17,9 @@ const tree = h(
     null,
     h(UI.Banner, { tone: 'info', title: 'SSR Ready', dismissible: true }, 'Zero browser globals'),
     h(UI.Button, { variant: 'primary' }, 'Submit'),
+    h(UI.Card.Root, null, h(UI.Card.Title, null, 'Heading token'), h(UI.Card.Content, null, 'Body')),
+    h(UI.Avatar, { alt: 'Device label', decorative: true, fallback: h('span', null, 'D') }),
+    h(UI.CopyButton, { value: () => { throw new Error('Copy source executed during SSR') }, writer: () => { throw new Error('Clipboard writer executed during SSR') } }),
     h(UI.AsyncButton, { action: async () => undefined }, 'Save'),
     h(UI.SearchInput, { defaultValue: 'query', 'aria-label': 'Search' }),
     h(UI.PasswordInput, { defaultValue: 'secret', 'aria-label': 'Password' }),
@@ -59,7 +62,7 @@ const tree = h(
     ),
     h(UI.KeyValue, {
       bordered: true,
-      items: [{ key: 'env', label: 'Runtime', value: 'Node SSR', mono: true }],
+      items: [{ key: 'env', label: 'Runtime', value: 'Node SSR', mono: true, copyText: 'raw-runtime' }],
     }),
     h(UI.DiffViewer, { fileName: 'ssr.ts', before: 'const a = 1', after: 'const a = 2' }),
     h(UI.StreamingMarkdown, { content: '## Heading\n\n- **Bold** `code` [Safe](https://example.com)', streaming: true }),
@@ -106,5 +109,9 @@ assert(html.includes('Row One'), 'Expected DataTable row')
 assert(html.includes('Virtual 1'), 'Expected VirtualList row')
 assert(html.includes('export const ssr = true'), 'Expected CodeBlock content')
 assert(html.includes('Branch 1'), 'Expected MessageBranch content')
+assert(html.includes('Heading token'), 'Expected Card title markup')
+assert(html.includes('data-wii-avatar=""'), 'Expected decorative Avatar markup')
+assert(html.includes('data-wii-copy-button=""'), 'Expected lazy CopyButton markup without invoking source')
+assert(!html.includes('raw-runtime'), 'Raw KeyValue copy text must not enter SSR markup')
 
-console.log(`OK: Pure-Node SSR rendered 28 core components cleanly (${html.length} bytes HTML, zero window/document globals).`)
+console.log(`OK: Pure-Node SSR rendered 31 core components cleanly (${html.length} bytes HTML, zero window/document globals).`)

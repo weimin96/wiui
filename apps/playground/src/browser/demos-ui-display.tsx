@@ -498,6 +498,18 @@ export function TagTones() {
 
 /* ---------- Avatar ---------- */
 
+function AvatarIconPreview() {
+  const icon = <svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.7" fill="none" aria-hidden="true">
+    <rect x="3" y="4" width="18" height="12" rx="2" />
+    <path d="M8 20h8M12 16v4" />
+  </svg>
+  return <Stack direction="horizontal" align="center" gap="sm">
+    <Avatar alt="工作设备" fallback={icon} size="md" shape="rounded" decorative />
+    <strong>工作设备</strong>
+    <Avatar alt="备用设备" fallback={icon} size="lg" shape="rounded" />
+  </Stack>
+}
+
 function AvatarSizesPreview() {
   return (
     <div style={rowStyle}>
@@ -3824,14 +3836,17 @@ export const uiDisplayDemos: DemoRegistry = {
     variants: [
       { id: 'sizes', label: '尺寸' },
       { id: 'fallback', label: '缺图回退' },
+      { id: 'icon', label: '图标头像' },
     ],
     render: variant =>
-      variant === 'fallback' ? (
+      variant === 'icon' ? <AvatarIconPreview /> : variant === 'fallback' ? (
         <AvatarFallbackPreview key="fallback" />
       ) : (
         <AvatarSizesPreview key="sizes" />
       ),
-    code: variant => (variant === 'fallback' ? avatarFallbackCode : avatarSizesCode),
+    code: variant => variant === 'icon'
+      ? `<Stack direction="horizontal" align="center" gap="sm">\n  <Avatar alt="工作设备" fallback={<span>◫</span>} size="md" shape="rounded" decorative />\n  <strong>工作设备</strong>\n</Stack>`
+      : variant === 'fallback' ? avatarFallbackCode : avatarSizesCode,
     compact: true,
   },
   Statistic: {

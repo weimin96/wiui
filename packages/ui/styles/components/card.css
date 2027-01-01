@@ -75,7 +75,8 @@
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--wii-primary) 22%, transparent);
 }
 [data-wii] .wii-card-title {
-  font-weight: 600;
+  font-family: var(--wii-font-heading, inherit);
+  font-weight: var(--wii-weight-heading, 600);
   letter-spacing: -0.015em;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -135,7 +136,8 @@
   min-width: 0;
   flex: 1 1 auto;
   font-size: 1rem;
-  font-weight: 600;
+  font-family: var(--wii-font-heading, inherit);
+  font-weight: var(--wii-weight-heading, 600);
   line-height: 1.4;
   letter-spacing: -0.005em;
 }
