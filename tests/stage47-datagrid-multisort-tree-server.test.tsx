@@ -8,8 +8,6 @@ import {
   type DataGridRow,
 } from '@weimin96/wiui'
 
-type TreeGridRow = DataGridRow & { subRows?: TreeGridRow[] }
-
 function ServerGridHarness({
   fetchRange,
   startRow,
@@ -89,23 +87,25 @@ describe('Stage 47 — DataGrid multi-column sort, tree row expand, and server D
   })
 
   it('supports tree row expand/collapse via getSubRows with indentation and aria-expanded', () => {
-    const treeRows: TreeGridRow[] = [
-      {
-        id: 'eng',
-        name: 'Engineering',
-        subRows: [
+    const rootRows: DataGridRow[] = [
+      { id: 'eng', name: 'Engineering' },
+      { id: 'design', name: 'Design' },
+    ]
+    const childrenById = new Map<string, DataGridRow[]>([
+      [
+        'eng',
+        [
           { id: 'fe', name: 'Frontend' },
           { id: 'be', name: 'Backend' },
         ],
-      },
-      { id: 'design', name: 'Design' },
-    ]
+      ],
+    ])
 
     render(
       <DataGrid
-        rows={treeRows}
+        rows={rootRows}
         columns={[{ id: 'name', header: 'Team', width: 200 }]}
-        getSubRows={r => (r as TreeGridRow).subRows}
+        getSubRows={r => childrenById.get(r.id)}
         height={220}
         onRowsChange={() => {}}
       />,
