@@ -13,13 +13,28 @@ import {
 } from 'react'
 import { Button } from './button.js'
 import { cn } from './cn.js'
+export {
+  countActiveFilterRules,
+  createFilterGroup,
+  evaluateFilterGroup,
+  evaluateFilterRule,
+  filterRowsByGroup,
+  isFilterGroup,
+  type FilterCombinator,
+  type FilterGroup,
+  type FilterOperator,
+  type FilterRule,
+  type FilterValue,
+} from '@weimin96/wiui-interaction'
 
 export type SortDirection = 'asc' | 'desc'
 
-export type SortState = {
+export type SortEntry = {
   columnId: string
   direction: SortDirection
-} | null
+}
+
+export type SortState = SortEntry | null
 
 export type SelectionScope = 'page' | 'cross-page' | 'all'
 
@@ -61,6 +76,11 @@ export type DataTableProps<T> = {
   onPageChange?: (page: number) => void
   sort?: SortState
   onSortChange?: (sort: SortState) => void
+  /** Enable multi-column priority sorting via Shift+Click on sortable headers (or controlled `sorts`). */
+  multiSort?: boolean
+  /** Controlled multi-column sort priority list; takes precedence over `sort` when provided. */
+  sorts?: SortEntry[]
+  onSortsChange?: (sorts: SortEntry[]) => void
   filterQuery?: string
   filterPredicate?: (row: T, query: string) => boolean
   /** Disable built-in row selection and its column when false. */
@@ -165,6 +185,9 @@ export function DataTable<T>({
   onPageChange,
   sort: controlledSort,
   onSortChange,
+  multiSort = false,
+  sorts: controlledSorts,
+  onSortsChange,
   filterQuery = '',
   filterPredicate,
   selectable = true,
@@ -200,6 +223,7 @@ export function DataTable<T>({
   const { messages, locale, dir } = useLocale()
   const [uncontrolledPage, setUncontrolledPage] = useState(1)
   const [uncontrolledSort, setUncontrolledSort] = useState<SortState>(null)
+  const [uncontrolledSorts, setUncontrolledSorts] = useState<SortEntry[]>([])
   const [uncontrolledSelection, setUncontrolledSelection] = useState<SelectionState>({
     scope: 'page',
     selectedKeys: [],
@@ -214,6 +238,11 @@ export function DataTable<T>({
   const activeResize = useRef<{ columnId: string; stop: () => void } | null>(null)
 
   const sort = controlledSort !== undefined ? controlledSort : uncontrolledSort
+  const effectiveSorts: SortEntry[] = useMemo(() => {
+    if (controlledSorts !== undefined) return controlledSorts
+    if (multiSort && controlledSort === undefined && uncontrolledSorts.length > 0) return uncontrolledSorts
+    return sort ? [sort] : []
+  }, [controlledSorts, multiSort, controlledSort, uncontrolledSorts, sort])
   const selection = controlledSelection !== undefined ? controlledSelection : uncontrolledSelection
   const widths = controlledWidths !== undefined ? controlledWidths : uncontrolledWidths
   const hiddenIds = controlledHiddenIds !== undefined ? controlledHiddenIds : uncontrolledHiddenIds
@@ -239,9 +268,22 @@ export function DataTable<T>({
   const setSort = useCallback(
     (next: SortState) => {
       if (controlledSort === undefined) setUncontrolledSort(next)
+      if (controlledSorts === undefined) setUncontrolledSorts(next ? [next] : [])
       onSortChange?.(next)
+      onSortsChange?.(next ? [next] : [])
     },
-    [controlledSort, onSortChange],
+    [controlledSort, controlledSorts, onSortChange, onSortsChange],
+  )
+
+  const setSorts = useCallback(
+    (next: SortEntry[]) => {
+      if (controlledSorts === undefined) setUncontrolledSorts(next)
+      const primary = next[0] ?? null
+      if (controlledSort === undefined) setUncontrolledSort(primary)
+      onSortsChange?.(next)
+      onSortChange?.(primary)
+    },
+    [controlledSorts, controlledSort, onSortsChange, onSortChange],
   )
 
   const setSelection = useCallback(
@@ -286,19 +328,26 @@ export function DataTable<T>({
   }, [rows, filterQuery, filterPredicate, manualFiltering])
 
   const sortedRows = useMemo(() => {
-    if (manualSorting || !sort) return filteredRows
-    const col = columns.find(c => c.id === sort.columnId)
-    if (!col?.sortValue) return filteredRows
-    const getter = col.sortValue
+    if (manualSorting || effectiveSorts.length === 0) return filteredRows
+    const activeSpecs = effectiveSorts
+      .map(entry => {
+        const col = columns.find(c => c.id === entry.columnId)
+        return col?.sortValue ? { getter: col.sortValue, direction: entry.direction } : null
+      })
+      .filter((s): s is { getter: (row: T) => string | number; direction: SortDirection } => s !== null)
+    if (activeSpecs.length === 0) return filteredRows
     return [...filteredRows].sort((a, b) => {
-      const va = getter(a)
-      const vb = getter(b)
-      const cmp = typeof va === 'number' && typeof vb === 'number'
-        ? va - vb
-        : String(va).localeCompare(String(vb), locale)
-      return sort.direction === 'asc' ? cmp : -cmp
+      for (const spec of activeSpecs) {
+        const va = spec.getter(a)
+        const vb = spec.getter(b)
+        const cmp = typeof va === 'number' && typeof vb === 'number'
+          ? va - vb
+          : String(va).localeCompare(String(vb), locale)
+        if (cmp !== 0) return spec.direction === 'asc' ? cmp : -cmp
+      }
+      return 0
     })
-  }, [filteredRows, sort, columns, manualSorting, locale])
+  }, [filteredRows, effectiveSorts, columns, manualSorting, locale])
 
   const safePageSize = normalizePageSize(pageSize)
   const effectiveTotal = normalizeTotalCount(totalCount, sortedRows.length)
@@ -348,11 +397,26 @@ export function DataTable<T>({
   const effectiveScope: SelectionScope =
     selection.scope === 'all' ? 'all' : hasSelectionOutsidePage ? 'cross-page' : 'page'
 
-  const toggleSort = (col: DataTableColumn<T>) => {
+  const toggleSort = (col: DataTableColumn<T>, additive = false) => {
     if (!col.sortable) return
-    if (!sort || sort.columnId !== col.id) {
+    if ((multiSort || controlledSorts !== undefined) && additive) {
+      const idx = effectiveSorts.findIndex(s => s.columnId === col.id)
+      if (idx === -1) {
+        setSorts([...effectiveSorts, { columnId: col.id, direction: 'asc' }])
+      } else {
+        const current = effectiveSorts[idx]!
+        if (current.direction === 'asc') {
+          setSorts(effectiveSorts.map((s, i) => (i === idx ? { ...s, direction: 'desc' } : s)))
+        } else {
+          setSorts(effectiveSorts.filter((_, i) => i !== idx))
+        }
+      }
+      return
+    }
+    const currentPrimary = effectiveSorts.length === 1 ? effectiveSorts[0] : null
+    if (!currentPrimary || currentPrimary.columnId !== col.id) {
       setSort({ columnId: col.id, direction: 'asc' })
-    } else if (sort.direction === 'asc') {
+    } else if (currentPrimary.direction === 'asc') {
       setSort({ columnId: col.id, direction: 'desc' })
     } else {
       setSort(null)
@@ -659,9 +723,11 @@ export function DataTable<T>({
                 />
               )}
               {visibleColumns.map(col => {
-                const isSorted = sort?.columnId === col.id
-                const ariaSort = isSorted
-                  ? sort.direction === 'asc'
+                const sortIdx = effectiveSorts.findIndex(s => s.columnId === col.id)
+                const sortEntry = sortIdx >= 0 ? (effectiveSorts[sortIdx] ?? null) : null
+                const isSorted = sortEntry !== null
+                const ariaSort = sortEntry
+                  ? sortEntry.direction === 'asc'
                     ? 'ascending'
                     : 'descending'
                   : 'none'
@@ -687,14 +753,19 @@ export function DataTable<T>({
                         <button
                           type="button"
                           className="wii-table-sort-btn"
-                          onClick={() => toggleSort(col)}
+                          onClick={e => toggleSort(col, e.shiftKey)}
                         >
                           {col.header}
                           <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor"
                             strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" aria-hidden="true">
-                            {(!isSorted || sort.direction === 'asc') && <path d="m5 6 3-3 3 3" />}
-                            {(!isSorted || sort.direction === 'desc') && <path d="m5 10 3 3 3-3" />}
+                            {(!sortEntry || sortEntry.direction === 'asc') && <path d="m5 6 3-3 3 3" />}
+                            {(!sortEntry || sortEntry.direction === 'desc') && <path d="m5 10 3 3 3-3" />}
                           </svg>
+                          {isSorted && effectiveSorts.length > 1 && (
+                            <span className="wii-table-sort-order" data-sort-order={sortIdx + 1}>
+                              {sortIdx + 1}
+                            </span>
+                          )}
                         </button>
                       ) : (
                         <span>{col.header}</span>

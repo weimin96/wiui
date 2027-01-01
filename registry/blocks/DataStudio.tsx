@@ -2,13 +2,18 @@ import { useMemo, useState } from 'react'
 import {
   Button,
   CopyButton,
+  createFilterGroup,
   DataGrid,
+  filterRowsByGroup,
   Input,
   Select,
   StatusBar,
   type DataGridChangeMeta,
   type DataGridColumn,
   type DataGridRow,
+  type FilterCombinator,
+  type FilterOperator,
+  type FilterRule,
 } from '@weimin96/wiui'
 
 export type DataStudioProps = {
@@ -46,6 +51,16 @@ const DEFAULT_ROWS: DataGridRow[] = [
   { id: '5', sku: 'WII-005', name: 'CommandRegistry 命令系统', category: 'Workspace', latencyMs: 6, verified: false },
 ]
 
+const OPERATOR_OPTIONS: Array<{ value: FilterOperator; label: string }> = [
+  { value: 'contains', label: '包含' },
+  { value: 'eq', label: '等于' },
+  { value: 'neq', label: '不等于' },
+  { value: 'gt', label: '大于' },
+  { value: 'gte', label: '大于等于' },
+  { value: 'lt', label: '小于' },
+  { value: 'lte', label: '小于等于' },
+]
+
 export function DataStudio({
   title = 'WiUI Data Studio',
   initialRows = DEFAULT_ROWS,
@@ -55,16 +70,21 @@ export function DataStudio({
   const [rows, setRows] = useState<DataGridRow[]>(initialRows)
   const [query, setQuery] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('all')
+  const [combinator, setCombinator] = useState<FilterCombinator>('and')
+  const [rules, setRules] = useState<FilterRule[]>([])
+  const [ruleSeq, setRuleSeq] = useState(1)
   const [editCount, setEditCount] = useState(0)
 
   const filteredRows = useMemo(() => {
     const q = query.trim().toLowerCase()
-    return rows.filter(row => {
+    const baseFiltered = rows.filter(row => {
       if (categoryFilter !== 'all' && String(row.category ?? '') !== categoryFilter) return false
       if (!q) return true
       return columns.some(col => String(row[col.id] ?? '').toLowerCase().includes(q))
     })
-  }, [rows, query, categoryFilter, columns])
+    if (rules.length === 0) return baseFiltered
+    return filterRowsByGroup(baseFiltered, createFilterGroup(combinator, rules))
+  }, [rows, query, categoryFilter, columns, combinator, rules])
 
   const handleGridChange = (nextFiltered: DataGridRow[], meta: DataGridChangeMeta) => {
     const byId = new Map(nextFiltered.map(r => [r.id, r]))
@@ -72,6 +92,15 @@ export function DataStudio({
     setRows(merged)
     setEditCount(prev => prev + meta.cells.length)
     onRowsChange?.(merged, meta)
+  }
+
+  const addFilterRule = () => {
+    const defaultField = columns[1]?.id ?? columns[0]?.id ?? 'name'
+    setRules(prev => [
+      ...prev,
+      { id: `rule-${ruleSeq}`, field: defaultField, operator: 'contains', value: '' },
+    ])
+    setRuleSeq(n => n + 1)
   }
 
   const exportTsv = useMemo(() => {
@@ -124,7 +153,10 @@ export function DataStudio({
             ]}
           />
         </div>
-        {(query || categoryFilter !== 'all') && (
+        <Button type="button" variant="outline" size="sm" onClick={addFilterRule}>
+          添加条件
+        </Button>
+        {(query || categoryFilter !== 'all' || rules.length > 0) && (
           <Button
             type="button"
             variant="ghost"
@@ -132,6 +164,7 @@ export function DataStudio({
             onClick={() => {
               setQuery('')
               setCategoryFilter('all')
+              setRules([])
             }}
           >
             重置筛选
@@ -139,6 +172,76 @@ export function DataStudio({
         )}
         <CopyButton value={exportTsv} label="复制 TSV" copiedLabel="已复制 TSV" size="sm" variant="outline" />
       </div>
+
+      {rules.length > 0 && (
+        <div
+          data-data-studio-rules=""
+          style={{
+            display: 'grid',
+            gap: 8,
+            padding: '8px 12px',
+            borderBottom: '1px solid var(--wii-border)',
+            background: 'var(--wii-layer-surface, var(--wii-surface))',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: 'var(--wii-muted)' }}>
+            <span>组合逻辑</span>
+            <Button
+              type="button"
+              size="xs"
+              variant={combinator === 'and' ? 'secondary' : 'ghost'}
+              onClick={() => setCombinator(prev => (prev === 'and' ? 'or' : 'and'))}
+            >
+              {combinator === 'and' ? '满足全部 (AND)' : '满足任一 (OR)'}
+            </Button>
+          </div>
+          {rules.map((rule, idx) => (
+            <div key={rule.id} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6 }}>
+              <div style={{ width: 130 }}>
+                <Select
+                  aria-label={`条件 ${idx + 1} 字段`}
+                  value={rule.field}
+                  onValueChange={field =>
+                    setRules(prev => prev.map(r => (r.id === rule.id ? { ...r, field } : r)))
+                  }
+                  options={columns.map(c => ({ value: c.id, label: c.header }))}
+                />
+              </div>
+              <div style={{ width: 112 }}>
+                <Select
+                  aria-label={`条件 ${idx + 1} 运算符`}
+                  value={rule.operator}
+                  onValueChange={op =>
+                    setRules(prev =>
+                      prev.map(r => (r.id === rule.id ? { ...r, operator: op as FilterOperator } : r)),
+                    )
+                  }
+                  options={OPERATOR_OPTIONS}
+                />
+              </div>
+              <div style={{ flex: '1 1 120px', minWidth: 100 }}>
+                <Input
+                  aria-label={`条件 ${idx + 1} 值`}
+                  value={String(rule.value ?? '')}
+                  placeholder="输入匹配值…"
+                  onChange={e =>
+                    setRules(prev => prev.map(r => (r.id === rule.id ? { ...r, value: e.target.value } : r)))
+                  }
+                />
+              </div>
+              <Button
+                type="button"
+                size="xs"
+                variant="ghost"
+                aria-label={`删除条件 ${idx + 1}`}
+                onClick={() => setRules(prev => prev.filter(r => r.id !== rule.id))}
+              >
+                ×
+              </Button>
+            </div>
+          ))}
+        </div>
+      )}
 
       <div style={{ padding: 12 }}>
         <DataGrid

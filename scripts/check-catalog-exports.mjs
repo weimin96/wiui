@@ -100,6 +100,12 @@ const ALLOWED_EXTRA_RUNTIME_EXPORTS = new Set([
   'createCommandRegistry',
   'normalizeShortcutString',
   'useCommandRegistry',
+  'countActiveFilterRules',
+  'createFilterGroup',
+  'evaluateFilterGroup',
+  'evaluateFilterRule',
+  'filterRowsByGroup',
+  'isFilterGroup',
 ])
 
 let verifiedUi = 0
