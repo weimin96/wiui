@@ -9,6 +9,10 @@
 
 /* ---------- Button & IconButton ---------- */
 .wii-button {
+  /* Optional neutral interaction colors remain independent of selected surfaces.
+     Undefined tokens preserve each variant's original hover/press styling. */
+  --_wii-neutral-button-hover: var(--wii-button-neutral-hover);
+  --_wii-neutral-button-active: var(--wii-button-neutral-active);
   --wii-btn-h: var(--wii-control, 2.25rem);
   position: relative;
   display: inline-flex;
@@ -38,6 +42,12 @@
     box-shadow var(--wii-duration-fast, 140ms) var(--wii-ease-standard, cubic-bezier(0.2, 0, 0, 1)),
     transform var(--wii-motion-press, 100ms) var(--wii-ease-standard, cubic-bezier(0.2, 0, 0, 1)),
     opacity var(--wii-duration-fast, 140ms) var(--wii-ease-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+/* A persisted toggle selection is not an ordinary momentary press. */
+.wii-button:where([data-pressed]) {
+  --_wii-neutral-button-hover: initial;
+  --_wii-neutral-button-active: initial;
 }
 
 .wii-button[data-size="xs"] {
@@ -96,12 +106,12 @@
 }
 
 .wii-button[data-variant="secondary"]:hover:not([data-disabled]) {
-  background: var(--wii-surface-active, #e8efec);
+  background: var(--_wii-neutral-button-hover, var(--wii-surface-active, #e8efec));
   color: var(--wii-text, #16211d);
 }
 
 .wii-button[data-variant="secondary"]:active:not([data-disabled]) {
-  background: var(--wii-border-strong, #ccd7d2);
+  background: var(--_wii-neutral-button-active, var(--wii-border-strong, #ccd7d2));
   transform: translateY(1px);
 }
 
@@ -114,12 +124,12 @@
 
 .wii-button[data-variant="outline"]:hover:not([data-disabled]) {
   border-color: var(--wii-control-border, #86978f);
-  background: var(--wii-surface-hover, #f2f6f4);
+  background: var(--_wii-neutral-button-hover, var(--wii-surface-hover, #f2f6f4));
   color: var(--wii-text, #16211d);
 }
 
 .wii-button[data-variant="outline"]:active:not([data-disabled]) {
-  background: var(--wii-surface-active, #e8efec);
+  background: var(--_wii-neutral-button-active, var(--wii-surface-active, #e8efec));
   box-shadow: none;
   transform: translateY(1px);
 }
@@ -130,12 +140,12 @@
 }
 
 .wii-button[data-variant="ghost"]:hover:not([data-disabled]) {
-  background: var(--wii-surface-hover, #f2f6f4);
+  background: var(--_wii-neutral-button-hover, var(--wii-surface-hover, #f2f6f4));
   color: var(--wii-text, #16211d);
 }
 
 .wii-button[data-variant="ghost"]:active:not([data-disabled]) {
-  background: var(--wii-surface-active, #e8efec);
+  background: var(--_wii-neutral-button-active, var(--wii-surface-active, #e8efec));
 }
 
 .wii-button[data-variant="danger"] {
