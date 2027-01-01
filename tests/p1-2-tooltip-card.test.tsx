@@ -127,6 +127,21 @@ describe('Tooltip', () => {
     expect(onSelect).not.toHaveBeenCalled()
   })
 
+  it('dismisses the tooltip when a live trigger is removed from its owner', async () => {
+    function Demo({ show }: { show: boolean }) {
+      return <UIProvider><Tooltip.Root>
+        {show && <Tooltip.Trigger><Button>临时设备</Button></Tooltip.Trigger>}
+        <Tooltip.Content>连接状态</Tooltip.Content>
+      </Tooltip.Root></UIProvider>
+    }
+    const { rerender } = render(<Demo show />)
+    const trigger = screen.getByRole('button', { name: '临时设备' })
+    act(() => trigger.focus())
+    expect(screen.getByRole('tooltip')).toBeInTheDocument()
+    rerender(<Demo show={false} />)
+    await waitFor(() => expect(screen.queryByRole('tooltip')).toBeNull())
+  })
+
   it('does not open on quick hover pass-through', () => {
     vi.useFakeTimers()
     try {

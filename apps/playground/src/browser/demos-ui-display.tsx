@@ -32,6 +32,7 @@ import {
   Table,
   Tag,
   Tooltip,
+  UIProvider,
   type MenuItem,
 } from '@weimin96/wiui'
 import type { DemoRegistry } from './types.js'
@@ -163,6 +164,38 @@ function TooltipFocusPreview() {
     </div>
   )
 }
+
+function TooltipPlacementPreview() {
+  const [host, setHost] = useState<HTMLDivElement | null>(null)
+  const longName = 'MacBook-Pro-Backend-' + 'LongDeviceName'.repeat(16) + ' · 这是一段需要完整阅读的设备连接说明。'
+  return <div style={frameStyle}>
+    <Tooltip.Root delayDuration={120}>
+      <Tooltip.Trigger><Button variant="outline" data-testid="edge-anchor">边缘设备提示</Button></Tooltip.Trigger>
+      <Tooltip.Content>{longName}</Tooltip.Content>
+    </Tooltip.Root>
+    <div ref={setHost} data-testid="local-tooltip-portal" style={{ position: 'relative', transform: 'translate(14px, 8px) scale(.95)', height: 0 }} />
+    <UIProvider portalContainer={host}>
+      <div data-testid="tooltip-scroll-container" style={{ overflow: 'auto', height: 136, border: '1px solid var(--wii-border)' }}>
+        <div style={{ height: 410, padding: 18 }}>
+          <Tooltip.Root delayDuration={120}>
+            <Tooltip.Trigger><Button variant="outline">局部容器提示</Button></Tooltip.Trigger>
+            <Tooltip.Content sideOffset={10}>滚动区域内的说明 · LongDeviceName</Tooltip.Content>
+          </Tooltip.Root>
+        </div>
+      </div>
+    </UIProvider>
+    <p style={hintStyle}>提示在窗口边缘自动调整方位，长文本按可用空间换行。</p>
+  </div>
+}
+
+const tooltipPlacementCode = `
+<Tooltip.Root>
+  <Tooltip.Trigger>
+    <Button variant="outline">边缘设备提示</Button>
+  </Tooltip.Trigger>
+  <Tooltip.Content sideOffset={6}>MacBook-Pro-Backend-LongDeviceName · 设备连接说明</Tooltip.Content>
+</Tooltip.Root>
+`
 
 const tooltipHoverCode = `
 import { useState } from 'react'
@@ -3806,14 +3839,15 @@ export const uiDisplayDemos: DemoRegistry = {
     variants: [
       { id: 'hover', label: '悬停复制' },
       { id: 'focus', label: '聚焦说明' },
+      { id: 'placement', label: '边缘与滚动定位' },
     ],
     render: variant =>
-      variant === 'focus' ? (
+      variant === 'placement' ? <TooltipPlacementPreview key="placement" /> : variant === 'focus' ? (
         <TooltipFocusPreview key="focus" />
       ) : (
         <TooltipHoverPreview key="hover" />
       ),
-    code: variant => (variant === 'focus' ? tooltipFocusCode : tooltipHoverCode),
+    code: variant => (variant === 'placement' ? tooltipPlacementCode : variant === 'focus' ? tooltipFocusCode : tooltipHoverCode),
   },
   Card: {
     summary: '承载单个对象的摘要、状态与主要操作。',

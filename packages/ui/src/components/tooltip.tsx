@@ -6,6 +6,7 @@ import {
   useContext,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type ComponentPropsWithRef,
@@ -14,6 +15,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from 'react'
+import { computeFloatingPosition, type FloatingPositionResult } from '@weimin96/wiui-interaction'
 import { assignRef, cn } from './cn.js'
 import { UIPortal } from './provider.js'
 
@@ -33,6 +35,7 @@ type TooltipContextValue = {
   openImmediately: () => void
   scheduleClose: () => void
   cancelClose: () => void
+  closeImmediately: () => void
   closeFromEscape: () => void
   resetEscapeSuppress: () => void
 }
@@ -160,6 +163,7 @@ function TooltipRoot({
         openImmediately,
         scheduleClose,
         cancelClose,
+        closeImmediately: closeNow,
         closeFromEscape,
         resetEscapeSuppress,
       }}
@@ -225,54 +229,201 @@ export type TooltipContentProps = ComponentPropsWithRef<'div'> & {
   sideOffset?: number
 }
 
-function TooltipContent({
+function TooltipContent(props: TooltipContentProps) {
+  const ctx = useTooltipContext('Tooltip.Content')
+  if (!ctx.open) return null
+  return <TooltipContentPortal {...props} />
+}
+
+// Measure the actual tooltip before choosing placement. The CSS box has an
+// intrinsic, viewport-capped width, independent of space to the anchor's right.
+function TooltipContentPortal({
   sideOffset = 6,
   className,
   style,
   children,
+  ref,
   ...props
 }: TooltipContentProps) {
-  const ctx = useTooltipContext('Tooltip.Content')
-  const [coords, setCoords] = useState<{ top: number; left: number }>({ top: 0, left: 0 })
+  const { triggerRef, contentId, cancelClose, scheduleClose, closeImmediately } = useTooltipContext('Tooltip.Content')
+  const floatingRef = useRef<HTMLDivElement | null>(null)
+  const [position, setPosition] = useState<FloatingPositionResult | null>(null)
+  const setRef = useCallback((node: HTMLDivElement | null) => {
+    floatingRef.current = node
+    assignRef(ref, node)
+  }, [ref])
 
-  useEffect(() => {
-    if (!ctx.open || !ctx.triggerRef.current) return
+  useLayoutEffect(() => {
+    const floating = floatingRef.current
+    const anchor = triggerRef.current
+    const view = floating?.ownerDocument.defaultView
+    if (!floating || !anchor || !view) return
+
+    const padding = 8
+    const maximumHeight = 256
+    let intersects = true
+    let queuedFrame: number | null = null
+    let lastAnchor: DOMRect | null = null
+    let lastAnchorVisible = true
+
     const update = () => {
-      const rect = ctx.triggerRef.current?.getBoundingClientRect()
-      if (!rect) return
-      const left = Math.max(8, Math.min(window.innerWidth - 8, rect.left + rect.width / 2))
-      const top = Math.max(8, rect.top - sideOffset)
-      setCoords({ top, left })
+      if (!anchor.isConnected || triggerRef.current !== anchor) {
+        closeImmediately()
+        return
+      }
+      const rect = anchor.getBoundingClientRect()
+      lastAnchor = rect
+      const visual = view.visualViewport
+      const viewport = { width: visual?.width ?? view.innerWidth, height: visual?.height ?? view.innerHeight }
+      const offsetX = visual?.offsetLeft ?? 0
+      const offsetY = visual?.offsetTop ?? 0
+      const anchorStyle = view.getComputedStyle(anchor)
+      lastAnchorVisible = anchor.isConnected && anchorStyle.visibility === 'visible' && anchorStyle.display !== 'none'
+      if (!intersects || !lastAnchorVisible || rect.right < offsetX || rect.bottom < offsetY ||
+        rect.left > offsetX + viewport.width || rect.top > offsetY + viewport.height) {
+        setPosition(null)
+        return
+      }
+
+      // A scoped portal may be inside a translated/scaled fixed containing
+      // block. Convert the measured box to viewport coordinates, then convert
+      // the placement back to that block's CSS coordinates.
+      let box = floating.getBoundingClientRect()
+      let css = view.getComputedStyle(floating)
+      const scaleX = box.width / (parseFloat(css.width) || box.width) || 1
+      const scaleY = box.height / (parseFloat(css.height) || box.height) || 1
+      floating.style.setProperty('--wii-tooltip-viewport-width', `${viewport.width / scaleX}px`)
+      floating.style.setProperty('--wii-tooltip-viewport-height', `${viewport.height / scaleY}px`)
+      box = floating.getBoundingClientRect()
+      css = view.getComputedStyle(floating)
+
+      const originX = box.left - (parseFloat(css.left) || 0) * scaleX
+      const originY = box.top - (parseFloat(css.top) || 0) * scaleY
+      const heightLimit = Math.max(1, Math.min(maximumHeight * scaleY, viewport.height - 2 * padding))
+      const intrinsicHeight = Math.min(heightLimit, Math.max(box.height, floating.scrollHeight * scaleY))
+      const next = computeFloatingPosition(
+        {
+          top: rect.top - offsetY, bottom: rect.bottom - offsetY,
+          left: rect.left - offsetX, right: rect.right - offsetX,
+          width: rect.width, height: rect.height,
+        },
+        { width: box.width, height: intrinsicHeight },
+        viewport,
+        { preferredSide: 'top', align: 'center', sideOffset, padding },
+      )
+      const measured: FloatingPositionResult = {
+        ...next,
+        top: (next.top + offsetY - originY) / scaleY,
+        left: (next.left + offsetX - originX) / scaleX,
+        maxHeight: Math.min(next.maxHeight, heightLimit) / scaleY,
+      }
+      setPosition(prev =>
+        prev && prev.side === measured.side &&
+        Math.abs(prev.top - measured.top) < 0.25 &&
+        Math.abs(prev.left - measured.left) < 0.25 &&
+        Math.abs(prev.maxHeight - measured.maxHeight) < 0.25
+          ? prev : measured)
+    }
+
+    // Capture scroll in nested containers; visualViewport events account for
+    // browser zoom/pan. Size changes and clipping are observed while open.
+    const schedule = () => {
+      if (queuedFrame !== null) return
+      queuedFrame = view.requestAnimationFrame(() => {
+        queuedFrame = null
+        update()
+      })
+    }
+    const resizeObserver = typeof view.ResizeObserver === 'undefined' ? null : new view.ResizeObserver(schedule)
+    resizeObserver?.observe(anchor)
+    resizeObserver?.observe(floating)
+    const intersectionObserver = typeof view.IntersectionObserver === 'undefined'
+      ? null : new view.IntersectionObserver(([entry]) => {
+        if (!entry) return
+        intersects = entry.isIntersecting
+        schedule()
+      })
+    intersectionObserver?.observe(anchor)
+    const visual = view.visualViewport
+    view.addEventListener('resize', schedule)
+    view.addEventListener('scroll', schedule, true)
+    visual?.addEventListener('resize', schedule)
+    visual?.addEventListener('scroll', schedule)
+    // A normal tooltip is non-interactive and must not eat clicks aimed at
+    // nearby controls. Keep it hoverable by observing the pointer's geometry
+    // rather than requiring the tooltip to be the pointer-event target.
+    let overTooltip = false
+    const onPointerMove = (event: globalThis.PointerEvent) => {
+      if (event.pointerType === 'touch') return
+      const rect = floating.getBoundingClientRect()
+      const inside = view.getComputedStyle(floating).visibility === 'visible' &&
+        event.clientX >= rect.left && event.clientX <= rect.right &&
+        event.clientY >= rect.top && event.clientY <= rect.bottom
+      if (inside) cancelClose()
+      else if (overTooltip && !(event.target instanceof view.Node && anchor.contains(event.target))) scheduleClose()
+      overTooltip = inside
+    }
+    const onOutsidePress = (event: globalThis.PointerEvent) => {
+      const target = event.target
+      if (target instanceof view.Node && !anchor.contains(target) && !floating.contains(target)) closeImmediately()
+    }
+    view.addEventListener('pointermove', onPointerMove, true)
+    view.addEventListener('pointerdown', onOutsidePress, true)
+    // A position-only shift (such as a moving toolbar) need not resize either
+    // box. Track its rect while the tooltip is open, without state churn.
+    let trackingFrame: number | null = null
+    const trackAnchor = () => {
+      if (!anchor.isConnected || triggerRef.current !== anchor) {
+        closeImmediately()
+        return
+      }
+      const rect = anchor.getBoundingClientRect()
+      const anchorStyle = view.getComputedStyle(anchor)
+      const visible = anchor.isConnected && anchorStyle.visibility === 'visible' && anchorStyle.display !== 'none'
+      if (!lastAnchor || rect.x !== lastAnchor.x || rect.y !== lastAnchor.y ||
+        rect.width !== lastAnchor.width || rect.height !== lastAnchor.height ||
+        visible !== lastAnchorVisible) schedule()
+      trackingFrame = view.requestAnimationFrame(trackAnchor)
     }
     update()
-    window.addEventListener('scroll', update, true)
-    window.addEventListener('resize', update)
-    return () => {
-      window.removeEventListener('scroll', update, true)
-      window.removeEventListener('resize', update)
-    }
-  }, [ctx.open, ctx.triggerRef, sideOffset])
+    trackingFrame = view.requestAnimationFrame(trackAnchor)
 
-  if (!ctx.open) return null
+    return () => {
+      if (queuedFrame !== null) view.cancelAnimationFrame(queuedFrame)
+      if (trackingFrame !== null) view.cancelAnimationFrame(trackingFrame)
+      resizeObserver?.disconnect()
+      intersectionObserver?.disconnect()
+      view.removeEventListener('resize', schedule)
+      view.removeEventListener('scroll', schedule, true)
+      visual?.removeEventListener('resize', schedule)
+      visual?.removeEventListener('scroll', schedule)
+      view.removeEventListener('pointermove', onPointerMove, true)
+      view.removeEventListener('pointerdown', onOutsidePress, true)
+    }
+  }, [triggerRef, cancelClose, scheduleClose, closeImmediately, sideOffset])
 
   return (
     <UIPortal>
       <div
         {...props}
-        id={ctx.contentId}
+        ref={setRef}
+        id={contentId}
         role="tooltip"
         data-wii-tooltip=""
         data-state="open"
+        data-side={position?.side}
         className={cn('wii-tooltip', className)}
         style={{
           position: 'fixed',
-          top: `${coords.top}px`,
-          left: `${coords.left}px`,
-          transform: 'translate(-50%, -100%)',
+          top: `${position?.top ?? 0}px`,
+          left: `${position?.left ?? 0}px`,
+          maxHeight: position ? `${position.maxHeight}px` : undefined,
+          transformOrigin: position?.transformOrigin,
+          visibility: position ? undefined : 'hidden',
           ...style,
         }}
-        onPointerEnter={() => ctx.cancelClose()}
-        onPointerLeave={() => ctx.scheduleClose()}
+        onPointerEnter={() => cancelClose()}
+        onPointerLeave={() => scheduleClose()}
       >
         {children}
       </div>
