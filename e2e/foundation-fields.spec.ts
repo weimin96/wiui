@@ -236,3 +236,55 @@ test('public Button inline padding controls every size and direct leading/traili
     }
   }
 })
+
+test('neutral primary color tokens preserve defaults and isolate dark emphasis from brand, danger and ordinary controls', async ({ page }) => {
+  const custom = {
+    '--wii-button-neutral-primary-bg':'#34445d',
+    '--wii-button-neutral-primary-fg':'#f0f3f8',
+    '--wii-button-neutral-primary-hover':'#405574',
+    '--wii-button-neutral-primary-active':'#2c3950',
+  }
+  const buttons = [
+    h(Button,{id:'neutral',variant:'primary',tone:'neutral'},'Connect'),
+    h(Button,{id:'brand',variant:'primary'},'Brand'),
+    h(Button,{id:'danger',variant:'danger'},'Delete'),
+    h(Button,{id:'ordinary',variant:'secondary',tone:'neutral'},'Secondary'),
+    h(Button,{id:'disabled',variant:'primary',tone:'neutral',disabled:true},'Disabled'),
+  ]
+  for (const entry of ['packages/ui/styles/base.css','packages/ui/styles.css','packages/ui/styles/components/button.css']) {
+    for (const theme of ['light','dark']) {
+      await page.setContent('<style>'+expandStyle(entry)+'</style>'+renderToStaticMarkup(h('main',{
+        'data-wii':'','data-wii-theme':theme,'data-wii-preset':'clean','data-wii-motion':'reduced',
+      }, h('span',{id:'palette',style:{color:'var(--wii-text)',backgroundColor:'var(--wii-surface)'}},'Palette'),...buttons)))
+      await page.mouse.move(0,0)
+      const read = () => page.locator('main button').evaluateAll(nodes=>nodes.map(el=>{
+        const css=getComputedStyle(el)
+        return {bg:css.backgroundColor,fg:css.color,opacity:css.opacity}
+      }))
+      const original=await read()
+      const palette=await page.locator('#palette').evaluate(el=>({bg:getComputedStyle(el).backgroundColor,fg:getComputedStyle(el).color}))
+      expect(original[0]!.bg).toBe(palette.fg)
+      expect(original[0]!.fg).toBe(palette.bg)
+      if(theme==='light')continue
+      await page.locator('main').evaluate((el,tokens)=>Object.entries(tokens).forEach(([key,value])=>el.style.setProperty(key,value)),custom)
+      const changed=await read()
+      expect(changed[0]).toEqual({bg:'rgb(52, 68, 93)',fg:'rgb(240, 243, 248)',opacity:'1'})
+      expect(changed.slice(1,4)).toEqual(original.slice(1,4))
+      expect(changed[4]!.bg).toBe(changed[0]!.bg)
+      expect(Number(changed[4]!.opacity)).toBeLessThan(1)
+      const neutral=page.locator('#neutral')
+      await page.keyboard.press('Tab')
+      await neutral.focus()
+      await expect(neutral).toBeFocused()
+      await expect(neutral).toHaveCSS('outline-style','solid')
+      await neutral.hover()
+      await expect(neutral).toHaveCSS('background-color','rgb(64, 85, 116)')
+      await page.mouse.down()
+      await expect(neutral).toHaveCSS('background-color','rgb(44, 57, 80)')
+      await page.mouse.up()
+      await page.locator('#disabled').hover()
+      await expect(page.locator('#disabled')).toHaveCSS('background-color','rgb(52, 68, 93)')
+      await expect(page.locator('#disabled')).toBeDisabled()
+    }
+  }
+})

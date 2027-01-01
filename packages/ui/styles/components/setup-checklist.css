@@ -838,16 +838,18 @@
   flex-shrink: 0;
 }
 [data-wii] .wii-button[data-variant="primary"][data-tone="neutral"] {
-  color: var(--wii-surface);
+  --_wii-neutral-primary-bg: var(--wii-button-neutral-primary-bg, var(--wii-text));
+  --_wii-neutral-primary-fg: var(--wii-button-neutral-primary-fg, var(--wii-surface));
+  color: var(--_wii-neutral-primary-fg);
   border-color: transparent;
-  background: var(--wii-text);
+  background: var(--_wii-neutral-primary-bg);
   box-shadow: none;
 }
 [data-wii] .wii-button[data-variant="primary"][data-tone="neutral"]:hover:not([data-disabled]) {
-  background: color-mix(in srgb, var(--wii-text) 90%, var(--wii-surface));
+  background: var(--wii-button-neutral-primary-hover, color-mix(in srgb, var(--_wii-neutral-primary-bg) 90%, var(--_wii-neutral-primary-fg)));
 }
 [data-wii] .wii-button[data-variant="primary"][data-tone="neutral"]:active:not([data-disabled]) {
-  background: color-mix(in srgb, var(--wii-text) 82%, var(--wii-surface));
+  background: var(--wii-button-neutral-primary-active, color-mix(in srgb, var(--_wii-neutral-primary-bg) 82%, var(--_wii-neutral-primary-fg)));
 }
 [data-wii] .wii-button[data-variant="primary"][data-tone="neutral"]:focus-visible {
   outline: 2px solid var(--wii-focus-outline);
