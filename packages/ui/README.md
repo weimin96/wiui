@@ -141,6 +141,23 @@ return (
 
 分栏在窄屏可由业务列表控制：`SplitPanel.Group appearance="plain" narrowPaneId={currentPane} showNarrowTabs={false}`。给需保留的 `SplitPanel.Pane` 加 `keepMounted`，即可在进入详情并返回后保留列表筛选、滚动或草稿。折叠表单同样可用 `Collapsible.Content keepMounted` 或 `Accordion.Content keepMounted`。关闭时内容隐藏且不可交互，但其 React 生命周期继续；不要用隐藏替代停止任务或回收资源。
 
+## 紧凑工作台面板
+
+```tsx
+<Card.Root variant="outline" padding="none" gap="none">
+  <Card.Header appearance="subtle" divider>
+    <Card.Title>记录</Card.Title>
+    <Card.Actions><Button size="xs">刷新</Button></Card.Actions>
+  </Card.Header>
+  <DataTable {...tableProps} />
+  <Card.Footer appearance="subtle" divider padding="sm">
+    <Button variant="ghost">更多</Button>
+  </Card.Footer>
+</Card.Root>
+```
+
+`outline` 提供清晰边框、无静态阴影的表面，保持选中、错误及交互反馈。标题与底部各自支持 `appearance="subtle"`、`divider` 及 `padding="none" | "sm" | "md" | "lg"`；subtle 默认 md，普通标题不增加内边距。分隔线位于面向内容的一侧，首尾贴边表面自动匹配容器圆角，无需裁剪整个面板。可通过 `--wii-card-section-pad-block`、`--wii-card-section-pad-inline`、`--wii-card-section-surface` 调整统一密度和表面色。
+
 ## 多语言
 
 默认内置 `zh-CN`。`locale` 仅负责 `Intl` 格式与文字方向；切换语言时必须同时传入对应 `messages` 语言包：

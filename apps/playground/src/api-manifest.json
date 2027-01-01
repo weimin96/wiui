@@ -788,6 +788,7 @@
             {
               "name": "...props",
               "type": "TooltipContentProps",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -815,11 +816,12 @@
       "props": [
         {
           "name": "variant",
-          "type": "\"default\" | \"plain\"",
+          "type": "\"outline\" | \"default\" | \"plain\"",
           "required": false,
-          "description": "视觉变体风格",
+          "description": "表面外观：默认、无底色边框、或无静态阴影的描边",
           "enumOptions": [
             "default",
+            "outline",
             "plain"
           ]
         },
@@ -873,6 +875,7 @@
         {
           "name": "...props",
           "type": "CardRootProps",
+          "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement>",
           "required": false,
           "description": "透传至底层原生 HTML 元素的标准属性"
         }
@@ -885,11 +888,12 @@
           "props": [
             {
               "name": "variant",
-              "type": "\"default\" | \"plain\"",
+              "type": "\"outline\" | \"default\" | \"plain\"",
               "required": false,
-              "description": "视觉变体风格",
+              "description": "表面外观：默认、无底色边框、或无静态阴影的描边",
               "enumOptions": [
                 "default",
+                "outline",
                 "plain"
               ]
             },
@@ -943,6 +947,7 @@
             {
               "name": "...props",
               "type": "CardRootProps",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -951,11 +956,40 @@
         {
           "name": "Header",
           "exportName": "Card.Header",
-          "propsType": "DetailedHTMLProps",
+          "propsType": "CardSectionProps",
           "props": [
             {
+              "name": "appearance",
+              "type": "\"default\" | \"subtle\"",
+              "required": false,
+              "description": "标题表面：默认透明或柔和背景",
+              "enumOptions": [
+                "default",
+                "subtle"
+              ]
+            },
+            {
+              "name": "padding",
+              "type": "CardSpacing",
+              "required": false,
+              "description": "标题区域的独立内边距；柔和背景默认中号",
+              "enumOptions": [
+                "lg",
+                "md",
+                "none",
+                "sm"
+              ]
+            },
+            {
+              "name": "divider",
+              "type": "boolean",
+              "required": false,
+              "description": "在标题面向内容的一侧显示分隔线"
+            },
+            {
               "name": "...props",
-              "type": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
+              "type": "CardSectionProps",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -969,6 +1003,7 @@
             {
               "name": "...props",
               "type": "DetailedHTMLProps<HTMLAttributes<HTMLHeadingElement>, HTMLHeadingElement>",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLHeadingElement>, HTMLHeadingElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -982,6 +1017,7 @@
             {
               "name": "...props",
               "type": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -995,6 +1031,7 @@
             {
               "name": "...props",
               "type": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -1003,11 +1040,40 @@
         {
           "name": "Footer",
           "exportName": "Card.Footer",
-          "propsType": "DetailedHTMLProps",
+          "propsType": "CardSectionProps",
           "props": [
             {
+              "name": "appearance",
+              "type": "\"default\" | \"subtle\"",
+              "required": false,
+              "description": "底部表面：默认透明或柔和背景",
+              "enumOptions": [
+                "default",
+                "subtle"
+              ]
+            },
+            {
+              "name": "padding",
+              "type": "CardSpacing",
+              "required": false,
+              "description": "底部区域的独立内边距；柔和背景默认中号",
+              "enumOptions": [
+                "lg",
+                "md",
+                "none",
+                "sm"
+              ]
+            },
+            {
+              "name": "divider",
+              "type": "boolean",
+              "required": false,
+              "description": "在底部面向内容的一侧显示分隔线"
+            },
+            {
               "name": "...props",
-              "type": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
+              "type": "CardSectionProps",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -1143,6 +1209,7 @@
             {
               "name": "...props",
               "type": "ToastViewportProps",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -1362,6 +1429,7 @@
             {
               "name": "...props",
               "type": "DialogContentProps",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -1375,6 +1443,7 @@
             {
               "name": "...props",
               "type": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -1388,6 +1457,7 @@
             {
               "name": "...props",
               "type": "DetailedHTMLProps<HTMLAttributes<HTMLHeadingElement>, HTMLHeadingElement>",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLHeadingElement>, HTMLHeadingElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -1401,6 +1471,7 @@
             {
               "name": "...props",
               "type": "DetailedHTMLProps<HTMLAttributes<HTMLParagraphElement>, HTMLParagraphElement>",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLParagraphElement>, HTMLParagraphElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -1414,6 +1485,7 @@
             {
               "name": "...props",
               "type": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -1427,6 +1499,7 @@
             {
               "name": "...props",
               "type": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -1583,6 +1656,7 @@
             {
               "name": "...props",
               "type": "DialogContentProps",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -1596,6 +1670,7 @@
             {
               "name": "...props",
               "type": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -1609,6 +1684,7 @@
             {
               "name": "...props",
               "type": "DetailedHTMLProps<HTMLAttributes<HTMLHeadingElement>, HTMLHeadingElement>",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLHeadingElement>, HTMLHeadingElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -1622,6 +1698,7 @@
             {
               "name": "...props",
               "type": "DetailedHTMLProps<HTMLAttributes<HTMLParagraphElement>, HTMLParagraphElement>",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLParagraphElement>, HTMLParagraphElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -1635,6 +1712,7 @@
             {
               "name": "...props",
               "type": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -1648,6 +1726,7 @@
             {
               "name": "...props",
               "type": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -1802,6 +1881,7 @@
             {
               "name": "...props",
               "type": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -1815,6 +1895,7 @@
             {
               "name": "...props",
               "type": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -1828,6 +1909,7 @@
             {
               "name": "...props",
               "type": "DetailedHTMLProps<HTMLAttributes<HTMLHeadingElement>, HTMLHeadingElement>",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLHeadingElement>, HTMLHeadingElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -1841,6 +1923,7 @@
             {
               "name": "...props",
               "type": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -1854,6 +1937,7 @@
             {
               "name": "...props",
               "type": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -2016,6 +2100,7 @@
             {
               "name": "...props",
               "type": "PopoverContentProps",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -2146,6 +2231,7 @@
             {
               "name": "...props",
               "type": "DropdownMenuContentOwnProps",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -2236,6 +2322,7 @@
             {
               "name": "...props",
               "type": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -2292,6 +2379,7 @@
             {
               "name": "...props",
               "type": "DropdownMenuSubContentOwnProps",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -2405,6 +2493,7 @@
             {
               "name": "...props",
               "type": "ClassAttributes<HTMLDivElement> & HTMLAttributes<HTMLDivElement> & { indicatorMotion?: \"spring\" | \"smooth\" | undefined; ",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -2443,6 +2532,7 @@
             {
               "name": "...props",
               "type": "TabsContentProps",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -2528,6 +2618,7 @@
         {
           "name": "...props",
           "type": "SplitPanelGroupProps",
+          "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
           "required": false,
           "description": "透传至底层原生 HTML 元素的标准属性"
         }
@@ -2600,6 +2691,7 @@
             {
               "name": "...props",
               "type": "SplitPanelGroupProps",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -2672,6 +2764,7 @@
             {
               "name": "...props",
               "type": "SplitPanelHandleProps",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -3240,6 +3333,7 @@
             {
               "name": "...props",
               "type": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -3347,6 +3441,7 @@
         {
           "name": "...props",
           "type": "SidebarRootProps",
+          "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement>",
           "required": false,
           "description": "透传至底层原生 HTML 元素的标准属性"
         }
@@ -3403,6 +3498,7 @@
             {
               "name": "...props",
               "type": "SidebarRootProps",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -3416,6 +3512,7 @@
             {
               "name": "...props",
               "type": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -3429,6 +3526,7 @@
             {
               "name": "...props",
               "type": "DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement>",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -3442,6 +3540,7 @@
             {
               "name": "...props",
               "type": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -3633,6 +3732,7 @@
             {
               "name": "...props",
               "type": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -3659,6 +3759,7 @@
             {
               "name": "...props",
               "type": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -4044,6 +4145,7 @@
         {
           "name": "...props",
           "type": "ClassAttributes<HTMLDivElement> & HTMLAttributes<HTMLDivElement> & { align?: \"start\" | \"end\" | undefined; }",
+          "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
           "required": false,
           "description": "透传至底层原生 HTML 元素的标准属性"
         }
@@ -4057,6 +4159,7 @@
             {
               "name": "...props",
               "type": "DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement>",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -4080,6 +4183,7 @@
             {
               "name": "...props",
               "type": "ClassAttributes<HTMLDivElement> & HTMLAttributes<HTMLDivElement> & { align?: \"start\" | \"end\" | undefined; }",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -4093,6 +4197,7 @@
             {
               "name": "...props",
               "type": "DetailedHTMLProps<HTMLAttributes<HTMLSpanElement>, HTMLSpanElement>",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLSpanElement>, HTMLSpanElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -4655,6 +4760,7 @@
         {
           "name": "...props",
           "type": "BadgeProps",
+          "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLSpanElement>, HTMLSpanElement>",
           "required": false,
           "description": "透传至底层原生 HTML 元素的标准属性"
         }
@@ -4860,6 +4966,7 @@
         {
           "name": "...props",
           "type": "StatisticProps",
+          "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
           "required": false,
           "description": "透传至底层原生 HTML 元素的标准属性"
         }
@@ -4898,6 +5005,7 @@
         {
           "name": "...props",
           "type": "DescriptionProps",
+          "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDListElement>, HTMLDListElement>",
           "required": false,
           "description": "透传至底层原生 HTML 元素的标准属性"
         }
@@ -6283,6 +6391,7 @@
         {
           "name": "...props",
           "type": "AlertProps",
+          "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
           "required": false,
           "description": "透传至底层原生 HTML 元素的标准属性"
         }
@@ -6412,6 +6521,7 @@
         {
           "name": "...props",
           "type": "SkeletonProps",
+          "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
           "required": false,
           "description": "透传至底层原生 HTML 元素的标准属性"
         }
@@ -6556,6 +6666,7 @@
         {
           "name": "...props",
           "type": "ResultProps",
+          "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement>",
           "required": false,
           "description": "透传至底层原生 HTML 元素的标准属性"
         }
@@ -6594,6 +6705,7 @@
         {
           "name": "...props",
           "type": "BreadcrumbProps",
+          "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement>",
           "required": false,
           "description": "透传至底层原生 HTML 元素的标准属性"
         }
@@ -6759,6 +6871,7 @@
         {
           "name": "...props",
           "type": "StackProps",
+          "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
           "required": false,
           "description": "透传至底层原生 HTML 元素的标准属性"
         }
@@ -6802,6 +6915,7 @@
         {
           "name": "...props",
           "type": "GridProps",
+          "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
           "required": false,
           "description": "透传至底层原生 HTML 元素的标准属性"
         }
@@ -6827,6 +6941,7 @@
         {
           "name": "...props",
           "type": "ScrollAreaProps",
+          "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
           "required": false,
           "description": "透传至底层原生 HTML 元素的标准属性"
         }
@@ -6862,6 +6977,7 @@
         {
           "name": "...props",
           "type": "SeparatorProps",
+          "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
           "required": false,
           "description": "透传至底层原生 HTML 元素的标准属性"
         }
@@ -6914,6 +7030,7 @@
             {
               "name": "...props",
               "type": "DetailedHTMLProps<HTMLAttributes<HTMLTableSectionElement>, HTMLTableSectionElement>",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLTableSectionElement>, HTMLTableSectionElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -6927,6 +7044,7 @@
             {
               "name": "...props",
               "type": "DetailedHTMLProps<HTMLAttributes<HTMLTableSectionElement>, HTMLTableSectionElement>",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLTableSectionElement>, HTMLTableSectionElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -6940,6 +7058,7 @@
             {
               "name": "...props",
               "type": "DetailedHTMLProps<HTMLAttributes<HTMLTableRowElement>, HTMLTableRowElement>",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLTableRowElement>, HTMLTableRowElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -8218,6 +8337,7 @@
             {
               "name": "...props",
               "type": "DetailedHTMLProps<HTMLAttributes<HTMLParagraphElement>, HTMLParagraphElement>",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLParagraphElement>, HTMLParagraphElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -8231,6 +8351,7 @@
             {
               "name": "...props",
               "type": "DetailedHTMLProps<HTMLAttributes<HTMLParagraphElement>, HTMLParagraphElement>",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLParagraphElement>, HTMLParagraphElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -8313,6 +8434,7 @@
             {
               "name": "...props",
               "type": "FormActionsProps",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -9724,6 +9846,7 @@
         {
           "name": "...props",
           "type": "SpotlightProps",
+          "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
           "required": false,
           "description": "透传至底层原生 HTML 元素的标准属性"
         }
@@ -9779,6 +9902,7 @@
         {
           "name": "...props",
           "type": "TextEffectProps",
+          "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLSpanElement>, HTMLSpanElement>",
           "required": false,
           "description": "透传至底层原生 HTML 元素的标准属性"
         }
@@ -12000,6 +12124,7 @@
         {
           "name": "...props",
           "type": "BentoGridProps",
+          "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
           "required": false,
           "description": "透传至底层原生 HTML 元素的标准属性"
         }
@@ -12039,6 +12164,7 @@
             {
               "name": "...props",
               "type": "BentoGridProps",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -12083,6 +12209,7 @@
             {
               "name": "...props",
               "type": "BentoGridItemProps",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -12465,6 +12592,7 @@
         {
           "name": "...props",
           "type": "TextureCardProps",
+          "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
           "required": false,
           "description": "透传至底层原生 HTML 元素的标准属性"
         }
@@ -14005,6 +14133,7 @@
             {
               "name": "...props",
               "type": "AccordionItemProps",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -14037,6 +14166,7 @@
             {
               "name": "...props",
               "type": "AccordionContentProps",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -14096,6 +14226,7 @@
         {
           "name": "...props",
           "type": "CollapsibleRootProps",
+          "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
           "required": false,
           "description": "透传至底层原生 HTML 元素的标准属性"
         }
@@ -14144,6 +14275,7 @@
             {
               "name": "...props",
               "type": "CollapsibleRootProps",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -14182,6 +14314,7 @@
             {
               "name": "...props",
               "type": "CollapsibleContentProps",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -14378,6 +14511,7 @@
         {
           "name": "...props",
           "type": "InputGroupRootProps",
+          "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
           "required": false,
           "description": "透传至底层原生 HTML 元素的标准属性"
         }
@@ -14416,6 +14550,7 @@
             {
               "name": "...props",
               "type": "InputGroupRootProps",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -14429,6 +14564,7 @@
             {
               "name": "...props",
               "type": "InputGroupAddonProps",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLSpanElement>, HTMLSpanElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -14442,6 +14578,7 @@
             {
               "name": "...props",
               "type": "InputGroupControlProps",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -14657,6 +14794,7 @@
         {
           "name": "...props",
           "type": "KeyValueProps",
+          "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDListElement>, HTMLDListElement>",
           "required": false,
           "description": "透传至底层原生 HTML 元素的标准属性"
         }
@@ -14717,6 +14855,7 @@
         {
           "name": "...props",
           "type": "DiffViewerProps",
+          "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
           "required": false,
           "description": "透传至底层原生 HTML 元素的标准属性"
         }
@@ -14903,6 +15042,7 @@
         {
           "name": "...props",
           "type": "MessageBranchProps",
+          "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
           "required": false,
           "description": "透传至底层原生 HTML 元素的标准属性"
         }
@@ -14934,6 +15074,7 @@
         {
           "name": "...props",
           "type": "ExecutionPlanProps",
+          "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement>",
           "required": false,
           "description": "透传至底层原生 HTML 元素的标准属性"
         }
@@ -15240,6 +15381,7 @@
         {
           "name": "...props",
           "type": "RunInspectorProps",
+          "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement>",
           "required": false,
           "description": "透传至底层原生 HTML 元素的标准属性"
         }
@@ -15332,6 +15474,7 @@
         {
           "name": "...props",
           "type": "ToolCallTreeProps",
+          "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement>",
           "required": false,
           "description": "透传至底层原生 HTML 元素的标准属性"
         }
@@ -15435,6 +15578,7 @@
         {
           "name": "...props",
           "type": "ApprovalQueueProps",
+          "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement>",
           "required": false,
           "description": "透传至底层原生 HTML 元素的标准属性"
         }
@@ -15472,6 +15616,7 @@
         {
           "name": "...props",
           "type": "ConversationTreeProps",
+          "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement>",
           "required": false,
           "description": "透传至底层原生 HTML 元素的标准属性"
         }
@@ -15527,6 +15672,7 @@
         {
           "name": "...props",
           "type": "HistoryPanelProps",
+          "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement>",
           "required": false,
           "description": "透传至底层原生 HTML 元素的标准属性"
         }
@@ -15637,6 +15783,7 @@
         {
           "name": "...props",
           "type": "TrendProps",
+          "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
           "required": false,
           "description": "透传至底层原生 HTML 元素的标准属性"
         }
@@ -15698,6 +15845,7 @@
         {
           "name": "...props",
           "type": "HeatmapProps",
+          "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement>",
           "required": false,
           "description": "透传至底层原生 HTML 元素的标准属性"
         }
@@ -15920,6 +16068,7 @@
         {
           "name": "...props",
           "type": "TreeGridProps<T>",
+          "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement>",
           "required": false,
           "description": "透传至底层原生 HTML 元素的标准属性"
         }
@@ -17242,6 +17391,7 @@
         {
           "name": "...props",
           "type": "ListRootProps",
+          "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
           "required": false,
           "description": "透传至底层原生 HTML 元素的标准属性"
         }
@@ -17281,6 +17431,7 @@
             {
               "name": "...props",
               "type": "ListRootProps",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -17347,6 +17498,7 @@
             {
               "name": "...props",
               "type": "DetailedHTMLProps<HTMLAttributes<HTMLSpanElement>, HTMLSpanElement>",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLSpanElement>, HTMLSpanElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -17360,6 +17512,7 @@
             {
               "name": "...props",
               "type": "DetailedHTMLProps<HTMLAttributes<HTMLSpanElement>, HTMLSpanElement>",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLSpanElement>, HTMLSpanElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -17379,6 +17532,7 @@
             {
               "name": "...props",
               "type": "ListTextProps",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLSpanElement>, HTMLSpanElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -17398,6 +17552,7 @@
             {
               "name": "...props",
               "type": "ListTextProps",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLSpanElement>, HTMLSpanElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -17411,6 +17566,7 @@
             {
               "name": "...props",
               "type": "DetailedHTMLProps<HTMLAttributes<HTMLSpanElement>, HTMLSpanElement>",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLSpanElement>, HTMLSpanElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -17424,6 +17580,7 @@
             {
               "name": "...props",
               "type": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
+              "nativePropsType": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>",
               "required": false,
               "description": "透传至底层原生 HTML 元素的标准属性"
             }
@@ -17553,7 +17710,7 @@
     "IconButton": "about accessKey align aria-activedescendant aria-atomic aria-autocomplete aria-braillelabel aria-brailleroledescription aria-busy aria-checked aria-colcount aria-colindex aria-colindextext aria-colspan aria-controls aria-current aria-describedby aria-description aria-details aria-disabled aria-dropeffect aria-errormessage aria-expanded aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-level aria-live aria-modal aria-multiline aria-multiselectable aria-orientation aria-owns aria-placeholder aria-posinset aria-pressed aria-readonly aria-relevant aria-required aria-roledescription aria-rowcount aria-rowindex aria-rowindextext aria-rowspan aria-selected aria-setsize aria-sort aria-valuemax aria-valuemin aria-valuenow aria-valuetext asChild autoCapitalize autoCorrect autoFocus autoSave badge children className color content contentEditable contextMenu dangerouslySetInnerHTML datatype defaultChecked defaultValue dir disabled draggable enterKeyHint exportparts feedback form formAction formEncType formMethod formNoValidate formTarget fullWidth groupValue hidden id inert inlist inputMode is itemID itemProp itemRef itemScope itemType key lang leftIcon loading loadingText name nonce onAbort onAbortCapture onAnimationEnd onAnimationEndCapture onAnimationIteration onAnimationIterationCapture onAnimationStart onAnimationStartCapture onAuxClick onAuxClickCapture onBeforeInput onBeforeInputCapture onBeforeToggle onBlur onBlurCapture onCanPlay onCanPlayCapture onCanPlayThrough onCanPlayThroughCapture onChange onChangeCapture onClick onClickCapture onCompositionEnd onCompositionEndCapture onCompositionStart onCompositionStartCapture onCompositionUpdate onCompositionUpdateCapture onContextMenu onContextMenuCapture onCopy onCopyCapture onCut onCutCapture onDoubleClick onDoubleClickCapture onDrag onDragCapture onDragEnd onDragEndCapture onDragEnter onDragEnterCapture onDragExit onDragExitCapture onDragLeave onDragLeaveCapture onDragOver onDragOverCapture onDragStart onDragStartCapture onDrop onDropCapture onDurationChange onDurationChangeCapture onEmptied onEmptiedCapture onEncrypted onEncryptedCapture onEnded onEndedCapture onError onErrorCapture onFocus onFocusCapture onGotPointerCapture onGotPointerCaptureCapture onInput onInputCapture onInvalid onInvalidCapture onKeyDown onKeyDownCapture onKeyPress onKeyPressCapture onKeyUp onKeyUpCapture onLoad onLoadCapture onLoadStart onLoadStartCapture onLoadedData onLoadedDataCapture onLoadedMetadata onLoadedMetadataCapture onLostPointerCapture onLostPointerCaptureCapture onMouseDown onMouseDownCapture onMouseEnter onMouseLeave onMouseMove onMouseMoveCapture onMouseOut onMouseOutCapture onMouseOver onMouseOverCapture onMouseUp onMouseUpCapture onPaste onPasteCapture onPause onPauseCapture onPlay onPlayCapture onPlaying onPlayingCapture onPointerCancel onPointerCancelCapture onPointerDown onPointerDownCapture onPointerEnter onPointerLeave onPointerMove onPointerMoveCapture onPointerOut onPointerOutCapture onPointerOver onPointerOverCapture onPointerUp onPointerUpCapture onProgress onProgressCapture onRateChange onRateChangeCapture onReset onResetCapture onScroll onScrollCapture onScrollEnd onScrollEndCapture onSeeked onSeekedCapture onSeeking onSeekingCapture onSelect onSelectCapture onStalled onStalledCapture onSubmit onSubmitCapture onSuspend onSuspendCapture onTimeUpdate onTimeUpdateCapture onToggle onTouchCancel onTouchCancelCapture onTouchEnd onTouchEndCapture onTouchMove onTouchMoveCapture onTouchStart onTouchStartCapture onTransitionCancel onTransitionCancelCapture onTransitionEnd onTransitionEndCapture onTransitionRun onTransitionRunCapture onTransitionStart onTransitionStartCapture onVolumeChange onVolumeChangeCapture onWaiting onWaitingCapture onWheel onWheelCapture part popover popoverTarget popoverTargetAction prefix pressed property radioGroup ref rel resource results rev rightIcon role security shape shortcut size slot softDisabled spellCheck spinnerDelay style suppressContentEditableWarning suppressHydrationWarning tabIndex title tone tooltip translate type typeof unselectable value variant vocab",
     "Input": "about accept accessKey alt aria-activedescendant aria-atomic aria-autocomplete aria-braillelabel aria-brailleroledescription aria-busy aria-checked aria-colcount aria-colindex aria-colindextext aria-colspan aria-controls aria-current aria-describedby aria-description aria-details aria-disabled aria-dropeffect aria-errormessage aria-expanded aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-level aria-live aria-modal aria-multiline aria-multiselectable aria-orientation aria-owns aria-placeholder aria-posinset aria-pressed aria-readonly aria-relevant aria-required aria-roledescription aria-rowcount aria-rowindex aria-rowindextext aria-rowspan aria-selected aria-setsize aria-sort aria-valuemax aria-valuemin aria-valuenow aria-valuetext autoCapitalize autoComplete autoCorrect autoFocus autoSave capture checked children className clearable color content contentEditable contextMenu dangerouslySetInnerHTML datatype defaultChecked defaultValue dir disabled draggable enterKeyHint exportparts form formAction formEncType formMethod formNoValidate formTarget height hidden id inert inlist inputMode invalid is itemID itemProp itemRef itemScope itemType key lang list max maxLength min minLength multiple name nonce onAbort onAbortCapture onAnimationEnd onAnimationEndCapture onAnimationIteration onAnimationIterationCapture onAnimationStart onAnimationStartCapture onAuxClick onAuxClickCapture onBeforeInput onBeforeInputCapture onBeforeToggle onBlur onBlurCapture onCanPlay onCanPlayCapture onCanPlayThrough onCanPlayThroughCapture onChange onChangeCapture onClear onClick onClickCapture onCompositionEnd onCompositionEndCapture onCompositionStart onCompositionStartCapture onCompositionUpdate onCompositionUpdateCapture onContextMenu onContextMenuCapture onCopy onCopyCapture onCut onCutCapture onDoubleClick onDoubleClickCapture onDrag onDragCapture onDragEnd onDragEndCapture onDragEnter onDragEnterCapture onDragExit onDragExitCapture onDragLeave onDragLeaveCapture onDragOver onDragOverCapture onDragStart onDragStartCapture onDrop onDropCapture onDurationChange onDurationChangeCapture onEmptied onEmptiedCapture onEncrypted onEncryptedCapture onEnded onEndedCapture onEnter onError onErrorCapture onFocus onFocusCapture onGotPointerCapture onGotPointerCaptureCapture onInput onInputCapture onInvalid onInvalidCapture onKeyDown onKeyDownCapture onKeyPress onKeyPressCapture onKeyUp onKeyUpCapture onLoad onLoadCapture onLoadStart onLoadStartCapture onLoadedData onLoadedDataCapture onLoadedMetadata onLoadedMetadataCapture onLostPointerCapture onLostPointerCaptureCapture onMouseDown onMouseDownCapture onMouseEnter onMouseLeave onMouseMove onMouseMoveCapture onMouseOut onMouseOutCapture onMouseOver onMouseOverCapture onMouseUp onMouseUpCapture onPaste onPasteCapture onPause onPauseCapture onPlay onPlayCapture onPlaying onPlayingCapture onPointerCancel onPointerCancelCapture onPointerDown onPointerDownCapture onPointerEnter onPointerLeave onPointerMove onPointerMoveCapture onPointerOut onPointerOutCapture onPointerOver onPointerOverCapture onPointerUp onPointerUpCapture onProgress onProgressCapture onRateChange onRateChangeCapture onReset onResetCapture onScroll onScrollCapture onScrollEnd onScrollEndCapture onSeeked onSeekedCapture onSeeking onSeekingCapture onSelect onSelectCapture onStalled onStalledCapture onSubmit onSubmitCapture onSuspend onSuspendCapture onTimeUpdate onTimeUpdateCapture onToggle onTouchCancel onTouchCancelCapture onTouchEnd onTouchEndCapture onTouchMove onTouchMoveCapture onTouchStart onTouchStartCapture onTransitionCancel onTransitionCancelCapture onTransitionEnd onTransitionEndCapture onTransitionRun onTransitionRunCapture onTransitionStart onTransitionStartCapture onValueChange onVolumeChange onVolumeChangeCapture onWaiting onWaitingCapture onWheel onWheelCapture part pattern placeholder popover popoverTarget popoverTargetAction prefix property radioGroup readOnly ref rel required resource results rev role security shape showCount showPasswordToggle size slot spellCheck src step style suffix suppressContentEditableWarning suppressHydrationWarning tabIndex title translate type typeof unselectable value vocab webkitdirectory width",
     "Tooltip": "about accessKey aria-activedescendant aria-atomic aria-autocomplete aria-braillelabel aria-brailleroledescription aria-busy aria-checked aria-colcount aria-colindex aria-colindextext aria-colspan aria-controls aria-current aria-describedby aria-description aria-details aria-disabled aria-dropeffect aria-errormessage aria-expanded aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-level aria-live aria-modal aria-multiline aria-multiselectable aria-orientation aria-owns aria-placeholder aria-posinset aria-pressed aria-readonly aria-relevant aria-required aria-roledescription aria-rowcount aria-rowindex aria-rowindextext aria-rowspan aria-selected aria-setsize aria-sort aria-valuemax aria-valuemin aria-valuenow aria-valuetext autoCapitalize autoCorrect autoFocus autoSave children className color content contentEditable contextMenu dangerouslySetInnerHTML datatype defaultChecked defaultValue delayDuration dir disabled draggable enterKeyHint exportparts hidden id inert inlist inputMode is itemID itemProp itemRef itemScope itemType key lang nonce onAbort onAbortCapture onAnimationEnd onAnimationEndCapture onAnimationIteration onAnimationIterationCapture onAnimationStart onAnimationStartCapture onAuxClick onAuxClickCapture onBeforeInput onBeforeInputCapture onBeforeToggle onBlur onBlurCapture onCanPlay onCanPlayCapture onCanPlayThrough onCanPlayThroughCapture onChange onChangeCapture onClick onClickCapture onCompositionEnd onCompositionEndCapture onCompositionStart onCompositionStartCapture onCompositionUpdate onCompositionUpdateCapture onContextMenu onContextMenuCapture onCopy onCopyCapture onCut onCutCapture onDoubleClick onDoubleClickCapture onDrag onDragCapture onDragEnd onDragEndCapture onDragEnter onDragEnterCapture onDragExit onDragExitCapture onDragLeave onDragLeaveCapture onDragOver onDragOverCapture onDragStart onDragStartCapture onDrop onDropCapture onDurationChange onDurationChangeCapture onEmptied onEmptiedCapture onEncrypted onEncryptedCapture onEnded onEndedCapture onError onErrorCapture onFocus onFocusCapture onGotPointerCapture onGotPointerCaptureCapture onInput onInputCapture onInvalid onInvalidCapture onKeyDown onKeyDownCapture onKeyPress onKeyPressCapture onKeyUp onKeyUpCapture onLoad onLoadCapture onLoadStart onLoadStartCapture onLoadedData onLoadedDataCapture onLoadedMetadata onLoadedMetadataCapture onLostPointerCapture onLostPointerCaptureCapture onMouseDown onMouseDownCapture onMouseEnter onMouseLeave onMouseMove onMouseMoveCapture onMouseOut onMouseOutCapture onMouseOver onMouseOverCapture onMouseUp onMouseUpCapture onPaste onPasteCapture onPause onPauseCapture onPlay onPlayCapture onPlaying onPlayingCapture onPointerCancel onPointerCancelCapture onPointerDown onPointerDownCapture onPointerEnter onPointerLeave onPointerMove onPointerMoveCapture onPointerOut onPointerOutCapture onPointerOver onPointerOverCapture onPointerUp onPointerUpCapture onProgress onProgressCapture onRateChange onRateChangeCapture onReset onResetCapture onScroll onScrollCapture onScrollEnd onScrollEndCapture onSeeked onSeekedCapture onSeeking onSeekingCapture onSelect onSelectCapture onStalled onStalledCapture onSubmit onSubmitCapture onSuspend onSuspendCapture onTimeUpdate onTimeUpdateCapture onToggle onTouchCancel onTouchCancelCapture onTouchEnd onTouchEndCapture onTouchMove onTouchMoveCapture onTouchStart onTouchStartCapture onTransitionCancel onTransitionCancelCapture onTransitionEnd onTransitionEndCapture onTransitionRun onTransitionRunCapture onTransitionStart onTransitionStartCapture onVolumeChange onVolumeChangeCapture onWaiting onWaitingCapture onWheel onWheelCapture part popover popoverTarget popoverTargetAction prefix property radioGroup ref rel resource results rev role security sideOffset skipDelayDuration slot spellCheck style suppressContentEditableWarning suppressHydrationWarning tabIndex title translate typeof unselectable vocab",
-    "Card": "about accessKey aria-activedescendant aria-atomic aria-autocomplete aria-braillelabel aria-brailleroledescription aria-busy aria-checked aria-colcount aria-colindex aria-colindextext aria-colspan aria-controls aria-current aria-describedby aria-description aria-details aria-disabled aria-dropeffect aria-errormessage aria-expanded aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-level aria-live aria-modal aria-multiline aria-multiselectable aria-orientation aria-owns aria-placeholder aria-posinset aria-pressed aria-readonly aria-relevant aria-required aria-roledescription aria-rowcount aria-rowindex aria-rowindextext aria-rowspan aria-selected aria-setsize aria-sort aria-valuemax aria-valuemin aria-valuenow aria-valuetext autoCapitalize autoCorrect autoFocus autoSave children className color content contentEditable contextMenu dangerouslySetInnerHTML datatype defaultChecked defaultValue dir disabled draggable enterKeyHint exportparts form formAction formEncType formMethod formNoValidate formTarget gap hidden id inert inlist inputMode interactive is itemID itemProp itemRef itemScope itemType key lang name nonce onAbort onAbortCapture onAnimationEnd onAnimationEndCapture onAnimationIteration onAnimationIterationCapture onAnimationStart onAnimationStartCapture onAuxClick onAuxClickCapture onBeforeInput onBeforeInputCapture onBeforeToggle onBlur onBlurCapture onCanPlay onCanPlayCapture onCanPlayThrough onCanPlayThroughCapture onChange onChangeCapture onClick onClickCapture onCompositionEnd onCompositionEndCapture onCompositionStart onCompositionStartCapture onCompositionUpdate onCompositionUpdateCapture onContextMenu onContextMenuCapture onCopy onCopyCapture onCut onCutCapture onDoubleClick onDoubleClickCapture onDrag onDragCapture onDragEnd onDragEndCapture onDragEnter onDragEnterCapture onDragExit onDragExitCapture onDragLeave onDragLeaveCapture onDragOver onDragOverCapture onDragStart onDragStartCapture onDrop onDropCapture onDurationChange onDurationChangeCapture onEmptied onEmptiedCapture onEncrypted onEncryptedCapture onEnded onEndedCapture onError onErrorCapture onFocus onFocusCapture onGotPointerCapture onGotPointerCaptureCapture onInput onInputCapture onInvalid onInvalidCapture onKeyDown onKeyDownCapture onKeyPress onKeyPressCapture onKeyUp onKeyUpCapture onLoad onLoadCapture onLoadStart onLoadStartCapture onLoadedData onLoadedDataCapture onLoadedMetadata onLoadedMetadataCapture onLostPointerCapture onLostPointerCaptureCapture onMouseDown onMouseDownCapture onMouseEnter onMouseLeave onMouseMove onMouseMoveCapture onMouseOut onMouseOutCapture onMouseOver onMouseOverCapture onMouseUp onMouseUpCapture onPaste onPasteCapture onPause onPauseCapture onPlay onPlayCapture onPlaying onPlayingCapture onPointerCancel onPointerCancelCapture onPointerDown onPointerDownCapture onPointerEnter onPointerLeave onPointerMove onPointerMoveCapture onPointerOut onPointerOutCapture onPointerOver onPointerOverCapture onPointerUp onPointerUpCapture onProgress onProgressCapture onRateChange onRateChangeCapture onReset onResetCapture onScroll onScrollCapture onScrollEnd onScrollEndCapture onSeeked onSeekedCapture onSeeking onSeekingCapture onSelect onSelectCapture onStalled onStalledCapture onSubmit onSubmitCapture onSuspend onSuspendCapture onTimeUpdate onTimeUpdateCapture onToggle onTouchCancel onTouchCancelCapture onTouchEnd onTouchEndCapture onTouchMove onTouchMoveCapture onTouchStart onTouchStartCapture onTransitionCancel onTransitionCancelCapture onTransitionEnd onTransitionEndCapture onTransitionRun onTransitionRunCapture onTransitionStart onTransitionStartCapture onVolumeChange onVolumeChangeCapture onWaiting onWaitingCapture onWheel onWheelCapture padding part popover popoverTarget popoverTargetAction prefix property radioGroup ref rel resource results rev role security selected slot spellCheck status style suppressContentEditableWarning suppressHydrationWarning tabIndex title translate type typeof unselectable value variant vocab",
+    "Card": "about accessKey appearance aria-activedescendant aria-atomic aria-autocomplete aria-braillelabel aria-brailleroledescription aria-busy aria-checked aria-colcount aria-colindex aria-colindextext aria-colspan aria-controls aria-current aria-describedby aria-description aria-details aria-disabled aria-dropeffect aria-errormessage aria-expanded aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-level aria-live aria-modal aria-multiline aria-multiselectable aria-orientation aria-owns aria-placeholder aria-posinset aria-pressed aria-readonly aria-relevant aria-required aria-roledescription aria-rowcount aria-rowindex aria-rowindextext aria-rowspan aria-selected aria-setsize aria-sort aria-valuemax aria-valuemin aria-valuenow aria-valuetext autoCapitalize autoCorrect autoFocus autoSave children className color content contentEditable contextMenu dangerouslySetInnerHTML datatype defaultChecked defaultValue dir disabled divider draggable enterKeyHint exportparts form formAction formEncType formMethod formNoValidate formTarget gap hidden id inert inlist inputMode interactive is itemID itemProp itemRef itemScope itemType key lang name nonce onAbort onAbortCapture onAnimationEnd onAnimationEndCapture onAnimationIteration onAnimationIterationCapture onAnimationStart onAnimationStartCapture onAuxClick onAuxClickCapture onBeforeInput onBeforeInputCapture onBeforeToggle onBlur onBlurCapture onCanPlay onCanPlayCapture onCanPlayThrough onCanPlayThroughCapture onChange onChangeCapture onClick onClickCapture onCompositionEnd onCompositionEndCapture onCompositionStart onCompositionStartCapture onCompositionUpdate onCompositionUpdateCapture onContextMenu onContextMenuCapture onCopy onCopyCapture onCut onCutCapture onDoubleClick onDoubleClickCapture onDrag onDragCapture onDragEnd onDragEndCapture onDragEnter onDragEnterCapture onDragExit onDragExitCapture onDragLeave onDragLeaveCapture onDragOver onDragOverCapture onDragStart onDragStartCapture onDrop onDropCapture onDurationChange onDurationChangeCapture onEmptied onEmptiedCapture onEncrypted onEncryptedCapture onEnded onEndedCapture onError onErrorCapture onFocus onFocusCapture onGotPointerCapture onGotPointerCaptureCapture onInput onInputCapture onInvalid onInvalidCapture onKeyDown onKeyDownCapture onKeyPress onKeyPressCapture onKeyUp onKeyUpCapture onLoad onLoadCapture onLoadStart onLoadStartCapture onLoadedData onLoadedDataCapture onLoadedMetadata onLoadedMetadataCapture onLostPointerCapture onLostPointerCaptureCapture onMouseDown onMouseDownCapture onMouseEnter onMouseLeave onMouseMove onMouseMoveCapture onMouseOut onMouseOutCapture onMouseOver onMouseOverCapture onMouseUp onMouseUpCapture onPaste onPasteCapture onPause onPauseCapture onPlay onPlayCapture onPlaying onPlayingCapture onPointerCancel onPointerCancelCapture onPointerDown onPointerDownCapture onPointerEnter onPointerLeave onPointerMove onPointerMoveCapture onPointerOut onPointerOutCapture onPointerOver onPointerOverCapture onPointerUp onPointerUpCapture onProgress onProgressCapture onRateChange onRateChangeCapture onReset onResetCapture onScroll onScrollCapture onScrollEnd onScrollEndCapture onSeeked onSeekedCapture onSeeking onSeekingCapture onSelect onSelectCapture onStalled onStalledCapture onSubmit onSubmitCapture onSuspend onSuspendCapture onTimeUpdate onTimeUpdateCapture onToggle onTouchCancel onTouchCancelCapture onTouchEnd onTouchEndCapture onTouchMove onTouchMoveCapture onTouchStart onTouchStartCapture onTransitionCancel onTransitionCancelCapture onTransitionEnd onTransitionEndCapture onTransitionRun onTransitionRunCapture onTransitionStart onTransitionStartCapture onVolumeChange onVolumeChangeCapture onWaiting onWaitingCapture onWheel onWheelCapture padding part popover popoverTarget popoverTargetAction prefix property radioGroup ref rel resource results rev role security selected slot spellCheck status style suppressContentEditableWarning suppressHydrationWarning tabIndex title translate type typeof unselectable value variant vocab",
     "Toast": "about accessKey actions aria-activedescendant aria-atomic aria-autocomplete aria-braillelabel aria-brailleroledescription aria-busy aria-checked aria-colcount aria-colindex aria-colindextext aria-colspan aria-controls aria-current aria-describedby aria-description aria-details aria-disabled aria-dropeffect aria-errormessage aria-expanded aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-level aria-live aria-modal aria-multiline aria-multiselectable aria-orientation aria-owns aria-placeholder aria-posinset aria-pressed aria-readonly aria-relevant aria-required aria-roledescription aria-rowcount aria-rowindex aria-rowindextext aria-rowspan aria-selected aria-setsize aria-sort aria-valuemax aria-valuemin aria-valuenow aria-valuetext autoCapitalize autoCorrect autoFocus autoSave children className color content contentEditable contextMenu count dangerouslySetInnerHTML datatype dedupeWindowMs defaultChecked defaultDuration defaultValue description dir dismissLabel draggable enterKeyHint exportparts hidden id inert inlist inputMode is itemID itemProp itemRef itemScope itemType key lang maxVisible nonce onAbort onAbortCapture onAnimationEnd onAnimationEndCapture onAnimationIteration onAnimationIterationCapture onAnimationStart onAnimationStartCapture onAuxClick onAuxClickCapture onBeforeInput onBeforeInputCapture onBeforeToggle onBlur onBlurCapture onCanPlay onCanPlayCapture onCanPlayThrough onCanPlayThroughCapture onChange onChangeCapture onClick onClickCapture onCompositionEnd onCompositionEndCapture onCompositionStart onCompositionStartCapture onCompositionUpdate onCompositionUpdateCapture onContextMenu onContextMenuCapture onCopy onCopyCapture onCut onCutCapture onDismiss onDoubleClick onDoubleClickCapture onDrag onDragCapture onDragEnd onDragEndCapture onDragEnter onDragEnterCapture onDragExit onDragExitCapture onDragLeave onDragLeaveCapture onDragOver onDragOverCapture onDragStart onDragStartCapture onDrop onDropCapture onDurationChange onDurationChangeCapture onEmptied onEmptiedCapture onEncrypted onEncryptedCapture onEnded onEndedCapture onError onErrorCapture onFocus onFocusCapture onGotPointerCapture onGotPointerCaptureCapture onInput onInputCapture onInvalid onInvalidCapture onKeyDown onKeyDownCapture onKeyPress onKeyPressCapture onKeyUp onKeyUpCapture onLoad onLoadCapture onLoadStart onLoadStartCapture onLoadedData onLoadedDataCapture onLoadedMetadata onLoadedMetadataCapture onLostPointerCapture onLostPointerCaptureCapture onMouseDown onMouseDownCapture onMouseEnter onMouseLeave onMouseMove onMouseMoveCapture onMouseOut onMouseOutCapture onMouseOver onMouseOverCapture onMouseUp onMouseUpCapture onPaste onPasteCapture onPause onPauseCapture onPlay onPlayCapture onPlaying onPlayingCapture onPointerCancel onPointerCancelCapture onPointerDown onPointerDownCapture onPointerEnter onPointerLeave onPointerMove onPointerMoveCapture onPointerOut onPointerOutCapture onPointerOver onPointerOverCapture onPointerUp onPointerUpCapture onProgress onProgressCapture onRateChange onRateChangeCapture onReset onResetCapture onScroll onScrollCapture onScrollEnd onScrollEndCapture onSeeked onSeekedCapture onSeeking onSeekingCapture onSelect onSelectCapture onStalled onStalledCapture onSubmit onSubmitCapture onSuspend onSuspendCapture onTimeUpdate onTimeUpdateCapture onToggle onTouchCancel onTouchCancelCapture onTouchEnd onTouchEndCapture onTouchMove onTouchMoveCapture onTouchStart onTouchStartCapture onTransitionCancel onTransitionCancelCapture onTransitionEnd onTransitionEndCapture onTransitionRun onTransitionRunCapture onTransitionStart onTransitionStartCapture onVolumeChange onVolumeChangeCapture onWaiting onWaitingCapture onWheel onWheelCapture part placement popover popoverTarget popoverTargetAction prefix property radioGroup ref rel resource results rev role security slot spellCheck stacked style suppressContentEditableWarning suppressHydrationWarning tabIndex title tooltip translate typeof unselectable variant vocab",
     "Dialog": "about accessKey animateSize aria-activedescendant aria-atomic aria-autocomplete aria-braillelabel aria-brailleroledescription aria-busy aria-checked aria-colcount aria-colindex aria-colindextext aria-colspan aria-controls aria-current aria-describedby aria-description aria-details aria-disabled aria-dropeffect aria-errormessage aria-expanded aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-level aria-live aria-modal aria-multiline aria-multiselectable aria-orientation aria-owns aria-placeholder aria-posinset aria-pressed aria-readonly aria-relevant aria-required aria-roledescription aria-rowcount aria-rowindex aria-rowindextext aria-rowspan aria-selected aria-setsize aria-sort aria-valuemax aria-valuemin aria-valuenow aria-valuetext autoCapitalize autoCorrect autoFocus autoSave backdropClassName children className closeOnOutsideClick color content contentEditable contextMenu dangerouslySetInnerHTML datatype defaultChecked defaultOpen defaultValue dir draggable enterKeyHint exportparts hidden id inert initialFocus initialFocusRef inlist inputMode is itemID itemProp itemRef itemScope itemType key lang nonce onAbort onAbortCapture onAnimationEnd onAnimationEndCapture onAnimationIteration onAnimationIterationCapture onAnimationStart onAnimationStartCapture onAuxClick onAuxClickCapture onBeforeInput onBeforeInputCapture onBeforeToggle onBlur onBlurCapture onCanPlay onCanPlayCapture onCanPlayThrough onCanPlayThroughCapture onChange onChangeCapture onClick onClickCapture onCompositionEnd onCompositionEndCapture onCompositionStart onCompositionStartCapture onCompositionUpdate onCompositionUpdateCapture onContextMenu onContextMenuCapture onCopy onCopyCapture onCut onCutCapture onDoubleClick onDoubleClickCapture onDrag onDragCapture onDragEnd onDragEndCapture onDragEnter onDragEnterCapture onDragExit onDragExitCapture onDragLeave onDragLeaveCapture onDragOver onDragOverCapture onDragStart onDragStartCapture onDrop onDropCapture onDurationChange onDurationChangeCapture onEmptied onEmptiedCapture onEncrypted onEncryptedCapture onEnded onEndedCapture onError onErrorCapture onFocus onFocusCapture onGotPointerCapture onGotPointerCaptureCapture onInput onInputCapture onInvalid onInvalidCapture onKeyDown onKeyDownCapture onKeyPress onKeyPressCapture onKeyUp onKeyUpCapture onLoad onLoadCapture onLoadStart onLoadStartCapture onLoadedData onLoadedDataCapture onLoadedMetadata onLoadedMetadataCapture onLostPointerCapture onLostPointerCaptureCapture onMouseDown onMouseDownCapture onMouseEnter onMouseLeave onMouseMove onMouseMoveCapture onMouseOut onMouseOutCapture onMouseOver onMouseOverCapture onMouseUp onMouseUpCapture onOpenChange onPaste onPasteCapture onPause onPauseCapture onPlay onPlayCapture onPlaying onPlayingCapture onPointerCancel onPointerCancelCapture onPointerDown onPointerDownCapture onPointerEnter onPointerLeave onPointerMove onPointerMoveCapture onPointerOut onPointerOutCapture onPointerOver onPointerOverCapture onPointerUp onPointerUpCapture onProgress onProgressCapture onRateChange onRateChangeCapture onReset onResetCapture onScroll onScrollCapture onScrollEnd onScrollEndCapture onSeeked onSeekedCapture onSeeking onSeekingCapture onSelect onSelectCapture onStalled onStalledCapture onSubmit onSubmitCapture onSuspend onSuspendCapture onTimeUpdate onTimeUpdateCapture onToggle onTouchCancel onTouchCancelCapture onTouchEnd onTouchEndCapture onTouchMove onTouchMoveCapture onTouchStart onTouchStartCapture onTransitionCancel onTransitionCancelCapture onTransitionEnd onTransitionEndCapture onTransitionRun onTransitionRunCapture onTransitionStart onTransitionStartCapture onVolumeChange onVolumeChangeCapture onWaiting onWaitingCapture onWheel onWheelCapture open part popover popoverTarget popoverTargetAction prefix property radioGroup ref rel resource results rev role security size slot spellCheck style suppressContentEditableWarning suppressHydrationWarning tabIndex title translate typeof unselectable vocab",
     "AlertDialog": "about accessKey animateSize aria-activedescendant aria-atomic aria-autocomplete aria-braillelabel aria-brailleroledescription aria-busy aria-checked aria-colcount aria-colindex aria-colindextext aria-colspan aria-controls aria-current aria-describedby aria-description aria-details aria-disabled aria-dropeffect aria-errormessage aria-expanded aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-level aria-live aria-modal aria-multiline aria-multiselectable aria-orientation aria-owns aria-placeholder aria-posinset aria-pressed aria-readonly aria-relevant aria-required aria-roledescription aria-rowcount aria-rowindex aria-rowindextext aria-rowspan aria-selected aria-setsize aria-sort aria-valuemax aria-valuemin aria-valuenow aria-valuetext autoCapitalize autoCorrect autoFocus autoSave backdropClassName children className color content contentEditable contextMenu dangerouslySetInnerHTML datatype defaultChecked defaultOpen defaultValue dir draggable enterKeyHint exportparts hidden id inert initialFocus initialFocusRef inlist inputMode is itemID itemProp itemRef itemScope itemType key lang nonce onAbort onAbortCapture onAnimationEnd onAnimationEndCapture onAnimationIteration onAnimationIterationCapture onAnimationStart onAnimationStartCapture onAuxClick onAuxClickCapture onBeforeInput onBeforeInputCapture onBeforeToggle onBlur onBlurCapture onCanPlay onCanPlayCapture onCanPlayThrough onCanPlayThroughCapture onChange onChangeCapture onClick onClickCapture onCompositionEnd onCompositionEndCapture onCompositionStart onCompositionStartCapture onCompositionUpdate onCompositionUpdateCapture onContextMenu onContextMenuCapture onCopy onCopyCapture onCut onCutCapture onDoubleClick onDoubleClickCapture onDrag onDragCapture onDragEnd onDragEndCapture onDragEnter onDragEnterCapture onDragExit onDragExitCapture onDragLeave onDragLeaveCapture onDragOver onDragOverCapture onDragStart onDragStartCapture onDrop onDropCapture onDurationChange onDurationChangeCapture onEmptied onEmptiedCapture onEncrypted onEncryptedCapture onEnded onEndedCapture onError onErrorCapture onFocus onFocusCapture onGotPointerCapture onGotPointerCaptureCapture onInput onInputCapture onInvalid onInvalidCapture onKeyDown onKeyDownCapture onKeyPress onKeyPressCapture onKeyUp onKeyUpCapture onLoad onLoadCapture onLoadStart onLoadStartCapture onLoadedData onLoadedDataCapture onLoadedMetadata onLoadedMetadataCapture onLostPointerCapture onLostPointerCaptureCapture onMouseDown onMouseDownCapture onMouseEnter onMouseLeave onMouseMove onMouseMoveCapture onMouseOut onMouseOutCapture onMouseOver onMouseOverCapture onMouseUp onMouseUpCapture onOpenChange onPaste onPasteCapture onPause onPauseCapture onPlay onPlayCapture onPlaying onPlayingCapture onPointerCancel onPointerCancelCapture onPointerDown onPointerDownCapture onPointerEnter onPointerLeave onPointerMove onPointerMoveCapture onPointerOut onPointerOutCapture onPointerOver onPointerOverCapture onPointerUp onPointerUpCapture onProgress onProgressCapture onRateChange onRateChangeCapture onReset onResetCapture onScroll onScrollCapture onScrollEnd onScrollEndCapture onSeeked onSeekedCapture onSeeking onSeekingCapture onSelect onSelectCapture onStalled onStalledCapture onSubmit onSubmitCapture onSuspend onSuspendCapture onTimeUpdate onTimeUpdateCapture onToggle onTouchCancel onTouchCancelCapture onTouchEnd onTouchEndCapture onTouchMove onTouchMoveCapture onTouchStart onTouchStartCapture onTransitionCancel onTransitionCancelCapture onTransitionEnd onTransitionEndCapture onTransitionRun onTransitionRunCapture onTransitionStart onTransitionStartCapture onVolumeChange onVolumeChangeCapture onWaiting onWaitingCapture onWheel onWheelCapture open part popover popoverTarget popoverTargetAction prefix property radioGroup ref rel resource results rev role security size slot spellCheck style suppressContentEditableWarning suppressHydrationWarning tabIndex title translate typeof unselectable vocab",

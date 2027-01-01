@@ -39,6 +39,18 @@ describe('API compatibility report', () => {
     for (const dir of tmpDirs.splice(0)) rmSync(dir, { recursive: true, force: true })
   })
 
+  it('compares verified native forwarding rather than a renamed synthetic spread alias', () => {
+    const native = 'DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>'
+    const base = buildBaselineSnapshot(manifestWith([{ name: '...props', type: native, required: false }]))
+    const snapshot = (nativePropsType?: string) => buildBaselineSnapshot(manifestWith([
+      { name: '...props', type: 'SectionProps', required: false, nativePropsType },
+    ]))
+    expect(compareApiSnapshots(base, snapshot(native)).breaking).toHaveLength(0)
+    for (const changed of [undefined, 'DetailedHTMLProps<HTMLAttributes<HTMLSpanElement>, HTMLSpanElement>'])
+      expect(compareApiSnapshots(base, snapshot(changed)).breaking.map(issue => issue.code)).toContain('PROP_TYPE_CHANGED')
+    expect(compareApiSnapshots(snapshot(native), snapshot(undefined)).breaking.map(issue => issue.code)).toContain('PROP_TYPE_CHANGED')
+  })
+
   it('detects breaking removals, newly required props, type narrowing, enum removal and required additions', () => {
     const base = buildBaselineSnapshot(
       manifestWith([

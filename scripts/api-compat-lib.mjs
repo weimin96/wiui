@@ -29,6 +29,7 @@ function pickPropContract(prop) {
   const out = { type: prop.type, required: Boolean(prop.required) }
   if (prop.enumOptions) out.enumOptions = [...prop.enumOptions]
   if (prop.defaultValue !== undefined) out.defaultValue = prop.defaultValue
+  if (prop.nativePropsType !== undefined) out.nativePropsType = prop.nativePropsType
   if (prop.min !== undefined) out.min = prop.min
   if (prop.max !== undefined) out.max = prop.max
   return out
@@ -53,13 +54,25 @@ function comparePropsMap(baseProps, currentProps, componentName, partName, out) 
     }
     if (!base.required && next.required) {
       out.breaking.push({ code: 'PROP_BECAME_REQUIRED', component: target, prop: propName, detail: `${target}.${propName} 由可选变为必填` })
-    } else if (stripOptionalUnion(base.type) !== stripOptionalUnion(next.type)) {
+    } else if (
+      stripOptionalUnion(base.type) !== stripOptionalUnion(next.type) &&
+      // Synthetic spread entries can change from a direct native type to a
+      // custom alias. Match the independently verified actual native
+      // attribute+ref surface, never merely the alias or presence of props.
+      !(propName === '...props' && next.nativePropsType !== undefined &&
+        (base.nativePropsType ?? base.type) === next.nativePropsType)
+    ) {
       out.breaking.push({
         code: 'PROP_TYPE_CHANGED',
         component: target,
         prop: propName,
         detail: `${target}.${propName} 类型从 "${base.type}" 变为 "${next.type}"`,
       })
+    }
+    if (propName === '...props' && base.nativePropsType !== undefined &&
+        base.nativePropsType !== next.nativePropsType && stripOptionalUnion(base.type) === stripOptionalUnion(next.type)) {
+      out.breaking.push({ code: 'PROP_TYPE_CHANGED', component: target, prop: propName,
+        detail: `${target} 原生属性合同从 "${base.nativePropsType}" 变为 "${next.nativePropsType ?? '(未声明)'}"` })
     }
     if (base.enumOptions) {
       const removed = base.enumOptions.filter(v => !next.enumOptions?.includes(v))

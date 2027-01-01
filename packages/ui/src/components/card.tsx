@@ -8,7 +8,7 @@ type CardSpacing = 'none' | 'sm' | 'md' | 'lg'
 
 export type CardRootProps = ComponentPropsWithRef<'article'> & {
   /** Plain removes the resting surface; selection and error states remain visible. */
-  variant?: 'default' | 'plain'
+  variant?: 'default' | 'plain' | 'outline'
   padding?: CardSpacing
   gap?: CardSpacing
   interactive?: boolean
@@ -41,8 +41,24 @@ function CardRoot({
   )
 }
 
-function CardHeader({ className, ...props }: ComponentPropsWithRef<'div'>) {
-  return <div {...props} data-wii-card-header="" className={cn('wii-card-header', className)} />
+export type CardSectionProps = ComponentPropsWithRef<'div'> & {
+  appearance?: 'default' | 'subtle'
+  padding?: CardSpacing
+  /** Draw a separating rule on the content-facing edge. */
+  divider?: boolean
+}
+
+function CardHeader({
+  appearance,
+  padding = appearance === 'subtle' ? 'md' : undefined,
+  divider = false,
+  className,
+  ...props
+}: CardSectionProps) {
+  return <div {...props} data-wii-card-header=""
+    data-appearance={appearance} data-padding={padding}
+    data-divider={divider ? '' : undefined} className={cn('wii-card-header', className)}
+  />
 }
 
 function CardTitle({ className, ...props }: ComponentPropsWithRef<'h3'>) {
@@ -64,8 +80,17 @@ function CardContent({ className, ...props }: ComponentPropsWithRef<'div'>) {
   return <div {...props} data-wii-card-content="" className={cn('wii-card-content', className)} />
 }
 
-function CardFooter({ className, ...props }: ComponentPropsWithRef<'div'>) {
-  return <div {...props} data-wii-card-footer="" className={cn('wii-card-footer', className)} />
+function CardFooter({
+  appearance,
+  padding = appearance === 'subtle' ? 'md' : undefined,
+  divider = false,
+  className,
+  ...props
+}: CardSectionProps) {
+  return <div {...props} data-wii-card-footer=""
+    data-appearance={appearance} data-padding={padding}
+    data-divider={divider ? '' : undefined} className={cn('wii-card-footer', className)}
+  />
 }
 
 export type CardPrimaryActionProps = ComponentPropsWithRef<'button'>

@@ -112,6 +112,10 @@
   border-color: transparent;
   box-shadow: none;
 }
+[data-wii] .wii-card[data-variant="outline"]:where(:not([data-selected]):not([data-status="error"]):not([data-interactive]:hover)) {
+  border-color: var(--wii-border, #e2e8e5);
+  box-shadow: none;
+}
 .wii-card[data-padding="none"] { padding: 0; }
 .wii-card[data-padding="sm"] { padding: calc(var(--wii-card-pad, 1.25rem) * 0.5); }
 .wii-card[data-padding="md"] { padding: var(--wii-card-pad, 1.25rem); }
@@ -177,6 +181,29 @@
   justify-content: space-between;
   gap: 0.5rem;
   flex-wrap: wrap;
+}
+:is(.wii-card-header, .wii-card-footer)[data-appearance="subtle"] {
+  background: var(--wii-card-section-surface, var(--wii-surface-sunken));
+}
+:is(.wii-card-header, .wii-card-footer)[data-padding="none"] { padding: 0; }
+:is(.wii-card-header, .wii-card-footer)[data-padding="sm"] {
+  padding: calc(var(--wii-card-section-pad-block, 0.625rem) * 0.75) calc(var(--wii-card-section-pad-inline, 1rem) * 0.75);
+}
+:is(.wii-card-header, .wii-card-footer)[data-padding="md"] {
+  padding: var(--wii-card-section-pad-block, 0.625rem) var(--wii-card-section-pad-inline, 1rem);
+}
+:is(.wii-card-header, .wii-card-footer)[data-padding="lg"] {
+  padding: calc(var(--wii-card-section-pad-block, 0.625rem) * 1.25) calc(var(--wii-card-section-pad-inline, 1rem) * 1.25);
+}
+.wii-card-header[data-divider] { border-block-end: 1px solid var(--wii-border); }
+.wii-card-footer[data-divider] { border-block-start: 1px solid var(--wii-border); }
+.wii-card[data-padding="none"] > :is(.wii-card-header, .wii-card-footer):first-child[data-appearance="subtle"] {
+  border-start-start-radius: max(0px, calc(var(--wii-radius-container, 12px) - 1px));
+  border-start-end-radius: max(0px, calc(var(--wii-radius-container, 12px) - 1px));
+}
+.wii-card[data-padding="none"] > :is(.wii-card-header, .wii-card-footer):last-child[data-appearance="subtle"] {
+  border-end-start-radius: max(0px, calc(var(--wii-radius-container, 12px) - 1px));
+  border-end-end-radius: max(0px, calc(var(--wii-radius-container, 12px) - 1px));
 }
 .wii-card-primary {
   position: static;

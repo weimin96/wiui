@@ -77,6 +77,7 @@ export {
 export {
   Card,
   type CardRootProps,
+  type CardSectionProps,
   type CardPrimaryActionProps,
 } from './components/card.js'
 

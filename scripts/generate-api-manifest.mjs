@@ -706,6 +706,14 @@ const JSDOC_ZH = {
 
 // 多义属性按组件上下文消歧（键为 `Component.prop` 或 `Component.Member.prop`）。
 const COMPONENT_PROP_DESCRIPTIONS = {
+  'Card.Root.variant': '表面外观：默认、无底色边框、或无静态阴影的描边',
+  'Card.Header.appearance': '标题表面：默认透明或柔和背景',
+  'Card.Footer.appearance': '底部表面：默认透明或柔和背景',
+  'Card.Header.divider': '在标题面向内容的一侧显示分隔线',
+  'Card.Footer.divider': '在底部面向内容的一侧显示分隔线',
+  'Card.Header.padding': '标题区域的独立内边距；柔和背景默认中号',
+  'Card.Footer.padding': '底部区域的独立内边距；柔和背景默认中号',
+
   'Dialog.Content.backdropClassName': '附加到当前弹窗遮罩的样式类名',
   'AlertDialog.Content.backdropClassName': '附加到当前确认弹窗遮罩的样式类名',
   'Popover.Content.verticalAnchorRef': '用于上下边界定位的元素引用，横向仍与触发器对齐',
@@ -1148,14 +1156,14 @@ function getParamTypeOfCallableType(t) {
 // accept native attributes. Document the native surface alongside such props
 // only when the resolved declaration contains the actual React HTMLAttributes
 // contract and has not narrowed or omitted any of its members.
-function forwardsHtmlAttributes(type, location) {
+function forwardedHtmlAttributes(type, location) {
   const candidates = type.isIntersection() ? type.types : [type]
   const isHtmlBase = part => part.symbol?.getName() === 'HTMLAttributes' &&
     part.symbol.declarations?.some(d => /\/@types\/react\//.test(d.getSourceFile().fileName))
   const html = candidates.find(isHtmlBase) ??
     candidates.flatMap(part => part.getBaseTypes?.() ?? []).find(isHtmlBase)
-  if (!html) return false
-  return checker.getPropertiesOfType(html).every(original => {
+  if (!html) return null
+  const acceptsAll = source => checker.getPropertiesOfType(source).every(original => {
     const actual = type.getProperty(original.name)
     if (!actual) return false
     if (actual === original) return true
@@ -1164,6 +1172,19 @@ function forwardsHtmlAttributes(type, location) {
       checker.getTypeOfSymbolAtLocation(actual, location),
     )
   })
+  if (!acceptsAll(html)) return null
+  const classAttrs = candidates.find(part => part.symbol?.getName() === 'ClassAttributes' &&
+    part.symbol.declarations?.some(d => /\/@types\/react\//.test(d.getSourceFile().fileName)))
+  // When the old declaration was a direct React.ComponentPropsWithRef
+  // its synthetic summary was DetailedHTMLProps rather than an alias.
+  // Recover that exact native contract only when the full HTML and ref
+  // surfaces are still assignable and refer to the same actual element.
+  const element = checker.getTypeArguments(html)[0]
+  const nativePropsType = classAttrs && element &&
+    checker.getTypeArguments(classAttrs)[0] === element && acceptsAll(classAttrs)
+      ? `DetailedHTMLProps<${checker.typeToString(html)}, ${checker.typeToString(element)}>`
+      : undefined
+  return { nativePropsType }
 }
 
 function extractPropsFromCallable(symOrType, fallbackName, ctx = {}) {
@@ -1177,7 +1198,8 @@ function extractPropsFromCallable(symOrType, fallbackName, ctx = {}) {
   const paramType = checker.getTypeOfSymbolAtLocation(firstParam, sig.getDeclaration() || sourceFile)
   const realTypeName = paramType.aliasSymbol?.getName() ?? fallbackName
   const extracted = extractPropsFromType(paramType, realTypeName, ctx)
-  if (extracted.props.length > 0 && !forwardsHtmlAttributes(paramType, sig.getDeclaration() ?? sourceFile)) return extracted
+  const nativeForwarding = forwardedHtmlAttributes(paramType, sig.getDeclaration() ?? sourceFile)
+  if (extracted.props.length > 0 && !nativeForwarding) return extracted
   // Keep the legacy summary for parts with no custom properties.
   return {
     propsType: realTypeName,
@@ -1186,6 +1208,7 @@ function extractPropsFromCallable(symOrType, fallbackName, ctx = {}) {
       {
         name: '...props',
         type: checker.typeToString(paramType).slice(0, MAX_TYPE_LEN),
+        ...(nativeForwarding?.nativePropsType ? { nativePropsType: nativeForwarding.nativePropsType } : {}),
         required: false,
         description: PROP_DESCRIPTIONS['...props'],
       },
