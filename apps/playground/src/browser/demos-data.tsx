@@ -19,6 +19,8 @@ import {
   LogViewer,
   MiniChart,
   QueryBuilder,
+  RichTextEditor,
+  Scheduler,
   SchemaForm,
   Sparkline,
   Timeline,
@@ -2130,6 +2132,31 @@ export const dataDemos: DemoRegistry = {
       />
     ),
     code: () => `<MiniChart title="每日活跃构建" data={chartData} unit=" 次" />`,
+  },
+  Scheduler: {
+    summary: '多资源时段排班视图，支持日程块展示、冲突检测与空闲时段点击。',
+    variants: [{ id: 'default', label: '团队排班' }],
+    render: () => (
+      <Scheduler
+        startHour={9}
+        endHour={13}
+        resources={[
+          { id: 'r1', label: '平台组', role: 'Core' },
+          { id: 'r2', label: 'AI 组', role: 'Agents' },
+        ]}
+        events={[
+          { id: 'e1', resourceId: 'r1', title: '发布评审', startHour: 9, endHour: 11, tone: 'primary' },
+          { id: 'e2', resourceId: 'r2', title: '流式基准压测', startHour: 10, endHour: 12, tone: 'success' },
+        ]}
+      />
+    ),
+    code: () => `<Scheduler resources={resources} events={events} onSelectEvent={openEvent} />`,
+  },
+  RichTextEditor: {
+    summary: '带格式化工具栏、字数统计与安全预览切换的结构化文档编辑器。',
+    variants: [{ id: 'default', label: '文档编辑' }],
+    render: () => <RichTextEditor defaultValue={'## 发布说明\n\n支持 **结构化格式** 与即时预览。'} />,
+    code: () => `<RichTextEditor value={content} onChange={setContent} />`,
   },
   BulkActions: {
     summary: '为选中项提供批量操作，展示成功、跳过、失败与仅重试失败项。',

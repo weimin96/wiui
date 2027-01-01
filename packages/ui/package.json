@@ -247,6 +247,10 @@
     "./styles/canvas-toolbar.css": "./styles/components/canvas-toolbar.css",
     "./styles/ruler.css": "./styles/components/ruler.css",
     "./styles/mini-chart.css": "./styles/components/mini-chart.css",
+    "./styles/scheduler.css": "./styles/components/scheduler.css",
+    "./styles/rich-text-editor.css": "./styles/components/rich-text-editor.css",
+    "./styles/code-editor.css": "./styles/components/code-editor.css",
+    "./styles/multi-window.css": "./styles/components/multi-window.css",
     "./button": {
       "types": "./dist/entries/button.d.ts",
       "import": "./dist/entries/button.js"
@@ -998,6 +1002,22 @@
     "./mini-chart": {
       "types": "./dist/entries/mini-chart.d.ts",
       "import": "./dist/entries/mini-chart.js"
+    },
+    "./scheduler": {
+      "types": "./dist/entries/scheduler.d.ts",
+      "import": "./dist/entries/scheduler.js"
+    },
+    "./rich-text-editor": {
+      "types": "./dist/entries/rich-text-editor.d.ts",
+      "import": "./dist/entries/rich-text-editor.js"
+    },
+    "./code-editor": {
+      "types": "./dist/entries/code-editor.d.ts",
+      "import": "./dist/entries/code-editor.js"
+    },
+    "./multi-window": {
+      "types": "./dist/entries/multi-window.d.ts",
+      "import": "./dist/entries/multi-window.js"
     }
   },
   "scripts": {

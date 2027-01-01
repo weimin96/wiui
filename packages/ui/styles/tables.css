@@ -1392,3 +1392,128 @@
   color: var(--wii-muted);
   font-size: 0.8125rem;
 }
+
+/* ---------- Scheduler ---------- */
+.wii-scheduler {
+  border: 1px solid var(--wii-border);
+  border-radius: var(--wii-radius-container, 12px);
+  background: var(--wii-surface);
+  overflow: hidden;
+}
+
+.wii-scheduler-scroll {
+  overflow: auto;
+}
+
+.wii-scheduler-grid {
+  display: grid;
+  font-size: 0.75rem;
+}
+
+.wii-scheduler-corner,
+.wii-scheduler-hour {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--wii-border);
+  border-inline-end: 1px solid var(--wii-border-subtle);
+  background: var(--wii-layer-panel, var(--wii-surface-subtle));
+  color: var(--wii-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.wii-scheduler-resource {
+  display: grid;
+  gap: 2px;
+  padding: 8px;
+  border-bottom: 1px solid var(--wii-border-subtle);
+  border-inline-end: 1px solid var(--wii-border);
+}
+
+.wii-scheduler-role {
+  font-size: 0.6875rem;
+  color: var(--wii-muted);
+}
+
+.wii-scheduler-slot {
+  min-height: 44px;
+  padding: 4px;
+  border-bottom: 1px solid var(--wii-border-subtle);
+  border-inline-end: 1px solid var(--wii-border-subtle);
+  display: grid;
+  gap: 4px;
+}
+
+.wii-scheduler-event {
+  padding: 3px 6px;
+  border: 1px solid var(--wii-primary);
+  border-radius: 6px;
+  background: var(--wii-primary-soft);
+  color: var(--wii-primary);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.wii-scheduler-event[data-conflict] {
+  border-color: var(--wii-danger);
+  color: var(--wii-danger);
+}
+
+/* ---------- RichTextEditor ---------- */
+.wii-rich-text {
+  display: grid;
+  border: 1px solid var(--wii-border);
+  border-radius: var(--wii-radius-container, 12px);
+  background: var(--wii-surface);
+  overflow: hidden;
+}
+
+.wii-rich-text-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--wii-border);
+  background: var(--wii-layer-panel, var(--wii-surface-subtle));
+}
+
+.wii-rich-text-actions,
+.wii-rich-text-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.wii-rich-text-btn {
+  padding: 3px 8px;
+  border: 1px solid var(--wii-border);
+  border-radius: var(--wii-radius-xs, 6px);
+  background: var(--wii-surface);
+  color: var(--wii-text);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.wii-rich-text-count {
+  font-size: 0.75rem;
+  color: var(--wii-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.wii-rich-text-input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--wii-text);
+  font: inherit;
+  font-size: 0.875rem;
+  outline: none;
+  resize: vertical;
+}
+
+.wii-rich-text-preview {
+  padding: 12px;
+}

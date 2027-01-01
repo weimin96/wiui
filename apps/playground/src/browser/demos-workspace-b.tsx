@@ -1,6 +1,6 @@
 import { useRef, useState, type CSSProperties } from 'react'
 import {
-  Button, CanvasToolbar, CommandCenter, Draggable, HistoryPanel, Input, Inspector, LayerPanel, MiniMap, NodeEditor, Resizable, Ruler, SelectionManager, Sortable,
+  Button, CanvasToolbar, CodeEditor, CommandCenter, Draggable, HistoryPanel, Input, Inspector, LayerPanel, MiniMap, MultiWindow, NodeEditor, Resizable, Ruler, SelectionManager, Sortable,
   StatusBar, Switch, Workspace, type CommandItem, type DraggablePosition,
   type ResizableSize, type SortableItemBase,
 } from '@weimin96/wiui'
@@ -563,6 +563,32 @@ const demos: Record<string, DemoDefinition> = {
     variants: [{ id: 'default', label: '水平标尺' }],
     render: () => <Ruler orientation="horizontal" length={360} step={50} cursorPosition={140} />,
     code: () => `<Ruler orientation="horizontal" length={360} step={50} cursorPosition={cursorX} />`,
+  },
+  CodeEditor: {
+    summary: '带行号、Tab 缩进与行级诊断标记的轻量级代码编辑器。',
+    variants: [{ id: 'default', label: 'TypeScript 片段' }],
+    render: () => (
+      <CodeEditor
+        filename="grid.ts"
+        language="typescript"
+        defaultValue={'const total = rows.reduce((a, b) => a + b.amount, 0)\nconsole.log(total)'}
+        diagnostics={[{ line: 2, severity: 'warning', message: 'Avoid console.log in production' }]}
+      />
+    ),
+    code: () => `<CodeEditor filename="grid.ts" value={code} onChange={setCode} diagnostics={diagnostics} />`,
+  },
+  MultiWindow: {
+    summary: '多窗口工作台管理器，支持平铺/层叠切换、最小化与独立窗口弹出。',
+    variants: [{ id: 'default', label: '双窗格工作台' }],
+    render: () => (
+      <MultiWindow
+        windows={[
+          { id: 'w1', title: '源码编辑器', content: <div style={{ fontSize: 13 }}>data-grid.tsx</div> },
+          { id: 'w2', title: '属性检查器', content: <div style={{ fontSize: 13 }}>已选中 2 列</div> },
+        ]}
+      />
+    ),
+    code: () => `<MultiWindow windows={windows} onPopoutWindow={popout} onCloseWindow={close} />`,
   },
 }
 

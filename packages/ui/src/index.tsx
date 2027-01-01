@@ -1182,6 +1182,26 @@ export {
   type UnifiedEditController,
   type UnifiedEditDomain,
 } from './components/unified-transaction.js'
+export {
+  Scheduler,
+  type SchedulerEvent,
+  type SchedulerProps,
+  type SchedulerResource,
+} from './components/scheduler.js'
+export {
+  RichTextEditor,
+  type RichTextEditorProps,
+} from './components/rich-text-editor.js'
+export {
+  CodeEditor,
+  type CodeEditorDiagnostic,
+  type CodeEditorProps,
+} from './components/code-editor.js'
+export {
+  MultiWindow,
+  type MultiWindowItem,
+  type MultiWindowProps,
+} from './components/multi-window.js'
 export type {
   DockNode,
   DockTree,

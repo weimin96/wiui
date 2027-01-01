@@ -94,7 +94,7 @@ const GROUP_MEMBERS: Array<[DemoGroup, string[]]> = [
   ],
   ['workspaceA', ['SplitPanel', 'FloatingWindow', 'DockLayout', 'Dock', 'Toolbar', 'Sidebar', 'StatusBar']],
   ['terminal', ['Terminal']],
-  ['workspaceB', ['CommandCenter', 'Sortable', 'Draggable', 'Resizable', 'Inspector', 'Workspace', 'HistoryPanel', 'LayerPanel', 'MiniMap', 'SelectionManager', 'NodeEditor', 'CanvasToolbar', 'Ruler']],
+  ['workspaceB', ['CommandCenter', 'Sortable', 'Draggable', 'Resizable', 'Inspector', 'Workspace', 'HistoryPanel', 'LayerPanel', 'MiniMap', 'SelectionManager', 'NodeEditor', 'CanvasToolbar', 'Ruler', 'CodeEditor', 'MultiWindow']],
   [
     'data',
     [
@@ -111,6 +111,8 @@ const GROUP_MEMBERS: Array<[DemoGroup, string[]]> = [
       'TreeGrid',
       'EditableTable',
       'Calendar',
+      'Scheduler',
+      'RichTextEditor',
       'FileExplorer',
       'Tree',
       'VirtualList',

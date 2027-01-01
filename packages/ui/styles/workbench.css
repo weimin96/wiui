@@ -1323,3 +1323,151 @@
   stroke: var(--wii-primary);
   stroke-width: 1.5;
 }
+
+/* ---------- CodeEditor ---------- */
+.wii-code-editor {
+  display: grid;
+  border: 1px solid var(--wii-border);
+  border-radius: var(--wii-radius-container, 12px);
+  background: var(--wii-surface);
+  overflow: hidden;
+}
+
+.wii-code-editor-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--wii-border);
+  background: var(--wii-layer-panel, var(--wii-surface-subtle));
+  font-size: 0.75rem;
+}
+
+.wii-code-editor-file {
+  font-family: var(--wii-font-mono);
+  font-weight: 500;
+}
+
+.wii-code-editor-meta {
+  display: inline-flex;
+  gap: 10px;
+  color: var(--wii-muted);
+}
+
+.wii-code-editor-diag-count {
+  color: var(--wii-warning);
+}
+
+.wii-code-editor-body {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+}
+
+.wii-code-editor-gutter {
+  padding: 8px 6px;
+  border-inline-end: 1px solid var(--wii-border-subtle);
+  background: var(--wii-surface-sunken);
+  text-align: end;
+  font-family: var(--wii-font-mono);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--wii-muted);
+}
+
+.wii-code-editor-line-num[data-severity="error"] {
+  color: var(--wii-danger);
+  font-weight: 600;
+}
+
+.wii-code-editor-line-num[data-severity="warning"] {
+  color: var(--wii-warning);
+  font-weight: 600;
+}
+
+.wii-code-editor-input {
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--wii-text);
+  font-family: var(--wii-font-mono);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  outline: none;
+  resize: vertical;
+}
+
+/* ---------- MultiWindow ---------- */
+.wii-multi-window {
+  display: grid;
+  gap: 8px;
+}
+
+.wii-multi-window-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  border: 1px solid var(--wii-border);
+  border-radius: var(--wii-radius-xs, 8px);
+  background: var(--wii-layer-panel, var(--wii-surface-subtle));
+}
+
+.wii-multi-window-count {
+  font-size: 0.75rem;
+  color: var(--wii-muted);
+}
+
+.wii-multi-window-controls,
+.wii-multi-window-pane-actions {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.wii-multi-window-btn,
+.wii-multi-window-icon-btn {
+  padding: 2px 8px;
+  border: 1px solid var(--wii-border);
+  border-radius: var(--wii-radius-xs, 6px);
+  background: var(--wii-surface);
+  color: var(--wii-text);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.wii-multi-window-stage {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 8px;
+}
+
+.wii-multi-window[data-layout="cascade"] .wii-multi-window-stage {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.wii-multi-window-pane {
+  border: 1px solid var(--wii-border);
+  border-radius: var(--wii-radius-container, 10px);
+  background: var(--wii-surface);
+  overflow: hidden;
+}
+
+.wii-multi-window-pane[data-active] {
+  border-color: var(--wii-primary);
+}
+
+.wii-multi-window-pane-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--wii-border-subtle);
+  background: var(--wii-layer-panel, var(--wii-surface-subtle));
+  font-size: 0.8125rem;
+}
+
+.wii-multi-window-pane-body {
+  padding: 10px;
+}

@@ -1569,6 +1569,38 @@
       "family": "data",
       "status": "preview",
       "use": "轻量级柱状/折线数据图表，带坐标轴标签与悬停数值提示"
+    },
+    {
+      "name": "Scheduler",
+      "zhName": "日程排班器",
+      "phase": "P5",
+      "family": "data",
+      "status": "preview",
+      "use": "多资源按时段排班视图，支持冲突高亮、点击事件编辑与空闲时段创建"
+    },
+    {
+      "name": "RichTextEditor",
+      "zhName": "富文本编辑器",
+      "phase": "P5",
+      "family": "form",
+      "status": "preview",
+      "use": "带格式化工具栏、字数统计与安全 Markdown 预览切换的结构化内容编辑器"
+    },
+    {
+      "name": "CodeEditor",
+      "zhName": "代码编辑器",
+      "phase": "P5",
+      "family": "workspace",
+      "status": "preview",
+      "use": "带行号、Tab 缩进、语言标识与行级诊断标记的轻量级代码编辑器"
+    },
+    {
+      "name": "MultiWindow",
+      "zhName": "多窗口工作台",
+      "phase": "P5",
+      "family": "workspace",
+      "status": "preview",
+      "use": "支持平铺/层叠切换、窗口最小化、焦点管理与跨窗口弹出回调的多窗口管理器"
     }
   ]
 }
