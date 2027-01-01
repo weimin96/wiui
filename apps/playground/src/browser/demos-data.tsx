@@ -88,7 +88,7 @@ const DOC_COLUMNS: DataTableColumn<DocRow>[] = [
   { id: 'updated', header: '更新时间', width: 150, sortable: true, sortValue: row => row.updated, cell: row => row.updated.slice(5) },
 ]
 
-function DataTableBasicDemo() {
+function DataTableBasicDemo({ simple = false }: { simple?: boolean }) {
   const [query, setQuery] = useState('')
   return (
     <div style={{ display: 'grid', gap: 8 }}>
@@ -112,6 +112,8 @@ function DataTableBasicDemo() {
         columns={DOC_COLUMNS}
         getRowKey={row => row.id}
         pageSize={3}
+        selectable={!simple}
+        pagination={!simple}
         filterQuery={query}
         filterPredicate={(row, keyword) => row.title.includes(keyword) || row.owner.includes(keyword)}
         emptyText="没有匹配的文档"
@@ -1848,9 +1850,10 @@ export const dataDemos: DemoRegistry = {
     variants: [
       { id: 'basic', label: '默认列表' },
       { id: 'selected', label: '批量选择' },
+      { id: 'simple', label: '简洁列表' },
     ],
-    render: variant => (variant === 'selected' ? <DataTableSelectedDemo /> : <DataTableBasicDemo />),
-    code: variant => (variant === 'selected' ? DATA_TABLE_SELECTED_CODE : DATA_TABLE_BASIC_CODE),
+    render: variant => (variant === 'selected' ? <DataTableSelectedDemo /> : <DataTableBasicDemo simple={variant === 'simple'} />),
+    code: variant => (variant === 'selected' ? DATA_TABLE_SELECTED_CODE : variant === 'simple' ? `const rows = [{ id: '1', title: '文档' }]\n<DataTable rows={rows} columns={[{ id: 'title', header: '文档标题', cell: row => row.title }]} getRowKey={row => row.id} selectable={false} pagination={false} />` : DATA_TABLE_BASIC_CODE),
   },
   Tree: {
     summary: '按层级浏览目录，支持键盘导航、异步加载子节点与搜索。',

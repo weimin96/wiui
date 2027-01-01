@@ -62,6 +62,8 @@ export {
   type InputSize,
 } from './components/input.js'
 
+export { NativeSelect, type NativeSelectProps } from './components/native-select.js'
+
 export {
   Tooltip,
   OverflowTooltip,
@@ -81,6 +83,8 @@ export {
   Toast,
   useToast,
   type ToastProviderProps,
+  type ToastViewportProps,
+  type ToastNotificationProps,
   type ToastOptions,
   type ToastItem,
   type ToastAction,

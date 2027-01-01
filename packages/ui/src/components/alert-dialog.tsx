@@ -1,6 +1,6 @@
 import { AlertDialogCancel, BaseDialogRoot, Dialog, type DialogRootProps } from './dialog.js'
 
-export type AlertDialogRootProps = DialogRootProps
+export type AlertDialogRootProps = Omit<DialogRootProps, 'closeOnOutsideClick'>
 
 function AlertDialogRoot(props: AlertDialogRootProps) {
   return <BaseDialogRoot {...props} role="alertdialog" closeOnOutsideClick={false} />

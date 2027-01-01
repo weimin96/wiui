@@ -46,6 +46,7 @@ const GROUP_MEMBERS: Array<[DemoGroup, string[]]> = [
       'Radio',
       'Switch',
       'Select',
+      'NativeSelect',
       'Slider',
       'Combobox',
       'DatePicker',

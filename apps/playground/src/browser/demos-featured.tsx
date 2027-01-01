@@ -189,6 +189,42 @@ function ToastStackProviderDemo() {
   )
 }
 
+function ControlledToastDemo() {
+  const [visible, setVisible] = useState(false)
+  const [expanded, setExpanded] = useState(false)
+  return <>
+    <Button onClick={() => { setExpanded(false); setVisible(true) }}>显示持久通知</Button>
+    <Toast.Viewport placement="bottom-end">
+      {visible && <Toast.Notification
+        variant="danger"
+        title="同步失败"
+        onDismiss={() => setVisible(false)}
+        actions={<Button size="xs" variant="ghost" aria-expanded={expanded} onClick={() => setExpanded(value => !value)}>详情</Button>}
+      >
+        {expanded ? '网络超时，请重新连接。' : null}
+      </Toast.Notification>}
+    </Toast.Viewport>
+  </>
+}
+
+function ExplicitDialogDemo() {
+  const [open, setOpen] = useState(false)
+  const [busy, setBusy] = useState(false)
+  return <Dialog.Root open={open} closeOnOutsideClick={false} onOpenChange={next => { if (!busy) setOpen(next) }}>
+    <Dialog.Trigger><Button>查看授权请求</Button></Dialog.Trigger>
+    <Dialog.Content initialFocus="[data-default-deny]:not(:disabled)">
+      <Dialog.Header><Dialog.Title>确认请求</Dialog.Title></Dialog.Header>
+      <Dialog.Body>
+        <details><summary>查看详情</summary><button type="button">复制详情</button></details>
+      </Dialog.Body>
+      <Dialog.Footer>
+        <Dialog.Close><Button data-default-deny disabled={busy}>拒绝请求</Button></Dialog.Close>
+        <Button variant="primary" onClick={() => setBusy(value => !value)}>{busy ? '完成' : '开始处理'}</Button>
+      </Dialog.Footer>
+    </Dialog.Content>
+  </Dialog.Root>
+}
+
 /* ---------- Dialog ---------- */
 
 function DialogDemo({ variant }: { variant: string }) {
@@ -398,7 +434,11 @@ function TabsDemo({ variant }: { variant: string }) {
             </Tabs.Trigger>
           ))}
         </Tabs.List>
-        {active && <Tabs.Content value={active.value}>{active.body}</Tabs.Content>}
+        {variant === 'preserve'
+          ? tabs.map(tab => <Tabs.Content key={tab.value} value={tab.value} forceMount>
+            <label>{tab.label}<Input aria-label={`${tab.label}草稿`} defaultValue={tab.body} /></label>
+          </Tabs.Content>)
+          : active && <Tabs.Content value={active.value}>{active.body}</Tabs.Content>}
       </Tabs.Root>
       <div className="browser-demo-row">
         <Button
@@ -806,9 +846,12 @@ export const featuredDemos: DemoRegistry = {
       { id: 'async', label: '异步与重试' },
       { id: 'stack', label: '堆叠补位' },
       { id: 'swipe', label: '拖动释放' },
+      { id: 'controlled', label: '受控通知' },
     ],
     render: variant =>
-      variant === 'stack' ? (
+      variant === 'controlled' ? (
+        <ControlledToastDemo />
+      ) : variant === 'stack' ? (
         <ToastStackProviderDemo />
       ) : variant === 'swipe' ? (
         <ToastSwipeDemo />
@@ -816,7 +859,9 @@ export const featuredDemos: DemoRegistry = {
         <ToastAsyncDemo />
       ),
     code: variant =>
-      variant === 'stack'
+      variant === 'controlled'
+        ? `<Toast.Viewport placement="bottom-end">\n  {visible && <Toast.Notification title="同步失败" variant="danger" onDismiss={() => setVisible(false)}>\n    {expanded && '网络超时，请重新连接。'}\n  </Toast.Notification>}\n</Toast.Viewport>`
+        : variant === 'stack'
         ? `<Toast.Provider stacked maxVisible={4}>\n  <App />\n</Toast.Provider>\n\nconst toast = useToast()\ntoast.show({ title: '索引已更新', persistent: true })`
         : variant === 'swipe'
           ? `const toast = useToast()\n\ntoast.show({\n  title: '拖动这条通知',\n  description: '向左或向右拖动即可移除',\n  persistent: true,\n})`
@@ -827,10 +872,13 @@ export const featuredDemos: DemoRegistry = {
     variants: [
       { id: 'dynamic', label: '动态高度' },
       { id: 'dirty', label: '脏草稿确认' },
+      { id: 'explicit', label: '明确确认' },
     ],
-    render: variant => <DialogDemo variant={variant} />,
+    render: variant => variant === 'explicit' ? <ExplicitDialogDemo /> : <DialogDemo variant={variant} />,
     code: variant =>
-      variant === 'dirty'
+      variant === 'explicit'
+        ? `<Dialog.Root open={open} closeOnOutsideClick={false} onOpenChange={next => { if (!busy) setOpen(next) }}>\n  <Dialog.Content initialFocus="[data-default-deny]:not(:disabled)">\n    <Dialog.Title>确认请求</Dialog.Title>\n    <Dialog.Close><Button data-default-deny disabled={busy}>拒绝请求</Button></Dialog.Close>\n    <Button variant="primary">开始处理</Button>\n  </Dialog.Content>\n</Dialog.Root>`
+        : variant === 'dirty'
         ? `<Dialog.Root open={open} onOpenChange={(next, { reason }) => {\n  if (!next && dirty && reason !== 'submit') return setConfirmOpen(true)\n  setOpen(next)\n}}>\n  <Dialog.Trigger><Button>编辑名称</Button></Dialog.Trigger>\n  <Dialog.Content>\n    <Dialog.Header><Dialog.Title>重命名配置</Dialog.Title></Dialog.Header>\n    <Dialog.Body><Input value={draft} onChange={onChange} /></Dialog.Body>\n    <Dialog.Footer><Button variant="primary">保存修改</Button></Dialog.Footer>\n  </Dialog.Content>\n</Dialog.Root>`
         : `<Dialog.Root open={open} onOpenChange={setOpen}>\n  <Dialog.Trigger><Button>编辑同步规则</Button></Dialog.Trigger>\n  <Dialog.Content animateSize>\n    <Dialog.Header><Dialog.Title>编辑同步规则</Dialog.Title></Dialog.Header>\n    <Dialog.Body>\n      <Input value={draft} onChange={onChange} />\n      {showAdvanced && <Textarea rows={3} placeholder="高级备注" />}\n    </Dialog.Body>\n    <Dialog.Footer>\n      <Button onClick={() => setShowAdvanced(v => !v)}>展开高级设置</Button>\n      <Button variant="primary">保存修改</Button>\n    </Dialog.Footer>\n  </Dialog.Content>\n</Dialog.Root>`,
   },
@@ -851,9 +899,12 @@ export const featuredDemos: DemoRegistry = {
     variants: [
       { id: 'horizontal', label: '水平动态' },
       { id: 'vertical', label: '垂直动态' },
+      { id: 'preserve', label: '保留草稿' },
     ],
     render: variant => <TabsDemo variant={variant} />,
-    code: variant => `<Tabs.Root defaultValue="overview"${variant === 'vertical' ? ' orientation="vertical"' : ''}>\n  <Tabs.List aria-label="工作区标签">\n    <Tabs.Trigger value="overview">概览</Tabs.Trigger>\n    <Tabs.Trigger value="history">变更历史</Tabs.Trigger>\n    <Tabs.Trigger value="access">访问权限</Tabs.Trigger>\n  </Tabs.List>\n  <Tabs.Content value="overview">概览面板</Tabs.Content>\n  <Tabs.Content value="history">变更历史</Tabs.Content>\n  <Tabs.Content value="access">访问权限</Tabs.Content>\n</Tabs.Root>`,
+    code: variant => variant === 'preserve'
+      ? `<Tabs.Root defaultValue="overview">\n  <Tabs.List><Tabs.Trigger value="overview">概览</Tabs.Trigger><Tabs.Trigger value="history">历史</Tabs.Trigger></Tabs.List>\n  <Tabs.Content value="overview" forceMount>\n    <Input defaultValue="本地草稿" />\n  </Tabs.Content>\n  <Tabs.Content value="history" forceMount>历史记录</Tabs.Content>\n</Tabs.Root>`
+      : `<Tabs.Root defaultValue="overview"${variant === 'vertical' ? ' orientation="vertical"' : ''}>\n  <Tabs.List aria-label="工作区标签">\n    <Tabs.Trigger value="overview">概览</Tabs.Trigger>\n    <Tabs.Trigger value="history">变更历史</Tabs.Trigger>\n    <Tabs.Trigger value="access">访问权限</Tabs.Trigger>\n  </Tabs.List>\n  <Tabs.Content value="overview">概览面板</Tabs.Content>\n  <Tabs.Content value="history">变更历史</Tabs.Content>\n  <Tabs.Content value="access">访问权限</Tabs.Content>\n</Tabs.Root>`,
   },
   FloatingInspector: {
     summary: '可浮动、磁吸停靠并记忆位置的属性检查器。',

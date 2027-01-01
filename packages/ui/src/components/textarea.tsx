@@ -39,6 +39,8 @@ export function Textarea({
   ...props
 }: TextareaProps) {
   const text = useText()
+  const ariaInvalid = invalid ? true : props['aria-invalid']
+  const markedInvalid = ariaInvalid === true || (typeof ariaInvalid === 'string' && ariaInvalid !== 'false')
   const composingRef = useRef(false)
   const textareaRef = useRef<HTMLTextAreaElement | null>(null)
   const [uncontrolledLength, setUncontrolledLength] = useState(() => String(defaultValue ?? '').length)
@@ -101,10 +103,10 @@ export function Textarea({
       defaultValue={defaultValue}
       maxLength={maxLength}
       disabled={disabled}
-      aria-invalid={invalid || undefined}
-      aria-required={props.required || undefined}
+      aria-invalid={ariaInvalid}
+      aria-required={props.required ? true : props['aria-required']}
       data-wii-textarea=""
-      data-invalid={invalid ? '' : undefined}
+      data-invalid={markedInvalid ? '' : undefined}
       data-disabled={disabled ? '' : undefined}
       data-auto-grow={autoGrow ? '' : undefined}
       className={cn('wii-textarea', className)}
@@ -118,7 +120,7 @@ export function Textarea({
   if (!showCount) return field
 
   return (
-    <div className="wii-textarea-shell" data-invalid={invalid ? '' : undefined}>
+    <div className="wii-textarea-shell" data-invalid={markedInvalid ? '' : undefined}>
       {field}
       <span className="wii-input-count wii-textarea-count" aria-label={maxLength ? text('charCountLimit', count, maxLength) : text('charCount', count)}>
         {count}{maxLength ? `/${maxLength}` : ''}

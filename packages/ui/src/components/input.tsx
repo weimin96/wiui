@@ -69,6 +69,8 @@ export function Input({
   ...props
 }: InputProps) {
   const text = useText()
+  const ariaInvalid = invalid ? true : props['aria-invalid']
+  const markedInvalid = ariaInvalid === true || (typeof ariaInvalid === 'string' && ariaInvalid !== 'false')
   const composingRef = useRef(false)
   const inputRef = useRef<HTMLInputElement | null>(null)
   const [passwordVisible, setPasswordVisible] = useState(false)
@@ -124,11 +126,11 @@ export function Input({
       value={value}
       defaultValue={defaultValue}
       maxLength={maxLength}
-      aria-invalid={invalid || undefined}
-      aria-required={props.required || undefined}
+      aria-invalid={ariaInvalid}
+      aria-required={props.required ? true : props['aria-required']}
       data-wii-input=""
       data-size={size}
-      data-invalid={invalid ? '' : undefined}
+      data-invalid={markedInvalid ? '' : undefined}
       data-disabled={disabled ? '' : undefined}
       className={hasExtras ? 'wii-input wii-input-bare' : cn('wii-input', className)}
       onCompositionStart={handleCompositionStart}
@@ -144,7 +146,7 @@ export function Input({
     <div
       data-wii-input-shell=""
       data-size={size}
-      data-invalid={invalid ? '' : undefined}
+      data-invalid={markedInvalid ? '' : undefined}
       data-disabled={disabled ? '' : undefined}
       className={cn('wii-input-shell', className)}
     >

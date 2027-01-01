@@ -1973,3 +1973,21 @@
   box-shadow: none !important;
   background: transparent;
 }
+
+
+/* Native select shares Input field tokens and leaves the platform popup native. */
+[data-wii] .wii-native-select:not(:disabled) {
+  cursor: pointer;
+}
+[data-wii] .wii-native-select:disabled {
+  color: var(--wii-muted, #5b6b64);
+  background: var(--wii-surface-sunken, #eef2f0);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+[data-wii] .wii-native-select[multiple],
+[data-wii] .wii-native-select[size]:not([size="1"]) {
+  height: auto;
+  border-radius: var(--wii-radius-control, 8px);
+  padding-block: 0.3125rem;
+}

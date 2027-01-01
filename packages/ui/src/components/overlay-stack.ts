@@ -32,7 +32,17 @@ export function createOverlayManager(defaultDoc?: Document): OverlayManager {
   const scrollLockOwners = new Set<string>()
   let savedBodyOverflow: string | null = null
   const modalStack: ModalHostEntry[] = []
-  const savedInertState = new Map<HTMLElement, { inert: boolean; ariaHidden: string | null }>()
+  const savedInertState = new Map<HTMLElement, { inert: boolean; inertAttribute: string | null; ariaHidden: string | null }>()
+  let observer: MutationObserver | undefined
+
+  const restoreElement = (el: HTMLElement, previous: { inert: boolean; inertAttribute: string | null; ariaHidden: string | null }) => {
+    el.inert = previous.inert
+    if (previous.inertAttribute === null) el.removeAttribute('inert')
+    else el.setAttribute('inert', previous.inertAttribute)
+    if (previous.ariaHidden === null) el.removeAttribute('aria-hidden')
+    else el.setAttribute('aria-hidden', previous.ariaHidden)
+    savedInertState.delete(el)
+  }
 
   const getDoc = (override?: Document): Document | undefined =>
     override ?? defaultDoc ?? (typeof document !== 'undefined' ? document : undefined)
@@ -40,39 +50,71 @@ export function createOverlayManager(defaultDoc?: Document): OverlayManager {
   const syncModalInert = (docOverride?: Document): void => {
     const doc = getDoc(docOverride)
     if (!doc?.body) return
-    const bodyChildren = Array.from(doc.body.children).filter(
-      (el): el is HTMLElement => el instanceof (doc.defaultView?.HTMLElement ?? HTMLElement),
-    )
-
-    if (modalStack.length === 0) {
-      for (const [el, prev] of savedInertState.entries()) {
-        el.inert = prev.inert
-        if (prev.ariaHidden === null) el.removeAttribute('aria-hidden')
-        else el.setAttribute('aria-hidden', prev.ariaHidden)
-      }
-      savedInertState.clear()
+    const top = modalStack[modalStack.length - 1]
+    if (!top) {
+      observer?.disconnect()
+      observer = undefined
+      for (const [el, previous] of savedInertState) restoreElement(el, previous)
       return
     }
 
-    const topPortal = modalStack[modalStack.length - 1]!.portalEl
-    for (const child of bodyChildren) {
-      if (child === topPortal || child.contains(topPortal)) {
-        const prev = savedInertState.get(child)
-        if (prev) {
-          child.inert = prev.inert
-          if (prev.ariaHidden === null) child.removeAttribute('aria-hidden')
-          else child.setAttribute('aria-hidden', prev.ariaHidden)
-        }
-        continue
+    // Include independently portaled menus/selects/toasts owned by the active
+    // modal, but not ambient portals or another modal. Traverse the path from
+    // each allowed portal to body so custom nested portal hosts are isolated too.
+    const allowed = new Set<HTMLElement>([top.portalEl])
+    for (const owned of doc.querySelectorAll<HTMLElement>('[data-wii-modal-owner]')) {
+      if (owned.dataset.wiiModalOwner === top.id) allowed.add(owned)
+    }
+    const branches = new Set<HTMLElement>()
+    for (const node of allowed) {
+      for (let cursor: HTMLElement | null = node; cursor && cursor !== doc.body; cursor = cursor.parentElement) {
+        branches.add(cursor)
       }
-      if (!savedInertState.has(child)) {
-        savedInertState.set(child, {
-          inert: Boolean(child.inert),
-          ariaHidden: child.getAttribute('aria-hidden'),
+    }
+    const background = new Set<HTMLElement>()
+    const walk = (parent: HTMLElement) => {
+      for (const child of Array.from(parent.children)) {
+        if (!(child instanceof (doc.defaultView?.HTMLElement ?? HTMLElement))) continue
+        if (allowed.has(child)) continue
+        if (branches.has(child)) walk(child)
+        else background.add(child)
+      }
+    }
+    walk(doc.body)
+    for (const [el, previous] of savedInertState) {
+      if (!background.has(el)) restoreElement(el, previous)
+    }
+    for (const el of background) {
+      if (!savedInertState.has(el)) {
+        savedInertState.set(el, {
+          inert: Boolean(el.inert),
+          inertAttribute: el.getAttribute('inert'),
+          ariaHidden: el.getAttribute('aria-hidden'),
         })
       }
-      child.inert = true
-      child.setAttribute('aria-hidden', 'true')
+      el.inert = true
+      el.setAttribute('inert', '')
+      el.setAttribute('aria-hidden', 'true')
+    }
+    // Inert is inherited, so ordinary additions under an isolated branch need
+    // no work. Only observe additions/removals while a modal is registered.
+    const MutationObserverClass = doc.defaultView?.MutationObserver
+    if (!observer && MutationObserverClass) {
+      observer = new MutationObserverClass(records => {
+        if (records.some(record => {
+          const target = record.target as HTMLElement
+          const active = modalStack[modalStack.length - 1]
+          if (!active) return false
+          const owner = target.closest<HTMLElement>('[data-wii-modal-owner]')
+          if (owner?.dataset.wiiModalOwner === active.id || active.portalEl.contains(target)) return false
+          if (target === doc.body || !target.closest('[inert]')) return true
+          // An owned portal may appear in a previously inert custom host.
+          return [...record.addedNodes, ...record.removedNodes].some(node =>
+            node instanceof (doc.defaultView?.HTMLElement ?? HTMLElement) &&
+            Boolean(node.matches('[data-wii-modal-owner]') || node.querySelector('[data-wii-modal-owner]')))
+        })) syncModalInert(doc)
+      })
+      observer.observe(doc.body, { childList: true, subtree: true })
     }
   }
 
@@ -122,9 +164,10 @@ export function createOverlayManager(defaultDoc?: Document): OverlayManager {
     registerModalIsolation(id: string, modalEl: HTMLElement): void {
       const doc = modalEl.ownerDocument ?? getDoc()
       if (!doc?.body) return
-      let portalEl: HTMLElement = modalEl
-      while (portalEl.parentElement && portalEl.parentElement !== doc.body) {
-        portalEl = portalEl.parentElement
+      let portalEl = modalEl.closest<HTMLElement>('[data-wii-modal-owner]')
+      if (!portalEl) {
+        portalEl = modalEl
+        while (portalEl.parentElement && portalEl.parentElement !== doc.body) portalEl = portalEl.parentElement
       }
       const idx = modalStack.findIndex(m => m.id === id)
       if (idx !== -1) modalStack.splice(idx, 1)
@@ -173,18 +216,37 @@ export function scopedOverlays(manager: OverlayManager): OverlayManager {
 }
 
 const FOCUSABLE_SELECTOR = [
-  'a[href]',
-  'button:not([disabled])',
-  'input:not([disabled])',
-  'select:not([disabled])',
-  'textarea:not([disabled])',
-  '[tabindex]:not([tabindex="-1"])',
+  'a[href]', 'area[href]', 'button', 'input', 'select', 'textarea', 'summary',
+  'iframe', 'audio[controls]', 'video[controls]', '[contenteditable]:not([contenteditable="false"])', '[tabindex]',
 ].join(',')
 
+export function isFocusVisible(el: HTMLElement): boolean {
+  if (!el.isConnected || el.matches(':disabled,input[type="hidden"]')) return false
+  const view = el.ownerDocument.defaultView
+  const visibility = view?.getComputedStyle(el).visibility
+  if (visibility === 'hidden' || visibility === 'collapse') return false
+  for (let node: HTMLElement | null = el; node; node = node.parentElement) {
+    if (node.hidden || node.inert || node.hasAttribute('inert') || node.getAttribute('aria-hidden') === 'true') return false
+    if (view?.getComputedStyle(node).display === 'none') return false
+    if (node.tagName === 'DETAILS' && !node.hasAttribute('open') && node !== el) {
+      const summary = Array.from(node.children).find(child => child.tagName === 'SUMMARY')
+      if (!summary?.contains(el)) return false
+    }
+  }
+  return true
+}
+
 export function getFocusableElements(container: HTMLElement): HTMLElement[] {
-  return Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
-    el => !el.hasAttribute('hidden') && el.getAttribute('aria-hidden') !== 'true',
-  )
+  return Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR))
+    .filter(el => {
+      if (!isFocusVisible(el) || (el.hasAttribute('tabindex') && el.tabIndex < 0)) return false
+      if (el.tagName === 'SUMMARY' && !el.hasAttribute('tabindex')) {
+        return el.parentElement?.tagName === 'DETAILS' &&
+          Array.from(el.parentElement.children).find(child => child.tagName === 'SUMMARY') === el
+      }
+      return true
+    })
+    .sort((a, b) => (a.tabIndex > 0 ? a.tabIndex : Infinity) - (b.tabIndex > 0 ? b.tabIndex : Infinity))
 }
 
 export function trapFocusKeyDown(event: KeyboardEvent, container: HTMLElement): void {
@@ -201,11 +263,11 @@ export function trapFocusKeyDown(event: KeyboardEvent, container: HTMLElement): 
   const active = doc.activeElement as HTMLElement | null
 
   if (event.shiftKey) {
-    if (!active || active === first || !container.contains(active)) {
+    if (!active || active === first || !focusables.includes(active)) {
       event.preventDefault()
       last.focus()
     }
-  } else if (!active || active === last || !container.contains(active)) {
+  } else if (!active || active === last || !focusables.includes(active)) {
     event.preventDefault()
     first.focus()
   }

@@ -44,6 +44,8 @@ export type DataTableProps<T> = {
   rows: T[]
   columns: DataTableColumn<T>[]
   getRowKey: (row: T) => string
+  /** Render all supplied (filtered/sorted) rows and hide page navigation when false. */
+  pagination?: boolean
   page?: number
   /** Page size. Non-finite or <= 0 falls back to 10; positive fractions are floored to >= 1. */
   pageSize?: number
@@ -59,6 +61,8 @@ export type DataTableProps<T> = {
   onSortChange?: (sort: SortState) => void
   filterQuery?: string
   filterPredicate?: (row: T, query: string) => boolean
+  /** Disable built-in row selection and its column when false. */
+  selectable?: boolean
   selection?: SelectionState
   onSelectionChange?: (next: SelectionState) => void
   columnWidths?: Record<string, number>
@@ -70,6 +74,8 @@ export type DataTableProps<T> = {
   showColumnToggle?: boolean
   /** Render expanded detail content beneath a row. */
   renderExpandedRow?: (row: T) => ReactNode
+  /** Hide the expand-control column; use controlled expandedRowKeys with custom controls. */
+  showExpandControl?: boolean
   expandedRowKeys?: string[]
   onExpandedRowKeysChange?: (keys: string[]) => void
   /** Window large pages: render only visible rows plus overscan inside a scroll viewport. */
@@ -145,6 +151,7 @@ export function DataTable<T>({
   rows,
   columns,
   getRowKey,
+  pagination = true,
   page: controlledPage,
   pageSize = 10,
   totalCount,
@@ -156,6 +163,7 @@ export function DataTable<T>({
   onSortChange,
   filterQuery = '',
   filterPredicate,
+  selectable = true,
   selection: controlledSelection,
   onSelectionChange,
   columnWidths: controlledWidths,
@@ -164,6 +172,7 @@ export function DataTable<T>({
   onHiddenColumnIdsChange,
   showColumnToggle = false,
   renderExpandedRow,
+  showExpandControl = true,
   expandedRowKeys: controlledExpandedKeys,
   onExpandedRowKeysChange,
   virtualized = false,
@@ -279,11 +288,11 @@ export function DataTable<T>({
   const effectiveTotal = normalizeTotalCount(totalCount, sortedRows.length)
   const totalPages = Math.max(1, Math.ceil(effectiveTotal / safePageSize))
   const rawPage = controlledPage !== undefined ? controlledPage : uncontrolledPage
-  const currentPage = clampValidPage(rawPage, effectiveTotal, safePageSize)
+  const currentPage = pagination ? clampValidPage(rawPage, effectiveTotal, safePageSize) : 1
 
   const isServerPaginated =
     manualPagination === true ||
-    (manualPagination === undefined &&
+    (pagination && manualPagination === undefined &&
       totalCount !== undefined &&
       effectiveTotal > rows.length &&
       rows.length <= safePageSize)
@@ -298,19 +307,20 @@ export function DataTable<T>({
   )
 
   const pageRows = useMemo(() => {
-    if (isServerPaginated) return sortedRows
+    if (!pagination || isServerPaginated) return sortedRows
     const start = (currentPage - 1) * safePageSize
     return sortedRows.slice(start, start + safePageSize)
-  }, [sortedRows, currentPage, safePageSize, isServerPaginated])
+  }, [sortedRows, currentPage, safePageSize, isServerPaginated, pagination])
 
   const { visibleSelectedKeys: effectiveSelectedKeys, hiddenSelectedKeys } = useMemo(
     () => {
+      if (!selectable) return { visibleSelectedKeys: [], hiddenSelectedKeys: [] }
       // A server page cannot establish whether off-page IDs have been filtered out.
       if (isServerPaginated) return { visibleSelectedKeys: selection.selectedKeys, hiddenSelectedKeys: [] }
       return resolveEffectiveSelection(rows, getRowKey, selection.selectedKeys,
         manualFiltering ? '' : filterQuery, filterPredicate)
     },
-    [isServerPaginated, manualFiltering, rows, getRowKey, selection.selectedKeys, filterQuery, filterPredicate],
+    [selectable, isServerPaginated, manualFiltering, rows, getRowKey, selection.selectedKeys, filterQuery, filterPredicate],
   )
   const selectedSet = useMemo(() => new Set(effectiveSelectedKeys), [effectiveSelectedKeys])
 
@@ -414,6 +424,7 @@ export function DataTable<T>({
   const scrollRef = useRef<HTMLDivElement>(null)
   const [geometry, setGeometry] = useState<{ viewport: number; cells: number[] }>()
   const hasPins = visibleColumns.some(col => col.pinned)
+  const hasExpandColumn = Boolean(renderExpandedRow && showExpandControl)
   useLayoutEffect(() => {
     const viewport = scrollRef.current
     if (!hasPins || !viewport || typeof ResizeObserver === 'undefined') return
@@ -430,19 +441,20 @@ export function DataTable<T>({
     cells.forEach(cell => observer.observe(cell))
     measure()
     return () => observer.disconnect()
-  }, [visibleColumns, hasPins, renderExpandedRow])
+  }, [visibleColumns, hasPins, hasExpandColumn, selectable])
 
   const hasLeftPinned = visibleColumns.some(col => col.pinned === 'left')
   const pinOffsets = useMemo(() => {
     const left: Record<string, number> = {}
     const right: Record<string, number> = {}
-    const check = geometry?.cells[0] || 40
-    const first = renderExpandedRow ? 2 : 1
-    let accLeft = hasLeftPinned ? check + (renderExpandedRow ? geometry?.cells[1] || 34 : 0) : 0
+    const first = (selectable ? 1 : 0) + (hasExpandColumn ? 1 : 0)
+    const cells = geometry?.cells.length === first + visibleColumns.length ? geometry.cells : undefined
+    const check = selectable ? cells?.[0] || 40 : 0
+    let accLeft = hasLeftPinned ? check + (hasExpandColumn ? cells?.[selectable ? 1 : 0] || 34 : 0) : 0
     for (const [i, col] of visibleColumns.entries()) {
       if (col.pinned === 'left') {
         left[col.id] = accLeft
-        accLeft += geometry?.cells[first + i] || widths[col.id] || col.width || 140
+        accLeft += cells?.[first + i] || widths[col.id] || col.width || 140
       }
     }
     let accRight = 0
@@ -450,14 +462,14 @@ export function DataTable<T>({
       const col = visibleColumns[i]!
       if (col.pinned === 'right') {
         right[col.id] = accRight
-        accRight += geometry?.cells[first + i] || widths[col.id] || col.width || 140
+        accRight += cells?.[first + i] || widths[col.id] || col.width || 140
       }
     }
     const overflow = geometry && accLeft + accRight >= geometry.viewport
     return { left, right, check, overflow }
-  }, [visibleColumns, widths, renderExpandedRow, geometry, hasLeftPinned])
+  }, [visibleColumns, widths, hasExpandColumn, geometry, hasLeftPinned, selectable])
 
-  const colSpanTotal = visibleColumns.length + 1 + (renderExpandedRow ? 1 : 0)
+  const colSpanTotal = Math.max(1, visibleColumns.length + (selectable ? 1 : 0) + (hasExpandColumn ? 1 : 0))
 
   const virtualActive = virtualized && !renderExpandedRow && !loading && !error && pageRows.length > 0
   const clampedRowHeight = Number.isFinite(rowHeight) ? Math.max(24, Math.floor(rowHeight)) : 44
@@ -593,7 +605,7 @@ export function DataTable<T>({
         >
           <thead>
             <tr aria-rowindex={virtualActive ? 1 : undefined}>
-              <th
+              {selectable && <th
                 className="wii-table-check-col"
                 data-pinned={hasLeftPinned ? 'left' : undefined}
                 style={hasLeftPinned ? { insetInlineStart: 0, width: '40px', minWidth: '40px' } : undefined}
@@ -607,8 +619,8 @@ export function DataTable<T>({
                   }}
                   onChange={togglePageSelection}
                 />
-              </th>
-              {renderExpandedRow && (
+              </th>}
+              {hasExpandColumn && (
                 <th
                   className="wii-table-expand-col"
                   aria-label={messages.expand}
@@ -726,7 +738,7 @@ export function DataTable<T>({
                     data-expanded={expanded ? '' : undefined}
                     style={virtualActive ? { height: `${clampedRowHeight}px` } : undefined}
                   >
-                    <td
+                    {selectable && <td
                       className="wii-table-check-col"
                       data-pinned={hasLeftPinned ? 'left' : undefined}
                       style={hasLeftPinned ? { insetInlineStart: 0 } : undefined}
@@ -752,8 +764,8 @@ export function DataTable<T>({
                           toggleRow(key)
                         }}
                       />
-                    </td>
-                    {renderExpandedRow && (
+                    </td>}
+                    {hasExpandColumn && (
                       <td
                         className="wii-table-expand-col"
                         data-pinned={hasLeftPinned ? 'left' : undefined}
@@ -808,11 +820,11 @@ export function DataTable<T>({
         </table>
       </div>
 
-      <div className="wii-datatable-footer">
-        <span data-testid="datatable-page-info">
+      {(pagination || (onLoadMore && hasMore)) && <div className="wii-datatable-footer">
+        {pagination && <span data-testid="datatable-page-info">
           {text('pageSummary', currentPage, totalPages, effectiveTotal)}
-        </span>
-        {totalPages > 1 && (
+        </span>}
+        {pagination && totalPages > 1 && (
           <div className="wii-datatable-pager">
             <Button variant="outline" size="sm" disabled={currentPage <= 1} onClick={() => setPage(currentPage - 1)}>
               {messages.previousPage}
@@ -833,7 +845,7 @@ export function DataTable<T>({
             {loadingMore ? text('loading') : text('loadMore')}
           </Button>
         )}
-      </div>
+      </div>}
     </div>
   )
 }

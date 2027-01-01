@@ -221,6 +221,9 @@
   min-width: 0;
   outline: none;
 }
+.wii-tabs-content[hidden] {
+  display: none !important;
+}
 @media (forced-colors: active) {
 
   [data-wii] .wii-button[data-variant],

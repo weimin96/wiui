@@ -326,21 +326,26 @@ function TabsTrigger({ value: tabValue, disabled = false, className, onKeyDown, 
 
 export type TabsContentProps = ComponentPropsWithRef<'div'> & {
   value: string
+  /** Keep inactive panels mounted while excluding them from layout, focus and accessibility. */
+  forceMount?: boolean
 }
 
-function TabsContent({ value: panelValue, className, ...props }: TabsContentProps) {
+function TabsContent({ value: panelValue, forceMount = false, className, ...props }: TabsContentProps) {
   const { value, baseId } = useTabsContext('Tabs.Content')
   const active = value === panelValue
-  if (!active) return null
+  if (!active && !forceMount) return null
   return (
     <div
       {...props}
       id={`${baseId}-panel-${panelValue}`}
       role="tabpanel"
       aria-labelledby={`${baseId}-tab-${panelValue}`}
-      tabIndex={0}
+      hidden={!active}
+      inert={!active}
+      aria-hidden={!active || undefined}
+      tabIndex={active ? 0 : -1}
       data-wii-tabs-content=""
-      data-state="active"
+      data-state={active ? 'active' : 'inactive'}
       className={cn('wii-tabs-content', className)}
     />
   )

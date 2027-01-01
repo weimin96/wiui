@@ -7,6 +7,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type ComponentPropsWithRef,
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent,
   type ReactNode,
@@ -109,6 +110,95 @@ export type ToastProviderProps = {
   stacked?: boolean
 }
 
+export type ToastViewportProps = ComponentPropsWithRef<'div'> & {
+  /** Responsive preserves the default mobile top placement; bottom-end stays at the bottom. */
+  placement?: 'responsive' | 'bottom-end'
+}
+
+/** Floating viewport for an application-managed notification queue. */
+function ToastViewport({ children, className, placement = 'responsive', ...props }: ToastViewportProps) {
+  const text = useText()
+  return (
+    <UIPortal>
+      <div
+        aria-label={text('notificationList')}
+        {...props}
+        data-wii-toast-viewport=""
+        data-controlled=""
+        data-placement={placement}
+        className={cn('wii-toast-viewport', className)}
+      >
+        {children}
+      </div>
+    </UIPortal>
+  )
+}
+
+export type ToastNotificationProps = Omit<ComponentPropsWithRef<'div'>, 'title'> & {
+  title: ReactNode
+  /** Optional native hover title; not a replacement for accessible content. */
+  tooltip?: string
+  description?: ReactNode
+  variant?: ToastVariant
+  count?: number
+  actions?: ReactNode
+  /** Optional manual dismissal; the caller owns visibility and all timing. */
+  onDismiss?: () => void
+}
+
+/** Presentational notification. Never expires, queues or dismisses itself. */
+function ToastNotification({
+  title, tooltip, description, variant = 'info', count = 1, actions, onDismiss,
+  children, className, onKeyDown, ...props
+}: ToastNotificationProps) {
+  const text = useText()
+  const isAlert = variant === 'danger'
+  return (
+    <div
+      role={isAlert ? 'alert' : 'status'}
+      aria-live={isAlert ? 'assertive' : 'polite'}
+      aria-atomic="true"
+      data-state="open"
+      {...props}
+      title={tooltip}
+      data-wii-toast=""
+      data-variant={variant}
+      className={cn('wii-toast', className)}
+      onKeyDown={event => {
+        onKeyDown?.(event)
+        if (onDismiss && event.key === 'Escape' && !event.defaultPrevented && !event.nativeEvent.isComposing) {
+          event.preventDefault()
+          event.stopPropagation()
+          onDismiss()
+        }
+      }}
+    >
+      <ToastIcon variant={variant} />
+      <div className="wii-toast-body">
+        <div className="wii-toast-title-row">
+          <span className="wii-toast-title">{title}</span>
+          {count > 1 && <span className="wii-toast-count" data-testid="toast-count">×{count}</span>}
+        </div>
+        {typeof description === 'string' && description !== '' ? <p className="wii-toast-description">{description}</p>
+          : description != null && typeof description !== 'boolean' && description !== '' ? <div className="wii-toast-description">{description}</div> : null}
+        {children != null && typeof children !== 'boolean' && <div className="wii-toast-description">{children}</div>}
+      </div>
+      {(actions != null || onDismiss) && (
+        <div className="wii-toast-actions">
+          {actions}
+          {onDismiss && (
+            <IconButton variant="ghost" size="xs" aria-label={text('closeNotification')} onClick={onDismiss}>
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
+                <path d="M4 4l8 8M12 4l-8 8" />
+              </svg>
+            </IconButton>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
 const STACK_PEEK_PX = 30
 const EXIT_FALLBACK_MS = 190
 
@@ -133,7 +223,6 @@ function ToastCard({
   onPauseChange: (id: string, reason: 'hover' | 'focus', active: boolean) => void
   registerSlot: (id: string, el: HTMLDivElement | null) => void
 }) {
-  const text = useText()
   const cardRef = useRef<HTMLDivElement | null>(null)
   const [dragX, setDragX] = useState(0)
   const [swiping, setSwiping] = useState(false)
@@ -249,14 +338,13 @@ function ToastCard({
   }
 
   const handleKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
-    if (event.key === 'Escape' && !exiting) {
+    if (event.key === 'Escape') {
       event.preventDefault()
       event.stopPropagation()
-      onDismiss(item.id)
+      if (!exiting) onDismiss(item.id)
     }
   }
 
-  const isAlert = item.variant === 'danger'
   const stackScale = Math.max(0.88, 1 - stackIndex * 0.05)
   const transformParts: string[] = []
   if (dragX !== 0) transformParts.push(`translateX(${dragX}px)`)
@@ -276,18 +364,22 @@ function ToastCard({
       data-expanded={stackedCollapsed ? 'false' : 'true'}
       style={{ marginTop: `${marginTopPx}px` }}
     >
-      <div
+      <ToastNotification
         ref={cardRef}
-        role={isAlert ? 'alert' : 'status'}
-        aria-live={isAlert ? 'assertive' : 'polite'}
-        aria-atomic="true"
-        data-wii-toast=""
-        data-variant={item.variant}
+        title={item.title}
+        description={item.description}
+        variant={item.variant}
+        count={item.count}
+        onDismiss={() => onDismiss(item.id)}
+        actions={item.action && (
+          <Button className="wii-toast-action-btn" variant="outline" size="sm" onClick={() => item.action?.onClick()}>
+            {item.action.label}
+          </Button>
+        )}
         data-toast-id={item.id}
         data-state={exiting ? 'exiting' : 'open'}
         data-swiping={swiping && dragX !== 0 ? '' : undefined}
         data-stack-index={stackIndex}
-        className={cn('wii-toast')}
         style={{
           transform: transformParts.length > 0 ? transformParts.join(' ') : undefined,
           opacity,
@@ -308,42 +400,7 @@ function ToastCard({
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerCancel}
         onKeyDown={handleKeyDown}
-      >
-        <ToastIcon variant={item.variant} />
-        <div className="wii-toast-body">
-          <div className="wii-toast-title-row">
-            <span className="wii-toast-title">{item.title}</span>
-            {item.count > 1 && (
-              <span className="wii-toast-count" data-testid="toast-count">
-                ×{item.count}
-              </span>
-            )}
-          </div>
-          {item.description && <p className="wii-toast-description">{item.description}</p>}
-        </div>
-        <div className="wii-toast-actions">
-          {item.action && (
-            <Button
-              className="wii-toast-action-btn"
-              variant="outline"
-              size="sm"
-              onClick={() => item.action?.onClick()}
-            >
-              {item.action.label}
-            </Button>
-          )}
-          <IconButton
-            variant="ghost"
-            size="xs"
-            aria-label={text('closeNotification')}
-            onClick={() => onDismiss(item.id)}
-          >
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
-              <path d="M4 4l8 8M12 4l-8 8" />
-            </svg>
-          </IconButton>
-        </div>
-      </div>
+      />
     </div>
   )
 }
@@ -771,4 +828,6 @@ function ToastProvider({
 
 export const Toast = {
   Provider: ToastProvider,
+  Viewport: ToastViewport,
+  Notification: ToastNotification,
 }

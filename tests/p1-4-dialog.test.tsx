@@ -111,7 +111,9 @@ describe('Dialog & AlertDialog', () => {
     // First Escape -> opens nested AlertDialog without closing parent Dialog
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(screen.getByRole('alertdialog', { name: '放弃未保存修改？' })).toBeInTheDocument()
-    expect(screen.getByRole('dialog', { name: '重命名对象' })).toBeInTheDocument()
+    expect(dialog).toBeInTheDocument()
+    expect(dialog.closest('[inert]')).not.toBeNull()
+    expect(screen.queryByRole('dialog', { name: '重命名对象' })).toBeNull()
 
     // Second Escape -> closes ONLY AlertDialog, parent Dialog & draft remain intact
     fireEvent.keyDown(document, { key: 'Escape' })

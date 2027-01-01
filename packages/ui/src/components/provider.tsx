@@ -75,6 +75,7 @@ export function UIProvider({
   ...options
 }: UIProviderProps) {
   const parent = useContext(Scope)
+  const modalAncestors = useContext(ModalAncestors)
   const inherited = useContext(LocaleContext)
   const parentPortal = useContext(PortalContainerContext)
   const parentOverlayManager = useContext(OverlayManagerContext)
@@ -116,6 +117,7 @@ export function UIProvider({
           <PortalContainerContext.Provider value={resolvedPortal}>
             <div
               data-wii=""
+              data-wii-modal-owner={modalAncestors.at(-1)}
               data-wii-theme={theme}
               data-wii-density={density}
               data-wii-motion={motion}

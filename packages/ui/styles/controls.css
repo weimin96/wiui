@@ -491,6 +491,20 @@
   }
 }
 
+.wii-toast-viewport[data-controlled] {
+  gap: 10px;
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+@media (max-width: 600px) {
+  .wii-toast-viewport[data-placement="bottom-end"] {
+    top: auto;
+    bottom: max(12px, env(safe-area-inset-bottom));
+  }
+}
+
 .wii-toast-slot {
   position: relative;
   flex: 0 0 auto;
@@ -953,4 +967,9 @@
 .wii-tabs-content {
   min-width: 0;
   outline: none;
+}
+
+/* Keep forced-mounted tab panels out of layout even when consumers use flex or grid. */
+.wii-tabs-content[hidden] {
+  display: none !important;
 }

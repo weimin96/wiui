@@ -11,6 +11,7 @@ import {
   Form,
   IconButton,
   Input,
+  NativeSelect,
   Link,
   Radio,
   Select,
@@ -805,6 +806,65 @@ function switchCode(variant: string): string {
     </div>
   )
 }`
+}
+
+/* ---------- NativeSelect ---------- */
+
+function NativeSelectDemo({ variant }: { variant: string }) {
+  const uid = useId()
+  const [current, setCurrent] = useState('relay')
+  if (variant === 'multiple') {
+    return (
+      <div style={fieldStyle}>
+        <label htmlFor={uid} style={labelStyle}>可用网络</label>
+        <NativeSelect id={uid} multiple size={3} defaultValue={['relay', 'direct']}>
+          <option value="relay">仅中继</option>
+          <option value="direct">直连优先</option>
+          <option value="auto">自动选择</option>
+        </NativeSelect>
+      </div>
+    )
+  }
+  const invalid = variant === 'invalid'
+  return (
+    <form style={fieldStyle} onSubmit={event => event.preventDefault()} onReset={() => setCurrent('relay')}>
+      <label htmlFor={uid} style={labelStyle}>网络模式</label>
+      <NativeSelect id={uid} name="networkMode" defaultValue={invalid ? '' : 'relay'}
+        required invalid={invalid} disabled={variant === 'disabled'} size={variant === 'compact' ? 'sm' : 'md'}
+        aria-describedby={invalid ? uid + '-error' : undefined}
+        onChange={event => setCurrent(event.currentTarget.value)}>
+        <option value="" disabled>请选择</option>
+        <optgroup label="连接方式">
+          <option value="relay">仅中继</option>
+          <option value="direct">直连优先</option>
+          <option value="auto" disabled>自动选择（暂不可用）</option>
+        </optgroup>
+      </NativeSelect>
+      {invalid && <p id={uid + '-error'} style={errorStyle}>请选择连接方式</p>}
+      {!invalid && variant !== 'disabled' && (
+        <div style={rowStyle}>
+          <Button type="reset" size="sm" variant="outline">重置</Button>
+          <span style={statusStyle}>{current === 'direct' ? '直连优先' : '仅中继'}</span>
+        </div>
+      )}
+    </form>
+  )
+}
+
+function nativeSelectCode(variant: string) {
+  if (variant === 'multiple') return `<label htmlFor="modes">可用网络</label>
+<NativeSelect id="modes" multiple size={3} defaultValue={['relay', 'direct']}>
+  <option value="relay">仅中继</option>
+  <option value="direct">直连优先</option>
+  <option value="auto">自动选择</option>
+</NativeSelect>`
+  const attrs = variant === 'invalid' ? 'required invalid defaultValue=""' : variant === 'disabled' ? 'disabled defaultValue="relay"' : variant === 'compact' ? 'size="sm" defaultValue="relay"' : 'defaultValue="relay"'
+  return `<label htmlFor="mode">网络模式</label>
+<NativeSelect id="mode" name="networkMode" ${attrs}>
+  <option value="" disabled>请选择</option>
+  <option value="relay">仅中继</option>
+  <option value="direct">直连优先</option>
+</NativeSelect>`
 }
 
 /* ---------- Select ---------- */
@@ -2223,6 +2283,18 @@ export const uiControlsDemos: DemoRegistry = {
     compact: true,
     render: variant => <SwitchDemo key={variant} variant={variant} />,
     code: variant => switchCode(variant),
+  },
+  NativeSelect: {
+    summary: '原生表单选择、系统键盘和多选语义，使用统一输入框样式。',
+    variants: [
+      { id: 'default', label: '默认' },
+      { id: 'compact', label: '紧凑' },
+      { id: 'invalid', label: '校验错误' },
+      { id: 'disabled', label: '禁用' },
+      { id: 'multiple', label: '原生多选' },
+    ],
+    render: variant => <NativeSelectDemo key={variant} variant={variant} />,
+    code: variant => nativeSelectCode(variant),
   },
   Select: {
     summary: '从固定选项中选择一项，支持错误与禁用状态。',

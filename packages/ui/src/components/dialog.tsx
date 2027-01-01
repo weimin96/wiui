@@ -17,7 +17,7 @@ import {
 } from 'react'
 import { assignRef, cn } from './cn.js'
 import { usePresence } from './presence.js'
-import { getFocusableElements, trapFocusKeyDown, type OpenChangeHandler, type OpenChangeReason } from './overlay-stack.js'
+import { getFocusableElements, isFocusVisible, trapFocusKeyDown, type OpenChangeHandler, type OpenChangeReason } from './overlay-stack.js'
 import { useOverlayManager, ModalPortal, useUIOptions } from './provider.js'
 
 type DialogContextValue = {
@@ -46,6 +46,8 @@ export type DialogRootProps = {
   open?: boolean
   defaultOpen?: boolean
   onOpenChange?: OpenChangeHandler
+  /** Default true for Dialog; AlertDialog never dismisses on backdrop click. */
+  closeOnOutsideClick?: boolean
   children: ReactNode
 }
 
@@ -117,8 +119,8 @@ export function BaseDialogRoot({
   )
 }
 
-function DialogRoot(props: DialogRootProps) {
-  return <BaseDialogRoot {...props} role="dialog" closeOnOutsideClick={true} />
+function DialogRoot({ closeOnOutsideClick = true, ...props }: DialogRootProps) {
+  return <BaseDialogRoot {...props} role="dialog" closeOnOutsideClick={closeOnOutsideClick} />
 }
 
 export type DialogTriggerProps = {
@@ -150,6 +152,8 @@ function DialogTrigger({ children }: DialogTriggerProps) {
 
 export type DialogContentProps = ComponentPropsWithRef<'div'> & {
   initialFocusRef?: React.RefObject<HTMLElement | null>
+  /** Selector scoped to the dialog. Used when initialFocusRef is absent or unavailable. */
+  initialFocus?: string
   /** Smoothly animate height when body content changes while open. */
   animateSize?: boolean
 }
@@ -303,6 +307,7 @@ function useAnimatedDialogHeight(
 
 function DialogContent({
   initialFocusRef,
+  initialFocus,
   animateSize = true,
   className,
   style,
@@ -315,39 +320,61 @@ function DialogContent({
   const contentRef = useRef<HTMLDivElement | null>(null)
   const presence = usePresence(open, contentRef)
   const previousFocusRef = useRef<HTMLElement | null>(null)
+  const pendingRestoreRef = useRef<HTMLElement | null>(null)
+  const initialFocusOptions = useRef({ initialFocusRef, initialFocus })
+  useLayoutEffect(() => { initialFocusOptions.current = { initialFocusRef, initialFocus } }, [initialFocusRef, initialFocus])
   const backdropDownRef = useRef(false)
   const [layerIndex, setLayerIndex] = useState(0)
   useAnimatedDialogHeight(contentRef, open, animateSize)
 
-  useEffect(() => {
+  // The portal mounts in the same commit. Focus and isolation must be ready before paint.
+  useLayoutEffect(() => {
     if (!open) return
-    const doc = contentRef.current?.ownerDocument ?? document
-    previousFocusRef.current =
-      triggerRef.current ?? (doc.activeElement as HTMLElement | null)
+    const container = contentRef.current
+    if (!container) return
+    const doc = container.ownerDocument
+    const previouslyFocused = doc.activeElement as HTMLElement | null
+    // StrictMode may remount effects after focus has already moved inside.
+    if (triggerRef.current || !previouslyFocused || !container.contains(previouslyFocused)) {
+      previousFocusRef.current = triggerRef.current ?? previouslyFocused
+    }
 
     overlayManager.pushOverlay(overlayId)
-    overlayManager.lockBodyScroll(overlayId)
-    const raf = requestAnimationFrame(() => {
-      setLayerIndex(overlayManager.getOverlayIndex(overlayId))
-      const container = contentRef.current
-      if (!container) return
-      overlayManager.registerModalIsolation(overlayId, container)
-      if (!overlayManager.isTopOverlay(overlayId)) return
-      // Do not steal focus if the user or autoFocus already focused an element inside the dialog
-      if (
-        doc.activeElement &&
-        container.contains(doc.activeElement) &&
-        doc.activeElement !== container
-      ) {
-        return
+    overlayManager.lockBodyScroll(overlayId, doc)
+    setLayerIndex(overlayManager.getOverlayIndex(overlayId))
+    const view = doc.defaultView ?? window
+    const raf = view.requestAnimationFrame(() => setLayerIndex(overlayManager.getOverlayIndex(overlayId)))
+    // A dialog reopened during its exit transition may already be inert under
+    // another modal. Restore its portal first before attempting focus.
+    const needsUnisolate = Boolean(container.closest('[inert]'))
+    if (needsUnisolate) overlayManager.registerModalIsolation(overlayId, container)
+
+    // Resolve explicit focus inside the current dialog only. A stale/unavailable
+    // ref or a malformed selector falls back to the ordinary focus order.
+    const focusableTarget = (target: HTMLElement | null | undefined) =>
+      target && container.contains(target) && isFocusVisible(target) ? target : null
+    const focusOptions = initialFocusOptions.current
+    let explicitTarget = focusableTarget(focusOptions.initialFocusRef?.current)
+    if (!explicitTarget && focusOptions.initialFocus) {
+      try {
+        const matching = container.querySelectorAll<HTMLElement>(focusOptions.initialFocus)
+        explicitTarget = Array.from(matching).find(target => focusableTarget(target)) ?? null
+      } catch {
+        // Invalid selector: use the same safe fallback as a missing target.
       }
+    }
+    if (overlayManager.isTopOverlay(overlayId)) {
+      const autoFocused = doc.activeElement && container.contains(doc.activeElement) && doc.activeElement !== container
       const target =
-        initialFocusRef?.current ??
-        (role === 'alertdialog' ? cancelRef.current : null) ??
-        getFocusableElements(container)[0] ??
-        container
-      target.focus()
-    })
+        explicitTarget ??
+        (role === 'alertdialog' ? focusableTarget(cancelRef.current) : null) ??
+        (autoFocused ? null : getFocusableElements(container)[0] ?? container)
+      target?.focus()
+      // A syntactically valid selector may identify a non-focusable element.
+      // Never leave the keyboard outside the active modal in that case.
+      if (!container.contains(doc.activeElement)) (getFocusableElements(container)[0] ?? container).focus()
+    }
+    if (!needsUnisolate) overlayManager.registerModalIsolation(overlayId, container)
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (!overlayManager.isTopOverlay(overlayId)) return
@@ -374,18 +401,28 @@ function DialogContent({
     doc.addEventListener('keydown', onKeyDown, true)
     doc.addEventListener('focusin', onFocusIn, true)
     return () => {
-      cancelAnimationFrame(raf)
+      const wasTop = overlayManager.isTopOverlay(overlayId)
+      view.cancelAnimationFrame(raf)
       doc.removeEventListener('keydown', onKeyDown, true)
       doc.removeEventListener('focusin', onFocusIn, true)
-      overlayManager.unregisterModalIsolation(overlayId)
+      overlayManager.unregisterModalIsolation(overlayId, doc)
       overlayManager.popOverlay(overlayId)
-      overlayManager.unlockBodyScroll(overlayId)
+      overlayManager.unlockBodyScroll(overlayId, doc)
       const restore = previousFocusRef.current
-      if (restore && restore.isConnected) {
-        restore.focus()
-      }
+      pendingRestoreRef.current = wasTop ? restore : null
     }
-  }, [overlayManager, open, overlayId, role, triggerRef, cancelRef, requestOpenChange, initialFocusRef])
+  }, [overlayManager, open, overlayId, role, triggerRef, cancelRef, requestOpenChange])
+
+  // React restores the commit's saved selection after layout cleanups. Restore
+  // the opener in the passive cleanup so it is not overwritten by that step.
+  useEffect(() => {
+    if (!open) return
+    return () => {
+      const restore = pendingRestoreRef.current
+      pendingRestoreRef.current = null
+      if (restore && isFocusVisible(restore)) restore.focus()
+    }
+  }, [open, overlayManager, overlayId, role, triggerRef, cancelRef, requestOpenChange])
 
   if (!presence.mounted) return null
 
@@ -423,6 +460,8 @@ function DialogContent({
           ref={contentRef}
           role={ctx.role}
           aria-modal="true"
+          aria-hidden={!open || undefined}
+          inert={!open}
           aria-labelledby={ctx.titleId}
           aria-describedby={ctx.descriptionId}
           tabIndex={-1}

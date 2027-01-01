@@ -96,6 +96,7 @@
     "./styles/description.css": "./styles/components/description.css",
     "./styles/textarea.css": "./styles/components/textarea.css",
     "./styles/select.css": "./styles/components/select.css",
+    "./styles/native-select.css": "./styles/components/native-select.css",
     "./styles/checkbox.css": "./styles/components/checkbox.css",
     "./styles/radio.css": "./styles/components/radio.css",
     "./styles/switch.css": "./styles/components/switch.css",
@@ -362,6 +363,10 @@
     "./select": {
       "types": "./dist/entries/select.d.ts",
       "import": "./dist/entries/select.js"
+    },
+    "./native-select": {
+      "types": "./dist/entries/native-select.d.ts",
+      "import": "./dist/entries/native-select.js"
     },
     "./checkbox": {
       "types": "./dist/entries/checkbox.d.ts",

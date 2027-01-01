@@ -443,6 +443,14 @@ createRoot(document.getElementById('root')!).render(
       ],
     },
     {
+      id: 'native-select',
+      name: 'NativeSelect',
+      jsx: '<NativeSelect aria-label="Fruit" size="sm" defaultValue="apple"><option value="apple">Apple</option><option value="banana">Banana</option></NativeSelect>',
+      checks: [
+        { selector: '#sc-native-select .wii-native-select', props: ['display', 'backgroundColor', 'color', 'height', 'borderRadius', 'borderTopColor', 'fontSize', 'paddingLeft', 'appearance'] },
+      ],
+    },
+    {
       id: 'data-table',
       name: 'DataTable',
       jsx: `<DataTable rows={[{ id: '1', name: 'Alpha' }, { id: '2', name: 'Beta' }]} columns={[{ id: 'name', header: 'Name', cell: (row: { name: string }) => row.name }]} getRowKey={row => row.id} />`,
@@ -504,7 +512,7 @@ createRoot(document.getElementById('root')!).render(
   const fullStyleSource = `
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { AsyncButton, Button, ChatComposer, DataTable, Dialog, Select, UIProvider, Workspace } from '@weimin96/wiui'
+import { AsyncButton, Button, ChatComposer, DataTable, Dialog, NativeSelect, Select, UIProvider, Workspace } from '@weimin96/wiui'
 import '@weimin96/wiui/styles.css'
 
 function App() {
