@@ -460,8 +460,8 @@ function DialogContent({
           ref={contentRef}
           role={ctx.role}
           aria-modal="true"
-          aria-hidden={!open || undefined}
-          inert={!open}
+          aria-hidden={!open ? true : props['aria-hidden']}
+          inert={!open ? true : props.inert}
           aria-labelledby={ctx.titleId}
           aria-describedby={ctx.descriptionId}
           tabIndex={-1}

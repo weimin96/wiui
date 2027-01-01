@@ -173,6 +173,15 @@ describe('application-controlled primitives', () => {
     expect(screen.getByRole('textbox', { name: 'Draft' })).toBe(draft)
     expect(draft).toHaveValue('edited')
     expect(screen.queryByLabelText('Temporary')).toBeNull()
+    render(<Tabs.Root defaultValue="hidden">
+      <Tabs.Content value="hidden" forceMount hidden inert aria-hidden="true">
+        <span>Caller-hidden panel</span>
+      </Tabs.Content>
+    </Tabs.Root>)
+    const explicitlyHidden = screen.getByText('Caller-hidden panel').closest('[role="tabpanel"]')!
+    expect(explicitlyHidden).toHaveAttribute('hidden')
+    expect(explicitlyHidden).toHaveAttribute('inert')
+    expect(explicitlyHidden).toHaveAttribute('aria-hidden', 'true')
   })
 
   it('removes built-in select/pagination layout while preserving sortable, expanded and custom cells', () => {
