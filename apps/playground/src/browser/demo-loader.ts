@@ -92,7 +92,7 @@ const GROUP_MEMBERS: Array<[DemoGroup, string[]]> = [
     ],
   ],
   ['workspaceA', ['SplitPanel', 'FloatingWindow', 'DockLayout', 'Dock', 'Toolbar', 'Sidebar', 'StatusBar']],
-  ['workspaceB', ['CommandCenter', 'Sortable', 'Draggable', 'Resizable', 'Inspector', 'Workspace']],
+  ['workspaceB', ['CommandCenter', 'Sortable', 'Draggable', 'Resizable', 'Inspector', 'Workspace', 'HistoryPanel', 'LayerPanel']],
   [
     'data',
     [
