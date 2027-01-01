@@ -450,7 +450,7 @@ export function computeFloatingPosition(
   viewport: { width: number; height: number },
   options: {
     preferredSide?: FloatingSide
-    align?: 'start' | 'center'
+    align?: 'start' | 'center' | 'end'
     sideOffset?: number
     padding?: number
     direction?: 'ltr' | 'rtl'
@@ -482,26 +482,12 @@ export function computeFloatingPosition(
 
   const top = Math.max(padding, Math.min(viewport.height - effectiveHeight - padding, rawTop))
 
-  const rawLeft =
-    align === 'center'
-      ? anchor.left + anchor.width / 2 - floating.width / 2
-      : rtl
-        ? anchor.right - floating.width
-        : anchor.left
+  const alignRight = align === 'start' ? rtl : !rtl
+  const rawLeft = align === 'center'
+    ? anchor.left + (anchor.width - floating.width) / 2
+    : alignRight ? anchor.right - floating.width : anchor.left
   const left = Math.max(padding, Math.min(viewport.width - floating.width - padding, rawLeft))
-
-  const transformOrigin =
-    side === 'bottom'
-      ? align === 'center'
-        ? 'top center'
-        : rtl
-          ? 'top right'
-          : 'top left'
-      : align === 'center'
-        ? 'bottom center'
-        : rtl
-          ? 'bottom right'
-          : 'bottom left'
+  const transformOrigin = `${side === 'bottom' ? 'top' : 'bottom'} ${align === 'center' ? 'center' : alignRight ? 'right' : 'left'}`
 
   return {
     top: Math.round(top),

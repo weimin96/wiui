@@ -1,3 +1,4 @@
+import { createRef } from 'react'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { Button, Drawer, DropdownMenu, Popover, Tabs, UIProvider } from '@weimin96/wiui'
@@ -142,4 +143,25 @@ describe('Tabs', () => {
     expect(overview).toHaveFocus()
     expect(screen.getByRole('tabpanel')).toHaveTextContent('概览面板')
   })
+})
+
+it('can align to a separately measured toolbar and dismiss on focus outside without stealing focus', () => {
+  const toolbar = createRef<HTMLDivElement>()
+  render(<UIProvider><div ref={toolbar}><Popover.Root>
+    <Popover.Trigger><button>Inspect</button></Popover.Trigger>
+    <Popover.Content verticalAnchorRef={toolbar} align="end" side="bottom" collisionPadding={16} sideOffset={10} closeOnFocusOutside>
+      <button>Details</button>
+    </Popover.Content>
+  </Popover.Root></div><button>Next</button></UIProvider>)
+  const trigger = screen.getByRole('button', { name: 'Inspect' })
+  vi.spyOn(trigger, 'getBoundingClientRect').mockReturnValue(new DOMRect(380, 50, 40, 30))
+  vi.spyOn(toolbar.current!, 'getBoundingClientRect').mockReturnValue(new DOMRect(20, 30, 640, 82))
+  trigger.focus()
+  fireEvent.click(trigger)
+  const panel = screen.getByRole('dialog')
+  expect(panel).toHaveStyle({ left: '180px', top: '122px' })
+  fireEvent.keyDown(trigger, { key: 'Tab' })
+  expect(screen.getByRole('button', { name: 'Details' })).toHaveFocus()
+  fireEvent.focusIn(screen.getByRole('button', { name: 'Next' }))
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 })

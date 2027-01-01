@@ -151,6 +151,8 @@ function DialogTrigger({ children }: DialogTriggerProps) {
 }
 
 export type DialogContentProps = ComponentPropsWithRef<'div'> & {
+  size?: 'sm' | 'md' | 'lg'
+  backdropClassName?: string
   initialFocusRef?: React.RefObject<HTMLElement | null>
   /** Selector scoped to the dialog. Used when initialFocusRef is absent or unavailable. */
   initialFocus?: string
@@ -309,6 +311,8 @@ function DialogContent({
   initialFocusRef,
   initialFocus,
   animateSize = true,
+  size,
+  backdropClassName,
   className,
   style,
   children,
@@ -448,7 +452,7 @@ function DialogContent({
   return (
     <ModalPortal id={overlayId}>
       <div
-        className="wii-dialog-backdrop"
+        className={cn('wii-dialog-backdrop', backdropClassName)}
         data-wii-dialog-backdrop=""
         data-state={presence.state}
         style={{ zIndex }}
@@ -467,6 +471,7 @@ function DialogContent({
           tabIndex={-1}
           data-wii-dialog=""
           data-state={presence.state}
+          data-size={size}
           data-size-animation={animateSize ? 'auto' : undefined}
           className={cn('wii-dialog', className)}
           style={style}

@@ -21,6 +21,8 @@ describe('R57: RTL interaction contracts and high-contrast theme support', () =>
     const rtl = computeFloatingPosition(anchor, floating, viewport, { align: 'start', direction: 'rtl' })
     expect(rtl.left).toBe(600)
     expect(rtl.transformOrigin).toBe('top right')
+    expect(computeFloatingPosition(anchor, floating, viewport, { align: 'end' })).toMatchObject({ left: 600, transformOrigin: 'top right' })
+    expect(computeFloatingPosition(anchor, floating, viewport, { align: 'end', direction: 'rtl' })).toMatchObject({ left: 700, transformOrigin: 'top left' })
   })
 
   it('exposes contrast, preset, locale and direction attributes on the provider root', () => {

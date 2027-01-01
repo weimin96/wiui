@@ -6,6 +6,7 @@ import {
   useContext,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type ComponentPropsWithRef,
@@ -16,7 +17,7 @@ import {
 import { computeFloatingPosition, type FloatingPositionResult } from '@weimin96/wiui-interaction'
 import { assignRef, cn } from './cn.js'
 import { usePresence } from './presence.js'
-import { type OpenChangeHandler, type OpenChangeReason } from './overlay-stack.js'
+import { getFocusableElements, type OpenChangeHandler, type OpenChangeReason } from './overlay-stack.js'
 import { useLocale } from './locale.js'
 import { useOverlayManager, UIPortal } from './provider.js'
 
@@ -115,11 +116,24 @@ function PopoverTrigger({ children }: { children: ReactElement<Record<string, un
 }
 
 export type PopoverContentProps = ComponentPropsWithRef<'div'> & {
+  side?: 'top' | 'bottom'
+  align?: 'start' | 'center' | 'end'
   sideOffset?: number
+  collisionPadding?: number
+  /** Measure vertical boundaries against this element, retaining the trigger's inline edges. */
+  verticalAnchorRef?: React.RefObject<HTMLElement | null>
+  /** Dismiss when focus moves away from both trigger and content. */
+  closeOnFocusOutside?: boolean
 }
 
 function PopoverContent({
+  side = 'bottom',
+  align = 'start',
   sideOffset = 6,
+  collisionPadding = 8,
+  verticalAnchorRef,
+  closeOnFocusOutside = false,
+  ref,
   className,
   style,
   children,
@@ -140,38 +154,80 @@ function PopoverContent({
   })
   const [layerIndex, setLayerIndex] = useState(0)
 
-  useEffect(() => {
-    if (!open) return
-    overlayManager.pushOverlay(overlayId)
+  const frameRef = useRef<HTMLDivElement | null>(null)
+  const setContentRef = useCallback((node: HTMLDivElement | null) => {
+    contentRef.current = node
+    assignRef(ref, node)
+  }, [ref])
+
+  useLayoutEffect(() => {
+    const anchor = triggerRef.current
+    const panel = contentRef.current
+    const frame = frameRef.current
+    const view = panel?.ownerDocument.defaultView
+    if (!open || !anchor || !panel || !frame || !view) return
+    const vertical = verticalAnchorRef?.current ?? anchor
+    const visual = view.visualViewport
+    const padding = Math.max(0, collisionPadding)
+    let raf: number | undefined
     const update = () => {
-      setLayerIndex(overlayManager.getOverlayIndex(overlayId))
-      const anchorRect = triggerRef.current?.getBoundingClientRect()
-      const floating = contentRef.current
-      // Position the final, untransformed border box. Entrance scaling changes
-      // getBoundingClientRect without triggering ResizeObserver when it settles.
-      if (!anchorRect) return
+      // The fixed frame stays unanimated. Measure its containing block once in
+      // viewport coordinates, independently of the panel's entrance transform.
+      const frameBox = frame.getBoundingClientRect()
+      const sx = (frameBox.width / frame.offsetWidth) || 1
+      const sy = (frameBox.height / frame.offsetHeight) || 1
+      const ox = visual?.offsetLeft ?? 0
+      const oy = visual?.offsetTop ?? 0
+      const viewport = { width: visual?.width ?? view.innerWidth, height: visual?.height ?? view.innerHeight }
+      const horizontal = anchor.getBoundingClientRect()
+      const bounds = vertical.getBoundingClientRect()
+      panel.style.setProperty('--wii-popover-available-width', `${Math.max(0, viewport.width - 2 * padding) / sx}px`)
       const next = computeFloatingPosition(
-        anchorRect,
-        {
-          width: floating?.offsetWidth || 240,
-          height: floating?.offsetHeight || 120,
-        },
-        { width: window.innerWidth, height: window.innerHeight },
-        { preferredSide: 'bottom', align: 'start', sideOffset, padding: 8, direction: dir },
+        { top: bounds.top - oy, bottom: bounds.bottom - oy, height: bounds.height,
+          left: horizontal.left - ox, right: horizontal.right - ox, width: horizontal.width },
+        { width: (panel.offsetWidth || 240) * sx, height: (Math.max(panel.offsetHeight, panel.scrollHeight) || 120) * sy },
+        viewport,
+        { preferredSide: side, align, sideOffset, padding, direction: dir },
       )
-      setPos(next)
+      setPos({ ...next, left: (next.left + ox - frameBox.left) / sx,
+        top: (next.top + oy - frameBox.top) / sy, maxHeight: Math.min(next.maxHeight, Math.max(0, viewport.height - 2 * padding)) / sy })
     }
-    const raf = requestAnimationFrame(update)
-    const observer =
-      contentRef.current && typeof ResizeObserver !== 'undefined'
-        ? new ResizeObserver(update)
-        : null
-    if (contentRef.current && observer) observer.observe(contentRef.current)
-    window.addEventListener('scroll', update, true)
-    window.addEventListener('resize', update)
+    const schedule = () => {
+      if (raf === undefined) raf = view.requestAnimationFrame(() => { raf = undefined; update() })
+    }
+    const observer = typeof view.ResizeObserver === 'undefined' ? null : new view.ResizeObserver(schedule)
+    observer?.observe(anchor)
+    if (vertical !== anchor) observer?.observe(vertical)
+    observer?.observe(panel)
+    observer?.observe(frame)
+    view.addEventListener('scroll', schedule, true)
+    view.addEventListener('resize', schedule)
+    visual?.addEventListener('scroll', schedule)
+    visual?.addEventListener('resize', schedule)
+    update()
+    return () => {
+      if (raf !== undefined) view.cancelAnimationFrame(raf)
+      observer?.disconnect()
+      view.removeEventListener('scroll', schedule, true)
+      view.removeEventListener('resize', schedule)
+      visual?.removeEventListener('scroll', schedule)
+      visual?.removeEventListener('resize', schedule)
+    }
+  }, [open, triggerRef, verticalAnchorRef, side, align, sideOffset, collisionPadding, dir])
+
+  useEffect(() => {
+    const doc = contentRef.current?.ownerDocument
+    if (!open || !doc) return
+    overlayManager.pushOverlay(overlayId)
+    setLayerIndex(overlayManager.getOverlayIndex(overlayId))
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (!overlayManager.isTopOverlay(overlayId)) return
+      if (closeOnFocusOutside && event.key === 'Tab' && !event.shiftKey &&
+        triggerRef.current?.contains(doc.activeElement) && contentRef.current) {
+        const first = getFocusableElements(contentRef.current)[0]
+        if (first) { event.preventDefault(); first.focus(); return }
+      }
       if (event.key === 'Escape' && !event.isComposing && event.keyCode !== 229) {
         event.preventDefault()
         event.stopPropagation()
@@ -187,44 +243,52 @@ function PopoverContent({
       requestOpenChange(false, 'outside')
     }
 
-    document.addEventListener('keydown', onKeyDown, true)
-    document.addEventListener('pointerdown', onPointerDown, true)
+    const onFocusIn = (event: FocusEvent) => {
+      if (!overlayManager.isTopOverlay(overlayId)) return
+      const target = event.target as Node | null
+      if (target && !contentRef.current?.contains(target) && !triggerRef.current?.contains(target))
+        requestOpenChange(false, 'outside')
+    }
+
+    doc.addEventListener('keydown', onKeyDown, true)
+    doc.addEventListener('pointerdown', onPointerDown, true)
+    if (closeOnFocusOutside) doc.addEventListener('focusin', onFocusIn, true)
     return () => {
-      cancelAnimationFrame(raf)
-      observer?.disconnect()
-      window.removeEventListener('scroll', update, true)
-      window.removeEventListener('resize', update)
-      document.removeEventListener('keydown', onKeyDown, true)
-      document.removeEventListener('pointerdown', onPointerDown, true)
+      doc.removeEventListener('keydown', onKeyDown, true)
+      doc.removeEventListener('pointerdown', onPointerDown, true)
+      doc.removeEventListener('focusin', onFocusIn, true)
       overlayManager.popOverlay(overlayId)
     }
-  }, [overlayManager, open, overlayId, triggerRef, sideOffset, requestOpenChange, dir])
+  }, [overlayManager, open, overlayId, triggerRef, requestOpenChange, closeOnFocusOutside])
 
   if (!presence.mounted) return null
 
   return (
     <UIPortal>
-      <div
-        {...props}
-        ref={contentRef}
-        id={contentId}
-        role="dialog"
-        data-wii-popover=""
-        data-side={pos.side}
-        data-state={presence.state}
-        className={cn('wii-popover', className)}
-        style={{
-          position: 'fixed',
-          top: `${pos.top}px`,
-          left: `${pos.left}px`,
-          maxHeight: `${pos.maxHeight}px`,
-          overflowY: 'auto',
-          transformOrigin: pos.transformOrigin,
-          zIndex: 110 + layerIndex * 10,
-          ...style,
-        }}
-      >
-        {children}
+      <div ref={frameRef} style={{ position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: style?.zIndex ?? 110 + layerIndex * 10 }}>
+        <div
+          {...props}
+          ref={setContentRef}
+          id={contentId}
+          role="dialog"
+          inert={!open || props.inert}
+          data-wii-popover=""
+          data-side={pos.side}
+          data-state={presence.state}
+          className={cn('wii-popover', className)}
+          style={{
+            position: 'absolute',
+            pointerEvents: open ? 'auto' : 'none',
+            top: `${pos.top}px`,
+            left: `${pos.left}px`,
+            maxHeight: `${pos.maxHeight}px`,
+            overflowY: 'auto',
+            transformOrigin: pos.transformOrigin,
+            ...style,
+          }}
+        >
+          {children}
+        </div>
       </div>
     </UIPortal>
   )

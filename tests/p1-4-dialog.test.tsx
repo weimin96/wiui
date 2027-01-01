@@ -152,3 +152,16 @@ describe('Dialog & AlertDialog', () => {
     expect(screen.getByRole('alertdialog', { name: '确认删除' })).toBeInTheDocument()
   })
 })
+
+it('styles only its own backdrop and retains modal semantics with a size preset', () => {
+  render(<UIProvider><Dialog.Root defaultOpen closeOnOutsideClick={false}>
+    <Dialog.Content size="lg" backdropClassName="custom-scrim" initialFocus="[data-cancel]">
+      <Dialog.Title>Confirm</Dialog.Title><button data-cancel="">Cancel</button>
+    </Dialog.Content>
+  </Dialog.Root></UIProvider>)
+  const dialog = screen.getByRole('dialog', { name: 'Confirm' })
+  expect(dialog).toHaveAttribute('data-size', 'lg')
+  expect(dialog).toHaveAttribute('aria-modal', 'true')
+  expect(dialog.parentElement).toHaveClass('wii-dialog-backdrop', 'custom-scrim')
+  expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus()
+})
