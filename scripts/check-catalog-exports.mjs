@@ -104,6 +104,7 @@ const ALLOWED_EXTRA_RUNTIME_EXPORTS = new Set([
   'groupGridRows',
   'parseGridCsv',
   'pivotGridRows',
+  'useDataGridServerDataSource',
   'createWorkspaceLayoutStore',
   'migrateDockLayout',
   'serializeDockLayoutVersioned',

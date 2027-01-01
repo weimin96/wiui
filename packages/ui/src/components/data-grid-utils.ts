@@ -1,3 +1,5 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import type { GridDataSource, GridDataSourceStats } from '@weimin96/wiui-interaction'
 import type { DataGridColumn, DataGridRow } from './data-grid.js'
 
 export type GridAggregationOp = 'sum' | 'avg' | 'min' | 'max' | 'count'
@@ -222,4 +224,79 @@ export function parseGridCsv(csv: string, columns: DataGridColumn[]): DataGridRo
     })
     return row
   })
+}
+
+export type UseDataGridServerDataSourceOptions<Query = Record<string, unknown>> = {
+  startRow: number
+  endRow: number
+  query?: Query
+  enabled?: boolean
+}
+
+export type UseDataGridServerDataSourceResult<Row> = {
+  rows: Row[]
+  totalCount: number | undefined
+  loading: boolean
+  error: string | null
+  stats: GridDataSourceStats
+  refresh: () => void
+}
+
+/**
+ * React hook binding `@weimin96/wiui-interaction`'s `GridDataSource` (block LRU cache + in-flight
+ * request coalescing) to `DataGrid`, with automatic stale-response cancellation.
+ */
+export function useDataGridServerDataSource<
+  Row extends DataGridRow = DataGridRow,
+  Query = Record<string, unknown>,
+>(
+  dataSource: GridDataSource<Row, Query>,
+  options: UseDataGridServerDataSourceOptions<Query>,
+): UseDataGridServerDataSourceResult<Row> {
+  const { startRow, endRow, query, enabled = true } = options
+  const queryKey = query === undefined ? '' : JSON.stringify(query)
+  const [rows, setRows] = useState<Row[]>([])
+  const [totalCount, setTotalCount] = useState<number | undefined>(undefined)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [stats, setStats] = useState<GridDataSourceStats>(() => dataSource.getStats())
+  const [reloadTick, setReloadTick] = useState(0)
+  const genRef = useRef(0)
+  const queryRef = useRef(query)
+  useEffect(() => {
+    queryRef.current = query
+  }, [query])
+
+  const refresh = useCallback(() => {
+    dataSource.invalidate(queryRef.current)
+    setReloadTick(n => n + 1)
+  }, [dataSource])
+
+  useEffect(() => {
+    if (!enabled) return
+    const gen = ++genRef.current
+    queueMicrotask(() => {
+      if (genRef.current === gen) {
+        setLoading(true)
+        setError(null)
+      }
+    })
+    dataSource
+      .getRange(startRow, endRow, queryRef.current)
+      .then(page => {
+        if (genRef.current !== gen) return
+        setRows(page.rows)
+        setTotalCount(page.totalCount)
+        setStats(dataSource.getStats())
+        setLoading(false)
+      })
+      .catch(err => {
+        if (genRef.current !== gen) return
+        setError(err instanceof Error ? err.message : String(err))
+        setStats(dataSource.getStats())
+        setLoading(false)
+      })
+  }, [dataSource, startRow, endRow, queryKey, enabled, reloadTick])
+
+  return { rows, totalCount, loading, error, stats, refresh }
 }

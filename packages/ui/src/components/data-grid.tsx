@@ -51,6 +51,8 @@ export type DataGridColumn = {
   minWidth?: number
   /** 固定列到横向滚动容器左侧或右侧。 */
   pinned?: 'left' | 'right'
+  /** 是否支持点击表头排序（按住 Shift 支持多列优先级排序），默认 false。 */
+  sortable?: boolean
   /** 是否允许编辑该列单元格，默认 false（只读）。 */
   editable?: boolean
   /** 编辑器与值类型：文本、数字、布尔或下拉选择，默认 text。 */
@@ -61,6 +63,11 @@ export type DataGridColumn = {
   defaultValue?: DataGridCellValue
   /** 提交或粘贴前校验回调，返回非空错误字符串表示拒绝写入。 */
   validate?: (value: DataGridCellValue, row: DataGridRow) => string | undefined
+}
+
+export type DataGridSortSpec = {
+  columnId: string
+  direction: 'asc' | 'desc'
 }
 
 export type DataGridSelection = {
@@ -104,6 +111,22 @@ export type DataGridProps = {
   columnOverscan?: number
   /** 网格容器的无障碍名称，默认使用本地化文案 text('dataGridLabel')。 */
   ariaLabel?: string
+  /** 受控多列排序规则，按数组顺序决定优先级。 */
+  sortSpecs?: DataGridSortSpec[]
+  /** 非受控初始多列排序规则。 */
+  defaultSortSpecs?: DataGridSortSpec[]
+  /** 排序规则变化回调（普通点击切换主排序，Shift+点击追加/切换多列优先级排序）。 */
+  onSortSpecsChange?: (specs: DataGridSortSpec[]) => void
+  /** 为 true 时跳过客户端本地排序，交由服务端数据源处理。 */
+  manualSorting?: boolean
+  /** 提供子节点读取器以开启树形行展开能力。 */
+  getSubRows?: (row: DataGridRow) => DataGridRow[] | undefined
+  /** 受控已展开行 ID 列表。 */
+  expandedRowIds?: string[]
+  /** 非受控初始已展开行 ID 列表。 */
+  defaultExpandedRowIds?: string[]
+  /** 树形行展开/折叠变化回调。 */
+  onExpandedRowIdsChange?: (ids: string[]) => void
   /** 选区矩形变化时的回调，参数为 0-based 闭区间行列范围；网格无行列时为 null。 */
   onSelectionChange?: (selection: DataGridSelection | null) => void
   /** 编辑期间同一单元格被外部并发修改时的冲突处理回调；返回 'cancel' 放弃本次提交，否则继续覆盖。 */
@@ -203,6 +226,61 @@ function cellDisplayValue(value: DataGridCellValue | undefined): string {
  * - Only affected row objects are shallow-cloned; untouched rows keep their original reference.
  * - Only actual changes (current ?? '' !== after) are included in meta cells and undo/redo patches.
  */
+function compareGridCellValues(a: DataGridCellValue | undefined, b: DataGridCellValue | undefined): number {
+  if (a === b) return 0
+  if (a === undefined) return 1
+  if (b === undefined) return -1
+  if (typeof a === 'number' && typeof b === 'number') return a - b
+  if (typeof a === 'boolean' && typeof b === 'boolean') return Number(a) - Number(b)
+  return String(a).localeCompare(String(b), undefined, { numeric: true })
+}
+
+function sortGridRowList(list: DataGridRow[], specs: DataGridSortSpec[]): DataGridRow[] {
+  if (specs.length === 0 || list.length <= 1) return list
+  return [...list].sort((ra, rb) => {
+    for (const spec of specs) {
+      const cmp = compareGridCellValues(ra[spec.columnId], rb[spec.columnId])
+      if (cmp !== 0) return spec.direction === 'asc' ? cmp : -cmp
+    }
+    return 0
+  })
+}
+
+type TreeRowMeta = {
+  depth: number
+  hasChildren: boolean
+  expanded: boolean
+}
+
+function applyCellEditsToSourceRows(
+  sourceRows: DataGridRow[],
+  cells: DataGridChangeMeta['cells'],
+  getSubRows?: (row: DataGridRow) => DataGridRow[] | undefined,
+): DataGridRow[] {
+  const editsByRow = new Map<string, Array<{ columnId: string; after: DataGridCellValue }>>()
+  for (const c of cells) {
+    const list = editsByRow.get(c.rowId) ?? []
+    list.push({ columnId: c.columnId, after: c.after })
+    editsByRow.set(c.rowId, list)
+  }
+  const updateList = (list: DataGridRow[]): DataGridRow[] =>
+    list.map(row => {
+      const rowEdits = editsByRow.get(row.id)
+      const sub = getSubRows?.(row)
+      const nextSub = sub ? updateList(sub) : undefined
+      if (!rowEdits && (!nextSub || nextSub === sub)) return row
+      const nextRow: DataGridRow = { ...row }
+      if (rowEdits) {
+        for (const e of rowEdits) nextRow[e.columnId] = e.after
+      }
+      if (nextSub && 'children' in row && Array.isArray((row as Record<string, unknown>).children)) {
+        ;(nextRow as Record<string, unknown>).children = nextSub
+      }
+      return nextRow
+    })
+  return updateList(sourceRows)
+}
+
 function buildGridTransaction(
   rows: DataGridRow[],
   columns: DataGridColumn[],
@@ -296,6 +374,8 @@ type DataGridRowViewProps = {
   editRow: number
   editCol: number
   editHasError: boolean
+  treeMeta?: TreeRowMeta
+  onToggleExpand?: (rowId: string) => void
   renderEditor: (col: DataGridColumn, rowIndex: number) => ReactNode
   onCellPointerDown: (row: number, col: number, event: ReactPointerEvent<HTMLDivElement>) => void
   onCellPointerEnter: (row: number, col: number) => void
@@ -322,6 +402,8 @@ function DataGridRowView({
   editRow,
   editCol,
   editHasError,
+  treeMeta,
+  onToggleExpand,
   renderEditor,
   onCellPointerDown,
   onCellPointerEnter,
@@ -400,6 +482,45 @@ function DataGridRowView({
       >
         {isEditingCell ? (
           renderEditor(col, r)
+        ) : c === 0 && treeMeta ? (
+          <span
+            className="wii-data-grid-value"
+            data-tree-depth={treeMeta.depth}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 4,
+              paddingInlineStart: treeMeta.depth * 16,
+            }}
+          >
+            {treeMeta.hasChildren ? (
+              <button
+                type="button"
+                data-tree-toggle=""
+                aria-expanded={treeMeta.expanded}
+                aria-label={treeMeta.expanded ? 'Collapse row' : 'Expand row'}
+                style={{
+                  border: 0,
+                  background: 'transparent',
+                  padding: '0 2px',
+                  cursor: 'pointer',
+                  color: 'inherit',
+                  fontSize: 11,
+                  lineHeight: 1,
+                }}
+                onPointerDown={e => e.stopPropagation()}
+                onClick={e => {
+                  e.stopPropagation()
+                  onToggleExpand?.(row.id)
+                }}
+              >
+                {treeMeta.expanded ? '▾' : '▸'}
+              </button>
+            ) : (
+              <span aria-hidden="true" style={{ display: 'inline-block', width: 12 }} />
+            )}
+            <span>{cellDisplayValue(row[col.id])}</span>
+          </span>
         ) : (
           <span className="wii-data-grid-value">{cellDisplayValue(row[col.id])}</span>
         )}
@@ -462,7 +583,7 @@ function DataGridRowView({
  * - `Ctrl/Cmd + Z` 撤销、`Ctrl/Cmd + Shift + Z` 或 `Ctrl + Y` 重做，一次批量粘贴或清空对应一次撤销/重做，已删除的行在撤销时跳过不复活。
  */
 export function DataGrid({
-  rows,
+  rows: sourceRows,
   columns,
   onRowsChange,
   height = DEFAULT_HEIGHT,
@@ -471,6 +592,14 @@ export function DataGrid({
   overscan = DEFAULT_OVERSCAN,
   columnOverscan = DEFAULT_COL_OVERSCAN,
   ariaLabel,
+  sortSpecs: controlledSortSpecs,
+  defaultSortSpecs,
+  onSortSpecsChange,
+  manualSorting = false,
+  getSubRows,
+  expandedRowIds: controlledExpandedIds,
+  defaultExpandedRowIds,
+  onExpandedRowIdsChange,
   onSelectionChange,
   onEditConflict,
   className,
@@ -478,6 +607,75 @@ export function DataGrid({
   const text = useText()
   const { dir } = useLocale()
   const baseId = `wii-dg-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
+
+  const [uncontrolledSortSpecs, setUncontrolledSortSpecs] = useState<DataGridSortSpec[]>(
+    () => defaultSortSpecs ?? [],
+  )
+  const activeSortSpecs = controlledSortSpecs ?? uncontrolledSortSpecs
+  const updateSortSpecs = (next: DataGridSortSpec[]) => {
+    if (controlledSortSpecs === undefined) setUncontrolledSortSpecs(next)
+    onSortSpecsChange?.(next)
+  }
+  const handleToggleSort = (columnId: string, additive: boolean) => {
+    const existingIdx = activeSortSpecs.findIndex(s => s.columnId === columnId)
+    if (additive) {
+      if (existingIdx === -1) {
+        updateSortSpecs([...activeSortSpecs, { columnId, direction: 'asc' }])
+      } else if (activeSortSpecs[existingIdx]!.direction === 'asc') {
+        updateSortSpecs(
+          activeSortSpecs.map((s, i) => (i === existingIdx ? { ...s, direction: 'desc' } : s)),
+        )
+      } else {
+        updateSortSpecs(activeSortSpecs.filter((_, i) => i !== existingIdx))
+      }
+      return
+    }
+    if (existingIdx === -1) {
+      updateSortSpecs([{ columnId, direction: 'asc' }])
+    } else if (activeSortSpecs[existingIdx]!.direction === 'asc') {
+      updateSortSpecs([{ columnId, direction: 'desc' }])
+    } else {
+      updateSortSpecs([])
+    }
+  }
+
+  const [uncontrolledExpandedIds, setUncontrolledExpandedIds] = useState<string[]>(
+    () => defaultExpandedRowIds ?? [],
+  )
+  const activeExpandedIds = controlledExpandedIds ?? uncontrolledExpandedIds
+  const expandedSet = useMemo(() => new Set(activeExpandedIds), [activeExpandedIds])
+  const handleToggleExpand = (rowId: string) => {
+    const next = expandedSet.has(rowId)
+      ? activeExpandedIds.filter(id => id !== rowId)
+      : [...activeExpandedIds, rowId]
+    if (controlledExpandedIds === undefined) setUncontrolledExpandedIds(next)
+    onExpandedRowIdsChange?.(next)
+  }
+
+  const { rows, treeMetaById } = useMemo(() => {
+    const applySort = !manualSorting && activeSortSpecs.length > 0
+    if (!getSubRows) {
+      return {
+        rows: applySort ? sortGridRowList(sourceRows, activeSortSpecs) : sourceRows,
+        treeMetaById: null as Map<string, TreeRowMeta> | null,
+      }
+    }
+    const flat: DataGridRow[] = []
+    const meta = new Map<string, TreeRowMeta>()
+    const visit = (list: DataGridRow[], depth: number) => {
+      const ordered = applySort ? sortGridRowList(list, activeSortSpecs) : list
+      for (const row of ordered) {
+        const sub = getSubRows(row)
+        const hasChildren = Boolean(sub && sub.length > 0)
+        const expanded = hasChildren && expandedSet.has(row.id)
+        flat.push(row)
+        meta.set(row.id, { depth, hasChildren, expanded })
+        if (expanded && sub) visit(sub, depth + 1)
+      }
+    }
+    visit(sourceRows, 0)
+    return { rows: flat, treeMetaById: meta }
+  }, [sourceRows, manualSorting, activeSortSpecs, getSubRows, expandedSet])
 
   const safeHeight = Number.isFinite(height) && height > 0 ? height : DEFAULT_HEIGHT
   const safeRowH = Number.isFinite(rowHeight) && rowHeight > 0 ? rowHeight : DEFAULT_ROW_HEIGHT
@@ -742,7 +940,11 @@ export function DataGrid({
     if (tx.cells.length === 0) return false
     history.push({ label: source, before: tx.before, after: tx.after })
     bumpHistoryVersion(n => n + 1)
-    onRowsChange(tx.nextRows, { source, cells: tx.cells })
+    const outRows =
+      sourceRows === rows
+        ? tx.nextRows
+        : applyCellEditsToSourceRows(sourceRows, tx.cells, getSubRows)
+    onRowsChange(outRows, { source, cells: tx.cells })
     return true
   }
 
@@ -799,7 +1001,11 @@ export function DataGrid({
 
     const tx = buildGridTransaction(rows, columns, safeWrites)
     if (tx.cells.length > 0) {
-      onRowsChange(tx.nextRows, { source: direction, cells: tx.cells })
+      const outRows =
+        sourceRows === rows
+          ? tx.nextRows
+          : applyCellEditsToSourceRows(sourceRows, tx.cells, getSubRows)
+      onRowsChange(outRows, { source: direction, cells: tx.cells })
     }
     setLiveStatus(
       skipped > 0 && tx.cells.length === 0
@@ -1410,17 +1616,39 @@ export function DataGrid({
                           width: colW,
                           zIndex: 1,
                         }
+                const sortIdx = col.sortable
+                  ? activeSortSpecs.findIndex(s => s.columnId === col.id)
+                  : -1
+                const sortSpec = sortIdx >= 0 ? activeSortSpecs[sortIdx] : undefined
                 return (
                   <div
                     key={col.id}
                     role="columnheader"
                     aria-colindex={index + 1}
+                    aria-sort={
+                      col.sortable
+                        ? sortSpec
+                          ? sortSpec.direction === 'asc'
+                            ? 'ascending'
+                            : 'descending'
+                          : 'none'
+                        : undefined
+                    }
                     data-pinned={col.pinned}
                     data-pinned-zone={col.pinned ?? 'center'}
+                    data-sortable={col.sortable ? '' : undefined}
+                    data-sort-dir={sortSpec?.direction}
                     className="wii-data-grid-header-cell"
-                    style={hdrStyle}
+                    style={col.sortable ? { ...hdrStyle, cursor: 'pointer' } : hdrStyle}
+                    onClick={col.sortable ? e => handleToggleSort(col.id, e.shiftKey) : undefined}
                   >
-                    {col.header}
+                    <span>{col.header}</span>
+                    {sortSpec ? (
+                      <span data-sort-indicator="" style={{ marginInlineStart: 4, fontSize: 11 }}>
+                        {sortSpec.direction === 'asc' ? '↑' : '↓'}
+                        {activeSortSpecs.length > 1 ? sortIdx + 1 : ''}
+                      </span>
+                    ) : null}
                   </div>
                 )
               })
@@ -1433,17 +1661,39 @@ export function DataGrid({
                     : col.pinned === 'right' && pinRight !== undefined
                       ? { position: 'sticky' as const, insetInlineEnd: pinRight, zIndex: 3 }
                       : undefined
+                const sortIdx = col.sortable
+                  ? activeSortSpecs.findIndex(s => s.columnId === col.id)
+                  : -1
+                const sortSpec = sortIdx >= 0 ? activeSortSpecs[sortIdx] : undefined
                 return (
                   <div
                     key={col.id}
                     role="columnheader"
                     aria-colindex={index + 1}
+                    aria-sort={
+                      col.sortable
+                        ? sortSpec
+                          ? sortSpec.direction === 'asc'
+                            ? 'ascending'
+                            : 'descending'
+                          : 'none'
+                        : undefined
+                    }
                     data-pinned={col.pinned}
                     data-pinned-zone={col.pinned ?? 'center'}
+                    data-sortable={col.sortable ? '' : undefined}
+                    data-sort-dir={sortSpec?.direction}
                     className="wii-data-grid-header-cell"
-                    style={hdrStyle}
+                    style={col.sortable ? { ...hdrStyle, cursor: 'pointer' } : hdrStyle}
+                    onClick={col.sortable ? e => handleToggleSort(col.id, e.shiftKey) : undefined}
                   >
-                    {col.header}
+                    <span>{col.header}</span>
+                    {sortSpec ? (
+                      <span data-sort-indicator="" style={{ marginInlineStart: 4, fontSize: 11 }}>
+                        {sortSpec.direction === 'asc' ? '↑' : '↓'}
+                        {activeSortSpecs.length > 1 ? sortIdx + 1 : ''}
+                      </span>
+                    ) : null}
                   </div>
                 )
               })}
@@ -1482,6 +1732,8 @@ export function DataGrid({
                 editRow={isEditTargetValid ? editRowIndex : -1}
                 editCol={isEditTargetValid ? editColIndex : -1}
                 editHasError={Boolean(edit?.error)}
+                treeMeta={treeMetaById?.get(row.id)}
+                onToggleExpand={treeMetaById ? handleToggleExpand : undefined}
                 renderEditor={renderEditor}
                 onCellPointerDown={handleCellPointerDown}
                 onCellPointerEnter={handleCellPointerEnter}

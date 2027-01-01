@@ -965,6 +965,7 @@ export {
   type DataGridRow,
   type DataGridColumn,
   type DataGridSelection,
+  type DataGridSortSpec,
   type DataGridChangeMeta,
   type DataGridEditConflict,
   type DataGridProps,
@@ -1197,10 +1198,13 @@ export {
   groupGridRows,
   parseGridCsv,
   pivotGridRows,
+  useDataGridServerDataSource,
   type GridAggregationOp,
   type GridPivotConfig,
   type GridPivotResult,
   type GridRowGroup,
+  type UseDataGridServerDataSourceOptions,
+  type UseDataGridServerDataSourceResult,
 } from './components/data-grid-utils.js'
 export {
   createWorkspaceLayoutStore,
