@@ -98,6 +98,7 @@ const GROUP_MEMBERS: Array<[DemoGroup, string[]]> = [
     [
       'DataTable',
       'DataGrid',
+      'QueryBuilder',
       'Tree',
       'VirtualList',
       'Timeline',
@@ -128,6 +129,8 @@ const GROUP_MEMBERS: Array<[DemoGroup, string[]]> = [
       'ArtifactPanel',
       'ConversationList',
       'ApprovalCard',
+      'RunInspector',
+      'ChangeReview',
     ],
   ],
   ['blocksMotion', ['FileManager', 'ChatWorkspace', 'SettingsPage', 'Dashboard', 'ApprovalCenter', 'WorkbenchIDE', 'DataStudio', 'MorphCard', 'Spotlight']],

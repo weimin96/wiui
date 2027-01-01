@@ -4,6 +4,7 @@ import {
   ApprovalCard,
   ArtifactPanel,
   Button,
+  ChangeReview,
   ChatComposer,
   ChatMessage,
   Citation,
@@ -11,6 +12,7 @@ import {
   ConversationList,
   FileAttachment,
   ReasoningPanel,
+  RunInspector,
   SourcePreview,
   StreamingText,
   TaskProgress,
@@ -21,6 +23,7 @@ import {
   type AIApprovalRecord,
   type AIToolCallRecord,
   type AIToolStatus,
+  type ChangeReviewItem,
   type ConversationItem,
 } from '@weimin96/wiui'
 import type { DemoRegistry } from './types.js'
@@ -685,4 +688,57 @@ export const aiDemos: DemoRegistry = {
     render: variant => <ApprovalCardDemo variant={variant} />,
     code: () => `<ApprovalCard\n  approval={approval}\n  onApprove={id => updateApproval(id, 'approved')}\n  onDeny={id => updateApproval(id, 'denied')}\n/>`,
   },
+  RunInspector: {
+    summary: '查看 Agent 单次运行全过程的步骤耗时、Token 消耗与工具输入输出详情。',
+    variants: [{ id: 'default', label: '执行过程检查' }],
+    render: () => (
+      <RunInspector
+        title="Agent Run #108"
+        totalTokens={2460}
+        steps={[
+          { id: 's1', title: '检索目标文件', kind: 'tool', status: 'completed', durationMs: 38, input: 'packages/ui/src/components/data-grid.tsx', output: '匹配 1 个文件' },
+          { id: 's2', title: '执行单元测试', kind: 'tool', status: 'completed', durationMs: 412, output: '510 passed' },
+        ]}
+      />
+    ),
+    code: () => `<RunInspector title="Agent Run #108" steps={runSteps} totalTokens={2460} />`,
+  },
+  ChangeReview: {
+    summary: '多文件 AI 代码变更审阅面板，支持逐文件 Diff 预览与单文件/批量接受拒绝。',
+    variants: [{ id: 'default', label: '多文件审阅' }],
+    render: () => <ChangeReviewDemo />,
+    code: () => `<ChangeReview changes={changes} onDecision={handleDecision} onBatchDecision={handleBatch} />`,
+  },
+}
+
+function ChangeReviewDemo() {
+  const [changes, setChanges] = useState<ChangeReviewItem[]>([
+    {
+      id: 'c1',
+      fileName: 'packages/ui/src/components/data-grid.tsx',
+      summary: '修复编辑会话行身份映射',
+      status: 'pending',
+      before: 'row: pos.row',
+      after: 'rowId: row.id',
+    },
+    {
+      id: 'c2',
+      fileName: 'packages/ui/src/components/form.tsx',
+      summary: '刷新时保留脏字段',
+      status: 'pending',
+      before: 'reset(next)',
+      after: 'reset(next, { keepDirtyValues: true })',
+    },
+  ])
+  return (
+    <ChangeReview
+      changes={changes}
+      onDecision={(id, decision) =>
+        setChanges(prev => prev.map(item => (item.id === id ? { ...item, status: decision } : item)))
+      }
+      onBatchDecision={decision =>
+        setChanges(prev => prev.map(item => (item.status === 'pending' ? { ...item, status: decision } : item)))
+      }
+    />
+  )
 }

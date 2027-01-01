@@ -216,6 +216,9 @@
     "./styles/execution-plan.css": "./styles/components/execution-plan.css",
     "./styles/data-grid.css": "./styles/components/data-grid.css",
     "./styles/dock-layout.css": "./styles/components/dock-layout.css",
+    "./styles/query-builder.css": "./styles/components/query-builder.css",
+    "./styles/run-inspector.css": "./styles/components/run-inspector.css",
+    "./styles/change-review.css": "./styles/components/change-review.css",
     "./button": {
       "types": "./dist/entries/button.d.ts",
       "import": "./dist/entries/button.js"
@@ -843,6 +846,18 @@
     "./dock-layout": {
       "types": "./dist/entries/dock-layout.d.ts",
       "import": "./dist/entries/dock-layout.js"
+    },
+    "./query-builder": {
+      "types": "./dist/entries/query-builder.d.ts",
+      "import": "./dist/entries/query-builder.js"
+    },
+    "./run-inspector": {
+      "types": "./dist/entries/run-inspector.d.ts",
+      "import": "./dist/entries/run-inspector.js"
+    },
+    "./change-review": {
+      "types": "./dist/entries/change-review.d.ts",
+      "import": "./dist/entries/change-review.js"
     }
   },
   "scripts": {
