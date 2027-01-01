@@ -13,7 +13,7 @@ import {
   type Ref,
 } from 'react'
 import { cn } from './cn.js'
-import { useText } from './locale.js'
+import { useLocale, useText } from './locale.js'
 
 export type VirtualListAlign = 'start' | 'center' | 'end' | 'auto'
 
@@ -67,6 +67,7 @@ export function VirtualList<T>({
   ref,
 }: VirtualListProps<T>) {
   const text = useText()
+  const { dir } = useLocale()
   const ariaLabel = customAriaLabel ?? text('virtualList')
   const [scrollTop, setScrollTop] = useState(0)
   const [measuredHeights, setMeasuredHeights] = useState(() => new Map<string, number>())
@@ -358,6 +359,8 @@ export function VirtualList<T>({
       tabIndex={0}
       aria-label={ariaLabel}
       aria-activedescendant={activeDomId}
+      dir={dir}
+      data-dir={dir}
       data-wii-virtual-list=""
       data-total-count={items.length}
       className={cn('wii-virtual-list', className)}

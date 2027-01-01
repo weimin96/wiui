@@ -1115,7 +1115,9 @@ export {
 } from './components/run-replay.js'
 export {
   applyGridBatchTransaction,
+  createSharedValidationSchema,
   revertGridBatchTransaction,
+  type FieldValidationRule,
   type GridBatchAppliedCell,
   type GridBatchCellValue,
   type GridBatchChangeProposal,
@@ -1125,7 +1127,17 @@ export {
   type GridBatchRevertResult,
   type GridBatchTransactionResult,
   type GridBatchUndoEntry,
+  type SharedValidationSchema,
 } from '@weimin96/wiui-interaction'
+
+export {
+  filterAdaptiveColumns,
+  resolveWorkspaceContainerTier,
+  useContainerBreakpoints,
+  type AdaptiveColumnPriority,
+  type WorkspaceContainerBreakpoints,
+  type WorkspaceContainerTier,
+} from './components/workspace-adaptive.js'
 
 export {
   adaptAnthropicStreamEvent,
