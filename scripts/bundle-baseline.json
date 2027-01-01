@@ -1,12 +1,12 @@
 {
   "sizes": {
-    "./styles.css": 46477,
-    "./styles/base.css": 14785,
-    "./styles/forms.css": 21755,
-    "./styles/data.css": 20773,
-    "./styles/workspace.css": 21949,
-    "./styles/ai.css": 23481,
-    "./styles/motion.css": 20057,
+    "./styles.css": 48754,
+    "./styles/base.css": 14941,
+    "./styles/forms.css": 21911,
+    "./styles/data.css": 21731,
+    "./styles/workspace.css": 22980,
+    "./styles/ai.css": 24362,
+    "./styles/motion.css": 20211,
     "./styles/rtl.css": 127,
     "./styles/a11y.css": 371,
     "./styles/button.css": 5275,
@@ -15,14 +15,14 @@
     "./styles/dialog.css": 4128,
     "./styles/data-table.css": 6882,
     "./styles/chat-composer.css": 6658,
-    "Button": 2148,
-    "UIProvider": 9071,
-    "Button+UIProvider": 10280,
-    "Dialog": 12546,
-    "DataTable": 14061,
+    "Button": 2155,
+    "UIProvider": 9225,
+    "Button+UIProvider": 11172,
+    "Dialog": 12696,
+    "DataTable": 14929,
     "Workspace": 288,
-    "ChatComposer": 12759,
-    "Button/entry": 2148
+    "ChatComposer": 13674,
+    "Button/entry": 2155
   },
   "edges": {
     "Button": [

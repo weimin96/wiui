@@ -6,7 +6,7 @@
       "zhName": "按钮",
       "phase": "P1",
       "family": "general",
-      "status": "beta",
+      "status": "stable",
       "use": "立即执行动作，导航使用 Link"
     },
     {
@@ -30,7 +30,7 @@
       "zhName": "输入框",
       "phase": "P1",
       "family": "form",
-      "status": "beta",
+      "status": "stable",
       "use": "单行文本输入，支持前后缀、清空、字符计数与中文输入法保护"
     },
     {
@@ -38,7 +38,7 @@
       "zhName": "文字提示",
       "phase": "P1",
       "family": "overlay",
-      "status": "beta",
+      "status": "stable",
       "use": "截断文本或图标名，关键限制直接展示"
     },
     {
@@ -54,7 +54,7 @@
       "zhName": "轻提示",
       "phase": "P1",
       "family": "feedback",
-      "status": "beta",
+      "status": "stable",
       "use": "短暂结果与可撤销操作，长期任务另有记录"
     },
     {
@@ -62,7 +62,7 @@
       "zhName": "对话框",
       "phase": "P1",
       "family": "overlay",
-      "status": "beta",
+      "status": "stable",
       "use": "短时模态编辑，持续参照用 FloatingWindow"
     },
     {
@@ -70,7 +70,7 @@
       "zhName": "警告对话框",
       "phase": "P1",
       "family": "overlay",
-      "status": "beta",
+      "status": "stable",
       "use": "破坏性或高风险操作的模态二次确认，默认聚焦安全选项"
     },
     {
@@ -78,7 +78,7 @@
       "zhName": "抽屉",
       "phase": "P1",
       "family": "overlay",
-      "status": "beta",
+      "status": "stable",
       "use": "从屏幕边缘滑出的辅助编辑或详情抽屉，保持原页面上下文"
     },
     {
@@ -86,7 +86,7 @@
       "zhName": "弹出框",
       "phase": "P1",
       "family": "overlay",
-      "status": "beta",
+      "status": "stable",
       "use": "锚定在触发元素附近的轻量交互浮层，支持碰撞翻转"
     },
     {
@@ -102,7 +102,7 @@
       "zhName": "标签页",
       "phase": "P1",
       "family": "navigation",
-      "status": "beta",
+      "status": "stable",
       "use": "同级视图或分组切换，支持漫游焦点与延迟内容面板"
     },
     {
@@ -294,7 +294,7 @@
       "zhName": "选择器",
       "phase": "P3",
       "family": "form",
-      "status": "beta",
+      "status": "stable",
       "use": "单选下拉选择器，支持键盘导航与表单字段合同"
     },
     {
