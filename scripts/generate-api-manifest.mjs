@@ -706,6 +706,20 @@ const JSDOC_ZH = {
 
 // 多义属性按组件上下文消歧（键为 `Component.prop` 或 `Component.Member.prop`）。
 const COMPONENT_PROP_DESCRIPTIONS = {
+  'Dialog.Content.backdropClassName': '附加到当前弹窗遮罩的样式类名',
+  'AlertDialog.Content.backdropClassName': '附加到当前确认弹窗遮罩的样式类名',
+  'Popover.Content.verticalAnchorRef': '用于上下边界定位的元素引用，横向仍与触发器对齐',
+  'Popover.Content.closeOnFocusOutside': '允许 Tab 从触发器进入内容，焦点移出时关闭且不抢回焦点',
+  'Popover.Content.collisionPadding': '弹层与可见视口边缘保留的最小距离',
+  'Collapsible.Trigger.indicator': '默认触发按钮末端显示随展开状态转动的箭头',
+  'Collapsible.Content.keepMounted': '关闭时保留子树与状态，但隐藏内容并禁止聚焦',
+  'Accordion.Content.keepMounted': '关闭时保留子树与状态，但隐藏内容并禁止聚焦',
+  'SplitPanel.Pane.keepMounted': '窄屏中保留未显示面板的子树，但禁止交互',
+  'SplitPanel.Group.narrowPaneId': '窄屏中可见面板的受控标识',
+  'SplitPanel.Group.showNarrowTabs': '是否显示内建的窄屏面板切换按钮',
+  'WorkspaceTabs.mode': '使用文档标签页语义，或仅在激活后切换的页面导航语义',
+  'WorkspaceTabs.trailing': '始终位于可横向滚动的导航区之外的尾部工具',
+
   'Button.leftIcon': '按钮主内容区左侧的前置图标节点，包裹在带无障碍隐藏标记的图标槽位中',
   'Button.rightIcon': '按钮主内容区右侧的后置图标节点，包裹在带无障碍隐藏标记的图标槽位中',
   'Button.spinnerDelay': '加载转圈的延迟显示毫秒数（默认 150ms）。loading 为 true 期间立即阻止点击与回车/空格重复激活，无需等转圈出现；仅当 loading 持续超过该延迟后才显示加载遮罩，延迟结束前 loading 结束则不显示；spinnerDelay 小于等于 0 时通过 0ms 定时器在下一轮任务尽快显示。遮罩出现时同时展示转圈与 loadingText（若提供），loading 结束即关闭定时器并复位转圈。',
@@ -1130,6 +1144,28 @@ function getParamTypeOfCallableType(t) {
   return checker.getTypeOfSymbolAtLocation(firstParam, sig.getDeclaration() || sourceFile)
 }
 
+// An intrinsic wrapper may gain its first custom prop without ceasing to
+// accept native attributes. Document the native surface alongside such props
+// only when the resolved declaration contains the actual React HTMLAttributes
+// contract and has not narrowed or omitted any of its members.
+function forwardsHtmlAttributes(type, location) {
+  const candidates = type.isIntersection() ? type.types : [type]
+  const isHtmlBase = part => part.symbol?.getName() === 'HTMLAttributes' &&
+    part.symbol.declarations?.some(d => /\/@types\/react\//.test(d.getSourceFile().fileName))
+  const html = candidates.find(isHtmlBase) ??
+    candidates.flatMap(part => part.getBaseTypes?.() ?? []).find(isHtmlBase)
+  if (!html) return false
+  return checker.getPropertiesOfType(html).every(original => {
+    const actual = type.getProperty(original.name)
+    if (!actual) return false
+    if (actual === original) return true
+    return checker.isTypeAssignableTo(
+      checker.getTypeOfSymbolAtLocation(original, location),
+      checker.getTypeOfSymbolAtLocation(actual, location),
+    )
+  })
+}
+
 function extractPropsFromCallable(symOrType, fallbackName, ctx = {}) {
   const t = symOrType.getCallSignatures
     ? symOrType
@@ -1141,11 +1177,12 @@ function extractPropsFromCallable(symOrType, fallbackName, ctx = {}) {
   const paramType = checker.getTypeOfSymbolAtLocation(firstParam, sig.getDeclaration() || sourceFile)
   const realTypeName = paramType.aliasSymbol?.getName() ?? fallbackName
   const extracted = extractPropsFromType(paramType, realTypeName, ctx)
-  if (extracted.props.length > 0) return extracted
-  // Fallback: include standard intrinsic props summary if component wraps an HTML element
+  if (extracted.props.length > 0 && !forwardsHtmlAttributes(paramType, sig.getDeclaration() ?? sourceFile)) return extracted
+  // Keep the legacy summary for parts with no custom properties.
   return {
     propsType: realTypeName,
     props: [
+      ...extracted.props,
       {
         name: '...props',
         type: checker.typeToString(paramType).slice(0, MAX_TYPE_LEN),

@@ -91,6 +91,16 @@ function validatePropsMany(argumentList: Array<Record<string, unknown>>): Valida
 }
 
 describe('R48: API manifest quality, enumOptions, compound parts and MCP validation', () => {
+  it('retains native forwarding when intrinsic content gains a custom prop; non-DOM roots do not claim it', () => {
+    for (const name of ['Accordion', 'Collapsible']) {
+      const entry = getEntry(name)
+      const content = entry.parts.find(part => part.name === 'Content')!
+      expect(content.props.map(prop => prop.name)).toEqual(expect.arrayContaining(['keepMounted', '...props']))
+    }
+    const root = getEntry('Dialog').parts.find(part => part.name === 'Root')!
+    expect(root.props.map(prop => prop.name)).not.toContain('...props')
+  })
+
   it('generates non-empty Chinese descriptions without placeholders on top-level and part props', () => {
     expect(manifest.count).toBe(205)
     expect(manifest.components).toHaveLength(205)
