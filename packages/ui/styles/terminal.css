@@ -1,0 +1,53 @@
+/* Optional terminal CSS: intentionally excluded from styles.css and all core entries. */
+@import "@weimin96/wiui-tokens/theme.css";
+@import "@xterm/xterm/css/xterm.css";
+
+.wii-terminal {
+  --_wii-terminal-bg: var(--wii-terminal-background, #11151b);
+  --_wii-terminal-fg: var(--wii-terminal-foreground, #e7edf5);
+  box-sizing: border-box;
+  display: flex;
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  padding: var(--wii-terminal-padding, 8px);
+  border-radius: var(--wii-terminal-radius, var(--wii-radius-control, 8px));
+  border: 1px solid var(--wii-terminal-border, transparent);
+  background: var(--_wii-terminal-bg);
+  color: var(--_wii-terminal-fg);
+  font-family: var(--wii-terminal-font-family, var(--wii-font-mono, ui-monospace, SFMono-Regular, Consolas, monospace));
+  font-size: var(--wii-terminal-font-size, 13px);
+  font-variant-ligatures: none;
+}
+.wii-terminal[data-terminal-theme="light"] {
+  --_wii-terminal-bg: var(--wii-terminal-background, #f8fafc);
+  --_wii-terminal-fg: var(--wii-terminal-foreground, #18202c);
+}
+.wii-terminal:focus-within {
+  outline: 2px solid var(--wii-focus-outline, #6ca8ec);
+  outline-offset: -2px;
+}
+.wii-terminal-host {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+}
+.wii-terminal-host > .xterm {
+  width: 100%;
+  height: 100%;
+}
+.wii-terminal[data-disabled] { outline: none; }
+@media (prefers-reduced-motion: reduce) {
+  .wii-terminal, .wii-terminal * { scroll-behavior: auto !important; }
+}
+@media (forced-colors: active) {
+  .wii-terminal { border-color: CanvasText; }
+  .wii-terminal:focus-within { outline-color: Highlight; }
+}
