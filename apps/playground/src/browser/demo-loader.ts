@@ -92,7 +92,7 @@ const GROUP_MEMBERS: Array<[DemoGroup, string[]]> = [
     ],
   ],
   ['workspaceA', ['SplitPanel', 'FloatingWindow', 'DockLayout', 'Dock', 'Toolbar', 'Sidebar', 'StatusBar']],
-  ['workspaceB', ['CommandCenter', 'Sortable', 'Draggable', 'Resizable', 'Inspector', 'Workspace', 'HistoryPanel', 'LayerPanel', 'MiniMap']],
+  ['workspaceB', ['CommandCenter', 'Sortable', 'Draggable', 'Resizable', 'Inspector', 'Workspace', 'HistoryPanel', 'LayerPanel', 'MiniMap', 'SelectionManager']],
   [
     'data',
     [
@@ -106,6 +106,9 @@ const GROUP_MEMBERS: Array<[DemoGroup, string[]]> = [
       'JSONEditor',
       'SchemaForm',
       'TreeGrid',
+      'EditableTable',
+      'Calendar',
+      'FileExplorer',
       'Tree',
       'VirtualList',
       'Timeline',

@@ -1,6 +1,6 @@
 import { useRef, useState, type CSSProperties } from 'react'
 import {
-  Button, CommandCenter, Draggable, HistoryPanel, Input, Inspector, LayerPanel, MiniMap, Resizable, Sortable,
+  Button, CommandCenter, Draggable, HistoryPanel, Input, Inspector, LayerPanel, MiniMap, Resizable, SelectionManager, Sortable,
   StatusBar, Switch, Workspace, type CommandItem, type DraggablePosition,
   type ResizableSize, type SortableItemBase,
 } from '@weimin96/wiui'
@@ -511,6 +511,16 @@ const demos: Record<string, DemoDefinition> = {
       />
     ),
     code: () => `<MiniMap nodes={nodes} viewport={viewport} onViewportChange={setViewport} />`,
+  },
+  SelectionManager: {
+    summary: '跨面板统一多选上下文与工具栏，支持全选、清空与范围选择。',
+    variants: [{ id: 'default', label: '多对象选择' }],
+    render: () => (
+      <SelectionManager orderedIds={['layer-1', 'layer-2', 'layer-3']} defaultSelectedIds={['layer-1']}>
+        <div style={{ padding: 10, fontSize: 13 }}>工作区对象容器（支持统一选中状态同步）</div>
+      </SelectionManager>
+    ),
+    code: () => `<SelectionManager orderedIds={ids} onSelectedIdsChange={setSelected}>{children}</SelectionManager>`,
   },
 }
 

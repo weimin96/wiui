@@ -3,10 +3,13 @@ import {
   Badge,
   BulkActions,
   Button,
+  Calendar,
   Cascader,
   createFilterGroup,
   DataGrid,
   DataTable,
+  EditableTable,
+  FileExplorer,
   FilePicker,
   FilePreview,
   FileTree,
@@ -2059,6 +2062,56 @@ export const dataDemos: DemoRegistry = {
       />
     ),
     code: () => `<TreeGrid title="包体积树" columns={columns} rows={treeRows} />`,
+  },
+  EditableTable: {
+    summary: '支持行内编辑、增删行、脏标记与保存校验的企业级业务表格。',
+    variants: [{ id: 'default', label: '服务配额表' }],
+    render: () => (
+      <EditableTable
+        rows={[
+          { id: '1', service: 'gateway', replicas: 3 },
+          { id: '2', service: 'billing', replicas: 2 },
+        ]}
+        columns={[
+          { key: 'service', header: '服务名', required: true },
+          { key: 'replicas', header: '副本数', type: 'number' },
+        ]}
+      />
+    ),
+    code: () => `<EditableTable rows={rows} columns={columns} onChange={setRows} onSave={saveRows} />`,
+  },
+  Calendar: {
+    summary: '月视图日程日历，支持月份切换、日期选择与事件标记。',
+    variants: [{ id: 'default', label: '发布日程' }],
+    render: () => (
+      <Calendar
+        month="2026-06"
+        selectedDate="2026-06-15"
+        events={[
+          { id: 'e1', date: '2026-06-15', title: 'v1.0 正式发布', tone: 'primary' },
+          { id: 'e2', date: '2026-06-22', title: '无障碍走查', tone: 'success' },
+        ]}
+      />
+    ),
+    code: () => `<Calendar month="2026-06" events={events} onSelectDate={setDate} />`,
+  },
+  FileExplorer: {
+    summary: '双栏目录树与文件列表资源管理器，支持面包屑、搜索与排序。',
+    variants: [{ id: 'default', label: '工作区目录' }],
+    render: () => (
+      <FileExplorer
+        entries={[
+          {
+            id: 'packages',
+            name: 'packages',
+            kind: 'folder',
+            children: [{ id: 'ui', name: 'index.tsx', kind: 'file', sizeBytes: 18420 }],
+          },
+          { id: 'readme', name: 'README.md', kind: 'file', sizeBytes: 6420 },
+        ]}
+      />
+    ),
+    code: () => `<FileExplorer entries={entries} onOpenEntry={openFile} />`,
   },
   BulkActions: {
     summary: '为选中项提供批量操作，展示成功、跳过、失败与仅重试失败项。',

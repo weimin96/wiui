@@ -1161,3 +1161,42 @@
   stroke: var(--wii-primary);
   stroke-width: 2;
 }
+
+/* ---------- SelectionManager ---------- */
+.wii-selection-manager {
+  display: grid;
+  gap: 8px;
+}
+
+.wii-selection-manager-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--wii-border);
+  border-radius: var(--wii-radius-xs, 8px);
+  background: var(--wii-layer-panel, var(--wii-surface-subtle));
+}
+
+.wii-selection-manager-count {
+  font-size: 0.75rem;
+  color: var(--wii-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.wii-selection-manager-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.wii-selection-manager-btn {
+  padding: 3px 8px;
+  border: 1px solid var(--wii-border);
+  border-radius: var(--wii-radius-xs, 6px);
+  background: var(--wii-surface);
+  color: var(--wii-text);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}

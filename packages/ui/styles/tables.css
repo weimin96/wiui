@@ -1011,3 +1011,321 @@
   width: 20px;
   display: inline-block;
 }
+
+/* ---------- EditableTable ---------- */
+.wii-editable-table {
+  display: grid;
+  border: 1px solid var(--wii-border);
+  border-radius: var(--wii-radius-container, 12px);
+  background: var(--wii-surface);
+  overflow: hidden;
+}
+
+.wii-editable-table-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--wii-border);
+  background: var(--wii-layer-panel, var(--wii-surface-subtle));
+}
+
+.wii-editable-table-meta {
+  font-size: 0.75rem;
+  color: var(--wii-muted);
+}
+
+.wii-editable-table-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.wii-editable-table-btn,
+.wii-editable-table-del {
+  padding: 4px 10px;
+  border: 1px solid var(--wii-border);
+  border-radius: var(--wii-radius-xs, 6px);
+  background: var(--wii-surface);
+  color: var(--wii-text);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.wii-editable-table-btn-primary {
+  border-color: var(--wii-primary);
+  background: var(--wii-primary);
+  color: var(--wii-primary-fg, #fff);
+}
+
+.wii-editable-table-scroll {
+  overflow: auto;
+}
+
+.wii-editable-table-grid {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+}
+
+.wii-editable-table-grid th,
+.wii-editable-table-grid td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--wii-border-subtle);
+  text-align: start;
+  vertical-align: top;
+}
+
+.wii-editable-table-grid tr[data-dirty] {
+  background: color-mix(in srgb, var(--wii-primary) 5%, var(--wii-surface));
+}
+
+.wii-editable-table-input {
+  width: 100%;
+  padding: 4px 8px;
+  border: 1px solid var(--wii-border);
+  border-radius: var(--wii-radius-xs, 6px);
+  background: var(--wii-surface);
+  color: var(--wii-text);
+  font: inherit;
+}
+
+.wii-editable-table-input[aria-invalid="true"] {
+  border-color: var(--wii-danger);
+}
+
+.wii-editable-table-error {
+  margin-top: 2px;
+  font-size: 0.75rem;
+  color: var(--wii-danger);
+}
+
+/* ---------- Calendar ---------- */
+.wii-calendar {
+  display: grid;
+  border: 1px solid var(--wii-border);
+  border-radius: var(--wii-radius-container, 12px);
+  background: var(--wii-surface);
+  overflow: hidden;
+}
+
+.wii-calendar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--wii-border);
+  background: var(--wii-layer-panel, var(--wii-surface-subtle));
+}
+
+.wii-calendar-nav {
+  display: flex;
+  gap: 4px;
+}
+
+.wii-calendar-nav-btn {
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--wii-border);
+  border-radius: var(--wii-radius-xs, 6px);
+  background: var(--wii-surface);
+  color: var(--wii-text);
+  cursor: pointer;
+}
+
+.wii-calendar-weekdays,
+.wii-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.wii-calendar-weekday {
+  padding: 6px;
+  border-bottom: 1px solid var(--wii-border-subtle);
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--wii-muted);
+}
+
+.wii-calendar-cell {
+  min-height: 70px;
+  padding: 4px;
+  border-inline-end: 1px solid var(--wii-border-subtle);
+  border-bottom: 1px solid var(--wii-border-subtle);
+  display: grid;
+  align-content: start;
+  gap: 3px;
+}
+
+.wii-calendar-cell[data-outside] {
+  opacity: 0.45;
+}
+
+.wii-calendar-cell[data-selected] {
+  background: var(--wii-surface-selected);
+}
+
+.wii-calendar-day-btn {
+  justify-self: start;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--wii-text);
+  font: inherit;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.wii-calendar-events {
+  display: grid;
+  gap: 2px;
+}
+
+.wii-calendar-event {
+  padding: 1px 5px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--wii-primary-soft);
+  color: var(--wii-primary);
+  font-size: 0.6875rem;
+  text-align: start;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* ---------- FileExplorer ---------- */
+.wii-file-explorer {
+  display: grid;
+  border: 1px solid var(--wii-border);
+  border-radius: var(--wii-radius-container, 12px);
+  background: var(--wii-surface);
+  overflow: hidden;
+}
+
+.wii-file-explorer-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--wii-border);
+  background: var(--wii-layer-panel, var(--wii-surface-subtle));
+}
+
+.wii-file-explorer-crumbs,
+.wii-file-explorer-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.wii-file-explorer-crumb,
+.wii-file-explorer-sort {
+  padding: 3px 8px;
+  border: 1px solid var(--wii-border);
+  border-radius: var(--wii-radius-xs, 6px);
+  background: var(--wii-surface);
+  color: var(--wii-text);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.wii-file-explorer-search {
+  padding: 3px 8px;
+  border: 1px solid var(--wii-border);
+  border-radius: var(--wii-radius-xs, 6px);
+  background: var(--wii-surface);
+  color: var(--wii-text);
+  font: inherit;
+  font-size: 0.75rem;
+}
+
+.wii-file-explorer-body {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+}
+
+.wii-file-explorer-sidebar {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding: 6px;
+  border-inline-end: 1px solid var(--wii-border);
+  background: var(--wii-layer-panel, var(--wii-surface-subtle));
+}
+
+.wii-file-explorer-folder-btn {
+  padding: 5px 8px;
+  border: 0;
+  border-radius: var(--wii-radius-xs, 6px);
+  background: transparent;
+  color: var(--wii-text);
+  font: inherit;
+  font-size: 0.8125rem;
+  text-align: start;
+  cursor: pointer;
+}
+
+.wii-file-explorer-folder-btn[data-active] {
+  background: var(--wii-surface-selected);
+  color: var(--wii-primary);
+}
+
+.wii-file-explorer-list {
+  list-style: none;
+  margin: 0;
+  padding: 4px;
+  display: grid;
+  align-content: start;
+  gap: 2px;
+}
+
+.wii-file-explorer-row-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--wii-radius-xs, 6px);
+  background: transparent;
+  color: var(--wii-text);
+  font: inherit;
+  font-size: 0.8125rem;
+  text-align: start;
+  cursor: pointer;
+}
+
+.wii-file-explorer-row[data-selected] .wii-file-explorer-row-btn {
+  background: var(--wii-surface-selected);
+}
+
+.wii-file-explorer-kind {
+  font-family: var(--wii-font-mono);
+  font-size: 0.6875rem;
+  color: var(--wii-muted);
+}
+
+.wii-file-explorer-name {
+  flex: 1 1 auto;
+}
+
+.wii-file-explorer-size {
+  font-size: 0.75rem;
+  color: var(--wii-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.wii-file-explorer-empty {
+  padding: 16px;
+  text-align: center;
+  color: var(--wii-muted);
+  font-size: 0.8125rem;
+}

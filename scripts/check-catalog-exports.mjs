@@ -78,6 +78,7 @@ const ALLOWED_EXTRA_RUNTIME_EXPORTS = new Set([
   'adaptOpenAIResponsesEvent',
   'adaptVercelAIDataChunk',
   'adaptAnthropicStreamEvent',
+  'useSelectionManager',
   'reduceAIEvent',
   'reduceAIEvents',
   'getAIEventDiagnostics',

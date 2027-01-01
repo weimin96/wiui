@@ -238,6 +238,10 @@
     "./styles/prompt-editor.css": "./styles/components/prompt-editor.css",
     "./styles/agent-graph.css": "./styles/components/agent-graph.css",
     "./styles/run-replay.css": "./styles/components/run-replay.css",
+    "./styles/editable-table.css": "./styles/components/editable-table.css",
+    "./styles/calendar.css": "./styles/components/calendar.css",
+    "./styles/file-explorer.css": "./styles/components/file-explorer.css",
+    "./styles/selection-manager.css": "./styles/components/selection-manager.css",
     "./button": {
       "types": "./dist/entries/button.d.ts",
       "import": "./dist/entries/button.js"
@@ -953,6 +957,22 @@
     "./run-replay": {
       "types": "./dist/entries/run-replay.d.ts",
       "import": "./dist/entries/run-replay.js"
+    },
+    "./editable-table": {
+      "types": "./dist/entries/editable-table.d.ts",
+      "import": "./dist/entries/editable-table.js"
+    },
+    "./calendar": {
+      "types": "./dist/entries/calendar.d.ts",
+      "import": "./dist/entries/calendar.js"
+    },
+    "./file-explorer": {
+      "types": "./dist/entries/file-explorer.d.ts",
+      "import": "./dist/entries/file-explorer.js"
+    },
+    "./selection-manager": {
+      "types": "./dist/entries/selection-manager.d.ts",
+      "import": "./dist/entries/selection-manager.js"
     }
   },
   "scripts": {

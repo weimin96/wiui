@@ -1114,6 +1114,28 @@ export {
   adaptVercelAIDataChunk,
   type NormalizedAIStreamChunk,
 } from './components/ai-sdk-adapters.js'
+export {
+  EditableTable,
+  type EditableTableColumn,
+  type EditableTableProps,
+  type EditableTableRow,
+} from './components/editable-table.js'
+export {
+  Calendar,
+  type CalendarEvent,
+  type CalendarProps,
+} from './components/calendar.js'
+export {
+  FileExplorer,
+  type FileExplorerEntry,
+  type FileExplorerProps,
+} from './components/file-explorer.js'
+export {
+  SelectionManager,
+  useSelectionManager,
+  type SelectionManagerProps,
+  type SelectionManagerValue,
+} from './components/selection-manager.js'
 export type {
   DockNode,
   DockTree,

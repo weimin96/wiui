@@ -1496,6 +1496,38 @@
       "family": "ai",
       "status": "preview",
       "use": "按帧回放 Agent 执行过程，支持播放暂停、时间轴拖动与逐帧状态检查"
+    },
+    {
+      "name": "EditableTable",
+      "zhName": "可编辑业务表格",
+      "phase": "P5",
+      "family": "data",
+      "status": "preview",
+      "use": "支持行内编辑、增删行、脏状态标记与必填校验的企业级可编辑业务表格"
+    },
+    {
+      "name": "Calendar",
+      "zhName": "日历视图",
+      "phase": "P5",
+      "family": "data",
+      "status": "preview",
+      "use": "月视图日程日历，支持周起始日配置、月份切换、日程徽章与日期/事件选中"
+    },
+    {
+      "name": "FileExplorer",
+      "zhName": "文件资源管理器",
+      "phase": "P5",
+      "family": "data",
+      "status": "preview",
+      "use": "双栏目录树与文件列表资源管理器，支持面包屑导航、搜索过滤与按名称/大小排序"
+    },
+    {
+      "name": "SelectionManager",
+      "zhName": "统一选择管理",
+      "phase": "P5",
+      "family": "workspace",
+      "status": "preview",
+      "use": "跨视图统一多选上下文与工具栏，支持单选、追加、Shift 范围连选、全选与清空"
     }
   ]
 }
