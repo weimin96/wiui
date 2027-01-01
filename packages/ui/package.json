@@ -234,6 +234,10 @@
     "./styles/context-inspector.css": "./styles/components/context-inspector.css",
     "./styles/cost-breakdown.css": "./styles/components/cost-breakdown.css",
     "./styles/mini-map.css": "./styles/components/mini-map.css",
+    "./styles/artifact-viewer.css": "./styles/components/artifact-viewer.css",
+    "./styles/prompt-editor.css": "./styles/components/prompt-editor.css",
+    "./styles/agent-graph.css": "./styles/components/agent-graph.css",
+    "./styles/run-replay.css": "./styles/components/run-replay.css",
     "./button": {
       "types": "./dist/entries/button.d.ts",
       "import": "./dist/entries/button.js"
@@ -933,6 +937,22 @@
     "./mini-map": {
       "types": "./dist/entries/mini-map.d.ts",
       "import": "./dist/entries/mini-map.js"
+    },
+    "./artifact-viewer": {
+      "types": "./dist/entries/artifact-viewer.d.ts",
+      "import": "./dist/entries/artifact-viewer.js"
+    },
+    "./prompt-editor": {
+      "types": "./dist/entries/prompt-editor.d.ts",
+      "import": "./dist/entries/prompt-editor.js"
+    },
+    "./agent-graph": {
+      "types": "./dist/entries/agent-graph.d.ts",
+      "import": "./dist/entries/agent-graph.js"
+    },
+    "./run-replay": {
+      "types": "./dist/entries/run-replay.d.ts",
+      "import": "./dist/entries/run-replay.js"
     }
   },
   "scripts": {

@@ -1464,6 +1464,38 @@
       "family": "workspace",
       "status": "preview",
       "use": "画布与多面板工作区交互式缩略图，实时映射节点布局与视口框并支持点击定位"
+    },
+    {
+      "name": "ArtifactViewer",
+      "zhName": "产物查看器",
+      "phase": "P5",
+      "family": "ai",
+      "status": "preview",
+      "use": "支持代码、JSON、表格与文本产物的多版本切换、原始/预览模式切换及复制下载"
+    },
+    {
+      "name": "PromptEditor",
+      "zhName": "提示词编辑器",
+      "phase": "P5",
+      "family": "ai",
+      "status": "preview",
+      "use": "支持变量、文件引用与斜杠指令快捷插入和结构化提取的 AI 提示词编辑器"
+    },
+    {
+      "name": "AgentGraph",
+      "zhName": "多代理任务图",
+      "phase": "P5",
+      "family": "ai",
+      "status": "preview",
+      "use": "可视化多 Agent 任务依赖有向图，展示节点状态、连线关系并支持交互选中"
+    },
+    {
+      "name": "RunReplay",
+      "zhName": "执行回放器",
+      "phase": "P5",
+      "family": "ai",
+      "status": "preview",
+      "use": "按帧回放 Agent 执行过程，支持播放暂停、时间轴拖动与逐帧状态检查"
     }
   ]
 }

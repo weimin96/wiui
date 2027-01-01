@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import {
+  AgentGraph,
   AgentTimeline,
   ApprovalCard,
   ApprovalQueue,
   ArtifactPanel,
+  ArtifactViewer,
   Button,
   ChangeReview,
   ChatComposer,
@@ -15,8 +17,10 @@ import {
   ConversationTree,
   CostBreakdown,
   FileAttachment,
+  PromptEditor,
   ReasoningPanel,
   RunInspector,
+  RunReplay,
   SourcePreview,
   StreamingText,
   TaskProgress,
@@ -791,6 +795,69 @@ export const aiDemos: DemoRegistry = {
       />
     ),
     code: () => `<CostBreakdown items={costItems} currency="USD" />`,
+  },
+  ArtifactViewer: {
+    summary: '多类型 AI 产物查看器，支持代码、JSON、表格与版本切换。',
+    variants: [{ id: 'default', label: '版本产物' }],
+    render: () => (
+      <ArtifactViewer
+        title="release-plan.json"
+        kind="json"
+        content='{"version":"1.0.0","stable":10}'
+        versions={[
+          { id: 'v1', label: 'v1', content: '{"version":"0.1.0-beta.0","stable":0}' },
+          { id: 'v2', label: 'v2', content: '{"version":"1.0.0","stable":10}' },
+        ]}
+      />
+    ),
+    code: () => `<ArtifactViewer title="release-plan.json" kind="json" content={content} versions={versions} />`,
+  },
+  PromptEditor: {
+    summary: '支持变量、文件与斜杠指令快捷插入及解析的 AI 提示词编辑器。',
+    variants: [{ id: 'default', label: '结构化提示词' }],
+    render: () => (
+      <PromptEditor
+        defaultValue="/review @data-grid.tsx {{scope}}"
+        suggestions={[
+          { id: 's1', kind: 'command', label: '/review', insertText: '/review' },
+          { id: 's2', kind: 'file', label: '@data-grid.tsx', insertText: '@data-grid.tsx' },
+          { id: 's3', kind: 'variable', label: '{{scope}}', insertText: '{{scope}}' },
+        ]}
+      />
+    ),
+    code: () => `<PromptEditor suggestions={suggestions} onSubmit={handleSubmit} />`,
+  },
+  AgentGraph: {
+    summary: '多 Agent 任务依赖有向图，展示各节点运行状态与流转关系。',
+    variants: [{ id: 'default', label: '协作拓扑' }],
+    render: () => (
+      <AgentGraph
+        selectedNodeId="coder"
+        nodes={[
+          { id: 'planner', label: 'Planner', role: '架构规划', status: 'completed' },
+          { id: 'coder', label: 'Coder', role: '代码实现', status: 'running' },
+          { id: 'verifier', label: 'Verifier', role: '回归验证', status: 'idle' },
+        ]}
+        edges={[
+          { id: 'e1', from: 'planner', to: 'coder', label: 'plan' },
+          { id: 'e2', from: 'coder', to: 'verifier', label: 'patch' },
+        ]}
+      />
+    ),
+    code: () => `<AgentGraph nodes={nodes} edges={edges} onSelectNode={setSelected} />`,
+  },
+  RunReplay: {
+    summary: 'Agent 执行历史回放器，支持时间轴拖动、播放暂停与帧详情检查。',
+    variants: [{ id: 'default', label: '执行回放' }],
+    render: () => (
+      <RunReplay
+        frames={[
+          { id: 'f1', timestamp: '20:01:02', label: '分析变更范围', kind: 'message', summary: '识别 4 个目标文件' },
+          { id: 'f2', timestamp: '20:01:08', label: '运行 Vitest', kind: 'tool', summary: '575 passed', payload: 'pnpm vitest run' },
+        ]}
+      />
+    ),
+    code: () => `<RunReplay frames={frames} />`,
   },
 }
 

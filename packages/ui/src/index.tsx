@@ -1084,6 +1084,36 @@ export {
   type MiniMapProps,
   type MiniMapRect,
 } from './components/minimap.js'
+export {
+  ArtifactViewer,
+  type ArtifactVersion,
+  type ArtifactViewerKind,
+  type ArtifactViewerProps,
+} from './components/artifact-viewer.js'
+export {
+  PromptEditor,
+  type PromptEditorProps,
+  type PromptTokenKind,
+  type PromptTokenSuggestion,
+} from './components/prompt-editor.js'
+export {
+  AgentGraph,
+  type AgentGraphEdge,
+  type AgentGraphNode,
+  type AgentGraphProps,
+  type AgentGraphStatus,
+} from './components/agent-graph.js'
+export {
+  RunReplay,
+  type RunReplayFrame,
+  type RunReplayProps,
+} from './components/run-replay.js'
+export {
+  adaptAnthropicStreamEvent,
+  adaptOpenAIResponsesEvent,
+  adaptVercelAIDataChunk,
+  type NormalizedAIStreamChunk,
+} from './components/ai-sdk-adapters.js'
 export type {
   DockNode,
   DockTree,
