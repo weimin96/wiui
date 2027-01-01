@@ -66,7 +66,7 @@ import {
   type FloatingDockSide,
   type SelectionState,
   type UIPreset,
-} from '@wii/ui'
+} from '@weimin96/wiui'
 
 type NavView = 'kb' | 'canvas' | 'ai' | 'settings'
 

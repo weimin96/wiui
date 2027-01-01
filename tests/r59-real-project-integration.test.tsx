@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { FloatingWindow, UIProvider } from '@wii/ui'
+import { FloatingWindow, UIProvider } from '@weimin96/wiui'
 
 describe('R59: real-project integration regressions', () => {
   it('maximizes FloatingWindow inside a bordered bounds stage without overflowing its border box', () => {

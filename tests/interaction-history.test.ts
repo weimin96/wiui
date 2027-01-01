@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createUndoRedoHistory } from '@wii/interaction'
+import { createUndoRedoHistory } from '@weimin96/wiui-interaction'
 
 type Patch = { values: Record<string, number> }
 const mergeNumbers = (

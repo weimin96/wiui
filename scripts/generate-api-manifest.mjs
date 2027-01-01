@@ -1268,7 +1268,7 @@ const entries = catalog.components.map(c => {
     family: c.family,
     phase: c.phase,
     status: c.status,
-    importSnippet: `import { ${c.name} } from '@wii/ui'`,
+    importSnippet: `import { ${c.name} } from '@weimin96/wiui'`,
     compoundMembers,
     propTargetMember,
     propsType,

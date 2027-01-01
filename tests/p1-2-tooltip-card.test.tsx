@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { Button, Card, IconButton, OverflowTooltip, Tooltip, UIProvider } from '@wii/ui'
+import { Button, Card, IconButton, OverflowTooltip, Tooltip, UIProvider } from '@weimin96/wiui'
 
 describe('Tooltip', () => {
   it('opens after 400ms on hover, immediately on focus, and stays closed after Escape until leave', () => {

@@ -1,5 +1,5 @@
 {
-  "$description": "Wii UI defaults, high contrast overrides and per-mode overrides from theme.css",
+  "$description": "wiui defaults, high contrast overrides and per-mode overrides from theme.css",
   "color": {
     "light": {
       "canvas": {

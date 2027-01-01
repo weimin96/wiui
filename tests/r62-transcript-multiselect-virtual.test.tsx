@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { ChatMessage, ChatTranscript, MultiSelect, UIProvider, type MultiSelectOption } from '@wii/ui'
+import { ChatMessage, ChatTranscript, MultiSelect, UIProvider, type MultiSelectOption } from '@weimin96/wiui'
 
 const ROW_PITCH = 92 // 80px measured row + 12px transcript gap
 

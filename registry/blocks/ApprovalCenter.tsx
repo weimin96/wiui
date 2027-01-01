@@ -7,7 +7,7 @@ import {
   KeyValue,
   SearchInput,
   SegmentedControl,
-} from '@wii/ui'
+} from '@weimin96/wiui'
 
 export type ApprovalRequestStatus = 'pending' | 'approved' | 'rejected'
 

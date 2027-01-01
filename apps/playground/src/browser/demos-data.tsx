@@ -24,7 +24,7 @@ import {
   type TimelineItem,
   type TransferItem,
   type TreeNode,
-} from '@wii/ui'
+} from '@weimin96/wiui'
 import type { DemoRegistry } from './types.js'
 
 const wait = (ms: number) =>
@@ -204,7 +204,7 @@ function DataTableSelectedDemo() {
 }
 
 const DATA_TABLE_BASIC_CODE = `import { useState } from 'react'
-import { Badge, Button, DataTable, Input, type DataTableColumn } from '@wii/ui'
+import { Badge, Button, DataTable, Input, type DataTableColumn } from '@weimin96/wiui'
 
 type DocRow = {
   id: string
@@ -271,7 +271,7 @@ export default function Example() {
 `
 
 const DATA_TABLE_SELECTED_CODE = `import { useState } from 'react'
-import { Badge, Button, DataTable, type DataTableColumn, type SelectionState } from '@wii/ui'
+import { Badge, Button, DataTable, type DataTableColumn, type SelectionState } from '@weimin96/wiui'
 
 type IncidentRow = {
   id: string
@@ -516,7 +516,7 @@ function TreeMultiDemo() {
 }
 
 const TREE_BASIC_CODE = `import { useState } from 'react'
-import { Tree, type TreeNode } from '@wii/ui'
+import { Tree, type TreeNode } from '@weimin96/wiui'
 
 const nodes: TreeNode[] = [
   {
@@ -546,7 +546,7 @@ export default function Example() {
 `
 
 const TREE_LAZY_CODE = `import { useState } from 'react'
-import { Tree, type TreeNode } from '@wii/ui'
+import { Tree, type TreeNode } from '@weimin96/wiui'
 
 const roots: TreeNode[] = [
   { id: 'svc-order', label: 'order-service', kind: 'folder', hasChildren: true },
@@ -596,7 +596,7 @@ export default function Example() {
 `
 
 const TREE_MULTI_CODE = `import { useState } from 'react'
-import { Tree, type TreeNode } from '@wii/ui'
+import { Tree, type TreeNode } from '@weimin96/wiui'
 
 const nodes: TreeNode[] = [
   {
@@ -732,7 +732,7 @@ function VirtualListLargeDemo() {
 }
 
 const VIRTUAL_LIST_SMALL_CODE = `import { useState } from 'react'
-import { VirtualList } from '@wii/ui'
+import { VirtualList } from '@weimin96/wiui'
 
 type NoticeRow = { id: string; title: string; time: string }
 
@@ -770,7 +770,7 @@ export default function Example() {
 `
 
 const VIRTUAL_LIST_LARGE_CODE = `import { useState } from 'react'
-import { VirtualList } from '@wii/ui'
+import { VirtualList } from '@weimin96/wiui'
 
 type AuditRow = { id: string; code: string; title: string }
 
@@ -831,7 +831,7 @@ function TimelineAlertDemo() {
   return <Timeline items={ALERT_TIMELINE} aria-label="故障处理流程" />
 }
 
-const TIMELINE_RELEASE_CODE = `import { Timeline, type TimelineItem } from '@wii/ui'
+const TIMELINE_RELEASE_CODE = `import { Timeline, type TimelineItem } from '@weimin96/wiui'
 
 const items: TimelineItem[] = [
   { id: 'submit', title: '提交发布申请', time: '14:02', description: '变更单 CR-2841，影响结算页与导出任务。', tone: 'primary' },
@@ -845,7 +845,7 @@ export default function Example() {
 }
 `
 
-const TIMELINE_ALERT_CODE = `import { Timeline, type TimelineItem } from '@wii/ui'
+const TIMELINE_ALERT_CODE = `import { Timeline, type TimelineItem } from '@weimin96/wiui'
 
 const items: TimelineItem[] = [
   { id: 'build', title: '构建成功', time: '02:10', description: '镜像 ci-4821 推送完成。', tone: 'success' },
@@ -888,7 +888,7 @@ function LogViewerIncidentDemo() {
   return <LogViewer entries={INCIDENT_LOGS} height={220} />
 }
 
-const LOG_VIEWER_SERVICE_CODE = `import { LogViewer, type LogEntry } from '@wii/ui'
+const LOG_VIEWER_SERVICE_CODE = `import { LogViewer, type LogEntry } from '@weimin96/wiui'
 
 const entries: LogEntry[] = [
   { id: '1', timestamp: '10:02:11', level: 'info', source: 'gateway', message: '服务启动完成，监听端口 8080' },
@@ -902,7 +902,7 @@ export default function Example() {
 }
 `
 
-const LOG_VIEWER_INCIDENT_CODE = `import { LogViewer, type LogEntry } from '@wii/ui'
+const LOG_VIEWER_INCIDENT_CODE = `import { LogViewer, type LogEntry } from '@weimin96/wiui'
 
 const entries: LogEntry[] = [
   { id: '1', timestamp: '02:24:03', level: 'warn', source: 'gateway', message: '上游响应时间超过阈值：1850ms' },
@@ -1002,7 +1002,7 @@ function FileTreeLazyDemo() {
 }
 
 const FILE_TREE_BROWSE_CODE = `import { useState } from 'react'
-import { FileTree, type TreeNode } from '@wii/ui'
+import { FileTree, type TreeNode } from '@weimin96/wiui'
 
 const nodes: TreeNode[] = [
   {
@@ -1032,7 +1032,7 @@ export default function Example() {
 `
 
 const FILE_TREE_LAZY_CODE = `import { useState } from 'react'
-import { FileTree, type TreeNode } from '@wii/ui'
+import { FileTree, type TreeNode } from '@weimin96/wiui'
 
 const roots: TreeNode[] = [
   { id: 'pkg-1229', label: '2026-12-29 发布包', kind: 'folder', hasChildren: true },
@@ -1176,7 +1176,7 @@ function FilePickerDisabledDemo() {
 }
 
 const FILE_PICKER_SINGLE_CODE = `import { useRef, useState } from 'react'
-import { FilePicker, FilePreview } from '@wii/ui'
+import { FilePicker, FilePreview } from '@weimin96/wiui'
 
 type Picked = { name: string; mimeType: string; sizeBytes: number; previewText: string }
 
@@ -1224,7 +1224,7 @@ export default function Example() {
 `
 
 const FILE_PICKER_MULTI_CODE = `import { useState } from 'react'
-import { FilePicker } from '@wii/ui'
+import { FilePicker } from '@weimin96/wiui'
 
 function formatSize(bytes: number) {
   if (bytes < 1024) return bytes + ' B'
@@ -1251,7 +1251,7 @@ export default function Example() {
 }
 `
 
-const FILE_PICKER_DISABLED_CODE = `import { FilePicker } from '@wii/ui'
+const FILE_PICKER_DISABLED_CODE = `import { FilePicker } from '@weimin96/wiui'
 
 export default function Example() {
   return (
@@ -1351,7 +1351,7 @@ function FilePreviewImageDemo() {
 }
 
 const FILE_PREVIEW_TEXT_CODE = `import { useState } from 'react'
-import { Button, FilePreview } from '@wii/ui'
+import { Button, FilePreview } from '@weimin96/wiui'
 
 const content = ['# deploy.yaml', 'service: checkout-api', 'replicas: 4', 'rollout:', '  strategy: canary'].join('\\n')
 
@@ -1397,7 +1397,7 @@ export default function Example() {
 }
 `
 
-const FILE_PREVIEW_IMAGE_CODE = `import { Button, FilePreview } from '@wii/ui'
+const FILE_PREVIEW_IMAGE_CODE = `import { Button, FilePreview } from '@weimin96/wiui'
 
 const svg = [
   '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="240" viewBox="0 0 480 240">',
@@ -1512,7 +1512,7 @@ function TransferListPresetDemo() {
 }
 
 const TRANSFER_LIST_BASIC_CODE = `import { useState } from 'react'
-import { TransferList, type TransferItem } from '@wii/ui'
+import { TransferList, type TransferItem } from '@weimin96/wiui'
 
 const items: TransferItem[] = [
   { id: 'inbox', label: '站内信' },
@@ -1542,7 +1542,7 @@ export default function Example() {
 `
 
 const TRANSFER_LIST_PRESET_CODE = `import { useState } from 'react'
-import { Button, TransferList, type TransferItem } from '@wii/ui'
+import { Button, TransferList, type TransferItem } from '@weimin96/wiui'
 
 const items: TransferItem[] = [
   { id: 'orders', label: '订单库' },
@@ -1711,7 +1711,7 @@ function BulkActionsScopeDemo() {
 }
 
 const BULK_ACTIONS_MIXED_CODE = `import { useRef, useState } from 'react'
-import { BulkActions, type BulkActionDef, type BulkActionOutcome } from '@wii/ui'
+import { BulkActions, type BulkActionDef, type BulkActionOutcome } from '@weimin96/wiui'
 
 const rows = [
   { id: 'post-101', name: '年末结算说明' },
@@ -1780,7 +1780,7 @@ export default function Example() {
 `
 
 const BULK_ACTIONS_SCOPE_CODE = `import { useState } from 'react'
-import { BulkActions, Button, type BulkActionDef } from '@wii/ui'
+import { BulkActions, Button, type BulkActionDef } from '@weimin96/wiui'
 
 type ScopeKey = 'alpha' | 'beta'
 
@@ -2004,7 +2004,7 @@ function DataGridBudgetDemo() {
 }
 
 const DATA_GRID_BUDGET_CODE = `import { useState } from 'react'
-import { DataGrid, type DataGridColumn, type DataGridRow } from '@wii/ui'
+import { DataGrid, type DataGridColumn, type DataGridRow } from '@weimin96/wiui'
 
 const initialRows: DataGridRow[] = [
   { id: 'q1-rd', item: '研发基础设施扩容', team: '平台', budget: 120000, approved: true },

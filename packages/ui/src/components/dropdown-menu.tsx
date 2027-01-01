@@ -17,7 +17,7 @@ import {
   type ReactNode,
   type SetStateAction,
 } from 'react'
-import { computeFloatingPosition, type FloatingPositionResult } from '@wii/interaction'
+import { computeFloatingPosition, type FloatingPositionResult } from '@weimin96/wiui-interaction'
 import { assignRef, cn } from './cn.js'
 import { type OpenChangeHandler, type OpenChangeReason } from './overlay-stack.js'
 import { useLocale } from './locale.js'

@@ -1,41 +1,126 @@
-# Wii UI
+# wiui
 
-A React 19 + TypeScript component library and interaction system designed for professional workbenches, data-intensive enterprise apps, and AI-native products.
+[![CI](https://github.com/weimin96/wiui/actions/workflows/ci.yml/badge.svg)](https://github.com/weimin96/wiui/actions/workflows/ci.yml)
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-> Note: Package name (`@wii/*`) and version (`0.0.0`) are currently in private preview. All 160 cataloged components and Registry Blocks are implemented at `preview` maturity.
+A React 19 component library and interaction system for dense workbenches, data-intensive applications, and AI-native products. Package name: `@weimin96/wiui`.
 
-## Highlights
+## Overview
 
-- **160 Components & 6 Registry Blocks**: Core primitives, Form kernel with fine-grained field subscriptions, custom popovers (`DatePicker`, `TimePicker`, `ColorPicker`), enterprise `DataTable` & `VirtualList`, spatial workbench (`SplitPanel`, `FloatingWindow`, `MagneticWorkspace`, `PropertyGrid`, `ShortcutRecorder`), and AI-native UI (`StreamingMarkdown`, `MessageBranch`, `ExecutionPlan`, `ApprovalCard`, `DiffViewer`).
-- **Accessible & Internationalized**: Automated WCAG 2.2 AA contrast verification (`pnpm check:contrast`), axe and ARIA contract audits in Chromium, Firefox and WebKit, `LocaleProvider` (`zh-CN`, `en-US`, `ja-JP`, `ar-SA` with automatic RTL), and `Clean` / `Studio` / `Expressive` / `Touch` visual presets.
-- **Zero-Tailwind-Required & Domain CSS**: Import `@wii/ui/styles.css` or load only what you need via `@wii/ui/styles/{base,forms,data,workspace,ai,motion}.css`.
-- **AI & Designer Ecosystem**: Machine-readable `COMPONENTS.json`, W3C DTCG (`tokens.dtcg.json`) & Figma Variables (`figma-variables.json`) exports, read-only MCP server (`pnpm mcp`), and CLI (`pnpm wii`).
+wiui provides a shared set of UI components, interaction algorithms, and design tokens focused on high-density layouts, keyboard and focus management, async feedback, large data rendering, and AI interfaces. Components ship with their own styles, require no Tailwind setup, and drop into any React 19 project.
 
-## Quick Start
+This is a private `0.0.0` preview: all 162 components and Registry Blocks listed in `COMPONENTS.json` are implemented at `preview` maturity.
+
+## Features
+
+- **Component set**: primitives and controls, a form kernel, overlays, `DataTable`, `VirtualList`, spatial workbench pieces (`SplitPanel`, `FloatingWindow`, `Workspace`, `Inspector`), AI-native UI (`StreamingText`, `ExecutionPlan`, `ApprovalCard`, `DiffViewer`), and shadcn Registry Blocks.
+- **Accessibility**: WCAG 2.2 AA contrast verification, axe and ARIA contract tests in Chromium, Firefox, and WebKit, plus keyboard navigation and focus restoration.
+- **Internationalization**: `LocaleProvider` ships `zh-CN`, `en-US`, `ja-JP`, and `ar-SA` with automatic RTL for Arabic.
+- **Theming**: `clean` / `studio` / `expressive` / `touch` presets, light / dark / system color schemes, and three density levels.
+- **No Tailwind required**: import `@weimin96/wiui/styles.css`, or load per-domain CSS from `styles/{base,forms,data,workspace,ai,motion,rtl,a11y}.css`.
+- **Tooling**: machine-readable `COMPONENTS.json`, W3C DTCG and Figma Variables exports, a read-only MCP server, and a CLI.
+
+## Requirements
+
+- Node.js 24
+- pnpm 11.22.0
+- React and React DOM 19 (`peerDependencies`)
+
+## Getting Started
 
 ```sh
+git clone https://github.com/weimin96/wiui.git
+cd wiui
 pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-## Key Scripts
+Open the local URL printed in the terminal to browse components and switch variants, themes, and locales. Visit `/?view=lab` for the engineering lab; `pnpm dev:demo` starts the standalone demo app on port 4174.
+
+Install Playwright browsers once before running browser tests:
+
+```sh
+pnpm exec playwright install chromium firefox webkit
+```
+
+## Usage
+
+```tsx
+import { Button, Dialog, UIProvider } from '@weimin96/wiui'
+import '@weimin96/wiui/styles.css'
+
+export function App() {
+  return (
+    <UIProvider theme="light" density="default">
+      <Dialog.Root>
+        <Dialog.Trigger>
+          <Button variant="primary">New item</Button>
+        </Dialog.Trigger>
+        <Dialog.Content>
+          <Dialog.Header>
+            <Dialog.Title>New item</Dialog.Title>
+          </Dialog.Header>
+          <Dialog.Body>Form content</Dialog.Body>
+        </Dialog.Content>
+      </Dialog.Root>
+    </UIProvider>
+  )
+}
+```
+
+Reference the workspace package from another package in the repository:
+
+```json
+{
+  "dependencies": {
+    "@weimin96/wiui": "workspace:*"
+  }
+}
+```
+
+## Repository Layout
+
+| Path | Description |
+| --- | --- |
+| `packages/ui` | `@weimin96/wiui`: components, styles, and public types |
+| `packages/interaction` | `@weimin96/wiui-interaction`: React-free geometry, snapping, overlay positioning, and persistence algorithms |
+| `packages/tokens` | `@weimin96/wiui-tokens`: semantic color, density, and motion variables |
+| `apps/playground` | Component browser and engineering lab |
+| `demo` | Standalone consumer example without Tailwind |
+| `registry` | shadcn Registry Blocks |
+| `stories` / `tests` / `e2e` | Storybook stories, Vitest suites, and Playwright tests |
+
+## Scripts
 
 | Command | Purpose |
 | --- | --- |
-| `pnpm dev` | Launch the interactive component browser & Theme Token Editor |
-| `pnpm check:docs` | Validate `COMPONENTS.json`, `COMPONENTS.md`, and all local documentation links |
-| `pnpm check:contrast` | Verify 22 light/dark WCAG 2.2 AA token contrast pairs |
-| `pnpm check:tokens` | Check exported token values against CSS presets, density and motion |
-| `pnpm check:ssr` | Pure Node.js SSR render check (zero `window`/`document` globals) |
-| `pnpm tokens:export` | Export W3C DTCG & Figma Variables JSON from `packages/tokens/theme.css` |
-| `pnpm mcp` | Start the read-only Wii UI stdio MCP server |
-| `pnpm wii help` | Run the Wii UI CLI (`search`, `info`, `list`, `add`, `diff`, `theme`, `audit`, `doctor`) |
-| `pnpm test` | Run Vitest unit, SSR, property-based, and tooling test suites |
-| `pnpm test:e2e` | Run Playwright interaction and accessibility audits in Chromium, Firefox and WebKit |
+| `pnpm dev` | Start the component browser |
+| `pnpm dev:demo` | Start the standalone demo app |
+| `pnpm build` | Typecheck and build the browser and demo |
+| `pnpm build:ui` | Build the UI package and generate the API manifest |
+| `pnpm lint` / `pnpm typecheck` | Lint and typecheck |
+| `pnpm test` | Run Vitest unit tests |
+| `pnpm test:e2e` | Playwright interaction and accessibility tests across Chromium, Firefox, and WebKit |
+| `pnpm test:visual` | Chromium visual regression |
+| `pnpm storybook` / `pnpm build:storybook` | Run or build Storybook |
+| `pnpm check:catalog` | Verify catalog entries against public exports |
+| `pnpm check:api` | Public API compatibility gate |
+| `pnpm check:contrast` | Light / dark semantic color contrast verification |
+| `pnpm check:tokens` | Verify exported tokens against CSS presets, density, and motion |
+| `pnpm check:ssr` | Pure Node.js SSR render check |
+| `pnpm check:consumer` | Blank-consumer install and pack verification |
+| `pnpm check:release` | Offline upgrade and rollback drill |
+| `pnpm wii help` | CLI for search, info, Registry Block install, and upgrade |
+| `pnpm mcp` | Start the read-only MCP server |
 
-## Documentation
+`pnpm check` runs the full gate: lint, typecheck, builds, catalog and public type comparison, API compatibility, example compilation, bundle and performance budgets, Next.js SSR / RSC, tokens, contrast, pure-Node SSR, registry validation, unit tests, Storybook, Playwright, consumer packaging, and the offline rollback drill.
 
-- Chinese README & full architecture index: [README.md](README.md)
-- Component catalog: [COMPONENTS.md](COMPONENTS.md) & [COMPONENTS.json](COMPONENTS.json)
-- Contributing & Code of Conduct: [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
-- Security & Changelog: [SECURITY.md](SECURITY.md), [CHANGELOG.md](CHANGELOG.md)
+## Contributing
+
+Issues and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) first. Report security issues privately as described in [SECURITY.md](SECURITY.md). See [CHANGELOG.md](CHANGELOG.md) for notable changes and [README.md](README.md) for the Chinese guide.
+
+Licensed under the Apache License 2.0; see [NOTICE](NOTICE) for attribution.
+
+## License
+
+[Apache License 2.0](LICENSE) © 2026 wiui Contributors

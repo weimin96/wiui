@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { Layers, X, RotateCcw, MoreVertical } from 'lucide-react'
-import { AgentTimeline, AlertDialog, ApprovalCard, AsyncButton, Badge, BulkActions, Button, Card, ChatComposer, ChatMessage, ChatTranscript, Citation, Combobox, CommandCenter, ContextMenu, DataTable, Dialog, Dock, Drawer, DropdownMenu, FileTree, FloatingWindow, IconButton, Input, Inspector, MorphCard, OverflowTooltip, Popover, Sidebar, Slider, Sortable, SplitPanel, StatusBar, Table, Tabs, TextEffect, Toast, ToolCall, Toolbar, Tooltip, UIProvider, Checkbox, Workspace, createAIStore, reduceAIEvents, resolveEffectiveSelection, useToast, type AIEvent, type DataTableColumn, type FloatingDockSide, type SelectionState } from '@wii/ui'
-import '@wii/ui/styles.css'
+import { AgentTimeline, AlertDialog, ApprovalCard, AsyncButton, Badge, BulkActions, Button, Card, ChatComposer, ChatMessage, ChatTranscript, Citation, Combobox, CommandCenter, ContextMenu, DataTable, Dialog, Dock, Drawer, DropdownMenu, FileTree, FloatingWindow, IconButton, Input, Inspector, MorphCard, OverflowTooltip, Popover, Sidebar, Slider, Sortable, SplitPanel, StatusBar, Table, Tabs, TextEffect, Toast, ToolCall, Toolbar, Tooltip, UIProvider, Checkbox, Workspace, createAIStore, reduceAIEvents, resolveEffectiveSelection, useToast, type AIEvent, type DataTableColumn, type FloatingDockSide, type SelectionState } from '@weimin96/wiui'
+import '@weimin96/wiui/styles.css'
 import './style.css'
 import catalogData from '../../../COMPONENTS.json'
 import apiManifest from './api-manifest.json'
@@ -930,7 +930,7 @@ function CatalogExplorerP5Lab() {
               ) : item.family === 'blocks' ? (
                 <code>registry/blocks/{item.name}.tsx</code>
               ) : (
-                <code>{`import { ${item.name} } from '@wii/ui'`}</code>
+                <code>{`import { ${item.name} } from '@weimin96/wiui'`}</code>
               )}
             </Card.Content>
           </Card.Root>

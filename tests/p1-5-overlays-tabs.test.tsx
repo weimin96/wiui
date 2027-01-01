@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { Button, Drawer, DropdownMenu, Popover, Tabs, UIProvider } from '@wii/ui'
+import { Button, Drawer, DropdownMenu, Popover, Tabs, UIProvider } from '@weimin96/wiui'
 
 describe('Drawer', () => {
   it('opens, does not dismiss bottom drawer when body is scrolled down, and closes on Escape', () => {

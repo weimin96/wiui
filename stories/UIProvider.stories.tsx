@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { UIPortal, UIProvider } from '@wii/ui'
+import { UIPortal, UIProvider } from '@weimin96/wiui'
 
 const meta = {
   title: 'Foundation/UIProvider',

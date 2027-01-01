@@ -7,7 +7,7 @@ import {
   TextEffect,
   type AIMessage,
   type TreeNode,
-} from '@wii/ui'
+} from '@weimin96/wiui'
 import { FileManager, type FileManagerRow } from '../../../../registry/blocks/FileManager.js'
 import { ChatWorkspace } from '../../../../registry/blocks/ChatWorkspace.js'
 import { SettingsPage } from '../../../../registry/blocks/SettingsPage.js'
@@ -126,7 +126,7 @@ function FileManagerDemo({ variant }: { variant: string }) {
 
 const FILE_MANAGER_SYNC_CODE = `// 安装（写入 src/blocks/）：pnpm wii add file-manager
 import { FileManager } from './blocks/FileManager'
-import type { TreeNode } from '@wii/ui'
+import type { TreeNode } from '@weimin96/wiui'
 
 const tree: TreeNode[] = [
   {
@@ -158,7 +158,7 @@ export function FileManagerExample() {
 
 const FILE_MANAGER_READONLY_CODE = `// 安装（写入 src/blocks/）：pnpm wii add file-manager
 import { FileManager } from './blocks/FileManager'
-import type { TreeNode } from '@wii/ui'
+import type { TreeNode } from '@weimin96/wiui'
 
 const tree: TreeNode[] = [
   {
@@ -315,7 +315,7 @@ function ChatWorkspaceDemo({ variant }: { variant: string }) {
 const CHAT_APPROVAL_CODE = `// 安装（写入 src/blocks/）：pnpm wii add chat-workspace
 import { useState } from 'react'
 import { ChatWorkspace } from './blocks/ChatWorkspace'
-import type { AIMessage } from '@wii/ui'
+import type { AIMessage } from '@weimin96/wiui'
 
 const sessionId = 'demo'
 
@@ -380,7 +380,7 @@ export function ChatExample() {
 
 const CHAT_STOPPED_CODE = `// 安装（写入 src/blocks/）：pnpm wii add chat-workspace
 import { ChatWorkspace } from './blocks/ChatWorkspace'
-import type { AIMessage } from '@wii/ui'
+import type { AIMessage } from '@weimin96/wiui'
 
 const messages: AIMessage[] = [
   {
@@ -623,7 +623,7 @@ function MorphCardDemo({ variant }: { variant: string }) {
   )
 }
 
-const MORPH_CARD_UNCONTROLLED_CODE = `import { MorphCard } from '@wii/ui'
+const MORPH_CARD_UNCONTROLLED_CODE = `import { MorphCard } from '@weimin96/wiui'
 
 <MorphCard
   title="同步策略"
@@ -631,7 +631,7 @@ const MORPH_CARD_UNCONTROLLED_CODE = `import { MorphCard } from '@wii/ui'
   detail={<p>单文件上限 50 MB。</p>}
 />`
 
-const MORPH_CARD_DEFAULT_EXPANDED_CODE = `import { MorphCard } from '@wii/ui'
+const MORPH_CARD_DEFAULT_EXPANDED_CODE = `import { MorphCard } from '@weimin96/wiui'
 
 <MorphCard
   defaultExpanded
@@ -641,7 +641,7 @@ const MORPH_CARD_DEFAULT_EXPANDED_CODE = `import { MorphCard } from '@wii/ui'
 />`
 
 const MORPH_CARD_CONTROLLED_CODE = `import { useState } from 'react'
-import { Button, MorphCard } from '@wii/ui'
+import { Button, MorphCard } from '@weimin96/wiui'
 
 export function ControlledCard() {
   const [expanded, setExpanded] = useState(false)
@@ -730,7 +730,7 @@ function AnimatedNumberDemo({ variant }: { variant: string }) {
 }
 
 const ANIMATED_NUMBER_COUNTER_CODE = `import { useState } from 'react'
-import { AnimatedNumber, Button } from '@wii/ui'
+import { AnimatedNumber, Button } from '@weimin96/wiui'
 
 export function Counter() {
   const [value, setValue] = useState(1280)
@@ -744,7 +744,7 @@ export function Counter() {
 }`
 
 const ANIMATED_NUMBER_PERCENT_CODE = `import { useState } from 'react'
-import { AnimatedNumber, Button } from '@wii/ui'
+import { AnimatedNumber, Button } from '@weimin96/wiui'
 
 export function Percent() {
   const [value, setValue] = useState(24.5)
@@ -818,7 +818,7 @@ function SpotlightDemo({ variant }: { variant: string }) {
   )
 }
 
-const SPOTLIGHT_PANEL_CODE = `import { Spotlight } from '@wii/ui'
+const SPOTLIGHT_PANEL_CODE = `import { Spotlight } from '@weimin96/wiui'
 
 <Spotlight
   style={{
@@ -831,7 +831,7 @@ const SPOTLIGHT_PANEL_CODE = `import { Spotlight } from '@wii/ui'
   <p>最近检查 2 分钟前</p>
 </Spotlight>`
 
-const SPOTLIGHT_LIST_CODE = `import { Spotlight } from '@wii/ui'
+const SPOTLIGHT_LIST_CODE = `import { Spotlight } from '@weimin96/wiui'
 
 const items = [
   { id: 'build', label: '构建产物', status: '已完成' },
@@ -935,7 +935,7 @@ function TextEffectDemo({ variant }: { variant: string }) {
 }
 
 const TEXT_EFFECT_REVEAL_CODE = `import { useState } from 'react'
-import { Button, TextEffect } from '@wii/ui'
+import { Button, TextEffect } from '@weimin96/wiui'
 
 export function Reveal() {
   const [replayKey, setReplayKey] = useState(0)
@@ -950,14 +950,14 @@ export function Reveal() {
   )
 }`
 
-const TEXT_EFFECT_SHIMMER_CODE = `import { TextEffect } from '@wii/ui'
+const TEXT_EFFECT_SHIMMER_CODE = `import { TextEffect } from '@weimin96/wiui'
 
 {/* 外层容器设置 --wii-motion-scale: 4 可慢放至 0.25x */}
 <TextEffect variant="shimmer" style={{ fontSize: '1.0625rem', fontWeight: 600 }}>
   正在汇总 18 个来源…
 </TextEffect>`
 
-const TEXT_EFFECT_HIGHLIGHT_CODE = `import { TextEffect } from '@wii/ui'
+const TEXT_EFFECT_HIGHLIGHT_CODE = `import { TextEffect } from '@weimin96/wiui'
 
 <p>
   部署窗口定于 <TextEffect variant="highlight">周四 02:00</TextEffect> 开始，预计持续 15 分钟。

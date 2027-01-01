@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { ChatComposer, ChatMessage, ChatTranscript, UIProvider } from '@wii/ui'
+import { ChatComposer, ChatMessage, ChatTranscript, UIProvider } from '@weimin96/wiui'
 
 describe('ChatComposer, ChatMessage & ChatTranscript (P4.2)', () => {
   it('blocks Enter during IME composition and recovers failed attachment without losing prompt text', async () => {

@@ -7,8 +7,8 @@ import {
   UIProvider,
   createFetchStreamTransport,
   useAIConversation,
-} from '@wii/ui'
-import '@wii/ui/styles.css'
+} from '@weimin96/wiui'
+import '@weimin96/wiui/styles.css'
 
 declare global {
   interface Window {

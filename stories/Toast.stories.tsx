@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Button, Toast, UIProvider, useToast } from '@wii/ui'
+import { Button, Toast, UIProvider, useToast } from '@weimin96/wiui'
 
 const meta = {
   title: 'P1/Toast',

@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { Button, Toast, UIProvider, useToast } from '@wii/ui'
+import { Button, Toast, UIProvider, useToast } from '@weimin96/wiui'
 
 function ToastHarness({ onReady }: { onReady: (api: ReturnType<typeof useToast>) => void }) {
   const toast = useToast()

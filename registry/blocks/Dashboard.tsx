@@ -1,4 +1,4 @@
-import { Card, DataTable, Dock, Toolbar, type DataTableColumn } from '@wii/ui'
+import { Card, DataTable, Dock, Toolbar, type DataTableColumn } from '@weimin96/wiui'
 
 export type DashboardMetric = {
   id: string

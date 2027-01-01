@@ -12,7 +12,7 @@ import {
   Spinner,
   Tag,
   UIProvider,
-} from '@wii/ui'
+} from '@weimin96/wiui'
 
 describe('R3 Feedback & Display Controls', () => {
   it('renders Badge, removable Tag, and Avatar fallback when image fails', () => {

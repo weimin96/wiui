@@ -1,5 +1,5 @@
 import { useMemo, useState, type KeyboardEvent } from 'react'
-import { createUndoRedoHistory } from '@wii/interaction'
+import { createUndoRedoHistory } from '@weimin96/wiui-interaction'
 import { Button } from './button.js'
 import { cn } from './cn.js'
 import { computeMixedFields, applyFieldValue, applyTargetValuesPatch, type InspectorFieldSchema } from './inspector-transactions.js'

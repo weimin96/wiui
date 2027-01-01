@@ -6,7 +6,7 @@ import {
   reduceAIEvents,
   type AIEvent,
   type AIStoreState,
-} from '@wii/ui'
+} from '@weimin96/wiui'
 
 const sessionId = 's'
 const messageId = 'm'

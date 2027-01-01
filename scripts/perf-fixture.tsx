@@ -13,8 +13,8 @@ import {
   MultiSelect,
   UIProvider,
   VirtualList,
-} from '@wii/ui'
-import '@wii/ui/styles.css'
+} from '@weimin96/wiui'
+import '@weimin96/wiui/styles.css'
 
 const rows = Array.from({ length: 100_000 }, (_, i) => i)
 const items = Array.from({ length: 10_000 }, (_, i) => i)

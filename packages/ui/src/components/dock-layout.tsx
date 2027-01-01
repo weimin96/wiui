@@ -34,7 +34,7 @@ import {
   type DockTree,
   type WindowManagerItem,
   type WindowRect,
-} from '@wii/interaction'
+} from '@weimin96/wiui-interaction'
 import { cn } from './cn.js'
 import { FloatingWindow, type FloatingDockSide } from './floating-window.js'
 import { isPrimaryPointerDown } from './interaction-helpers.js'

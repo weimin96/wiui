@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { Checkbox, Radio, Select, Switch, Textarea, UIProvider } from '@wii/ui'
+import { Checkbox, Radio, Select, Switch, Textarea, UIProvider } from '@weimin96/wiui'
 
 describe('R2 Form Controls (Textarea, Checkbox, Radio, Switch, Select)', () => {
   it('Textarea guards IME composition on Cmd/Ctrl+Enter', () => {

@@ -56,16 +56,16 @@ mkdirSync(tarballsDir, { recursive: true })
 mkdirSync(join(appDir, 'src'), { recursive: true })
 
 try {
-  run('pnpm', ['--filter', '@wii/interaction', 'build'], root)
-  run('pnpm', ['--filter', '@wii/ui', 'build'], root)
-  run('pnpm', ['--filter', '@wii/tokens', 'pack', '--pack-destination', tarballsDir], root)
-  run('pnpm', ['--filter', '@wii/interaction', 'pack', '--pack-destination', tarballsDir], root)
-  run('pnpm', ['--filter', '@wii/ui', 'pack', '--pack-destination', tarballsDir], root)
+  run('pnpm', ['--filter', '@weimin96/wiui-interaction', 'build'], root)
+  run('pnpm', ['--filter', '@weimin96/wiui', 'build'], root)
+  run('pnpm', ['--filter', '@weimin96/wiui-tokens', 'pack', '--pack-destination', tarballsDir], root)
+  run('pnpm', ['--filter', '@weimin96/wiui-interaction', 'pack', '--pack-destination', tarballsDir], root)
+  run('pnpm', ['--filter', '@weimin96/wiui', 'pack', '--pack-destination', tarballsDir], root)
 
   const tarballs = readdirSync(tarballsDir)
-  const tokensTgz = tarballs.find(f => f.startsWith('wii-tokens-') && f.endsWith('.tgz'))
-  const interactionTgz = tarballs.find(f => f.startsWith('wii-interaction-') && f.endsWith('.tgz'))
-  const uiTgz = tarballs.find(f => f.startsWith('wii-ui-') && f.endsWith('.tgz'))
+  const tokensTgz = tarballs.find(f => f.startsWith('weimin96-wiui-tokens-') && f.endsWith('.tgz'))
+  const interactionTgz = tarballs.find(f => f.startsWith('weimin96-wiui-interaction-') && f.endsWith('.tgz'))
+  const uiTgz = tarballs.find(f => /^weimin96-wiui-\d+\.\d+\.\d+(?:[-+].+)?\.tgz$/.test(f))
   assert(tokensTgz && interactionTgz && uiTgz, `Missing packed tarballs: ${tarballs.join(', ')}`)
 
   const uiTarList = run('tar', ['-tzf', join(tarballsDir, uiTgz)], tempRoot).trim().split('\n')
@@ -92,8 +92,8 @@ try {
           preview: 'vite preview --host 127.0.0.1 --port 4174 --strictPort',
         },
         dependencies: {
-          '@wii/tokens': `file:${tokensTgzPath}`,
-          '@wii/ui': `file:${uiTgzPath}`,
+          '@weimin96/wiui-tokens': `file:${tokensTgzPath}`,
+          '@weimin96/wiui': `file:${uiTgzPath}`,
           react: '^19.3.1',
           'react-dom': '^19.3.1',
         },
@@ -112,7 +112,7 @@ try {
 
   writeFileSync(
     join(appDir, 'pnpm-workspace.yaml'),
-    `overrides:\n  "@wii/tokens": ${JSON.stringify(`file:${tokensTgzPath}`)}\n  "@wii/interaction": ${JSON.stringify(`file:${interactionTgzPath}`)}\nallowBuilds:\n  esbuild: true\n`,
+    `overrides:\n  "@weimin96/wiui-tokens": ${JSON.stringify(`file:${tokensTgzPath}`)}\n  "@weimin96/wiui-interaction": ${JSON.stringify(`file:${interactionTgzPath}`)}\nallowBuilds:\n  esbuild: true\n`,
   )
 
   writeFileSync(
@@ -174,7 +174,7 @@ export default defineConfig({
       `
       import { createRequire } from 'node:module'
       const fromApp = createRequire(${JSON.stringify(join(appDir, 'package.json'))})
-      const fromUi = createRequire(${JSON.stringify(join(appDir, 'node_modules/@wii/ui/package.json'))})
+      const fromUi = createRequire(${JSON.stringify(join(appDir, 'node_modules/@weimin96/wiui/package.json'))})
       const appReact = fromApp.resolve('react')
       const uiReact = fromUi.resolve('react')
       const appReactDom = fromApp.resolve('react-dom')
@@ -188,7 +188,7 @@ export default defineConfig({
   assert.equal(resolved.appReact, resolved.uiReact, 'Duplicate react resolved')
   assert.equal(resolved.appReactDom, resolved.uiReactDom, 'Duplicate react-dom resolved')
 
-  // Step 3: Measure blank React 19 baseline build (without @wii/ui)
+  // Step 3: Measure blank React 19 baseline build (without @weimin96/wiui)
   writeFileSync(
     join(appDir, 'src/main.tsx'),
     `import { StrictMode } from 'react'
@@ -206,13 +206,13 @@ createRoot(document.getElementById('root')!).render(
   run('pnpm', ['build'], appDir)
   const baseline = measureAssets(join(appDir, 'dist'))
 
-  // Step 4: Build & typecheck consumer using @wii/ui and @wii/ui/styles.css
+  // Step 4: Build & typecheck consumer using @weimin96/wiui and @weimin96/wiui/styles.css
   writeFileSync(
     join(appDir, 'src/main.tsx'),
     `import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { UIPortal, UIProvider } from '@wii/ui'
-import '@wii/ui/styles.css'
+import { UIPortal, UIProvider } from '@weimin96/wiui'
+import '@weimin96/wiui/styles.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -305,8 +305,8 @@ createRoot(document.getElementById('root')!).render(
     join(appDir, 'src/main.tsx'),
     `import { StrictMode, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { Button, DataTable, Dialog, UIProvider } from '@wii/ui'
-import '@wii/ui/styles.css'
+import { Button, DataTable, Dialog, UIProvider } from '@weimin96/wiui'
+import '@weimin96/wiui/styles.css'
 
 function ConsumerApp() {
   const [open, setOpen] = useState(false)
@@ -338,7 +338,7 @@ createRoot(document.getElementById('root')!).render(<StrictMode><ConsumerApp /><
   // Exercise the split entry points without host styles or a global box-sizing reset.
   const main = join(appDir, 'src/main.tsx')
   writeFileSync(main, readFileSync(main, 'utf8')
-    .replace("import '@wii/ui/styles.css'", "import '@wii/ui/styles/base.css'\nimport '@wii/ui/styles/data.css'")
+    .replace("import '@weimin96/wiui/styles.css'", "import '@weimin96/wiui/styles/base.css'\nimport '@weimin96/wiui/styles/data.css'")
     .replace("columns={[{ id: 'name', header: '名称', cell: r => r.name }]}",
       "columns={Array.from('abcdefg', id => ({ id, header: id, width: 180, pinned: id < 'c' ? 'left' : undefined, cell: (r: { name: string }) => r.name }))}"))
   run('pnpm', ['typecheck'], appDir)

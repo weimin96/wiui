@@ -8,7 +8,7 @@ import {
   type PointerEvent,
   type ReactNode,
 } from 'react'
-import { clampRectToBounds, computeResizeRect, type Bounds, type Rect, type ResizeEdge } from '@wii/interaction'
+import { clampRectToBounds, computeResizeRect, type Bounds, type Rect, type ResizeEdge } from '@weimin96/wiui-interaction'
 import { cn } from './cn.js'
 import { useText } from './locale.js'
 import { isPrimaryPointerDown } from './interaction-helpers.js'

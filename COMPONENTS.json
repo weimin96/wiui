@@ -7,8 +7,7 @@
       "phase": "P1",
       "family": "general",
       "status": "preview",
-      "use": "立即执行动作，导航使用 Link",
-      "spec": "docs/pilots.md"
+      "use": "立即执行动作，导航使用 Link"
     },
     {
       "name": "AsyncButton",
@@ -16,8 +15,7 @@
       "phase": "P1",
       "family": "general",
       "status": "preview",
-      "use": "异步动作按钮，等待、成功、失败重试形态稳定",
-      "spec": "docs/async-patterns.md"
+      "use": "异步动作按钮，等待、成功、失败重试形态稳定"
     },
     {
       "name": "IconButton",
@@ -25,8 +23,7 @@
       "phase": "P1",
       "family": "general",
       "status": "preview",
-      "use": "仅图标触发操作，须提供可访问名称与足够触控热区",
-      "spec": "docs/component-api.md"
+      "use": "仅图标触发操作，须提供可访问名称与足够触控热区"
     },
     {
       "name": "Input",
@@ -34,8 +31,7 @@
       "phase": "P1",
       "family": "form",
       "status": "preview",
-      "use": "单行文本输入，支持前后缀、清空、字符计数与中文输入法保护",
-      "spec": "docs/forms.md"
+      "use": "单行文本输入，支持前后缀、清空、字符计数与中文输入法保护"
     },
     {
       "name": "Tooltip",
@@ -43,8 +39,7 @@
       "phase": "P1",
       "family": "overlay",
       "status": "preview",
-      "use": "截断文本或图标名，关键限制直接展示",
-      "spec": "docs/pilots.md"
+      "use": "截断文本或图标名，关键限制直接展示"
     },
     {
       "name": "Card",
@@ -52,8 +47,7 @@
       "phase": "P1",
       "family": "layout",
       "status": "preview",
-      "use": "摘要对象与次级操作，等构数据优先列表",
-      "spec": "docs/pilots.md"
+      "use": "摘要对象与次级操作，等构数据优先列表"
     },
     {
       "name": "Toast",
@@ -61,8 +55,7 @@
       "phase": "P1",
       "family": "feedback",
       "status": "preview",
-      "use": "短暂结果与可撤销操作，长期任务另有记录",
-      "spec": "docs/pilots.md"
+      "use": "短暂结果与可撤销操作，长期任务另有记录"
     },
     {
       "name": "Dialog",
@@ -70,8 +63,7 @@
       "phase": "P1",
       "family": "overlay",
       "status": "preview",
-      "use": "短时模态编辑，持续参照用 FloatingWindow",
-      "spec": "docs/pilots.md"
+      "use": "短时模态编辑，持续参照用 FloatingWindow"
     },
     {
       "name": "AlertDialog",
@@ -79,8 +71,7 @@
       "phase": "P1",
       "family": "overlay",
       "status": "preview",
-      "use": "破坏性或高风险操作的模态二次确认，默认聚焦安全选项",
-      "spec": "INTERACTION.md"
+      "use": "破坏性或高风险操作的模态二次确认，默认聚焦安全选项"
     },
     {
       "name": "Drawer",
@@ -88,8 +79,7 @@
       "phase": "P1",
       "family": "overlay",
       "status": "preview",
-      "use": "从屏幕边缘滑出的辅助编辑或详情抽屉，保持原页面上下文",
-      "spec": "INTERACTION.md"
+      "use": "从屏幕边缘滑出的辅助编辑或详情抽屉，保持原页面上下文"
     },
     {
       "name": "Popover",
@@ -97,8 +87,7 @@
       "phase": "P1",
       "family": "overlay",
       "status": "preview",
-      "use": "锚定在触发元素附近的轻量交互浮层，支持碰撞翻转",
-      "spec": "INTERACTION.md"
+      "use": "锚定在触发元素附近的轻量交互浮层，支持碰撞翻转"
     },
     {
       "name": "DropdownMenu",
@@ -106,8 +95,7 @@
       "phase": "P1",
       "family": "overlay",
       "status": "preview",
-      "use": "命令集合、复选/单选菜单项与嵌套子菜单，支持键盘漫游",
-      "spec": "INTERACTION.md"
+      "use": "命令集合、复选/单选菜单项与嵌套子菜单，支持键盘漫游"
     },
     {
       "name": "Tabs",
@@ -115,8 +103,7 @@
       "phase": "P1",
       "family": "navigation",
       "status": "preview",
-      "use": "同级视图或分组切换，支持漫游焦点与延迟内容面板",
-      "spec": "docs/component-api.md"
+      "use": "同级视图或分组切换，支持漫游焦点与延迟内容面板"
     },
     {
       "name": "SplitPanel",
@@ -124,8 +111,7 @@
       "phase": "P2",
       "family": "layout",
       "status": "preview",
-      "use": "可调整工作区，窄屏切换辅助区域",
-      "spec": "docs/pilots.md"
+      "use": "可调整工作区，窄屏切换辅助区域"
     },
     {
       "name": "FloatingWindow",
@@ -133,8 +119,7 @@
       "phase": "P2",
       "family": "overlay",
       "status": "preview",
-      "use": "可拖拽、缩放与停靠的浮动工作区窗口，适合持续参照",
-      "spec": "INTERACTION.md"
+      "use": "可拖拽、缩放与停靠的浮动工作区窗口，适合持续参照"
     },
     {
       "name": "Dock",
@@ -142,8 +127,7 @@
       "phase": "P2",
       "family": "layout",
       "status": "preview",
-      "use": "工作区边缘停靠栏，承载常驻工具与折叠面板入口",
-      "spec": "docs/spatial.md"
+      "use": "工作区边缘停靠栏，承载常驻工具与折叠面板入口"
     },
     {
       "name": "Toolbar",
@@ -151,8 +135,7 @@
       "phase": "P2",
       "family": "navigation",
       "status": "preview",
-      "use": "紧凑型动作工具栏，支持分组、溢出折叠与键盘导航",
-      "spec": "docs/component-api.md"
+      "use": "紧凑型动作工具栏，支持分组、溢出折叠与键盘导航"
     },
     {
       "name": "Sidebar",
@@ -160,8 +143,7 @@
       "phase": "P2",
       "family": "navigation",
       "status": "preview",
-      "use": "应用或工作区主侧边导航栏，支持展开收起与窄屏抽屉化",
-      "spec": "docs/component-api.md"
+      "use": "应用或工作区主侧边导航栏，支持展开收起与窄屏抽屉化"
     },
     {
       "name": "CommandCenter",
@@ -169,8 +151,7 @@
       "phase": "P2",
       "family": "navigation",
       "status": "preview",
-      "use": "全局命令检索与快捷执行面板，支持键盘过滤与最近记录",
-      "spec": "docs/component-api.md"
+      "use": "全局命令检索与快捷执行面板，支持键盘过滤与最近记录"
     },
     {
       "name": "ContextMenu",
@@ -178,8 +159,7 @@
       "phase": "P2",
       "family": "overlay",
       "status": "preview",
-      "use": "右键或键盘触发的上下文命令菜单，就地操作选中对象",
-      "spec": "INTERACTION.md"
+      "use": "右键或键盘触发的上下文命令菜单，就地操作选中对象"
     },
     {
       "name": "Sortable",
@@ -187,8 +167,7 @@
       "phase": "P2",
       "family": "workspace",
       "status": "preview",
-      "use": "可拖拽排序列表，同时提供等价单击与键盘移动路径",
-      "spec": "docs/spatial.md"
+      "use": "可拖拽排序列表，同时提供等价单击与键盘移动路径"
     },
     {
       "name": "Draggable",
@@ -196,8 +175,7 @@
       "phase": "P2",
       "family": "workspace",
       "status": "preview",
-      "use": "可自由拖拽元素与吸附约束原语，兼容指针与键盘操作",
-      "spec": "docs/spatial.md"
+      "use": "可自由拖拽元素与吸附约束原语，兼容指针与键盘操作"
     },
     {
       "name": "Resizable",
@@ -205,8 +183,7 @@
       "phase": "P2",
       "family": "layout",
       "status": "preview",
-      "use": "可调节尺寸的容器原语，支持最小/最大约束与键盘微调",
-      "spec": "docs/spatial.md"
+      "use": "可调节尺寸的容器原语，支持最小/最大约束与键盘微调"
     },
     {
       "name": "Inspector",
@@ -214,8 +191,7 @@
       "phase": "P2",
       "family": "workspace",
       "status": "preview",
-      "use": "常驻右侧或浮动的对象属性检查器，展示与编辑当前选中项",
-      "spec": "docs/spatial.md"
+      "use": "常驻右侧或浮动的对象属性检查器，展示与编辑当前选中项"
     },
     {
       "name": "Workspace",
@@ -223,8 +199,7 @@
       "phase": "P2",
       "family": "layout",
       "status": "preview",
-      "use": "多区域协同工作区容器，统一协调主画布、面板与状态栏",
-      "spec": "docs/spatial.md"
+      "use": "多区域协同工作区容器，统一协调主画布、面板与状态栏"
     },
     {
       "name": "StatusBar",
@@ -232,8 +207,7 @@
       "phase": "P2",
       "family": "layout",
       "status": "preview",
-      "use": "工作区底部信息条，展示连接状态、光标位置与后台进度",
-      "spec": "docs/spatial.md"
+      "use": "工作区底部信息条，展示连接状态、光标位置与后台进度"
     },
     {
       "name": "ButtonGroup",
@@ -241,8 +215,7 @@
       "phase": "P3",
       "family": "general",
       "status": "preview",
-      "use": "视觉合并的相关按钮组，统一边框圆角与焦点层级",
-      "spec": "docs/component-api.md"
+      "use": "视觉合并的相关按钮组，统一边框圆角与焦点层级"
     },
     {
       "name": "SplitButton",
@@ -250,8 +223,7 @@
       "phase": "P3",
       "family": "general",
       "status": "preview",
-      "use": "主动作按钮与次级下拉菜单组合，减少高频动作点击成本",
-      "spec": "docs/component-api.md"
+      "use": "主动作按钮与次级下拉菜单组合，减少高频动作点击成本"
     },
     {
       "name": "Link",
@@ -259,8 +231,7 @@
       "phase": "P3",
       "family": "general",
       "status": "preview",
-      "use": "页面路由或外部资源跳转，区分导航语义与按钮动作",
-      "spec": "docs/component-api.md"
+      "use": "页面路由或外部资源跳转，区分导航语义与按钮动作"
     },
     {
       "name": "CopyButton",
@@ -268,8 +239,7 @@
       "phase": "P3",
       "family": "general",
       "status": "preview",
-      "use": "复制文本并提供已复制、失败与自动复位反馈",
-      "spec": "docs/component-api.md"
+      "use": "复制文本并提供已复制、失败与自动复位反馈"
     },
     {
       "name": "Badge",
@@ -277,8 +247,7 @@
       "phase": "P3",
       "family": "data",
       "status": "preview",
-      "use": "轻量计数或状态徽标，支持上限截断与圆点模式",
-      "spec": "docs/component-api.md"
+      "use": "轻量计数或状态徽标，支持上限截断与圆点模式"
     },
     {
       "name": "Tag",
@@ -286,8 +255,7 @@
       "phase": "P3",
       "family": "data",
       "status": "preview",
-      "use": "对象分类、属性或可选/可关闭标签",
-      "spec": "docs/component-api.md"
+      "use": "对象分类、属性或可选/可关闭标签"
     },
     {
       "name": "Avatar",
@@ -295,8 +263,7 @@
       "phase": "P3",
       "family": "data",
       "status": "preview",
-      "use": "用户或对象头像，支持图片失败首字母回退、在线状态与堆叠组",
-      "spec": "docs/component-api.md"
+      "use": "用户或对象头像，支持图片失败首字母回退、在线状态与堆叠组"
     },
     {
       "name": "Statistic",
@@ -304,8 +271,7 @@
       "phase": "P3",
       "family": "data",
       "status": "preview",
-      "use": "关键业务指标数值展示，支持前后缀与等宽数字对齐",
-      "spec": "docs/component-api.md"
+      "use": "关键业务指标数值展示，支持前后缀与等宽数字对齐"
     },
     {
       "name": "Description",
@@ -313,8 +279,7 @@
       "phase": "P3",
       "family": "data",
       "status": "preview",
-      "use": "键值对详情列表，用于对象摘要与结构化只读信息",
-      "spec": "docs/component-api.md"
+      "use": "键值对详情列表，用于对象摘要与结构化只读信息"
     },
     {
       "name": "Textarea",
@@ -322,8 +287,7 @@
       "phase": "P3",
       "family": "form",
       "status": "preview",
-      "use": "多行文本输入，支持字符计数、自动调整与表单错误关联",
-      "spec": "docs/forms.md"
+      "use": "多行文本输入，支持字符计数、自动调整与表单错误关联"
     },
     {
       "name": "Select",
@@ -331,8 +295,7 @@
       "phase": "P3",
       "family": "form",
       "status": "preview",
-      "use": "单选下拉选择器，支持键盘导航与表单字段合同",
-      "spec": "docs/forms.md"
+      "use": "单选下拉选择器，支持键盘导航与表单字段合同"
     },
     {
       "name": "Checkbox",
@@ -340,8 +303,7 @@
       "phase": "P3",
       "family": "form",
       "status": "preview",
-      "use": "二态或半选复选框，用于独立开关或列表多选",
-      "spec": "docs/forms.md"
+      "use": "二态或半选复选框，用于独立开关或列表多选"
     },
     {
       "name": "Radio",
@@ -349,8 +311,7 @@
       "phase": "P3",
       "family": "form",
       "status": "preview",
-      "use": "互斥单选按钮组，支持方向键切换与只读/禁用态",
-      "spec": "docs/forms.md"
+      "use": "互斥单选按钮组，支持方向键切换与只读/禁用态"
     },
     {
       "name": "Switch",
@@ -358,8 +319,7 @@
       "phase": "P3",
       "family": "form",
       "status": "preview",
-      "use": "立即生效的二态持久开关，区分即时设置与表单提交",
-      "spec": "docs/forms.md"
+      "use": "立即生效的二态持久开关，区分即时设置与表单提交"
     },
     {
       "name": "Slider",
@@ -367,8 +327,7 @@
       "phase": "P3",
       "family": "form",
       "status": "preview",
-      "use": "连续或步进数值滑块，支持键盘精细调节与表单绑定",
-      "spec": "docs/forms.md"
+      "use": "连续或步进数值滑块，支持键盘精细调节与表单绑定"
     },
     {
       "name": "DatePicker",
@@ -376,8 +335,7 @@
       "phase": "P3",
       "family": "form",
       "status": "preview",
-      "use": "自绘日历日期选择器，支持日/月/年/时间模式与快捷预设",
-      "spec": "docs/forms.md"
+      "use": "自绘日历日期选择器，支持日/月/年/时间模式与快捷预设"
     },
     {
       "name": "TimePicker",
@@ -385,8 +343,7 @@
       "phase": "P3",
       "family": "form",
       "status": "preview",
-      "use": "多列时间选择器，支持 12/24 小时制、秒级精度与预设",
-      "spec": "docs/forms.md"
+      "use": "多列时间选择器，支持 12/24 小时制、秒级精度与预设"
     },
     {
       "name": "ColorPicker",
@@ -394,8 +351,7 @@
       "phase": "P3",
       "family": "form",
       "status": "preview",
-      "use": "HSV 色板与透明度选择器，支持 HEX/RGB/HSL 格式切换",
-      "spec": "docs/forms.md"
+      "use": "HSV 色板与透明度选择器，支持 HEX/RGB/HSL 格式切换"
     },
     {
       "name": "Combobox",
@@ -403,8 +359,7 @@
       "phase": "P3",
       "family": "form",
       "status": "preview",
-      "use": "可搜索过滤的组合选择器，支持输入法保护与键盘选择",
-      "spec": "docs/forms.md"
+      "use": "可搜索过滤的组合选择器，支持输入法保护与键盘选择"
     },
     {
       "name": "TreeSelect",
@@ -412,8 +367,7 @@
       "phase": "P3",
       "family": "form",
       "status": "preview",
-      "use": "层级树形选择器，适合目录、组织或分类路径选择",
-      "spec": "docs/forms.md"
+      "use": "层级树形选择器，适合目录、组织或分类路径选择"
     },
     {
       "name": "HoverCard",
@@ -421,8 +375,7 @@
       "phase": "P3",
       "family": "overlay",
       "status": "preview",
-      "use": "悬停或聚焦触发的富内容预览卡片，不阻断主操作流",
-      "spec": "INTERACTION.md"
+      "use": "悬停或聚焦触发的富内容预览卡片，不阻断主操作流"
     },
     {
       "name": "Alert",
@@ -430,8 +383,7 @@
       "phase": "P3",
       "family": "feedback",
       "status": "preview",
-      "use": "页面内持续可见的状态提示横幅，支持操作按钮与关闭",
-      "spec": "docs/async-patterns.md"
+      "use": "页面内持续可见的状态提示横幅，支持操作按钮与关闭"
     },
     {
       "name": "Progress",
@@ -439,8 +391,7 @@
       "phase": "P3",
       "family": "feedback",
       "status": "preview",
-      "use": "确定或不确定线性进度条，支持多色调与条纹样式",
-      "spec": "docs/async-patterns.md"
+      "use": "确定或不确定线性进度条，支持多色调与条纹样式"
     },
     {
       "name": "Skeleton",
@@ -448,8 +399,7 @@
       "phase": "P3",
       "family": "feedback",
       "status": "preview",
-      "use": "内容加载占位骨架，保持布局稳定并遵循减少动效偏好",
-      "spec": "docs/async-patterns.md"
+      "use": "内容加载占位骨架，保持布局稳定并遵循减少动效偏好"
     },
     {
       "name": "Spinner",
@@ -457,8 +407,7 @@
       "phase": "P3",
       "family": "feedback",
       "status": "preview",
-      "use": "轻量加载指示器，附带读屏状态语义",
-      "spec": "docs/async-patterns.md"
+      "use": "轻量加载指示器，附带读屏状态语义"
     },
     {
       "name": "Empty",
@@ -466,8 +415,7 @@
       "phase": "P3",
       "family": "feedback",
       "status": "preview",
-      "use": "无数据、无搜索结果或无权限的空状态引导",
-      "spec": "docs/async-patterns.md"
+      "use": "无数据、无搜索结果或无权限的空状态引导"
     },
     {
       "name": "Result",
@@ -475,8 +423,7 @@
       "phase": "P3",
       "family": "feedback",
       "status": "preview",
-      "use": "完整流程结束后的成功、警告或失败结果反馈页",
-      "spec": "docs/async-patterns.md"
+      "use": "完整流程结束后的成功、警告或失败结果反馈页"
     },
     {
       "name": "Breadcrumb",
@@ -484,8 +431,7 @@
       "phase": "P3",
       "family": "navigation",
       "status": "preview",
-      "use": "页面层级路径导航，支持过长折叠与当前项语义",
-      "spec": "docs/component-api.md"
+      "use": "页面层级路径导航，支持过长折叠与当前项语义"
     },
     {
       "name": "Pagination",
@@ -493,8 +439,7 @@
       "phase": "P3",
       "family": "navigation",
       "status": "preview",
-      "use": "分页导航条，支持页码跳转、每页条数切换与总数展示",
-      "spec": "docs/component-api.md"
+      "use": "分页导航条，支持页码跳转、每页条数切换与总数展示"
     },
     {
       "name": "Menu",
@@ -502,8 +447,7 @@
       "phase": "P3",
       "family": "navigation",
       "status": "preview",
-      "use": "内联或弹出式导航/命令菜单，支持分组、图标与快捷键提示",
-      "spec": "docs/component-api.md"
+      "use": "内联或弹出式导航/命令菜单，支持分组、图标与快捷键提示"
     },
     {
       "name": "Stack",
@@ -511,8 +455,7 @@
       "phase": "P3",
       "family": "layout",
       "status": "preview",
-      "use": "一维弹性堆叠布局容器，统一间距与对齐方向",
-      "spec": "docs/spatial.md"
+      "use": "一维弹性堆叠布局容器，统一间距与对齐方向"
     },
     {
       "name": "Grid",
@@ -520,8 +463,7 @@
       "phase": "P3",
       "family": "layout",
       "status": "preview",
-      "use": "响应式二维网格布局容器，支持自适应列宽与间距",
-      "spec": "docs/spatial.md"
+      "use": "响应式二维网格布局容器，支持自适应列宽与间距"
     },
     {
       "name": "ScrollArea",
@@ -529,8 +471,7 @@
       "phase": "P3",
       "family": "layout",
       "status": "preview",
-      "use": "自定义细滚动条容器，统一跨平台滚动视觉与内边距",
-      "spec": "docs/spatial.md"
+      "use": "自定义细滚动条容器，统一跨平台滚动视觉与内边距"
     },
     {
       "name": "Separator",
@@ -538,8 +479,7 @@
       "phase": "P3",
       "family": "layout",
       "status": "preview",
-      "use": "水平或垂直语义分隔线，区分装饰分隔与内容分区",
-      "spec": "docs/spatial.md"
+      "use": "水平或垂直语义分隔线，区分装饰分隔与内容分区"
     },
     {
       "name": "Table",
@@ -547,8 +487,7 @@
       "phase": "P3",
       "family": "data",
       "status": "preview",
-      "use": "轻量静态语义数据表格，适合中小规模只读数据展示",
-      "spec": "docs/component-api.md"
+      "use": "轻量静态语义数据表格，适合中小规模只读数据展示"
     },
     {
       "name": "DataTable",
@@ -556,8 +495,7 @@
       "phase": "P3",
       "family": "data",
       "status": "preview",
-      "use": "企业级数据表格，支持排序、服务端/客户端分页、跨页选择、多列固定与行展开",
-      "spec": "docs/component-api.md"
+      "use": "企业级数据表格，支持排序、服务端/客户端分页、跨页选择、多列固定与行展开"
     },
     {
       "name": "Tree",
@@ -565,8 +503,7 @@
       "phase": "P3",
       "family": "data",
       "status": "preview",
-      "use": "层级树形结构展示与展开选择，支持键盘方向键导航",
-      "spec": "docs/component-api.md"
+      "use": "层级树形结构展示与展开选择，支持键盘方向键导航"
     },
     {
       "name": "VirtualList",
@@ -574,8 +511,7 @@
       "phase": "P3",
       "family": "data",
       "status": "preview",
-      "use": "大数据量虚拟滚动列表，支持 ResizeObserver 动态行高测量",
-      "spec": "docs/component-api.md"
+      "use": "大数据量虚拟滚动列表，支持 ResizeObserver 动态行高测量"
     },
     {
       "name": "Timeline",
@@ -583,8 +519,7 @@
       "phase": "P3",
       "family": "data",
       "status": "preview",
-      "use": "按时间顺序展示事件流、状态变更或操作历史",
-      "spec": "docs/component-api.md"
+      "use": "按时间顺序展示事件流、状态变更或操作历史"
     },
     {
       "name": "LogViewer",
@@ -592,8 +527,7 @@
       "phase": "P3",
       "family": "data",
       "status": "preview",
-      "use": "高性能日志查看器，支持级别过滤、搜索高亮与跟随底部",
-      "spec": "docs/component-api.md"
+      "use": "高性能日志查看器，支持级别过滤、搜索高亮与跟随底部"
     },
     {
       "name": "FileTree",
@@ -601,8 +535,7 @@
       "phase": "P3",
       "family": "data",
       "status": "preview",
-      "use": "面向文件系统的目录树组件，展示类型图标与展开状态",
-      "spec": "docs/component-api.md"
+      "use": "面向文件系统的目录树组件，展示类型图标与展开状态"
     },
     {
       "name": "FilePicker",
@@ -610,8 +543,7 @@
       "phase": "P3",
       "family": "form",
       "status": "preview",
-      "use": "轻量本地文件选择触发器，支持类型与多选约束",
-      "spec": "docs/forms.md"
+      "use": "轻量本地文件选择触发器，支持类型与多选约束"
     },
     {
       "name": "FileUpload",
@@ -619,8 +551,7 @@
       "phase": "P3",
       "family": "form",
       "status": "preview",
-      "use": "文件上传队列组件，展示状态、进度与失败重试",
-      "spec": "docs/forms.md"
+      "use": "文件上传队列组件，展示状态、进度与失败重试"
     },
     {
       "name": "FilePreview",
@@ -628,8 +559,7 @@
       "phase": "P3",
       "family": "data",
       "status": "preview",
-      "use": "常见文档、图片、代码与文本文件的内联预览容器",
-      "spec": "docs/component-api.md"
+      "use": "常见文档、图片、代码与文本文件的内联预览容器"
     },
     {
       "name": "TransferList",
@@ -637,8 +567,7 @@
       "phase": "P3",
       "family": "form",
       "status": "preview",
-      "use": "双栏穿梭框，支持搜索筛选与批量左右移动",
-      "spec": "docs/forms.md"
+      "use": "双栏穿梭框，支持搜索筛选与批量左右移动"
     },
     {
       "name": "Form",
@@ -646,8 +575,7 @@
       "phase": "P3",
       "family": "form",
       "status": "preview",
-      "use": "声明式表单容器，提供细粒度字段订阅、Standard Schema 校验与草稿恢复",
-      "spec": "docs/forms.md"
+      "use": "声明式表单容器，提供细粒度字段订阅、Standard Schema 校验与草稿恢复"
     },
     {
       "name": "FilterBar",
@@ -655,8 +583,7 @@
       "phase": "P3",
       "family": "form",
       "status": "preview",
-      "use": "多条件筛选条，支持筛选标签展示、移除与一键重置",
-      "spec": "docs/forms.md"
+      "use": "多条件筛选条，支持筛选标签展示、移除与一键重置"
     },
     {
       "name": "BulkActions",
@@ -664,8 +591,7 @@
       "phase": "P3",
       "family": "workspace",
       "status": "preview",
-      "use": "批量选中对象的悬浮操作栏，明确选中范围与执行反馈",
-      "spec": "docs/spatial.md"
+      "use": "批量选中对象的悬浮操作栏，明确选中范围与执行反馈"
     },
     {
       "name": "ChatComposer",
@@ -673,8 +599,7 @@
       "phase": "P4",
       "family": "ai",
       "status": "preview",
-      "use": "AI 对话输入区，支持多行输入、快捷键发送、附件与停止生成",
-      "spec": "docs/ai-media-components.md"
+      "use": "AI 对话输入区，支持多行输入、快捷键发送、附件与停止生成"
     },
     {
       "name": "ChatMessage",
@@ -682,8 +607,7 @@
       "phase": "P4",
       "family": "ai",
       "status": "preview",
-      "use": "单条对话消息容器，区分用户/助手角色与操作区",
-      "spec": "docs/ai-media-components.md"
+      "use": "单条对话消息容器，区分用户/助手角色与操作区"
     },
     {
       "name": "StreamingText",
@@ -691,8 +615,7 @@
       "phase": "P4",
       "family": "ai",
       "status": "preview",
-      "use": "AI 流式增量文本渲染器，兼顾平滑输出与阅读性能",
-      "spec": "docs/ai-media-components.md"
+      "use": "AI 流式增量文本渲染器，兼顾平滑输出与阅读性能"
     },
     {
       "name": "ReasoningPanel",
@@ -700,8 +623,7 @@
       "phase": "P4",
       "family": "ai",
       "status": "preview",
-      "use": "可折叠的公开推理过程摘要面板，不暴露私密思维链",
-      "spec": "docs/ai-media-components.md"
+      "use": "可折叠的公开推理过程摘要面板，不暴露私密思维链"
     },
     {
       "name": "ToolCall",
@@ -709,8 +631,7 @@
       "phase": "P4",
       "family": "ai",
       "status": "preview",
-      "use": "AI 工具调用卡片，展示入参、执行状态、耗时与取消/重试",
-      "spec": "docs/ai-media-components.md"
+      "use": "AI 工具调用卡片，展示入参、执行状态、耗时与取消/重试"
     },
     {
       "name": "ToolResult",
@@ -718,8 +639,7 @@
       "phase": "P4",
       "family": "ai",
       "status": "preview",
-      "use": "AI 工具返回结果展示区，支持结构化折叠与大结果截断",
-      "spec": "docs/ai-media-components.md"
+      "use": "AI 工具返回结果展示区，支持结构化折叠与大结果截断"
     },
     {
       "name": "AgentTimeline",
@@ -727,8 +647,7 @@
       "phase": "P4",
       "family": "ai",
       "status": "preview",
-      "use": "多步骤 Agent 执行时间线，追踪阶段状态与依赖进展",
-      "spec": "docs/ai-media-components.md"
+      "use": "多步骤 Agent 执行时间线，追踪阶段状态与依赖进展"
     },
     {
       "name": "TaskProgress",
@@ -736,8 +655,7 @@
       "phase": "P4",
       "family": "ai",
       "status": "preview",
-      "use": "长耗时 AI/后台任务多阶段进度条与连接状态提示",
-      "spec": "docs/ai-media-components.md"
+      "use": "长耗时 AI/后台任务多阶段进度条与连接状态提示"
     },
     {
       "name": "Citation",
@@ -745,8 +663,7 @@
       "phase": "P4",
       "family": "ai",
       "status": "preview",
-      "use": "正文内联引用角标，点击或悬停关联原始出处",
-      "spec": "docs/ai-media-components.md"
+      "use": "正文内联引用角标，点击或悬停关联原始出处"
     },
     {
       "name": "SourcePreview",
@@ -754,8 +671,7 @@
       "phase": "P4",
       "family": "ai",
       "status": "preview",
-      "use": "引用来源详情预览卡片，展示摘要片段与定位链接",
-      "spec": "docs/ai-media-components.md"
+      "use": "引用来源详情预览卡片，展示摘要片段与定位链接"
     },
     {
       "name": "FileAttachment",
@@ -763,8 +679,7 @@
       "phase": "P4",
       "family": "ai",
       "status": "preview",
-      "use": "对话或表单中的文件附件卡片，展示大小、状态与移除",
-      "spec": "docs/ai-media-components.md"
+      "use": "对话或表单中的文件附件卡片，展示大小、状态与移除"
     },
     {
       "name": "TokenUsage",
@@ -772,8 +687,7 @@
       "phase": "P4",
       "family": "ai",
       "status": "preview",
-      "use": "模型上下文窗口与 Token 用量计量指示器",
-      "spec": "docs/ai-media-components.md"
+      "use": "模型上下文窗口与 Token 用量计量指示器"
     },
     {
       "name": "ApprovalCard",
@@ -781,8 +695,7 @@
       "phase": "P4",
       "family": "ai",
       "status": "preview",
-      "use": "高风险 AI 工具执行前的人工审批卡片，支持 Diff 预览与批准/拒绝",
-      "spec": "docs/ai-media-components.md"
+      "use": "高风险 AI 工具执行前的人工审批卡片，支持 Diff 预览与批准/拒绝"
     },
     {
       "name": "CodeBlock",
@@ -790,8 +703,7 @@
       "phase": "P4",
       "family": "ai",
       "status": "preview",
-      "use": "带语言标识、行号高亮与一键复制的代码展示块",
-      "spec": "docs/ai-media-components.md"
+      "use": "带语言标识、行号高亮与一键复制的代码展示块"
     },
     {
       "name": "ArtifactPanel",
@@ -799,8 +711,7 @@
       "phase": "P4",
       "family": "ai",
       "status": "preview",
-      "use": "AI 生成产物的独立侧边预览、版本切换与导出面板",
-      "spec": "docs/ai-media-components.md"
+      "use": "AI 生成产物的独立侧边预览、版本切换与导出面板"
     },
     {
       "name": "ConversationList",
@@ -808,8 +719,7 @@
       "phase": "P4",
       "family": "ai",
       "status": "preview",
-      "use": "多会话侧边列表，支持搜索、分组、重命名与归档",
-      "spec": "docs/ai-media-components.md"
+      "use": "多会话侧边列表，支持搜索、分组、重命名与归档"
     },
     {
       "name": "FileManager",
@@ -817,8 +727,7 @@
       "phase": "P5",
       "family": "blocks",
       "status": "preview",
-      "use": "组合 FileTree、DataTable、BulkActions 与 FilePreview 的文件管理模板",
-      "spec": "docs/playground.md"
+      "use": "组合 FileTree、DataTable、BulkActions 与 FilePreview 的文件管理模板"
     },
     {
       "name": "ChatWorkspace",
@@ -826,8 +735,7 @@
       "phase": "P5",
       "family": "blocks",
       "status": "preview",
-      "use": "组合 ConversationList、ChatTurn、PromptComposer 与 ArtifactPanel 的 AI 工作台模板",
-      "spec": "docs/playground.md"
+      "use": "组合 ConversationList、ChatTurn、PromptComposer 与 ArtifactPanel 的 AI 工作台模板"
     },
     {
       "name": "SettingsPage",
@@ -835,8 +743,7 @@
       "phase": "P5",
       "family": "blocks",
       "status": "preview",
-      "use": "组合 SidebarNav、Form、Switch 与 Alert 的系统设置页模板",
-      "spec": "docs/playground.md"
+      "use": "组合 SidebarNav、Form、Switch 与 Alert 的系统设置页模板"
     },
     {
       "name": "Dashboard",
@@ -844,8 +751,7 @@
       "phase": "P5",
       "family": "blocks",
       "status": "preview",
-      "use": "组合 BentoGrid、Statistic、DataTable 与 Progress 的业务仪表盘模板",
-      "spec": "docs/playground.md"
+      "use": "组合 BentoGrid、Statistic、DataTable 与 Progress 的业务仪表盘模板"
     },
     {
       "name": "MorphCard",
@@ -853,8 +759,7 @@
       "phase": "P5",
       "family": "motion",
       "status": "preview",
-      "use": "支持共享布局平滑形变展开的卡片容器",
-      "spec": "MOTION.md"
+      "use": "支持共享布局平滑形变展开的卡片容器"
     },
     {
       "name": "AnimatedNumber",
@@ -862,8 +767,7 @@
       "phase": "P5",
       "family": "motion",
       "status": "preview",
-      "use": "数字变化时的平滑插值滚动显示，支持 Intl 本地化格式",
-      "spec": "MOTION.md"
+      "use": "数字变化时的平滑插值滚动显示，支持 Intl 本地化格式"
     },
     {
       "name": "Spotlight",
@@ -871,8 +775,7 @@
       "phase": "P5",
       "family": "motion",
       "status": "preview",
-      "use": "跟随指针照亮卡片区域的聚光灯背景效果",
-      "spec": "MOTION.md"
+      "use": "跟随指针照亮卡片区域的聚光灯背景效果"
     },
     {
       "name": "TextEffect",
@@ -880,8 +783,7 @@
       "phase": "P5",
       "family": "motion",
       "status": "preview",
-      "use": "文字逐词/渐入等展示动效包装器，尊重系统减少动效设置",
-      "spec": "MOTION.md"
+      "use": "文字逐词/渐入等展示动效包装器，尊重系统减少动效设置"
     },
     {
       "name": "FloatingInspector",
@@ -889,8 +791,7 @@
       "phase": "P5",
       "family": "overlay",
       "status": "preview",
-      "use": "可拖拽并自动吸附视口边缘的浮动属性面板",
-      "spec": "docs/flagship.md"
+      "use": "可拖拽并自动吸附视口边缘的浮动属性面板"
     },
     {
       "name": "MagneticWorkspace",
@@ -898,8 +799,7 @@
       "phase": "P5",
       "family": "workspace",
       "status": "preview",
-      "use": "支持多面板磁力吸附、避让与布局持久化的空间工作台",
-      "spec": "docs/flagship.md"
+      "use": "支持多面板磁力吸附、避让与布局持久化的空间工作台"
     },
     {
       "name": "AdaptiveActionBar",
@@ -907,8 +807,7 @@
       "phase": "P5",
       "family": "workspace",
       "status": "preview",
-      "use": "随容器宽度自动将溢出动作折叠进更多菜单的自适应操作栏",
-      "spec": "docs/flagship.md"
+      "use": "随容器宽度自动将溢出动作折叠进更多菜单的自适应操作栏"
     },
     {
       "name": "TaskNotifications",
@@ -916,8 +815,7 @@
       "phase": "P5",
       "family": "feedback",
       "status": "preview",
-      "use": "长耗时后台任务通知中心，支持进度追踪、取消与失败重试",
-      "spec": "docs/async-patterns.md"
+      "use": "长耗时后台任务通知中心，支持进度追踪、取消与失败重试"
     },
     {
       "name": "AdaptivePanel",
@@ -925,8 +823,7 @@
       "phase": "P5",
       "family": "workspace",
       "status": "preview",
-      "use": "随容器断点自动在展开、紧凑与折叠态切换的自适应面板",
-      "spec": "docs/flagship.md"
+      "use": "随容器断点自动在展开、紧凑与折叠态切换的自适应面板"
     },
     {
       "name": "GlassSurface",
@@ -934,8 +831,7 @@
       "phase": "P5",
       "family": "motion",
       "status": "preview",
-      "use": "柔和毛玻璃半透明表面容器，自动降级至纯色高对比背景",
-      "spec": "MOTION.md"
+      "use": "柔和毛玻璃半透明表面容器，自动降级至纯色高对比背景"
     },
     {
       "name": "Magnetic",
@@ -943,8 +839,7 @@
       "phase": "P5",
       "family": "motion",
       "status": "preview",
-      "use": "指针靠近时产生轻微磁吸位移的交互包装器",
-      "spec": "MOTION.md"
+      "use": "指针靠近时产生轻微磁吸位移的交互包装器"
     },
     {
       "name": "WorkspaceTabs",
@@ -952,8 +847,7 @@
       "phase": "P5",
       "family": "navigation",
       "status": "preview",
-      "use": "工作区多文档标签栏，支持脏状态标记、固定与关闭恢复",
-      "spec": "docs/collect-ui.md"
+      "use": "工作区多文档标签栏，支持脏状态标记、固定与关闭恢复"
     },
     {
       "name": "DynamicIsland",
@@ -961,8 +855,7 @@
       "phase": "P5",
       "family": "feedback",
       "status": "preview",
-      "use": "顶部紧凑态动态状态岛，汇总后台任务与即时通知",
-      "spec": "docs/collect-ui.md"
+      "use": "顶部紧凑态动态状态岛，汇总后台任务与即时通知"
     },
     {
       "name": "OTPInput",
@@ -970,8 +863,7 @@
       "phase": "P5",
       "family": "form",
       "status": "preview",
-      "use": "分段验证码输入框，支持自动跳格、粘贴填充与退格回退",
-      "spec": "docs/collect-ui.md"
+      "use": "分段验证码输入框，支持自动跳格、粘贴填充与退格回退"
     },
     {
       "name": "InlineEdit",
@@ -979,8 +871,7 @@
       "phase": "P5",
       "family": "form",
       "status": "preview",
-      "use": "就地点击编辑文本，支持回车提交、Escape 取消与失败保留",
-      "spec": "docs/collect-ui.md"
+      "use": "就地点击编辑文本，支持回车提交、Escape 取消与失败保留"
     },
     {
       "name": "SetupChecklist",
@@ -988,8 +879,7 @@
       "phase": "P5",
       "family": "feedback",
       "status": "preview",
-      "use": "分步引导与配置完成度检查清单，追踪任务进度",
-      "spec": "docs/collect-ui.md"
+      "use": "分步引导与配置完成度检查清单，追踪任务进度"
     },
     {
       "name": "ProgressRing",
@@ -997,8 +887,7 @@
       "phase": "P5",
       "family": "feedback",
       "status": "preview",
-      "use": "环形进度指示器，适合紧凑空间的完成度可视化",
-      "spec": "docs/collect-ui.md"
+      "use": "环形进度指示器，适合紧凑空间的完成度可视化"
     },
     {
       "name": "RevealValue",
@@ -1006,8 +895,7 @@
       "phase": "P5",
       "family": "data",
       "status": "preview",
-      "use": "敏感信息遮罩展示控件，按需点击显隐并支持复制",
-      "spec": "docs/detail-design.md"
+      "use": "敏感信息遮罩展示控件，按需点击显隐并支持复制"
     },
     {
       "name": "ShortcutHints",
@@ -1015,8 +903,7 @@
       "phase": "P5",
       "family": "motion",
       "status": "preview",
-      "use": "快捷键提示胶囊与全局键位速查浮层",
-      "spec": "docs/detail-design.md"
+      "use": "快捷键提示胶囊与全局键位速查浮层"
     },
     {
       "name": "ScrollMinimap",
@@ -1024,8 +911,7 @@
       "phase": "P5",
       "family": "navigation",
       "status": "preview",
-      "use": "长文档或长列表右侧缩略导航条，支持快速定位章节",
-      "spec": "docs/detail-design.md"
+      "use": "长文档或长列表右侧缩略导航条，支持快速定位章节"
     },
     {
       "name": "ClickSpark",
@@ -1033,8 +919,7 @@
       "phase": "P5",
       "family": "motion",
       "status": "preview",
-      "use": "点击时触发的轻量粒子火花反馈包装器",
-      "spec": "docs/reactbits.md"
+      "use": "点击时触发的轻量粒子火花反馈包装器"
     },
     {
       "name": "GlareHover",
@@ -1042,8 +927,7 @@
       "phase": "P5",
       "family": "motion",
       "status": "preview",
-      "use": "跟随指针移动的玻璃反光悬停效果容器",
-      "spec": "docs/reactbits.md"
+      "use": "跟随指针移动的玻璃反光悬停效果容器"
     },
     {
       "name": "TiltCard",
@@ -1051,8 +935,7 @@
       "phase": "P5",
       "family": "motion",
       "status": "preview",
-      "use": "随指针微倾斜的 3D 透视卡片，低动效模式下自动静止",
-      "spec": "docs/reactbits.md"
+      "use": "随指针微倾斜的 3D 透视卡片，低动效模式下自动静止"
     },
     {
       "name": "ScrollReveal",
@@ -1060,8 +943,7 @@
       "phase": "P5",
       "family": "motion",
       "status": "preview",
-      "use": "元素进入视口时的渐入揭示包装器，自动回收观察器",
-      "spec": "docs/reactbits.md"
+      "use": "元素进入视口时的渐入揭示包装器，自动回收观察器"
     },
     {
       "name": "LogoLoop",
@@ -1069,8 +951,7 @@
       "phase": "P5",
       "family": "motion",
       "status": "preview",
-      "use": "无缝循环滚动的品牌标识或徽标条，悬停可暂停",
-      "spec": "docs/reactbits.md"
+      "use": "无缝循环滚动的品牌标识或徽标条，悬停可暂停"
     },
     {
       "name": "Stepper",
@@ -1078,8 +959,7 @@
       "phase": "P5",
       "family": "navigation",
       "status": "preview",
-      "use": "多步骤流程指示器，清晰区分已完成、当前、待办与错误步骤",
-      "spec": "docs/reactbits.md"
+      "use": "多步骤流程指示器，清晰区分已完成、当前、待办与错误步骤"
     },
     {
       "name": "MagnifyDock",
@@ -1087,8 +967,7 @@
       "phase": "P5",
       "family": "navigation",
       "status": "preview",
-      "use": "仿桌面 Dock 的指针邻近放大图标栏，支持键盘访问",
-      "spec": "docs/reactbits.md"
+      "use": "仿桌面 Dock 的指针邻近放大图标栏，支持键盘访问"
     },
     {
       "name": "HoldButton",
@@ -1096,8 +975,7 @@
       "phase": "P5",
       "family": "form",
       "status": "preview",
-      "use": "长按蓄力确认的高危操作按钮，提供键盘等价确认路径",
-      "spec": "docs/reactbits.md"
+      "use": "长按蓄力确认的高危操作按钮，提供键盘等价确认路径"
     },
     {
       "name": "PromptComposer",
@@ -1105,8 +983,7 @@
       "phase": "P5",
       "family": "ai",
       "status": "preview",
-      "use": "增强型 AI 提示词编排器，支持模型切换、工具选择与多附件",
-      "spec": "docs/ai-media-components.md"
+      "use": "增强型 AI 提示词编排器，支持模型切换、工具选择与多附件"
     },
     {
       "name": "ChatTurn",
@@ -1114,8 +991,7 @@
       "phase": "P5",
       "family": "ai",
       "status": "preview",
-      "use": "完整一轮 AI 对话单元，整合消息、推理、工具、引用与反馈动作",
-      "spec": "docs/ai-media-components.md"
+      "use": "完整一轮 AI 对话单元，整合消息、推理、工具、引用与反馈动作"
     },
     {
       "name": "SidebarNav",
@@ -1123,8 +999,7 @@
       "phase": "P5",
       "family": "navigation",
       "status": "preview",
-      "use": "多层级侧边导航菜单，支持分组折叠、徽标与快捷操作",
-      "spec": "docs/component-api.md"
+      "use": "多层级侧边导航菜单，支持分组折叠、徽标与快捷操作"
     },
     {
       "name": "ImageGallery",
@@ -1132,8 +1007,7 @@
       "phase": "P5",
       "family": "data",
       "status": "preview",
-      "use": "多图画廊与灯箱预览，支持键盘切换、缩放与缩略图条",
-      "spec": "docs/component-api.md"
+      "use": "多图画廊与灯箱预览，支持键盘切换、缩放与缩略图条"
     },
     {
       "name": "AudioPlayer",
@@ -1141,8 +1015,7 @@
       "phase": "P5",
       "family": "data",
       "status": "preview",
-      "use": "轻量音频播放器，支持播放/暂停、进度拖动与倍速控制",
-      "spec": "docs/component-api.md"
+      "use": "轻量音频播放器，支持播放/暂停、进度拖动与倍速控制"
     },
     {
       "name": "BentoGrid",
@@ -1150,8 +1023,7 @@
       "phase": "P5",
       "family": "layout",
       "status": "preview",
-      "use": "不对称卡片网格布局，用于仪表盘与特性展示",
-      "spec": "docs/showcase-components.md"
+      "use": "不对称卡片网格布局，用于仪表盘与特性展示"
     },
     {
       "name": "BorderBeam",
@@ -1159,8 +1031,7 @@
       "phase": "P5",
       "family": "motion",
       "status": "preview",
-      "use": "沿容器边缘循环流动的高亮光束装饰层，遵循减少动效",
-      "spec": "docs/showcase-components.md"
+      "use": "沿容器边缘循环流动的高亮光束装饰层，遵循减少动效"
     },
     {
       "name": "OrbitingCircles",
@@ -1168,8 +1039,7 @@
       "phase": "P5",
       "family": "motion",
       "status": "preview",
-      "use": "围绕中心节点旋转的环形轨道展示组件",
-      "spec": "docs/showcase-components.md"
+      "use": "围绕中心节点旋转的环形轨道展示组件"
     },
     {
       "name": "AnimatedBeam",
@@ -1177,8 +1047,7 @@
       "phase": "P5",
       "family": "motion",
       "status": "preview",
-      "use": "连接两个界面节点的动态数据流光束连线",
-      "spec": "docs/showcase-components.md"
+      "use": "连接两个界面节点的动态数据流光束连线"
     },
     {
       "name": "AuroraBackground",
@@ -1186,8 +1055,7 @@
       "phase": "P5",
       "family": "motion",
       "status": "preview",
-      "use": "柔和极光渐变背景层，用于品牌首屏与展示区",
-      "spec": "docs/showcase-components.md"
+      "use": "柔和极光渐变背景层，用于品牌首屏与展示区"
     },
     {
       "name": "LampEffect",
@@ -1195,8 +1063,7 @@
       "phase": "P5",
       "family": "motion",
       "status": "preview",
-      "use": "顶部聚光灯漫射光效容器，突出核心标题与视觉焦点",
-      "spec": "docs/showcase-components.md"
+      "use": "顶部聚光灯漫射光效容器，突出核心标题与视觉焦点"
     },
     {
       "name": "TextureCard",
@@ -1204,8 +1071,7 @@
       "phase": "P5",
       "family": "layout",
       "status": "preview",
-      "use": "带细腻材质纹理的展示卡片，兼容暗色与强制颜色模式",
-      "spec": "docs/showcase-components.md"
+      "use": "带细腻材质纹理的展示卡片，兼容暗色与强制颜色模式"
     },
     {
       "name": "FlipCard",
@@ -1213,8 +1079,7 @@
       "phase": "P5",
       "family": "motion",
       "status": "preview",
-      "use": "支持点击与键盘触发的双面翻转展示卡片",
-      "spec": "docs/showcase-components.md"
+      "use": "支持点击与键盘触发的双面翻转展示卡片"
     },
     {
       "name": "NumberInput",
@@ -1222,8 +1087,7 @@
       "phase": "P5",
       "family": "form",
       "status": "preview",
-      "use": "高精度本地化数值输入框，支持步进、边界约束与滚轮保护",
-      "spec": "docs/forms.md"
+      "use": "高精度本地化数值输入框，支持步进、边界约束与滚轮保护"
     },
     {
       "name": "RangeSlider",
@@ -1231,8 +1095,7 @@
       "phase": "P5",
       "family": "form",
       "status": "preview",
-      "use": "双滑块数值区间选择器，支持最小间距与键盘独立调节",
-      "spec": "docs/forms.md"
+      "use": "双滑块数值区间选择器，支持最小间距与键盘独立调节"
     },
     {
       "name": "CheckboxGroup",
@@ -1240,8 +1103,7 @@
       "phase": "P5",
       "family": "form",
       "status": "preview",
-      "use": "多选复选框组，支持全选/半选状态与组级表单校验",
-      "spec": "docs/forms.md"
+      "use": "多选复选框组，支持全选/半选状态与组级表单校验"
     },
     {
       "name": "MultiSelect",
@@ -1249,8 +1111,7 @@
       "phase": "P5",
       "family": "form",
       "status": "preview",
-      "use": "支持搜索、异步加载、标签折叠与虚拟列表的多选下拉框",
-      "spec": "docs/forms.md"
+      "use": "支持搜索、异步加载、标签折叠与虚拟列表的多选下拉框"
     },
     {
       "name": "DateRangePicker",
@@ -1258,8 +1119,7 @@
       "phase": "P5",
       "family": "form",
       "status": "preview",
-      "use": "双日历或单日历日期区间选择器，支持范围限制与快捷清空",
-      "spec": "docs/forms.md"
+      "use": "双日历或单日历日期区间选择器，支持范围限制与快捷清空"
     },
     {
       "name": "Dropzone",
@@ -1267,8 +1127,7 @@
       "phase": "P5",
       "family": "form",
       "status": "preview",
-      "use": "支持拖拽、粘贴、并发上传、单文件进度与失败重试的上传区",
-      "spec": "docs/forms.md"
+      "use": "支持拖拽、粘贴、并发上传、单文件进度与失败重试的上传区"
     },
     {
       "name": "MaskedInput",
@@ -1276,8 +1135,7 @@
       "phase": "P5",
       "family": "form",
       "status": "preview",
-      "use": "按固定掩码模板实时格式化的文本输入框，返回掩码值与原始值",
-      "spec": "docs/forms.md"
+      "use": "按固定掩码模板实时格式化的文本输入框，返回掩码值与原始值"
     },
     {
       "name": "SegmentedControl",
@@ -1285,8 +1143,7 @@
       "phase": "P5",
       "family": "form",
       "status": "preview",
-      "use": "单选视图或模式切换，支持键盘方向键漫游焦点",
-      "spec": "docs/forms.md"
+      "use": "单选视图或模式切换，支持键盘方向键漫游焦点"
     },
     {
       "name": "TagsInput",
@@ -1294,8 +1151,7 @@
       "phase": "P5",
       "family": "form",
       "status": "preview",
-      "use": "多标签自由输入、逗号/回车提交与批量粘贴",
-      "spec": "docs/forms.md"
+      "use": "多标签自由输入、逗号/回车提交与批量粘贴"
     },
     {
       "name": "Accordion",
@@ -1303,8 +1159,7 @@
       "phase": "P5",
       "family": "layout",
       "status": "preview",
-      "use": "单选或多选折叠面板组，支持 WAI-ARIA 键盘导航",
-      "spec": "docs/component-api.md"
+      "use": "单选或多选折叠面板组，支持 WAI-ARIA 键盘导航"
     },
     {
       "name": "Collapsible",
@@ -1312,8 +1167,7 @@
       "phase": "P5",
       "family": "layout",
       "status": "preview",
-      "use": "受控或非受控单区块展开收起，支持 asChild 触发器",
-      "spec": "docs/component-api.md"
+      "use": "受控或非受控单区块展开收起，支持 asChild 触发器"
     },
     {
       "name": "SearchInput",
@@ -1321,8 +1175,7 @@
       "phase": "P5",
       "family": "form",
       "status": "preview",
-      "use": "带搜索图标、加载态、一键清空与中文输入法保护的搜索框",
-      "spec": "docs/forms.md"
+      "use": "带搜索图标、加载态、一键清空与中文输入法保护的搜索框"
     },
     {
       "name": "PasswordInput",
@@ -1330,8 +1183,7 @@
       "phase": "P5",
       "family": "form",
       "status": "preview",
-      "use": "带国际化显隐切换按钮与表单错误关联的密码输入框",
-      "spec": "docs/forms.md"
+      "use": "带国际化显隐切换按钮与表单错误关联的密码输入框"
     },
     {
       "name": "InputGroup",
@@ -1339,8 +1191,7 @@
       "phase": "P5",
       "family": "form",
       "status": "preview",
-      "use": "无缝组合前缀、后缀与主输入控件并共享焦点环与边框",
-      "spec": "docs/forms.md"
+      "use": "无缝组合前缀、后缀与主输入控件并共享焦点环与边框"
     },
     {
       "name": "BottomSheet",
@@ -1348,8 +1199,7 @@
       "phase": "P5",
       "family": "overlay",
       "status": "preview",
-      "use": "移动端底部抽屉面板，支持多档高度停靠、安全区适配与焦点陷阱",
-      "spec": "INTERACTION.md"
+      "use": "移动端底部抽屉面板，支持多档高度停靠、安全区适配与焦点陷阱"
     },
     {
       "name": "Banner",
@@ -1357,8 +1207,7 @@
       "phase": "P5",
       "family": "feedback",
       "status": "preview",
-      "use": "页面或区域顶部持久通知横幅，支持多色调、操作区与国际化关闭",
-      "spec": "docs/component-api.md"
+      "use": "页面或区域顶部持久通知横幅，支持多色调、操作区与国际化关闭"
     },
     {
       "name": "KeyValue",
@@ -1366,8 +1215,7 @@
       "phase": "P5",
       "family": "data",
       "status": "preview",
-      "use": "结构化键值对元数据面板，支持多列、等宽数值与一键复制",
-      "spec": "docs/component-api.md"
+      "use": "结构化键值对元数据面板，支持多列、等宽数值与一键复制"
     },
     {
       "name": "DiffViewer",
@@ -1375,8 +1223,7 @@
       "phase": "P5",
       "family": "data",
       "status": "preview",
-      "use": "零依赖行级代码与配置差异对比视图，支持双列行号与增删统计",
-      "spec": "docs/component-api.md"
+      "use": "零依赖行级代码与配置差异对比视图，支持双列行号与增删统计"
     },
     {
       "name": "StreamingMarkdown",
@@ -1384,8 +1231,7 @@
       "phase": "P5",
       "family": "ai",
       "status": "preview",
-      "use": "面向 AI 流式回复的纯 React 安全 Markdown 渲染器，零 dangerouslySetInnerHTML",
-      "spec": "docs/ai-media-components.md"
+      "use": "面向 AI 流式回复的纯 React 安全 Markdown 渲染器，零 dangerouslySetInnerHTML"
     },
     {
       "name": "PropertyGrid",
@@ -1393,8 +1239,7 @@
       "phase": "P5",
       "family": "workspace",
       "status": "preview",
-      "use": "专业工作台分组属性编辑器，支持多类型控件、多选混合值、筛选与单行重置",
-      "spec": "docs/spatial.md"
+      "use": "专业工作台分组属性编辑器，支持多类型控件、多选混合值、筛选与单行重置"
     },
     {
       "name": "ShortcutRecorder",
@@ -1402,8 +1247,7 @@
       "phase": "P5",
       "family": "workspace",
       "status": "preview",
-      "use": "组合键捕获控件，支持冲突检测提示、Esc 取消与一键清除",
-      "spec": "docs/spatial.md"
+      "use": "组合键捕获控件，支持冲突检测提示、Esc 取消与一键清除"
     },
     {
       "name": "MessageBranch",
@@ -1411,8 +1255,7 @@
       "phase": "P5",
       "family": "ai",
       "status": "preview",
-      "use": "AI 多版本回复分支切换器，展示候选总数与当前版本导航",
-      "spec": "docs/ai-media-components.md"
+      "use": "AI 多版本回复分支切换器，展示候选总数与当前版本导航"
     },
     {
       "name": "ExecutionPlan",
@@ -1420,8 +1263,7 @@
       "phase": "P5",
       "family": "ai",
       "status": "preview",
-      "use": "AI Agent 多步骤执行计划与断点视图，支持耗时展示与失败单步重试",
-      "spec": "docs/ai-media-components.md"
+      "use": "AI Agent 多步骤执行计划与断点视图，支持耗时展示与失败单步重试"
     },
     {
       "name": "ApprovalCenter",
@@ -1429,8 +1271,7 @@
       "phase": "P5",
       "family": "blocks",
       "status": "preview",
-      "use": "组合 Banner、SegmentedControl、SearchInput、KeyValue 与 DiffViewer 的审批队列模板",
-      "spec": "docs/playground.md"
+      "use": "组合 Banner、SegmentedControl、SearchInput、KeyValue 与 DiffViewer 的审批队列模板"
     },
     {
       "name": "WorkbenchIDE",
@@ -1438,8 +1279,7 @@
       "phase": "P5",
       "family": "blocks",
       "status": "preview",
-      "use": "组合 WorkspaceTabs、DiffViewer、ExecutionPlan、PropertyGrid 与 ShortcutRecorder 的专业工作台模板",
-      "spec": "docs/playground.md"
+      "use": "组合 WorkspaceTabs、DiffViewer、ExecutionPlan、PropertyGrid 与 ShortcutRecorder 的专业工作台模板"
     },
     {
       "name": "DataGrid",
@@ -1447,8 +1287,7 @@
       "phase": "P5",
       "family": "data",
       "status": "preview",
-      "use": "面向密集数据录入的可编辑网格，支持单元格编辑、矩形选区、TSV 复制粘贴与跨选区撤销重做，并基于统一 Virtualizer 承载万级行",
-      "spec": "docs/flagship.md"
+      "use": "面向密集数据录入的可编辑网格，支持单元格编辑、矩形选区、TSV 复制粘贴与跨选区撤销重做，并基于统一 Virtualizer 承载万级行"
     },
     {
       "name": "DockLayout",
@@ -1456,8 +1295,7 @@
       "phase": "P5",
       "family": "layout",
       "status": "preview",
-      "use": "可组合的停靠分栏与标签组布局，支持拖拽与键盘/菜单等价停靠、比例分隔条、浮动窗口互转及版本化布局持久化",
-      "spec": "docs/flagship.md"
+      "use": "可组合的停靠分栏与标签组布局，支持拖拽与键盘/菜单等价停靠、比例分隔条、浮动窗口互转及版本化布局持久化"
     }
   ]
 }

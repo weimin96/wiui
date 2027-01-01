@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
-import { BulkActions, FileUpload, Form, Input, UIProvider } from '@wii/ui'
+import { BulkActions, FileUpload, Form, Input, UIProvider } from '@weimin96/wiui'
 
 describe('Form, FileUpload & BulkActions (P3.3)', () => {
   it('preserves valid form input when submission fails and displays inline error', async () => {

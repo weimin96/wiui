@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react'
 import { describe, expect, it } from 'vitest'
-import { DataTable, Input, UIProvider, type DataTableColumn } from '@wii/ui'
+import { DataTable, Input, UIProvider, type DataTableColumn } from '@weimin96/wiui'
 
 type Row = { id: string; name: string; docs: number }
 

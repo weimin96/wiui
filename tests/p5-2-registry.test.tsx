@@ -1,13 +1,13 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { UIProvider } from '@wii/ui'
+import { UIProvider } from '@weimin96/wiui'
 import { FileManager } from '../registry/blocks/FileManager.js'
 import { ChatWorkspace } from '../registry/blocks/ChatWorkspace.js'
 import { SettingsPage } from '../registry/blocks/SettingsPage.js'
 import { Dashboard } from '../registry/blocks/Dashboard.js'
 
 describe('Self-hosted Registry Blocks (P5.2)', () => {
-  it('renders FileManager, ChatWorkspace, SettingsPage, and Dashboard strictly from @wii/ui', () => {
+  it('renders FileManager, ChatWorkspace, SettingsPage, and Dashboard strictly from @weimin96/wiui', () => {
     render(
       <UIProvider>
         <FileManager

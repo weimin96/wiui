@@ -8,7 +8,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from 'react'
-import { readVersionedLayout, writeVersionedLayout } from '@wii/interaction'
+import { readVersionedLayout, writeVersionedLayout } from '@weimin96/wiui-interaction'
 import { cn } from './cn.js'
 import { isPrimaryPointerDown } from './interaction-helpers.js'
 import { useText } from './locale.js'

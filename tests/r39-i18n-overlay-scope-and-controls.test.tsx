@@ -13,7 +13,7 @@ import {
   SearchInput,
   UIProvider,
   useLocale,
-} from '@wii/ui'
+} from '@weimin96/wiui'
 
 function LocaleProbe() {
   const { locale, dir, messages } = useLocale()

@@ -392,7 +392,7 @@ function trieTraverse<K, V>(node: TrieNode<K, V>, visit: (key: K, value: V) => v
 /* ------------------------------------------------------------------ *
  * Canonical stream model (P0-04)
  *
- * 规则摘要（完整说明见 docs/ai-media-components.md「消息回放」）：
+ * 消息回放规则摘要：
  * 1. 因果序号窗口：公开文本只由满足 `seq >= firstSeq`（`firstSeq = startSeq === undefined ? 0 : startSeq + 1`）
  *    且 `seq < terminalSeq`（terminalSeq 未定义时无上限）的公开片段按 seq 升序拼接。
  *    - `message.start` 迟到会抬高 startSeq 并重新裁剪窗口，<= startSeq 的片段不进入正文。

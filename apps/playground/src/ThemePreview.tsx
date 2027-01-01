@@ -1,9 +1,7 @@
 import { useId, useRef, useState } from 'react'
 import {
-  BookOpen,
   Braces,
   Download,
-  ListChecks,
   Monitor,
   Moon,
   Search,
@@ -11,9 +9,7 @@ import {
   Sun,
   X,
 } from 'lucide-react'
-import { Button, IconButton, Input, Link, UIPortal, UIProvider, useToast } from '@wii/ui'
-import design from '../../../DESIGN.md?url'
-import checklist from '../../../INTERACTION.md?url'
+import { Button, IconButton, Input, Link, UIPortal, UIProvider, useToast } from '@weimin96/wiui'
 import tokens from '../../../packages/tokens/theme.css?url'
 
 export const themes = [
@@ -27,8 +23,6 @@ export const densities = [
   ['comfortable', '宽松'],
 ] as const
 const files = [
-  ['组件设计规范', 'DESIGN.md', design, BookOpen],
-  ['交互验收清单', 'INTERACTION.md', checklist, ListChecks],
   ['主题变量表', 'theme.css', tokens, Braces],
 ] as const
 const shades = ['primary', 'success', 'warning', 'danger', 'muted', 'border'] as const

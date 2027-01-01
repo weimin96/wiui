@@ -32,7 +32,7 @@ function buildSimulatedVersionTarball(baseTgzPath, targetVersion, outDir) {
   const pkg = JSON.parse(readFileSync(pkgPath, 'utf8'))
   pkg.version = targetVersion
   writeFileSync(pkgPath, JSON.stringify(pkg, null, 2))
-  const outTgz = join(outDir, `wii-ui-${targetVersion}.tgz`)
+  const outTgz = join(outDir, `weimin96-wiui-${targetVersion}.tgz`)
   run('tar', ['-czf', outTgz, '-C', workDir, 'package'], outDir)
   return outTgz
 }
@@ -44,26 +44,26 @@ mkdirSync(tarballsDir, { recursive: true })
 mkdirSync(join(appDir, 'src'), { recursive: true })
 
 try {
-  run('pnpm', ['--filter', '@wii/interaction', 'build'], root)
-  run('pnpm', ['--filter', '@wii/ui', 'build'], root)
-  run('pnpm', ['--filter', '@wii/tokens', 'pack', '--pack-destination', tarballsDir], root)
-  run('pnpm', ['--filter', '@wii/interaction', 'pack', '--pack-destination', tarballsDir], root)
-  run('pnpm', ['--filter', '@wii/ui', 'pack', '--pack-destination', tarballsDir], root)
+  run('pnpm', ['--filter', '@weimin96/wiui-interaction', 'build'], root)
+  run('pnpm', ['--filter', '@weimin96/wiui', 'build'], root)
+  run('pnpm', ['--filter', '@weimin96/wiui-tokens', 'pack', '--pack-destination', tarballsDir], root)
+  run('pnpm', ['--filter', '@weimin96/wiui-interaction', 'pack', '--pack-destination', tarballsDir], root)
+  run('pnpm', ['--filter', '@weimin96/wiui', 'pack', '--pack-destination', tarballsDir], root)
 
   const files = readdirSync(tarballsDir)
-  const tokensTgz = join(tarballsDir, files.find(f => f.startsWith('wii-tokens-')) ?? '')
-  const interactionTgz = join(tarballsDir, files.find(f => f.startsWith('wii-interaction-')) ?? '')
-  const uiV0Tgz = join(tarballsDir, files.find(f => f.startsWith('wii-ui-')) ?? '')
+  const tokensTgz = join(tarballsDir, files.find(f => f.startsWith('weimin96-wiui-tokens-')) ?? '')
+  const interactionTgz = join(tarballsDir, files.find(f => f.startsWith('weimin96-wiui-interaction-')) ?? '')
+  const uiV0Tgz = join(tarballsDir, files.find(f => /^weimin96-wiui-\d+\.\d+\.\d+(?:[-+].+)?\.tgz$/.test(f)) ?? '')
   assert(tokensTgz.endsWith('.tgz') && interactionTgz.endsWith('.tgz') && uiV0Tgz.endsWith('.tgz'))
 
   // Create a simulated next version tarball (0.1.0) for upgrade + rollback drill
   const uiV1Tgz = buildSimulatedVersionTarball(uiV0Tgz, '0.1.0', tarballsDir)
 
   const checksums = {
-    'wii-tokens-0.0.0': sha256(tokensTgz),
-    'wii-interaction-0.0.0': sha256(interactionTgz),
-    'wii-ui-0.0.0': sha256(uiV0Tgz),
-    'wii-ui-0.1.0': sha256(uiV1Tgz),
+    'weimin96-wiui-tokens-0.0.0': sha256(tokensTgz),
+    'weimin96-wiui-interaction-0.0.0': sha256(interactionTgz),
+    'weimin96-wiui-0.0.0': sha256(uiV0Tgz),
+    'weimin96-wiui-0.1.0': sha256(uiV1Tgz),
   }
 
   const writeConsumerManifest = uiTgzPath => {
@@ -80,9 +80,9 @@ try {
             build: 'vite build',
           },
           dependencies: {
-            '@wii/tokens': `file:${tokensTgz}`,
-            '@wii/interaction': `file:${interactionTgz}`,
-            '@wii/ui': `file:${uiTgzPath}`,
+            '@weimin96/wiui-tokens': `file:${tokensTgz}`,
+            '@weimin96/wiui-interaction': `file:${interactionTgz}`,
+            '@weimin96/wiui': `file:${uiTgzPath}`,
             react: '^19.3.1',
             'react-dom': '^19.3.1',
           },
@@ -100,7 +100,7 @@ try {
     )
     writeFileSync(
       join(appDir, 'pnpm-workspace.yaml'),
-      `overrides:\n  "@wii/tokens": ${JSON.stringify(`file:${tokensTgz}`)}\n  "@wii/interaction": ${JSON.stringify(`file:${interactionTgz}`)}\nallowBuilds:\n  esbuild: true\n`,
+      `overrides:\n  "@weimin96/wiui-tokens": ${JSON.stringify(`file:${tokensTgz}`)}\n  "@weimin96/wiui-interaction": ${JSON.stringify(`file:${interactionTgz}`)}\nallowBuilds:\n  esbuild: true\n`,
     )
   }
 
@@ -130,8 +130,8 @@ try {
   writeFileSync(
     join(appDir, 'src/main.tsx'),
     `import { createRoot } from 'react-dom/client'
-import { Button, SplitPanel, UIProvider } from '@wii/ui'
-import '@wii/ui/styles.css'
+import { Button, SplitPanel, UIProvider } from '@weimin96/wiui'
+import '@weimin96/wiui/styles.css'
 
 createRoot(document.getElementById('root')!).render(
   <UIProvider theme="light">
@@ -146,7 +146,7 @@ createRoot(document.getElementById('root')!).render(
   )
 
   const readInstalledUiVersion = () =>
-    JSON.parse(readFileSync(join(appDir, 'node_modules/@wii/ui/package.json'), 'utf8')).version
+    JSON.parse(readFileSync(join(appDir, 'node_modules/@weimin96/wiui/package.json'), 'utf8')).version
 
   // Phase 1: Install baseline v0.0.0 offline & save lockfile backup
   writeConsumerManifest(uiV0Tgz)

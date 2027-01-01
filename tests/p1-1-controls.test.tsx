@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
-import { Button, IconButton, Input, UIProvider } from '@wii/ui'
+import { Button, IconButton, Input, UIProvider } from '@weimin96/wiui'
 
 describe('Button', () => {
   it('defaults type to button and exposes variant/size attributes', () => {

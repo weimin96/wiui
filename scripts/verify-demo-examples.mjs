@@ -66,7 +66,7 @@ function wrapSnippetAsFunctionBody(code) {
   const header = [
     "import * as React from 'react'",
     hooks.length ? `import { ${hooks.join(', ')} } from 'react'` : '',
-    uiTags.size ? `import { ${[...uiTags].join(', ')} } from '@wii/ui'` : '',
+    uiTags.size ? `import { ${[...uiTags].join(', ')} } from '@weimin96/wiui'` : '',
   ].filter(Boolean).join('\n')
   return `${header}\nfunction __SnippetBody() {\n${out.map(l => '  ' + l).join('\n')}\n  ;\n}\n`
 }
@@ -79,9 +79,9 @@ function hasTopLevelImport(code) {
 // 1) AST plugin unit sanity on template literals containing fake imports
 {
   const synthetic = [
-    "import { Button, type ButtonProps } from '@wii/ui'",
-    "import type { DialogProps } from '@wii/ui'",
-    'const example = `import { Tooltip } from \'@wii/ui\'`',
+    "import { Button, type ButtonProps } from '@weimin96/wiui'",
+    "import type { DialogProps } from '@weimin96/wiui'",
+    'const example = `import { Tooltip } from \'@weimin96/wiui\'`',
     'export const x = [Button, example]',
   ].join('\n')
   const transformed = transformDemoPreviewSource(synthetic, '/x/apps/playground/src/browser/demos-test.tsx')
@@ -89,7 +89,7 @@ function hasTopLevelImport(code) {
   assert(transformed.includes('Button as __wii_raw_Button'), 'real Button import must be wrapped')
   assert(transformed.includes('type ButtonProps'), 'type specifier must stay type-only')
   assert(transformed.includes('import type { DialogProps }'), 'import type declaration must stay untouched')
-  assert(transformed.includes("const example = `import { Tooltip } from '@wii/ui'`"), 'template literal must never be rewritten')
+  assert(transformed.includes("const example = `import { Tooltip } from '@weimin96/wiui'`"), 'template literal must never be rewritten')
 }
 
 const viteServer = await createServer({
@@ -114,7 +114,7 @@ const viteServer = await createServer({
     conditions: ['wii-source', ...defaultClientConditions],
     dedupe: ['react', 'react-dom'],
   },
-  ssr: { noExternal: ['@wii/ui', '@wii/interaction', '@wii/tokens'] },
+  ssr: { noExternal: ['@weimin96/wiui', '@weimin96/wiui-interaction', '@weimin96/wiui-tokens'] },
 })
 
 const records = []
@@ -202,8 +202,8 @@ try {
     noEmit: true,
     baseUrl: rootDir,
     paths: {
-      '@wii/ui': ['packages/ui/dist/index.d.ts'],
-      '@wii/interaction': ['packages/interaction/dist/index.d.ts'],
+      '@weimin96/wiui': ['packages/ui/dist/index.d.ts'],
+      '@weimin96/wiui-interaction': ['packages/interaction/dist/index.d.ts'],
     },
     typeRoots: [resolve(rootDir, 'node_modules/@types')],
     types: ['react', 'react-dom'],
@@ -294,7 +294,7 @@ try {
     for (const m of code.matchAll(/<([A-Z][A-Za-z0-9]*)\./g)) {
       if (uiExportNames.has(m[1])) tags.add(m[1])
     }
-    return `import { ${[...tags].join(', ')} } from '@wii/ui'\n\nexport function ${exportName}() {\n  return (\n<>\n${code}\n</>\n  )\n}\n`
+    return `import { ${[...tags].join(', ')} } from '@weimin96/wiui'\n\nexport function ${exportName}() {\n  return (\n<>\n${code}\n</>\n  )\n}\n`
   }
 
   const exportedModuleCases = []
@@ -316,10 +316,10 @@ try {
         copyFileSync(resolve(rootDir, 'registry/blocks', file), resolve(consumerDir, 'src/blocks', file))
       }
     }
-    mkdirSync(resolve(consumerDir, 'node_modules/@wii'), { recursive: true })
+    mkdirSync(resolve(consumerDir, 'node_modules/@weimin96'), { recursive: true })
     symlinkSync(resolve(rootDir, 'node_modules/react'), resolve(consumerDir, 'node_modules/react'))
     symlinkSync(resolve(rootDir, 'node_modules/react-dom'), resolve(consumerDir, 'node_modules/react-dom'))
-    symlinkSync(resolve(rootDir, 'packages/ui'), resolve(consumerDir, 'node_modules/@wii/ui'))
+    symlinkSync(resolve(rootDir, 'packages/ui'), resolve(consumerDir, 'node_modules/@weimin96/wiui'))
     symlinkSync(resolve(playgroundDir, 'node_modules/lucide-react'), resolve(consumerDir, 'node_modules/lucide-react'))
 
     const consumerCaseFiles = []
@@ -339,7 +339,7 @@ try {
     assert(buttonRec, 'Expected a Button example')
     const variantProp = buttonRec.api?.props.find(p => p.name === 'variant' && p.enumOptions?.length)
     const targetVariant = String(variantProp?.enumOptions?.[1] ?? 'secondary')
-    const buttonModuleCode = `import { useState } from 'react'\nimport { Button } from '@wii/ui'\n${buttonRec.code.replace(/^function\s+\w+/, 'export function ConsumerBtn')}`
+    const buttonModuleCode = `import { useState } from 'react'\nimport { Button } from '@weimin96/wiui'\n${buttonRec.code.replace(/^function\s+\w+/, 'export function ConsumerBtn')}`
     const buttonCode = applyPropOverridesToCode(buttonModuleCode, { variant: targetVariant }, ['Button'])
     caseSpecs.push({ label: `Button-${caseSpecs.length}`, code: buttonCode, rec: buttonRec, expectedVariant: targetVariant })
 
@@ -373,8 +373,8 @@ try {
       [
         "import * as React from 'react'",
         "import { createRoot } from 'react-dom/client'",
-        "import { UIProvider } from '@wii/ui'",
-        "import '@wii/ui/styles.css'",
+        "import { UIProvider } from '@weimin96/wiui'",
+        "import '@weimin96/wiui/styles.css'",
         ...imports,
         `const cases = [${components.join(', ')}]`,
         'const Example = cases[Number(location.search.slice(1))]',

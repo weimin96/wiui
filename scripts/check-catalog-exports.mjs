@@ -9,7 +9,7 @@ const catalog = JSON.parse(readFileSync(resolve(root, 'COMPONENTS.json'), 'utf8'
 const registry = JSON.parse(readFileSync(resolve(root, 'registry/registry.json'), 'utf8'))
 const dtsPath = resolve(root, 'packages/ui/dist/index.d.ts')
 
-// Use the TypeScript Compiler API to inspect the true public contract of @wii/ui
+// Use the TypeScript Compiler API to inspect the true public contract of @weimin96/wiui
 const program = ts.createProgram([dtsPath], {
   target: ts.ScriptTarget.ES2022,
   module: ts.ModuleKind.NodeNext,
@@ -104,7 +104,7 @@ for (const entry of catalog.components) {
     plannedCount += 1
     assert(
       !exportedRuntime.has(entry.name),
-      `Catalog drift: "${entry.name}" is marked planned in COMPONENTS.json but exported in @wii/ui/dist/index.d.ts`,
+      `Catalog drift: "${entry.name}" is marked planned in COMPONENTS.json but exported in @weimin96/wiui/dist/index.d.ts`,
     )
     continue
   }
@@ -128,7 +128,7 @@ for (const entry of catalog.components) {
 for (const runtimeName of exportedRuntime.keys()) {
   if (!catalogNames.has(runtimeName) && !ALLOWED_EXTRA_RUNTIME_EXPORTS.has(runtimeName)) {
     assert.fail(
-      `Uncataloged runtime export "${runtimeName}" in @wii/ui — add it to COMPONENTS.json or ALLOWED_EXTRA_RUNTIME_EXPORTS`,
+      `Uncataloged runtime export "${runtimeName}" in @weimin96/wiui — add it to COMPONENTS.json or ALLOWED_EXTRA_RUNTIME_EXPORTS`,
     )
   }
 }
@@ -136,5 +136,5 @@ for (const runtimeName of exportedRuntime.keys()) {
 const compoundCount = Array.from(exportedRuntime.values()).filter(subs => subs.length > 0).length
 
 console.log(
-  `Catalog-vs-TS-API check PASSED: ${verifiedUi} @wii/ui catalog exports (${exportedRuntime.size} runtime, ${compoundCount} compound, ${exportedTypes.size} types), ${verifiedBlocks} registry blocks, ${plannedCount} planned`,
+  `Catalog-vs-TS-API check PASSED: ${verifiedUi} @weimin96/wiui catalog exports (${exportedRuntime.size} runtime, ${compoundCount} compound, ${exportedTypes.size} types), ${verifiedBlocks} registry blocks, ${plannedCount} planned`,
 )

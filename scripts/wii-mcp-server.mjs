@@ -34,7 +34,7 @@ function loadTokens() {
 export const MCP_TOOLS = [
   {
     name: 'search_components',
-    description: 'Search Wii UI components by keyword, Chinese name, use case, or family.',
+    description: 'Search wiui components by keyword, Chinese name, use case, or family.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -46,7 +46,7 @@ export const MCP_TOOLS = [
   },
   {
     name: 'get_component',
-    description: 'Get full catalog contract and TypeScript props manifest (including propTargetMember, parts, enumOptions, defaultValue, unit) for a Wii UI component.',
+    description: 'Get full catalog contract and TypeScript props manifest (including propTargetMember, parts, enumOptions, defaultValue, unit) for a wiui component.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -57,7 +57,7 @@ export const MCP_TOOLS = [
   },
   {
     name: 'get_design_tokens',
-    description: 'List semantic CSS design tokens defined in @wii/tokens/theme.css.',
+    description: 'List semantic CSS design tokens defined in @weimin96/wiui-tokens/theme.css.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -67,7 +67,7 @@ export const MCP_TOOLS = [
   },
   {
     name: 'validate_usage',
-    description: 'Validate component prop names (props: string[]) or prop values (props: Record<string, unknown>) against the generated @wii/ui API manifest.',
+    description: 'Validate component prop names (props: string[]) or prop values (props: Record<string, unknown>) against the generated @weimin96/wiui API manifest.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -134,7 +134,7 @@ export const MCP_TOOLS = [
   },
   {
     name: 'audit_code',
-    description: 'Audit TSX/TS source code with the TypeScript AST for syntax errors, @wii/ui import boundaries, prop values and required props, controlled/uncontrolled conflicts, and compound component context nesting.',
+    description: 'Audit TSX/TS source code with the TypeScript AST for syntax errors, @weimin96/wiui import boundaries, prop values and required props, controlled/uncontrolled conflicts, and compound component context nesting.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -865,12 +865,12 @@ function unknownImportSuggestion(importedName, runtimeExports) {
     }
   }
   if (bestName && bestDistance <= 3) {
-    return `未在 @wii/ui 运行时导出中找到「${importedName}」，是否想用「${bestName}」？请核对导出名称后修正。`
+    return `未在 @weimin96/wiui 运行时导出中找到「${importedName}」，是否想用「${bestName}」？请核对导出名称后修正。`
   }
   if (importedName.endsWith('Props') || importedName.endsWith('Options')) {
-    return `若只需类型请改用 import type { ${importedName} } 或 import { type ${importedName} } from '@wii/ui'；若需组件值请核对运行时导出名。`
+    return `若只需类型请改用 import type { ${importedName} } 或 import { type ${importedName} } from '@weimin96/wiui'；若需组件值请核对运行时导出名。`
   }
-  return `从 '@wii/ui' 命名导出中选择实际存在的组件（可用 search_components / get_component 查询 importSnippet），并核对「${importedName}」拼写。`
+  return `从 '@weimin96/wiui' 命名导出中选择实际存在的组件（可用 search_components / get_component 查询 importSnippet），并核对「${importedName}」拼写。`
 }
 
 function shortEvidence(text, fallback = '源码片段') {
@@ -988,7 +988,7 @@ function auditCode(args, catalog, manifest) {
     if (item.tag !== undefined) diag.tag = item.tag
     if (item.prop !== undefined) diag.prop = item.prop
     diag.evidence = shortEvidence(item.evidence, item.message)
-    diag.suggestion = item.suggestion || '请按 Wii UI 公共导出与组件契约修正后重新运行 audit_code。'
+    diag.suggestion = item.suggestion || '请按 wiui 公共导出与组件契约修正后重新运行 audit_code。'
     diagnostics.push(diag)
   }
 
@@ -1018,7 +1018,7 @@ function auditCode(args, catalog, manifest) {
   for (const stmt of sourceFile.statements) {
     if (!ts.isImportDeclaration(stmt) || !ts.isStringLiteralLike(stmt.moduleSpecifier)) continue
     const spec = stmt.moduleSpecifier.text
-    if (spec === '@wii/ui') {
+    if (spec === '@weimin96/wiui') {
       const clause = stmt.importClause
       if (!clause || clause.isTypeOnly || !clause.namedBindings || !ts.isNamedImports(clause.namedBindings)) continue
       for (const element of clause.namedBindings.elements) {
@@ -1031,7 +1031,7 @@ function auditCode(args, catalog, manifest) {
             code: 'BLOCK_AS_PACKAGE',
             rule: 'import',
             severity: 'error',
-            message: `组合模板「${importedName}」属于 Registry Block（family: blocks），不从 '@wii/ui' npm 包导出。`,
+            message: `组合模板「${importedName}」属于 Registry Block（family: blocks），不从 '@weimin96/wiui' npm 包导出。`,
             pos: importedNode,
             evidence: stmt.getText(sourceFile),
             suggestion: `先执行 wii add ${slug} 将源码安装到 src/blocks/，再改为 import { ${importedName} } from './blocks/${importedName}'。`,
@@ -1041,24 +1041,24 @@ function auditCode(args, catalog, manifest) {
             code: 'UNKNOWN_IMPORT',
             rule: 'import',
             severity: 'error',
-            message: `命名导入「${importedName}」不在 '@wii/ui' 的实际运行时导出（packages/ui/dist/index.js）中。`,
+            message: `命名导入「${importedName}」不在 '@weimin96/wiui' 的实际运行时导出（packages/ui/dist/index.js）中。`,
             pos: importedNode,
             evidence: stmt.getText(sourceFile),
             suggestion: unknownImportSuggestion(importedName, runtimeExports),
           })
         }
       }
-    } else if (spec.startsWith('@wii/ui/')) {
-      const subpath = spec.slice('@wii/ui/'.length)
+    } else if (spec.startsWith('@weimin96/wiui/')) {
+      const subpath = spec.slice('@weimin96/wiui/'.length)
       if (!isAllowedUiCssSubpath(subpath, uiExports)) {
         pushDiagnostic({
           code: 'DEEP_IMPORT',
           rule: 'import',
           severity: 'error',
-          message: `不允许从内部子路径「${spec}」深导入 '@wii/ui'（不在 package.json exports 的公开 CSS 出口内）。`,
+          message: `不允许从内部子路径「${spec}」深导入 '@weimin96/wiui'（不在 package.json exports 的公开 CSS 出口内）。`,
           pos: stmt.moduleSpecifier.getStart(sourceFile) + 1,
           evidence: stmt.getText(sourceFile),
-          suggestion: "组件改用 import { ... } from '@wii/ui'；样式使用 '@wii/ui/styles.css' 或 package.json exports 声明的 '@wii/ui/styles/*.css'。",
+          suggestion: "组件改用 import { ... } from '@weimin96/wiui'；样式使用 '@weimin96/wiui/styles.css' 或 package.json exports 声明的 '@weimin96/wiui/styles/*.css'。",
         })
       }
     }
@@ -1341,8 +1341,7 @@ function callTool(name, args = {}) {
     return {
       wcagTarget: 'WCAG 2.2 AA',
       automatedChecks: ['pnpm check:contrast (22 light/dark token pairs)', 'e2e/a11y-audit.spec.ts (Chromium, Firefox and WebKit: axe on 14 preview examples, ARIA IDREF, duplicate IDs, named controls and 390px overflow)'],
-      docs: ['docs/accessibility.md', 'INTERACTION.md'],
-      component: entry ? { name: entry.name, zhName: entry.zhName, use: entry.use, spec: entry.spec } : null,
+      component: entry ? { name: entry.name, zhName: entry.zhName, use: entry.use } : null,
     }
   }
 
@@ -1374,7 +1373,7 @@ export function handleMcpRequest(req) {
       result: {
         protocolVersion: '2024-11-05',
         capabilities: { tools: {} },
-        serverInfo: { name: 'wii-ui-mcp', version: '0.0.0' },
+        serverInfo: { name: 'wiui-mcp', version: '0.0.0' },
       },
     }
   }

@@ -8,7 +8,7 @@ import {
   type DataTableColumn,
   type SelectionState,
   type TreeNode,
-} from '@wii/ui'
+} from '@weimin96/wiui'
 
 export type FileManagerRow = {
   id: string

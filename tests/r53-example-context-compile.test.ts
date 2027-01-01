@@ -72,7 +72,7 @@ describe('r53 example host-context strict type inference', () => {
     const result = mod.inferExampleTypeContext(snippet)
     expect(result.diagnostics).toEqual([])
     expect(result.passed).toBe(true)
-    expect(result.code).toContain("import { Form } from '@wii/ui'")
+    expect(result.code).toContain("import { Form } from '@weimin96/wiui'")
     expect(result.code).toMatch(/const schema: .+ = \{/s)
     expect(result.metadata.inferredVariables.some(v => v.name === 'schema')).toBe(true)
     expect(result.metadata.externalFunctions).toEqual(expect.arrayContaining(['saveProject', 'validateIssues']))
@@ -103,7 +103,7 @@ describe('r53 example host-context strict type inference', () => {
     expect(invalidVariant.passed).toBe(false)
     expect(invalidVariant.diagnostics.some(d => d.code === 2322)).toBe(true)
 
-    // @wii/ui Input value comes from native input attributes (string | number | readonly string[]),
+    // @weimin96/wiui Input value comes from native input attributes (string | number | readonly string[]),
     // so object values and non-function onChange are genuine TS2322 errors while number is allowed.
     const invalidInput = mod.inferExampleTypeContext('<Input value={{}} onChange={123} />')
     expect(invalidInput.passed).toBe(false)

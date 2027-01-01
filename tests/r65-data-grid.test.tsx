@@ -8,8 +8,8 @@ import {
   nextGridPos,
   normalizeGridRect,
   parseGridTSV,
-} from '@wii/interaction'
-import { UIProvider } from '@wii/ui'
+} from '@weimin96/wiui-interaction'
+import { UIProvider } from '@weimin96/wiui'
 import {
   DataGrid,
   type DataGridChangeMeta,

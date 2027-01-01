@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { Combobox, Slider, UIProvider } from '@wii/ui'
+import { Combobox, Slider, UIProvider } from '@weimin96/wiui'
 
 describe('R5.1 Combobox & Slider', () => {
   it('filters Combobox options, guards IME Enter, and selects via keyboard', () => {

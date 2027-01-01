@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
-import { CommandCenter, ContextMenu, Input, Sortable, UIProvider } from '@wii/ui'
+import { CommandCenter, ContextMenu, Input, Sortable, UIProvider } from '@weimin96/wiui'
 
 describe('Sortable', () => {
   it('reorders via keyboard Space + ArrowDown + Enter and supports Undo and Escape cancel', () => {

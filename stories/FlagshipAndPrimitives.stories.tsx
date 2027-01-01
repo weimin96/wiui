@@ -16,7 +16,7 @@ import {
   StreamingMarkdown,
   TagsInput,
   UIProvider,
-} from '@wii/ui'
+} from '@weimin96/wiui'
 
 const meta: Meta = {
   title: 'Flagship & Primitives/Overview',

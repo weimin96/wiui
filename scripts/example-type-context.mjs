@@ -408,8 +408,8 @@ function getMeta(rootDir) {
     noEmit: true,
     baseUrl: rootDir,
     paths: {
-      '@wii/ui': ['packages/ui/dist/index.d.ts'],
-      '@wii/interaction': ['packages/interaction/dist/index.d.ts'],
+      '@weimin96/wiui': ['packages/ui/dist/index.d.ts'],
+      '@weimin96/wiui-interaction': ['packages/interaction/dist/index.d.ts'],
     },
     typeRoots: [resolve(rootDir, 'node_modules/@types')],
     types: ['react', 'react-dom'],
@@ -417,7 +417,7 @@ function getMeta(rootDir) {
   }
   const uiDtsPath = resolve(rootDir, 'packages/ui/dist/index.d.ts')
   if (!existsSync(uiDtsPath)) {
-    throw new Error(`Missing @wii/ui type declarations at ${uiDtsPath}; run pnpm build:ui before checking examples.`)
+    throw new Error(`Missing @weimin96/wiui type declarations at ${uiDtsPath}; run pnpm build:ui before checking examples.`)
   }
 
   const uiProgram = ts.createProgram([uiDtsPath], options)
@@ -519,8 +519,8 @@ function prepareSnippetPlan(code, meta) {
 
   const headerLines = ["import * as React from 'react'"]
   if (hookNames.size > 0) headerLines.push(`import { ${[...hookNames].sort().join(', ')} } from 'react'`)
-  if (uiValueNames.size > 0) headerLines.push(`import { ${[...uiValueNames].sort().join(', ')} } from '@wii/ui'`)
-  if (uiTypeNames.size > 0) headerLines.push(`import type { ${[...uiTypeNames].sort().join(', ')} } from '@wii/ui'`)
+  if (uiValueNames.size > 0) headerLines.push(`import { ${[...uiValueNames].sort().join(', ')} } from '@weimin96/wiui'`)
+  if (uiTypeNames.size > 0) headerLines.push(`import type { ${[...uiTypeNames].sort().join(', ')} } from '@weimin96/wiui'`)
   if (lucideNames.size > 0) headerLines.push(`import { ${[...lucideNames].sort().join(', ')} } from 'lucide-react'`)
   for (const [specifier, names] of [...blockImports.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
     headerLines.push(`import { ${[...names].sort().join(', ')} } from '${specifier}'`)
@@ -1137,8 +1137,8 @@ export function inferExamplesTypeContext(entries, options = {}) {
     noEmit: true,
     baseUrl: rootDir,
     paths: {
-      '@wii/ui': ['packages/ui/dist/index.d.ts'],
-      '@wii/interaction': ['packages/interaction/dist/index.d.ts'],
+      '@weimin96/wiui': ['packages/ui/dist/index.d.ts'],
+      '@weimin96/wiui-interaction': ['packages/interaction/dist/index.d.ts'],
     },
     typeRoots: [resolve(rootDir, 'node_modules/@types')],
     types: ['react', 'react-dom'],

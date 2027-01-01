@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { Dock, FloatingWindow, Sidebar, Toolbar, UIProvider } from '@wii/ui'
+import { Dock, FloatingWindow, Sidebar, Toolbar, UIProvider } from '@weimin96/wiui'
 
 describe('P2.3 Workspace components', () => {
   it('moves FloatingWindow with keyboard, persists rect across remount, and resets', () => {

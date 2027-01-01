@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
-import { Checkbox, Form, Radio, Select, Switch, Textarea, UIProvider } from '@wii/ui'
+import { Checkbox, Form, Radio, Select, Switch, Textarea, UIProvider } from '@weimin96/wiui'
 
 const meta = {
   title: 'Foundation/FormControls',

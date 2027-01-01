@@ -13,7 +13,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from 'react'
-import { computeFloatingPosition, type FloatingPositionResult } from '@wii/interaction'
+import { computeFloatingPosition, type FloatingPositionResult } from '@weimin96/wiui-interaction'
 import { assignRef, cn } from './cn.js'
 import { usePresence } from './presence.js'
 import { type OpenChangeHandler, type OpenChangeReason } from './overlay-stack.js'

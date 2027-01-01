@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { computeFloatingPosition } from '@wii/interaction'
-import { Button, Dialog, UIProvider, VirtualList } from '@wii/ui'
+import { computeFloatingPosition } from '@weimin96/wiui-interaction'
+import { Button, Dialog, UIProvider, VirtualList } from '@weimin96/wiui'
 
 describe('R1.5–R1.8 Correctness Regressions', () => {
   it('R1.6: VirtualList keeps aria-activedescendant mounted after scroll and ArrowDown continues from viewport', () => {

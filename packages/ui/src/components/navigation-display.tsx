@@ -7,7 +7,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react'
-import { computeFloatingPosition, type FloatingPositionResult } from '@wii/interaction'
+import { computeFloatingPosition, type FloatingPositionResult } from '@weimin96/wiui-interaction'
 import { cn } from './cn.js'
 import { useLocale, useText } from './locale.js'
 import { useOverlayManager, UIPortal } from './provider.js'

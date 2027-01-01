@@ -8,7 +8,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type Ref,
 } from 'react'
-import { computeFloatingPosition, type FloatingPositionResult } from '@wii/interaction'
+import { computeFloatingPosition, type FloatingPositionResult } from '@weimin96/wiui-interaction'
 import { assignRef, cn } from './cn.js'
 import { useLocale, useText } from './locale.js'
 import { useOverlayManager, UIPortal } from './provider.js'

@@ -31,7 +31,7 @@ import {
   type PromptModel,
   type PromptTool,
   type SidebarNavGroup,
-} from '@wii/ui'
+} from '@weimin96/wiui'
 import type { DemoRegistry } from './types.js'
 
 /* ---------- Generated artwork (inline SVG data URIs, no external assets) ---------- */
@@ -343,7 +343,7 @@ function ChatTurnDemo({ variant }: { variant: string }) {
               <li>灰度阶段只导入 5% 流量，重点关注错误率与首屏耗时。</li>
               <li>保留上一版本镜像与配置快照，回退操作控制在 1 分钟内。</li>
             </ul>
-            <pre><code>{'pnpm build && pnpm check\npnpm --filter @wii/playground preview'}</code></pre>
+            <pre><code>{'pnpm build && pnpm check\npnpm --filter @weimin96/wiui-playground preview'}</code></pre>
           </>
         )}
       </ChatTurn>

@@ -10,7 +10,7 @@ import {
   SplitButton,
   Stack,
   UIProvider,
-} from '@wii/ui'
+} from '@weimin96/wiui'
 
 describe('R4 Layout & Action Primitives', () => {
   it('sets safe rel/target on external Link and activates primary & secondary SplitButton actions', () => {

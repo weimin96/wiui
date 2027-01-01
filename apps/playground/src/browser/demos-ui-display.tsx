@@ -33,7 +33,7 @@ import {
   Tag,
   Tooltip,
   type MenuItem,
-} from '@wii/ui'
+} from '@weimin96/wiui'
 import type { DemoRegistry } from './types.js'
 
 const frameStyle: CSSProperties = {
@@ -154,7 +154,7 @@ function TooltipFocusPreview() {
 
 const tooltipHoverCode = `
 import { useState } from 'react'
-import { Button, Tooltip } from '@wii/ui'
+import { Button, Tooltip } from '@weimin96/wiui'
 
 function CopyLinkButton() {
   const [copied, setCopied] = useState(false)
@@ -176,7 +176,7 @@ function CopyLinkButton() {
 
 const tooltipFocusCode = `
 import { useState } from 'react'
-import { Button, Tooltip } from '@wii/ui'
+import { Button, Tooltip } from '@weimin96/wiui'
 
 function ShortcutTooltip() {
   const [opened, setOpened] = useState(false)
@@ -271,7 +271,7 @@ function CardMenuPreview() {
 
 const cardSelectableCode = `
 import { useState } from 'react'
-import { Badge, Card, Checkbox } from '@wii/ui'
+import { Badge, Card, Checkbox } from '@weimin96/wiui'
 
 function RuleCard() {
   const [selected, setSelected] = useState(false)
@@ -309,7 +309,7 @@ function RuleCard() {
 
 const cardMenuCode = `
 import { useState } from 'react'
-import { Badge, Card, DropdownMenu, IconButton } from '@wii/ui'
+import { Badge, Card, DropdownMenu, IconButton } from '@weimin96/wiui'
 
 function BuildCard() {
   const [lastAction, setLastAction] = useState('未操作')
@@ -367,7 +367,7 @@ function BadgeMetaPreview() {
 }
 
 const badgeStatusCode = `
-import { Badge } from '@wii/ui'
+import { Badge } from '@weimin96/wiui'
 
 export function ServiceBadges() {
   return (
@@ -381,7 +381,7 @@ export function ServiceBadges() {
 `
 
 const badgeMetaCode = `
-import { Badge } from '@wii/ui'
+import { Badge } from '@weimin96/wiui'
 
 export function ReleaseBadges() {
   return (
@@ -445,7 +445,7 @@ function TagTonesPreview() {
 
 const tagRemovableCode = `
 import { useState } from 'react'
-import { Button, Tag } from '@wii/ui'
+import { Button, Tag } from '@weimin96/wiui'
 
 const initialTags = ['仅内部', '含敏感字段', '可导出']
 
@@ -481,7 +481,7 @@ function EditableTags() {
 `
 
 const tagTonesCode = `
-import { Tag } from '@wii/ui'
+import { Tag } from '@weimin96/wiui'
 
 export function TagTones() {
   return (
@@ -542,7 +542,7 @@ function AvatarFallbackPreview() {
 }
 
 const avatarSizesCode = `
-import { Avatar } from '@wii/ui'
+import { Avatar } from '@weimin96/wiui'
 
 export function MemberAvatars() {
   return (
@@ -557,7 +557,7 @@ export function MemberAvatars() {
 
 const avatarFallbackCode = `
 import { useState } from 'react'
-import { Avatar, Switch } from '@wii/ui'
+import { Avatar, Switch } from '@weimin96/wiui'
 
 function AvatarFallback() {
   const [broken, setBroken] = useState(false)
@@ -628,7 +628,7 @@ function StatisticTargetPreview() {
 
 const statisticOverviewCode = `
 import { useState } from 'react'
-import { Button, Statistic } from '@wii/ui'
+import { Button, Statistic } from '@weimin96/wiui'
 
 function TaskStatistic() {
   const [period, setPeriod] = useState<'week' | 'month'>('week')
@@ -653,7 +653,7 @@ function TaskStatistic() {
 
 const statisticTargetCode = `
 import { useState } from 'react'
-import { Button, Statistic } from '@wii/ui'
+import { Button, Statistic } from '@weimin96/wiui'
 
 function SuccessRateStatistic() {
   const [healthy, setHealthy] = useState(false)
@@ -706,7 +706,7 @@ function DescriptionWidePreview() {
 }
 
 const descriptionTwoCode = `
-import { Description } from '@wii/ui'
+import { Description } from '@weimin96/wiui'
 
 export function ProjectInfo() {
   return (
@@ -724,7 +724,7 @@ export function ProjectInfo() {
 `
 
 const descriptionWideCode = `
-import { Description } from '@wii/ui'
+import { Description } from '@weimin96/wiui'
 
 export function ServiceInfo() {
   return (
@@ -802,7 +802,7 @@ function AlertPreview({ kind }: { kind: AlertKind }) {
 }
 
 const alertInfoCode = `
-import { Alert, Button } from '@wii/ui'
+import { Alert, Button } from '@weimin96/wiui'
 
 export function MaintenanceAlert() {
   return (
@@ -818,7 +818,7 @@ export function MaintenanceAlert() {
 `
 
 const alertSuccessCode = `
-import { Alert, Button } from '@wii/ui'
+import { Alert, Button } from '@weimin96/wiui'
 
 export function PublishedAlert() {
   return (
@@ -834,7 +834,7 @@ export function PublishedAlert() {
 `
 
 const alertWarningCode = `
-import { Alert, Button } from '@wii/ui'
+import { Alert, Button } from '@weimin96/wiui'
 
 export function PendingChangesAlert() {
   return (
@@ -850,7 +850,7 @@ export function PendingChangesAlert() {
 `
 
 const alertDangerCode = `
-import { Alert, Button } from '@wii/ui'
+import { Alert, Button } from '@weimin96/wiui'
 
 export function SyncFailedAlert() {
   return (
@@ -933,7 +933,7 @@ function ProgressCompletePreview() {
 
 const progressActiveCode = `
 import { useState } from 'react'
-import { Button, Progress } from '@wii/ui'
+import { Button, Progress } from '@weimin96/wiui'
 
 function UploadProgress() {
   const [value, setValue] = useState(42)
@@ -961,7 +961,7 @@ function UploadProgress() {
 
 const progressIndeterminateCode = `
 import { useState } from 'react'
-import { Button, Progress } from '@wii/ui'
+import { Button, Progress } from '@weimin96/wiui'
 
 function CountingProgress() {
   const [cancelled, setCancelled] = useState(false)
@@ -978,7 +978,7 @@ function CountingProgress() {
 
 const progressCompleteCode = `
 import { useState } from 'react'
-import { Button, Progress } from '@wii/ui'
+import { Button, Progress } from '@weimin96/wiui'
 
 function ExportProgress() {
   const [confirmed, setConfirmed] = useState(false)
@@ -1069,7 +1069,7 @@ function SkeletonPreview({ mode }: { mode: 'card' | 'list' }) {
 
 const skeletonCardCode = `
 import { useState } from 'react'
-import { Button, Skeleton } from '@wii/ui'
+import { Button, Skeleton } from '@weimin96/wiui'
 
 function PlanSkeleton() {
   const [loading, setLoading] = useState(true)
@@ -1109,7 +1109,7 @@ function PlanSkeleton() {
 
 const skeletonListCode = `
 import { useState } from 'react'
-import { Avatar, Button, Skeleton } from '@wii/ui'
+import { Avatar, Button, Skeleton } from '@weimin96/wiui'
 
 const people = [
   { id: 'lin', name: '林安', action: '已更新通知模板' },
@@ -1188,7 +1188,7 @@ function SpinnerControlledPreview() {
 }
 
 const spinnerSizesCode = `
-import { Spinner } from '@wii/ui'
+import { Spinner } from '@weimin96/wiui'
 
 export function LoadingSizes() {
   return (
@@ -1209,7 +1209,7 @@ export function LoadingSizes() {
 
 const spinnerControlledCode = `
 import { useState } from 'react'
-import { Spinner, Switch } from '@wii/ui'
+import { Spinner, Switch } from '@weimin96/wiui'
 
 function MemberListLoading() {
   const [loading, setLoading] = useState(true)
@@ -1325,7 +1325,7 @@ function EmptyErrorPreview() {
 
 const emptyInitialCode = `
 import { useState } from 'react'
-import { Button, Empty } from '@wii/ui'
+import { Button, Empty } from '@weimin96/wiui'
 
 function EmptyTemplates() {
   const [created, setCreated] = useState(false)
@@ -1359,7 +1359,7 @@ function EmptyTemplates() {
 
 const emptyFilteredCode = `
 import { useState } from 'react'
-import { Button, Empty } from '@wii/ui'
+import { Button, Empty } from '@weimin96/wiui'
 
 function FilteredNotifications() {
   const [cleared, setCleared] = useState(false)
@@ -1394,7 +1394,7 @@ function FilteredNotifications() {
 
 const emptyErrorCode = `
 import { useState } from 'react'
-import { Button, Empty } from '@wii/ui'
+import { Button, Empty } from '@weimin96/wiui'
 
 function RetryNotifications() {
   const [loaded, setLoaded] = useState(false)
@@ -1506,7 +1506,7 @@ function ResultPreview({ kind }: { kind: ResultKind }) {
 }
 
 const resultSuccessCode = `
-import { Button, Result } from '@wii/ui'
+import { Button, Result } from '@weimin96/wiui'
 
 export function PublishedResult() {
   return (
@@ -1522,7 +1522,7 @@ export function PublishedResult() {
 `
 
 const resultWarningCode = `
-import { Button, Result } from '@wii/ui'
+import { Button, Result } from '@weimin96/wiui'
 
 export function PartialResult() {
   return (
@@ -1538,7 +1538,7 @@ export function PartialResult() {
 `
 
 const resultErrorCode = `
-import { Button, Result } from '@wii/ui'
+import { Button, Result } from '@weimin96/wiui'
 
 export function ValidationResult() {
   return (
@@ -1586,7 +1586,7 @@ function BreadcrumbPreview({ separator }: { separator: string }) {
 
 const breadcrumbSlashCode = `
 import { useState } from 'react'
-import { Breadcrumb, Button } from '@wii/ui'
+import { Breadcrumb, Button } from '@weimin96/wiui'
 
 const trail = ['工作台', '配置中心', '通知渠道', '邮件通知']
 
@@ -1618,7 +1618,7 @@ function ChannelBreadcrumb() {
 
 const breadcrumbChevronCode = `
 import { useState } from 'react'
-import { Breadcrumb, Button } from '@wii/ui'
+import { Breadcrumb, Button } from '@weimin96/wiui'
 
 const trail = ['工作台', '配置中心', '通知渠道', '邮件通知']
 
@@ -1686,7 +1686,7 @@ function PaginationPreview({
 
 const paginationFirstCode = `
 import { useState } from 'react'
-import { Pagination } from '@wii/ui'
+import { Pagination } from '@weimin96/wiui'
 
 function NotificationPager() {
   const [page, setPage] = useState(1)
@@ -1705,7 +1705,7 @@ function NotificationPager() {
 
 const paginationMiddleCode = `
 import { useState } from 'react'
-import { Pagination } from '@wii/ui'
+import { Pagination } from '@weimin96/wiui'
 
 function NotificationPager() {
   const [page, setPage] = useState(6)
@@ -1787,7 +1787,7 @@ function MenuPreview({ mode }: { mode: 'actions' | 'sort' }) {
 
 const menuActionsCode = `
 import { useState } from 'react'
-import { Menu, type MenuItem } from '@wii/ui'
+import { Menu, type MenuItem } from '@weimin96/wiui'
 
 function FileMenu() {
   const [lastAction, setLastAction] = useState('未操作')
@@ -1808,7 +1808,7 @@ function FileMenu() {
 
 const menuSortCode = `
 import { useState } from 'react'
-import { Menu } from '@wii/ui'
+import { Menu } from '@weimin96/wiui'
 
 function SortMenu() {
   const [sort, setSort] = useState<'updated' | 'name'>('updated')
@@ -1917,7 +1917,7 @@ function StackHorizontalPreview() {
 
 const stackVerticalCode = `
 import { useState } from 'react'
-import { Button, Input, Stack } from '@wii/ui'
+import { Button, Input, Stack } from '@weimin96/wiui'
 
 function WebhookFields() {
   const [webhook, setWebhook] = useState('https://hooks.example.com/notify')
@@ -1951,7 +1951,7 @@ function WebhookFields() {
 
 const stackHorizontalCode = `
 import { useState } from 'react'
-import { Button, Stack } from '@wii/ui'
+import { Button, Stack } from '@weimin96/wiui'
 
 const filters = [
   { id: 'all', label: '全部 12', summary: '全部通知' },
@@ -2033,7 +2033,7 @@ function GridPreview({ mode }: { mode: 'fixed' | 'auto' }) {
 
 const gridFixedCode = `
 import { useState } from 'react'
-import { Grid } from '@wii/ui'
+import { Grid } from '@weimin96/wiui'
 
 const metrics = [
   { id: 'requests', label: '请求量', value: '12.4k' },
@@ -2079,7 +2079,7 @@ function MetricGrid() {
 
 const gridAutoCode = `
 import { useState } from 'react'
-import { Grid } from '@wii/ui'
+import { Grid } from '@weimin96/wiui'
 
 const metrics = [
   { id: 'requests', label: '请求量', value: '12.4k' },
@@ -2251,7 +2251,7 @@ function ScrollAreaNotesPreview() {
 
 const scrollAreaRecordsCode = `
 import { useState } from 'react'
-import { ScrollArea } from '@wii/ui'
+import { ScrollArea } from '@weimin96/wiui'
 
 const records = [
   { id: 'v2.8.1', time: '今天 09:42', status: '部署成功' },
@@ -2305,7 +2305,7 @@ function ReleaseHistory() {
 `
 
 const scrollAreaNotesCode = `
-import { ScrollArea } from '@wii/ui'
+import { ScrollArea } from '@weimin96/wiui'
 
 export function ChannelNotes() {
   return (
@@ -2390,7 +2390,7 @@ function SeparatorVerticalPreview() {
 }
 
 const separatorHorizontalCode = `
-import { Separator } from '@wii/ui'
+import { Separator } from '@weimin96/wiui'
 
 export function RuleSections() {
   return (
@@ -2415,7 +2415,7 @@ export function RuleSections() {
 `
 
 const separatorVerticalCode = `
-import { Separator } from '@wii/ui'
+import { Separator } from '@weimin96/wiui'
 
 export function ChannelMetrics() {
   return (
@@ -2623,7 +2623,7 @@ function TableWidePreview() {
 }
 
 const tableWideCode = `
-import { Badge, Table } from '@wii/ui'
+import { Badge, Table } from '@weimin96/wiui'
 
 const rows = [
   { id: 'run-1', name: '全量索引同步', env: '生产', status: '成功', startedAt: '20:00', duration: '4.2s', owner: '平台组', lastError: '—' },
@@ -2669,7 +2669,7 @@ export function WideRunsTable() {
 `
 
 const tableOverviewCode = `
-import { Badge, Table } from '@wii/ui'
+import { Badge, Table } from '@weimin96/wiui'
 
 const rows = [
   { id: 'b-128', name: '邮件通知', env: '生产', status: '成功', duration: '1.8 秒', docs: 24 },
@@ -2710,7 +2710,7 @@ export function RecentRunsTable() {
 
 const tableSortableCode = `
 import { useState } from 'react'
-import { Badge, Button, Table } from '@wii/ui'
+import { Badge, Button, Table } from '@weimin96/wiui'
 
 const rows = [
   { id: 'b-128', name: '邮件通知', env: '生产', status: '成功', docs: 24 },
@@ -2844,7 +2844,7 @@ function HoverCardReleasePreview() {
 
 const hoverCardProfileCode = `
 import { useState } from 'react'
-import { Avatar, Button, HoverCard } from '@wii/ui'
+import { Avatar, Button, HoverCard } from '@weimin96/wiui'
 
 function MemberHoverCard() {
   const [viewed, setViewed] = useState('尚未查看')
@@ -2878,7 +2878,7 @@ function MemberHoverCard() {
 
 const hoverCardReleaseCode = `
 import { useState } from 'react'
-import { Badge, Button, HoverCard } from '@wii/ui'
+import { Badge, Button, HoverCard } from '@weimin96/wiui'
 
 function ReleaseHoverCard() {
   const [viewed, setViewed] = useState('尚未打开')
@@ -3014,7 +3014,7 @@ function PopoverActionsPreview() {
 
 const popoverFilterCode = `
 import { useState } from 'react'
-import { Button, Checkbox, Popover } from '@wii/ui'
+import { Button, Checkbox, Popover } from '@weimin96/wiui'
 
 function NotificationFilterPopover() {
   const [applied, setApplied] = useState({ onlyFailed: false, lastWeek: false })
@@ -3060,7 +3060,7 @@ function NotificationFilterPopover() {
 
 const popoverActionsCode = `
 import { useState } from 'react'
-import { Button, Popover } from '@wii/ui'
+import { Button, Popover } from '@weimin96/wiui'
 
 function RecordActionsPopover() {
   const [result, setResult] = useState('未操作')
@@ -3278,7 +3278,7 @@ function DrawerBottomPreview() {
 
 const drawerRightCode = `
 import { useState } from 'react'
-import { Button, Description, Drawer, IconButton, Input, Stack } from '@wii/ui'
+import { Button, Description, Drawer, IconButton, Input, Stack } from '@weimin96/wiui'
 
 function InstanceDrawer() {
   const [open, setOpen] = useState(false)
@@ -3353,7 +3353,7 @@ function InstanceDrawer() {
 
 const drawerBottomCode = `
 import { useState } from 'react'
-import { Button, Checkbox, Drawer, IconButton, Stack } from '@wii/ui'
+import { Button, Checkbox, Drawer, IconButton, Stack } from '@weimin96/wiui'
 
 type ExportScope = { logs: boolean; assets: boolean }
 
@@ -3513,7 +3513,7 @@ function AlertDialogPublishPreview() {
 
 const alertDialogDeleteCode = `
 import { useState } from 'react'
-import { AlertDialog, Button } from '@wii/ui'
+import { AlertDialog, Button } from '@weimin96/wiui'
 
 function DeleteProjectDialog() {
   const [result, setResult] = useState('未操作')
@@ -3554,7 +3554,7 @@ function DeleteProjectDialog() {
 
 const alertDialogPublishCode = `
 import { useState } from 'react'
-import { AlertDialog, Button } from '@wii/ui'
+import { AlertDialog, Button } from '@weimin96/wiui'
 
 function PublishChangesDialog() {
   const [result, setResult] = useState('未操作')
@@ -3674,7 +3674,7 @@ function ContextMenuBatchPreview() {
 
 const contextMenuFileCode = `
 import { useState } from 'react'
-import { ContextMenu } from '@wii/ui'
+import { ContextMenu } from '@weimin96/wiui'
 
 function FileContextMenu() {
   const [result, setResult] = useState('未操作')
@@ -3709,7 +3709,7 @@ function FileContextMenu() {
 
 const contextMenuBatchCode = `
 import { useState } from 'react'
-import { ContextMenu } from '@wii/ui'
+import { ContextMenu } from '@weimin96/wiui'
 
 function BatchContextMenu() {
   const [result, setResult] = useState('未操作')

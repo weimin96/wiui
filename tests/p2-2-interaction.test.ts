@@ -9,9 +9,9 @@ import {
   startDragSession,
   type SnapCandidate,
   type SnapLockState,
-} from '@wii/interaction'
+} from '@weimin96/wiui-interaction'
 
-describe('@wii/interaction pure geometry', () => {
+describe('@weimin96/wiui-interaction pure geometry', () => {
   const bounds = { width: 1000, height: 800 }
 
   it('matches exact snap/lock/release trajectory 18->16->9->8->12->19->20 on right edge', () => {

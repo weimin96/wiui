@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, renderHook } from '@testing-library/react'
-import type { AIEvent, AIStoreState } from '@wii/ui'
+import type { AIEvent, AIStoreState } from '@weimin96/wiui'
 import {
   createAIStreamRuntime,
   createFetchStreamTransport,

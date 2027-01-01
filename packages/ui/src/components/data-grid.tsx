@@ -19,7 +19,7 @@ import {
   parseGridTSV,
   type GridPos,
   type GridRect,
-} from '@wii/interaction'
+} from '@weimin96/wiui-interaction'
 import { Button } from './button.js'
 import { cn } from './cn.js'
 import { isImeComposing, isPrimaryPointerDown } from './interaction-helpers.js'

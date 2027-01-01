@@ -7,7 +7,7 @@ import {
   Citation,
   ToolCall,
   type AIMessage,
-} from '@wii/ui'
+} from '@weimin96/wiui'
 
 export type ChatWorkspaceProps = {
   messages: AIMessage[]

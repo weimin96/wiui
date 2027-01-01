@@ -40,7 +40,7 @@ describe('R41: Wii UI Read-Only MCP Server & CLI', () => {
     expect(responses).toHaveLength(6)
 
     const init = responses[0] as { result: { serverInfo: { name: string } } }
-    expect(init.result.serverInfo.name).toBe('wii-ui-mcp')
+    expect(init.result.serverInfo.name).toBe('wiui-mcp')
 
     const list = responses[1] as { result: { tools: Array<{ name: string }> } }
     expect(list.result.tools.map(t => t.name)).toEqual([
@@ -99,7 +99,7 @@ describe('R41: Wii UI Read-Only MCP Server & CLI', () => {
     })
     const parsed = JSON.parse(infoOut) as { name: string; import: string }
     expect(parsed.name).toBe('Accordion')
-    expect(parsed.import).toBe("import { Accordion } from '@wii/ui'")
+    expect(parsed.import).toBe("import { Accordion } from '@weimin96/wiui'")
 
     const doctorOut = execFileSync(process.execPath, [cliPath, 'doctor'], {
       encoding: 'utf8',

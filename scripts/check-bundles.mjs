@@ -38,9 +38,9 @@ async function measure(name, source) {
       .map(([id]) => id.replace(rootDir.endsWith(sep) ? rootDir : rootDir + sep, '')))
   }
 }
-for (const path of styles) await measure(path, `import '@wii/ui${path.slice(1)}'`)
+for (const path of styles) await measure(path, `import '@weimin96/wiui${path.slice(1)}'`)
 for (const name of ['Button', 'Dialog', 'DataTable', 'Workspace', 'ChatComposer']) {
-  await measure(name, `export { ${name} } from '@wii/ui'`)
+  await measure(name, `export { ${name} } from '@weimin96/wiui'`)
 }
 console.table(sizes)
 console.log('Included JS modules', edges)

@@ -6,7 +6,7 @@ import {
   type ComponentPropsWithRef,
   type ReactNode,
 } from 'react'
-import { readVersionedLayout, writeVersionedLayout } from '@wii/interaction'
+import { readVersionedLayout, writeVersionedLayout } from '@weimin96/wiui-interaction'
 import { cn } from './cn.js'
 import { useText } from './locale.js'
 

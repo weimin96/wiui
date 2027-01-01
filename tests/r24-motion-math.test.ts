@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cubicBezier, easings, stepSpring } from '@wii/interaction'
+import { cubicBezier, easings, stepSpring } from '@weimin96/wiui-interaction'
 
 describe('R24 motion math', () => {
   it('cubicBezier matches linear identity and symmetric ease endpoints', () => {

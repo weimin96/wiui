@@ -10,11 +10,11 @@ test.describe('P5.3 Read-only Catalog Explorer', () => {
     const search = section.getByRole('searchbox', { name: '检索组件目录' })
 
     await search.fill('Button')
-    await expect(section.getByText("import { Button } from '@wii/ui'").first()).toBeVisible()
+    await expect(section.getByText("import { Button } from '@weimin96/wiui'").first()).toBeVisible()
 
     // Newly implemented DatePicker now exposes its real import snippet
     await search.fill('DatePicker')
-    await expect(section.getByText("import { DatePicker } from '@wii/ui'")).toBeVisible()
+    await expect(section.getByText("import { DatePicker } from '@weimin96/wiui'")).toBeVisible()
 
     // Filter by preview -> all catalog items are implemented
     await search.fill('')

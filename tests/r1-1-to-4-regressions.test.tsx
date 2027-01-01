@@ -10,7 +10,7 @@ import {
   Input,
   UIProvider,
   resolveEffectiveSelection,
-} from '@wii/ui'
+} from '@weimin96/wiui'
 
 describe('R1.1–R1.4 Correctness Regressions', () => {
   it('R1.1: keeps focus in Dialog input across continuous typing when onOpenChange is recreated every render', () => {

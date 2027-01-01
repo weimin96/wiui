@@ -46,8 +46,6 @@ test.describe('Playground P0 baseline', () => {
 
     await regionA.getByRole('button', { name: '清除筛选' }).click()
     await expect(search).toHaveValue('')
-    await expect(regionA.getByText('组件设计规范')).toBeVisible()
-    await expect(regionA.getByText('交互验收清单')).toBeVisible()
     await expect(regionA.getByText('主题变量表')).toBeVisible()
   })
 
@@ -132,8 +130,8 @@ test('theme previews render valid shadows and provide downloadable files and cli
 
   const preview = page.getByRole('region', { name: '预览 A' })
   const download = page.waitForEvent('download')
-  await preview.getByRole('link', { name: '下载组件设计规范' }).click()
-  expect((await download).suggestedFilename()).toBe('DESIGN.md')
+  await preview.getByRole('link', { name: '下载主题变量表' }).click()
+  expect((await download).suggestedFilename()).toBe('theme.css')
 
   await page.evaluate(() => {
     Object.defineProperty(navigator, 'clipboard', {

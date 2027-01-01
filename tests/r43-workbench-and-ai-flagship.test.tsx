@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
-import { ExecutionPlan, MessageBranch, PropertyGrid, ShortcutRecorder, UIProvider } from '@wii/ui'
+import { ExecutionPlan, MessageBranch, PropertyGrid, ShortcutRecorder, UIProvider } from '@weimin96/wiui'
 
 describe('R43: Workbench & AI Flagship Components', () => {
   it('PropertyGrid renders grouped editors, mixed badge, search filtering, and reset callback', () => {

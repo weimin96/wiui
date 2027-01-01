@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createAIStore, reduceAIEvent, reduceAIEvents, type AIEvent } from '@wii/ui'
+import { createAIStore, reduceAIEvent, reduceAIEvents, type AIEvent } from '@weimin96/wiui'
 
 describe('AI Event Protocol (P4.1)', () => {
   it('deduplicates by sessionId+eventId, reorders out-of-order chunks, and ignores late chunks after stop', () => {

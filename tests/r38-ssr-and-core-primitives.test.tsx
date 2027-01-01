@@ -17,7 +17,7 @@ import {
   Tabs,
   TagsInput,
   UIProvider,
-} from '@wii/ui'
+} from '@weimin96/wiui'
 
 describe('R38: Core Primitives & SSR Compatibility', () => {
   it('hydrates RTL data and preserves the server DOM through the first selection', async () => {

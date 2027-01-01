@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Button } from '@wii/ui'
+import { Button } from '@weimin96/wiui'
 import { findPropConflict, type EditablePropKind } from './preview-props-context.js'
 
 export type InspectorProp = {

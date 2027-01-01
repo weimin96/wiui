@@ -935,7 +935,7 @@ export {
   type DataGridChangeMeta,
   type DataGridProps,
 } from './components/data-grid.js'
-export type { GridPos, GridRect } from '@wii/interaction'
+export type { GridPos, GridRect } from '@weimin96/wiui-interaction'
 
 export {
   DockLayout,
@@ -953,4 +953,4 @@ export type {
   WindowRect,
   WindowManagerState,
   WindowManagerItem,
-} from '@wii/interaction'
+} from '@weimin96/wiui-interaction'

@@ -44,7 +44,7 @@ test.describe('Review remediation regressions', () => {
     await page.goto('/?c=Tooltip')
     await waitStageReady(page)
     const codeText = await page.locator('.browser-code-panel code').innerText()
-    expect(codeText).toContain('@wii/ui')
+    expect(codeText).toContain('@weimin96/wiui')
     expect(INTERNAL_LEAK_RE.test(codeText)).toBe(false)
 
     await page.getByRole('button', { name: '复制代码' }).click()

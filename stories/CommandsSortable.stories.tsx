@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
-import { Button, CommandCenter, ContextMenu, Sortable, UIProvider } from '@wii/ui'
+import { Button, CommandCenter, ContextMenu, Sortable, UIProvider } from '@weimin96/wiui'
 
 const meta = {
   title: 'P2/CommandsAndSortable',

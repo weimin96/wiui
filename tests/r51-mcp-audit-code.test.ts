@@ -131,10 +131,10 @@ describe('R51: MCP audit_code AST 代码审计与组合验证', () => {
 
   it('returns valid: true with zero diagnostics for legal Button/Dialog/Radio/SplitPanel compositions', () => {
     const code = [
-      "import { Button, Dialog, Radio, SplitPanel, DynamicIsland } from '@wii/ui'",
-      "import type { ButtonProps } from '@wii/ui'",
-      "import { type DialogRootProps } from '@wii/ui'",
-      "import '@wii/ui/styles.css'",
+      "import { Button, Dialog, Radio, SplitPanel, DynamicIsland } from '@weimin96/wiui'",
+      "import type { ButtonProps } from '@weimin96/wiui'",
+      "import { type DialogRootProps } from '@weimin96/wiui'",
+      "import '@weimin96/wiui/styles.css'",
       '',
       'export function App({ open, setOpen, cond, items, rows }: any) {',
       '  const btnProps: ButtonProps = { variant: "primary" }',
@@ -178,8 +178,8 @@ describe('R51: MCP audit_code AST 代码审计与组合验证', () => {
 
   it('reports exact codes, rules, positions and metadata for a multi-line problem snippet sorted by (line, column, code)', () => {
     const lines = [
-      "import { Button, Dialog, DynamicIsland, Radio, Dashboard, Buton } from '@wii/ui'",
-      "import { Something } from '@wii/ui/internal/button'",
+      "import { Button, Dialog, DynamicIsland, Radio, Dashboard, Buton } from '@weimin96/wiui'",
+      "import { Something } from '@weimin96/wiui/internal/button'",
       'export function Demo() {',
       '  return (',
       '    <>',
@@ -211,7 +211,7 @@ describe('R51: MCP audit_code AST 代码审计与组合验证', () => {
     const expected = [
       { code: 'BLOCK_AS_PACKAGE', severity: 'error', line: 1, token: 'Dashboard' },
       { code: 'UNKNOWN_IMPORT', severity: 'error', line: 1, token: 'Buton' },
-      { code: 'DEEP_IMPORT', severity: 'error', line: 2, token: '@wii/ui/internal/button' },
+      { code: 'DEEP_IMPORT', severity: 'error', line: 2, token: '@weimin96/wiui/internal/button' },
       { code: 'ENUM_VALUE_INVALID', severity: 'error', line: 6, token: 'variant', prop: 'variant', tag: 'Button' },
       { code: 'UNKNOWN_PROP', severity: 'warning', line: 7, token: 'totallyUnknownProp', prop: 'totallyUnknownProp', tag: 'Button' },
       { code: 'TYPE_MISMATCH', severity: 'error', line: 7, token: 'spinnerDelay', prop: 'spinnerDelay', tag: 'Button' },
@@ -253,20 +253,20 @@ describe('R51: MCP audit_code AST 代码审计与组合验证', () => {
 
     const unknownImport = result.diagnostics.find(d => d.code === 'UNKNOWN_IMPORT')!
     expect(unknownImport.suggestion).toContain('Button')
-    expect(unknownImport.evidence).toContain("from '@wii/ui'")
+    expect(unknownImport.evidence).toContain("from '@weimin96/wiui'")
   })
 
   it('checks block package imports, runtime exports and public CSS subpath exports accurately', () => {
     const code = [
-      "import { Dashboard, FileManager, ChatWorkspace, SettingsPage, ApprovalCenter, WorkbenchIDE } from '@wii/ui'",
-      "import { Button } from '@wii/ui'",
-      "import type { TotallyFakeType } from '@wii/ui'",
-      "import { type AnotherFakeType, Button as ButtonAlias } from '@wii/ui'",
-      "import '@wii/ui/styles.css'",
-      "import '@wii/ui/styles/forms.css'",
-      "import '@wii/ui/styles/workspace.css'",
-      "import '@wii/ui/internal/secret'",
-      "import { helper } from '@wii/ui/dist/components/button.js'",
+      "import { Dashboard, FileManager, ChatWorkspace, SettingsPage, ApprovalCenter, WorkbenchIDE } from '@weimin96/wiui'",
+      "import { Button } from '@weimin96/wiui'",
+      "import type { TotallyFakeType } from '@weimin96/wiui'",
+      "import { type AnotherFakeType, Button as ButtonAlias } from '@weimin96/wiui'",
+      "import '@weimin96/wiui/styles.css'",
+      "import '@weimin96/wiui/styles/forms.css'",
+      "import '@weimin96/wiui/styles/workspace.css'",
+      "import '@weimin96/wiui/internal/secret'",
+      "import { helper } from '@weimin96/wiui/dist/components/button.js'",
     ].join('\n')
     const result = auditOne({ code })
     expectConsistentEnvelope(result, 'Component.tsx')
@@ -296,13 +296,13 @@ describe('R51: MCP audit_code AST 代码审计与组合验证', () => {
 
   it('does not match JSX-looking strings, template strings or comments; skips dynamic expressions and type-only imports', () => {
     const code = [
-      "import { Button } from '@wii/ui'",
-      "import type { FakeButtonProps } from '@wii/ui'",
-      "import { type AlsoFakeType } from '@wii/ui'",
+      "import { Button } from '@weimin96/wiui'",
+      "import type { FakeButtonProps } from '@weimin96/wiui'",
+      "import { type AlsoFakeType } from '@weimin96/wiui'",
       'const literal = \'<Button variant="bad" totallyUnknownProp />\'',
       'const template = `<Dialog.Content variant="nope" />`',
       '// <Radio.Item value="a" />',
-      'const htmlText = "import { Dashboard } from \'@wii/ui\'"',
+      'const htmlText = "import { Dashboard } from \'@weimin96/wiui\'"',
       'export const view = (variant: any, delay: any, onSave: () => void) => (',
       '  <Button variant={variant} spinnerDelay={delay} leftIcon={<span>图标</span>} onClick={onSave} />',
       ')',
@@ -402,7 +402,7 @@ describe('R51: MCP audit_code AST 代码审计与组合验证', () => {
 
   it('returns complete results with SYNTAX_ERROR diagnostics on invalid syntax without throwing', () => {
     const code = [
-      "import { Button, Dashboard } from '@wii/ui'",
+      "import { Button, Dashboard } from '@weimin96/wiui'",
       'export function Broken() {',
       '  return <Button variant= ;',
       '}',

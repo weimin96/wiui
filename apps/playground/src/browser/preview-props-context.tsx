@@ -280,7 +280,7 @@ function isRenderableComponent(value: unknown): boolean {
 }
 
 /**
- * Playground-only bridge injected into `demos-*.tsx` real `@wii/ui` imports via AST Vite plugin.
+ * Playground-only bridge injected into `demos-*.tsx` real `@weimin96/wiui` imports via AST Vite plugin.
  * Outside PreviewPropsContext (or for non-matching component names) it is a transparent pass-through.
  */
 export function __wrapPreview<T>(value: T, exportName: string, targetMember?: string | null): T {

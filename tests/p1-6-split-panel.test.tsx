@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { SplitPanel, UIProvider } from '@wii/ui'
+import { SplitPanel, UIProvider } from '@weimin96/wiui'
 
 describe('SplitPanel (experimental)', () => {
   it('resizes via keyboard, persists across remount, and resets via double click or ResetButton', () => {

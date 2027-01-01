@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { readVersionedLayout, writeVersionedLayout, type Rect } from '@wii/interaction'
+import { readVersionedLayout, writeVersionedLayout, type Rect } from '@weimin96/wiui-interaction'
 import { Button } from './button.js'
 import { cn } from './cn.js'
 import { useText } from './locale.js'

@@ -13,7 +13,7 @@ import {
   type DockNode,
   type DockPanelDef,
   type FloatingDockSide,
-} from '@wii/ui'
+} from '@weimin96/wiui'
 import type { DemoRegistry } from './types.js'
 
 const panelStyle: CSSProperties = { width: '100%', border: '1px solid var(--wii-border)', borderRadius: 12, overflow: 'hidden', background: 'var(--wii-surface)' }
@@ -451,7 +451,7 @@ function DockLayoutSplitDemo() {
   )
 }
 
-const DOCK_LAYOUT_SPLIT_CODE = `import { DockLayout, type DockNode, type DockPanelDef } from '@wii/ui'
+const DOCK_LAYOUT_SPLIT_CODE = `import { DockLayout, type DockNode, type DockPanelDef } from '@weimin96/wiui'
 
 const panels: DockPanelDef[] = [
   { id: 'navigator', title: '资源导航', content: <div>src/components</div> },

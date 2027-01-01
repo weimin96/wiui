@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
-import { BulkActions, DataTable, FileTree, Input, UIProvider, type DataTableColumn, type SelectionState } from '@wii/ui'
+import { BulkActions, DataTable, FileTree, Input, UIProvider, type DataTableColumn, type SelectionState } from '@weimin96/wiui'
 
 const meta = {
   title: 'P3/DataDense',

@@ -1,6 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import '@wii/ui/styles.css'
+import '@weimin96/wiui/styles.css'
 import './demo.css'
 import { App } from './App.js'
 

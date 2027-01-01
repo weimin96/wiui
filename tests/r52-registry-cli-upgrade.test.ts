@@ -141,8 +141,8 @@ function createFixture(options: { declareUi?: boolean } = {}): Fixture {
         componentName: 'WidgetPro',
         type: 'registry:block',
         version: '1.0.0',
-        dependencies: ['@wii/ui'],
-        styleImports: ['@wii/ui/styles.css'],
+        dependencies: ['@weimin96/wiui'],
+        styleImports: ['@weimin96/wiui/styles.css'],
         files: [
           { source: SRC_A, target: REL_A },
           { source: SRC_B, target: REL_B },
@@ -157,7 +157,7 @@ function createFixture(options: { declareUi?: boolean } = {}): Fixture {
     join(consumerDir, 'package.json'),
     JSON.stringify(
       options.declareUi
-        ? { name: 'fixture-consumer', private: true, dependencies: { '@wii/ui': 'workspace:*' } }
+        ? { name: 'fixture-consumer', private: true, dependencies: { '@weimin96/wiui': 'workspace:*' } }
         : { name: 'fixture-consumer', private: true, dependencies: { react: '^19.0.0' } },
       null,
       2,
@@ -227,7 +227,7 @@ function expectNoTempFiles(f: Fixture) {
 
 describe('R52: Registry CLI add/update lock, baseline & three-way merge', () => {
   it('a. add --dry-run writes nothing; real add records lock/base and dependency warnings; repeat add conflicts', () => {
-    const f = createFixture() // consumer package.json does NOT declare @wii/ui
+    const f = createFixture() // consumer package.json does NOT declare @weimin96/wiui
 
     const dry = execJson<AddJson>(f, ['add', 'widget-pro', '--dry-run'])
     expect(dry.command).toBe('add')
@@ -235,12 +235,12 @@ describe('R52: Registry CLI add/update lock, baseline & three-way merge', () => 
     expect(dry.dryRun).toBe(true)
     expect(dry.target).toBe(f.consumerDir)
     expect(dry.version).toBe('1.0.0')
-    expect(dry.dependencies).toEqual(['@wii/ui'])
-    expect(dry.styleImports).toEqual(['@wii/ui/styles.css'])
+    expect(dry.dependencies).toEqual(['@weimin96/wiui'])
+    expect(dry.styleImports).toEqual(['@weimin96/wiui/styles.css'])
     expect(dry.files).toHaveLength(2)
     expect(dry.files.map(x => x.action)).toEqual(['create', 'create'])
     expect(dry.warnings.length).toBeGreaterThan(0)
-    expect(dry.warnings.join('\n')).toContain('@wii/ui')
+    expect(dry.warnings.join('\n')).toContain('@weimin96/wiui')
 
     // Dry-run created no files at all: no target files, no .wii lock, no base snapshots.
     expect(listRelativeFiles(f.consumerDir)).toEqual(['package.json'])
@@ -249,7 +249,7 @@ describe('R52: Registry CLI add/update lock, baseline & three-way merge', () => 
     // Human-readable dry-run includes block, version, dependencies, styleImports, paths, actions.
     const textDry = runCli(f, ['add', 'widget-pro', '--dry-run'])
     expect(textDry.status).toBe(0)
-    for (const needle of ['widget-pro', '1.0.0', '@wii/ui', '@wii/ui/styles.css', SRC_A, REL_A, 'create']) {
+    for (const needle of ['widget-pro', '1.0.0', '@weimin96/wiui', '@weimin96/wiui/styles.css', SRC_A, REL_A, 'create']) {
       expect(textDry.stdout).toContain(needle)
     }
     expect(listRelativeFiles(f.consumerDir)).toEqual(['package.json'])
@@ -257,7 +257,7 @@ describe('R52: Registry CLI add/update lock, baseline & three-way merge', () => 
     // Real add writes files + deterministic lock + base snapshots.
     const added = execJson<AddJson>(f, ['add', 'widget-pro'])
     expect(added.dryRun).toBe(false)
-    expect(added.warnings.some(w => w.includes('@wii/ui'))).toBe(true)
+    expect(added.warnings.some(w => w.includes('@weimin96/wiui'))).toBe(true)
     const v1A = makeSource('widget')
     const v1B = makeSource('helper')
     expect(readFileSync(f.targetA, 'utf8')).toBe(v1A)
@@ -299,7 +299,7 @@ describe('R52: Registry CLI add/update lock, baseline & three-way merge', () => 
     const f2 = createFixture({ declareUi: true })
     writeFileSync(
       join(f2.consumerDir, 'package.json'),
-      JSON.stringify({ name: 'fixture-consumer', devDependencies: { '@wii/ui': 'workspace:*' } }),
+      JSON.stringify({ name: 'fixture-consumer', devDependencies: { '@weimin96/wiui': 'workspace:*' } }),
     )
     const cleanAdd = execJson<AddJson>(f2, ['add', 'widget-pro'])
     expect(cleanAdd.warnings).toEqual([])

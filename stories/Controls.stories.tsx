@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
-import { Button, IconButton, Input, UIProvider } from '@wii/ui'
+import { Button, IconButton, Input, UIProvider } from '@weimin96/wiui'
 
 const meta = {
   title: 'P1/Controls',

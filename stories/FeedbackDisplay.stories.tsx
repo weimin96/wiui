@@ -12,7 +12,7 @@ import {
   Spinner,
   Tag,
   UIProvider,
-} from '@wii/ui'
+} from '@weimin96/wiui'
 
 const meta = {
   title: 'Foundation/FeedbackAndDisplay',

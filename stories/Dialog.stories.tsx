@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
-import { AlertDialog, Button, Dialog, Input, UIProvider } from '@wii/ui'
+import { AlertDialog, Button, Dialog, Input, UIProvider } from '@weimin96/wiui'
 
 const meta = {
   title: 'P1/Dialog',

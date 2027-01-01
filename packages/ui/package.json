@@ -1,7 +1,14 @@
 {
-  "name": "@wii/ui",
+  "name": "@weimin96/wiui",
   "version": "0.0.0",
   "private": true,
+  "description": "React 19 component library and interaction system for dense workbenches, data-heavy apps and AI-native products.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/weimin96/wiui.git",
+    "directory": "packages/ui"
+  },
   "type": "module",
   "sideEffects": [
     "*.css"
@@ -31,8 +38,8 @@
     "build": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@wii/interaction": "workspace:*",
-    "@wii/tokens": "workspace:*"
+    "@weimin96/wiui-interaction": "workspace:*",
+    "@weimin96/wiui-tokens": "workspace:*"
   },
   "peerDependencies": {
     "react": "^19",

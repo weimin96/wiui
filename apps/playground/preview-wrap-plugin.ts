@@ -21,8 +21,8 @@ function loadTargetMembers(): Map<string, string | null> {
 const targetMemberByName = loadTargetMembers()
 
 /**
- * Playground-only transform: wraps real top-level `ImportDeclaration` nodes from `@wii/ui`
- * so the live prop editor can inject overrides without touching `@wii/ui` production code.
+ * Playground-only transform: wraps real top-level `ImportDeclaration` nodes from `@weimin96/wiui`
+ * so the live prop editor can inject overrides without touching `@weimin96/wiui` production code.
  *
  * Uses TypeScript AST spans instead of regex so `import ...` text inside example code strings,
  * template literals or comments is never rewritten.
@@ -30,7 +30,7 @@ const targetMemberByName = loadTargetMembers()
 export function transformDemoPreviewSource(code: string, id: string): string | null {
   const cleanId = id.split('?')[0]!.replace(/\\/g, '/')
   if (!DEMO_PATH_RE.test(cleanId)) return null
-  if (!code.includes('@wii/ui')) return null
+  if (!code.includes('@weimin96/wiui')) return null
 
   const sourceFile = ts.createSourceFile(cleanId, code, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
   const replacements: Array<{ start: number; end: number; text: string }> = []
@@ -38,7 +38,7 @@ export function transformDemoPreviewSource(code: string, id: string): string | n
 
   for (const statement of sourceFile.statements) {
     if (!ts.isImportDeclaration(statement)) continue
-    if (!ts.isStringLiteral(statement.moduleSpecifier) || statement.moduleSpecifier.text !== '@wii/ui') continue
+    if (!ts.isStringLiteral(statement.moduleSpecifier) || statement.moduleSpecifier.text !== '@weimin96/wiui') continue
 
     const clause = statement.importClause
     if (!clause || clause.isTypeOnly) continue
@@ -72,7 +72,7 @@ export function transformDemoPreviewSource(code: string, id: string): string | n
 
     if (wrapLines.length === 0) continue
     wrappedCount += wrapLines.length
-    const replacement = `import ${bindings.join(', ')} from '@wii/ui'\n${wrapLines.join('\n')}`
+    const replacement = `import ${bindings.join(', ')} from '@weimin96/wiui'\n${wrapLines.join('\n')}`
     replacements.push({
       start: statement.getStart(sourceFile),
       end: statement.end,

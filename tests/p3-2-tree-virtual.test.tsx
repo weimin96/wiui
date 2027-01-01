@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { FileTree, Tree, UIProvider, VirtualList, type TreeNode } from '@wii/ui'
+import { FileTree, Tree, UIProvider, VirtualList, type TreeNode } from '@weimin96/wiui'
 
 describe('VirtualList & Tree (P3.2)', () => {
   it('renders only visible window for 10,000 items and supports keyboard virtual focus', () => {

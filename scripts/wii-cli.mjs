@@ -190,16 +190,16 @@ function mergeThreeWay(localText, baseText, upstreamText) {
 }
 
 if (!cmd || cmd === 'help' || cmd === '--help') {
-  console.log(`Wii UI CLI
+  console.log(`wiui CLI
 Usage:
   pnpm wii search <query>                   Search components in COMPONENTS.json
   pnpm wii info <Component>                 Inspect component metadata & public props
   pnpm wii list [--family <f>]              List registered components
   pnpm wii add <block> [--target <dir>]     Copy a Registry Block source file (with conflict check)
   pnpm wii diff <block> <local-file>        Compare a local Block file against registry upstream
-  pnpm wii theme [--out <file>]             Export a starter Wii UI custom theme CSS override
-  pnpm wii audit <dir>                      Audit @wii/ui imports in a source directory
-  pnpm wii doctor                           Run docs, WCAG contrast & pure-Node SSR checks
+  pnpm wii theme [--out <file>]             Export a starter wiui theme CSS override
+  pnpm wii audit <dir>                      Audit @weimin96/wiui imports in a source directory
+  pnpm wii doctor                           Run WCAG contrast & pure-Node SSR checks
   pnpm wii update <block> [options]         Three-way merge upgrade of an installed Registry Block
 Options for add / update:
   --target <dir>  Target base directory (default: current working directory)
@@ -255,13 +255,13 @@ if (cmd === 'audit') {
 
   for (const file of files) {
     const src = readFileSync(file, 'utf8')
-    for (const match of src.matchAll(/from\s+['"](@wii\/ui\/[^'"]+)['"]/g)) {
+    for (const match of src.matchAll(/from\s+['"](@weimin96\/wiui\/[^'"]+)['"]/g)) {
       const sub = match[1]
       if (!sub.endsWith('.css')) {
-        issues.push(`${file}: deep internal import "${sub}" (prefer "@wii/ui")`)
+        issues.push(`${file}: deep internal import "${sub}" (prefer "@weimin96/wiui")`)
       }
     }
-    for (const match of src.matchAll(/import\s+(?!type\s)\{([^}]+)\}\s+from\s+['"]@wii\/ui['"]/g)) {
+    for (const match of src.matchAll(/import\s+(?!type\s)\{([^}]+)\}\s+from\s+['"]@weimin96\/wiui['"]/g)) {
       importsFound++
       const names = match[1]
         .split(',')
@@ -274,13 +274,13 @@ if (cmd === 'audit') {
           issues.push(`${file}: "${n}" is a registry block, not a package export`)
         }
         if (/^[A-Z]/.test(n) && !catalogMap.has(n) && !['UIProvider', 'UIPortal', 'LocaleProvider', 'Slot', 'OverflowTooltip', 'AvatarGroup', 'ChatTranscript', 'FormSubmitError'].includes(n) && !n.endsWith('Props') && !n.endsWith('Option') && !n.endsWith('Item') && !n.endsWith('State') && !n.endsWith('Event') && !n.endsWith('Value') && !n.endsWith('Config') && !n.endsWith('Schema') && !n.endsWith('Messages') && !n.endsWith('Manager')) {
-          issues.push(`${file}: uncataloged @wii/ui symbol "${n}"`)
+          issues.push(`${file}: uncataloged @weimin96/wiui symbol "${n}"`)
         }
       }
     }
   }
 
-  console.log(`Audited ${files.length} files (${importsFound} @wii/ui import statements). Issues: ${issues.length}`)
+  console.log(`Audited ${files.length} files (${importsFound} @weimin96/wiui import statements). Issues: ${issues.length}`)
   for (const issue of issues) console.log(`  - ${issue}`)
   process.exit(issues.length > 0 ? 1 : 0)
 }
@@ -541,7 +541,7 @@ if (cmd === 'diff') {
 }
 
 if (cmd === 'theme') {
-  const template = `/* Custom Wii UI Theme Override */
+  const template = `/* Custom wiui Theme Override */
 [data-wii] {
   --wii-primary: light-dark(#0b7f63, #46d6aa);
   --wii-radius-control: 10px;
@@ -561,7 +561,6 @@ if (cmd === 'theme') {
 }
 
 if (cmd === 'doctor') {
-  execFileSync(process.execPath, [resolve(root, 'scripts/check-docs.mjs')], { stdio: 'inherit' })
   execFileSync(process.execPath, [resolve(root, 'scripts/check-contrast.mjs')], { stdio: 'inherit' })
   execFileSync(process.execPath, [resolve(root, 'scripts/verify-ssr.mjs')], { stdio: 'inherit' })
   console.log('Doctor checks passed.')

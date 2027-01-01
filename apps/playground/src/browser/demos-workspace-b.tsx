@@ -3,7 +3,7 @@ import {
   Button, CommandCenter, Draggable, Input, Inspector, Resizable, Sortable,
   StatusBar, Switch, Workspace, type CommandItem, type DraggablePosition,
   type ResizableSize, type SortableItemBase,
-} from '@wii/ui'
+} from '@weimin96/wiui'
 import type { DemoDefinition, DemoRegistry } from './types.js'
 
 const stackStyle: CSSProperties = { display: 'grid', gap: 8, width: '100%', maxWidth: 480, justifyItems: 'start' }
@@ -47,7 +47,7 @@ function CommandCenterDemo({ variant }: { variant: string }) {
 }
 
 const COMMAND_ACTIONS_CODE = `import { useState } from 'react'
-import { Button, CommandCenter } from '@wii/ui'
+import { Button, CommandCenter } from '@weimin96/wiui'
 
 const [open, setOpen] = useState(false)
 const [last, setLast] = useState('尚未执行')
@@ -59,7 +59,7 @@ const [last, setLast] = useState('尚未执行')
 ]} />`
 
 const COMMAND_VIEWS_CODE = `import { useState } from 'react'
-import { Button, CommandCenter } from '@wii/ui'
+import { Button, CommandCenter } from '@weimin96/wiui'
 
 const [open, setOpen] = useState(false)
 const [view, setView] = useState('看板')
@@ -108,7 +108,7 @@ function SortableDemo({ variant }: { variant: string }) {
 }
 
 const SORTABLE_STEPS_CODE = `import { useState } from 'react'
-import { Sortable } from '@wii/ui'
+import { Sortable } from '@weimin96/wiui'
 
 type Step = { id: string; label: string }
 const [steps, setSteps] = useState<Step[]>([
@@ -118,7 +118,7 @@ const [steps, setSteps] = useState<Step[]>([
   renderItem={(item, { index }) => <span>{index + 1}. {item.label}</span>} />`
 
 const SORTABLE_QUEUE_CODE = `import { useState } from 'react'
-import { Sortable } from '@wii/ui'
+import { Sortable } from '@weimin96/wiui'
 
 type Task = { id: string; label: string; priority: string }
 const [tasks, setTasks] = useState<Task[]>([
@@ -163,7 +163,7 @@ function DraggableDemo({ variant }: { variant: string }) {
 }
 
 const DRAGGABLE_BOUNDED_CODE = `import { useRef, useState } from 'react'
-import { Draggable, type DraggablePosition } from '@wii/ui'
+import { Draggable, type DraggablePosition } from '@weimin96/wiui'
 
 const boundsRef = useRef<HTMLDivElement>(null)
 const [pos, setPos] = useState<DraggablePosition>({ x: 20, y: 20 })
@@ -174,7 +174,7 @@ const [pos, setPos] = useState<DraggablePosition>({ x: 20, y: 20 })
 </div>`
 
 const DRAGGABLE_STEPS_CODE = `import { useRef, useState } from 'react'
-import { Draggable, type DraggablePosition } from '@wii/ui'
+import { Draggable, type DraggablePosition } from '@weimin96/wiui'
 
 const boundsRef = useRef<HTMLDivElement>(null)
 const [pos, setPos] = useState<DraggablePosition>({ x: 96, y: 56 })
@@ -210,7 +210,7 @@ function ResizableDemo({ variant }: { variant: string }) {
 }
 
 const RESIZABLE_STANDARD_CODE = `import { useState } from 'react'
-import { Resizable, type ResizableSize } from '@wii/ui'
+import { Resizable, type ResizableSize } from '@weimin96/wiui'
 
 const [size, setSize] = useState<ResizableSize>({ width: 300, height: 172 })
 <div style={{ position: 'relative', width: 560, height: 340 }}>
@@ -220,7 +220,7 @@ const [size, setSize] = useState<ResizableSize>({ width: 300, height: 172 })
 </div>`
 
 const RESIZABLE_CORNER_CODE = `import { useState } from 'react'
-import { Resizable, type ResizableSize } from '@wii/ui'
+import { Resizable, type ResizableSize } from '@weimin96/wiui'
 
 const [size, setSize] = useState<ResizableSize>({ width: 360, height: 210 })
 <div style={{ position: 'relative', width: 560, height: 340 }}>
@@ -257,7 +257,7 @@ function InspectorDemo({ variant }: { variant: string }) {
 }
 
 const INSPECTOR_FILLED_CODE = `import { useState } from 'react'
-import { Inspector, Input, Switch } from '@wii/ui'
+import { Inspector, Input, Switch } from '@weimin96/wiui'
 
 const [name, setName] = useState('发布检查')
 const [auto, setAuto] = useState(true)
@@ -272,7 +272,7 @@ const [auto, setAuto] = useState(true)
 </Inspector.Root>`
 
 const INSPECTOR_INVALID_CODE = `import { useState } from 'react'
-import { Inspector, Input, Switch } from '@wii/ui'
+import { Inspector, Input, Switch } from '@weimin96/wiui'
 
 const [name, setName] = useState('')
 const [auto, setAuto] = useState(true)
@@ -389,7 +389,7 @@ function WorkspaceDemo({ variant }: { variant: string }) {
 }
 
 const WORKSPACE_EDITOR_CODE = `import { useState } from 'react'
-import { Button, Input, Inspector, StatusBar, Workspace } from '@wii/ui'
+import { Button, Input, Inspector, StatusBar, Workspace } from '@weimin96/wiui'
 
 const [title, setTitle] = useState('版本 1.4')
 const [done, setDone] = useState(false)
@@ -405,7 +405,7 @@ const [done, setDone] = useState(false)
 </Workspace>`
 
 const WORKSPACE_REVIEW_CODE = `import { useState } from 'react'
-import { Button, Inspector, StatusBar, Workspace } from '@wii/ui'
+import { Button, Inspector, StatusBar, Workspace } from '@weimin96/wiui'
 
 const [done, setDone] = useState(false)
 <Workspace

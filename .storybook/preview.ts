@@ -1,5 +1,5 @@
 import type { Preview } from '@storybook/react-vite'
-import '@wii/ui/styles.css'
+import '@weimin96/wiui/styles.css'
 
 const preview: Preview = {
   parameters: {

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useRef } from 'react'
-import { Dock, FloatingWindow, Sidebar, Toolbar, UIProvider } from '@wii/ui'
+import { Dock, FloatingWindow, Sidebar, Toolbar, UIProvider } from '@weimin96/wiui'
 
 const meta = {
   title: 'P2/Workspace',

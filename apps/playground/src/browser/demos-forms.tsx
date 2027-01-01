@@ -34,7 +34,7 @@ import {
   type FormValues,
   type MultiSelectOption,
   type PropertyGridField,
-} from '@wii/ui'
+} from '@weimin96/wiui'
 import type { DemoRegistry } from './types.js'
 
 /* ---------- Form kernel showcase ---------- */

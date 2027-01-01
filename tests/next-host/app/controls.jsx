@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useState } from 'react'
-import { Button, DataTable, Dialog, UIProvider } from '@wii/ui'
+import { Button, DataTable, Dialog, UIProvider } from '@weimin96/wiui'
 
 export default function Controls({ rows }) {
   const [count, setCount] = useState(0)

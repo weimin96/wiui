@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Button, Card, IconButton, OverflowTooltip, Tooltip, UIProvider } from '@wii/ui'
+import { Button, Card, IconButton, OverflowTooltip, Tooltip, UIProvider } from '@weimin96/wiui'
 
 const meta = {
   title: 'P1/TooltipAndCard',

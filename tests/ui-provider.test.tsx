@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { render, screen } from '@testing-library/react'
-import { UIPortal, UIProvider } from '@wii/ui'
+import { UIPortal, UIProvider } from '@weimin96/wiui'
 
 describe('UIProvider & UIPortal', () => {
   it('applies default scope attributes when options are omitted', () => {

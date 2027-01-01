@@ -1,5 +1,5 @@
 {
-  "name": "@wii/playground",
+  "name": "@weimin96/wiui-playground",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -9,7 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@wii/ui": "workspace:*",
+    "@weimin96/wiui": "workspace:*",
     "react": "^19",
     "react-dom": "^19",
     "lucide-react": "^0.560.0"

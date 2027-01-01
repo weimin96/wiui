@@ -6,14 +6,14 @@ const dir = new URL('../packages/tokens/', import.meta.url)
 const css = postcss.parse(readFileSync(new URL('theme.css', dir), 'utf8'))
 const FIGMA_MODES = ['Light', 'Dark', 'High Contrast Light', 'High Contrast Dark']
 const dtcg = {
-  $description: 'Wii UI defaults, high contrast overrides and per-mode overrides from theme.css',
+  $description: 'wiui defaults, high contrast overrides and per-mode overrides from theme.css',
   color: { light: {}, dark: {} },
   dimension: {},
   duration: {},
   cubicBezier: {},
   modes: {},
 }
-const figma = { collection: 'Wii UI Semantic Tokens', modes: FIGMA_MODES, variables: [] }
+const figma = { collection: 'wiui Semantic Tokens', modes: FIGMA_MODES, variables: [] }
 const baseColors = []
 const contrastColors = new Map()
 

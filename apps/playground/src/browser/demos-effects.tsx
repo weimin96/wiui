@@ -7,7 +7,7 @@ import {
   Input,
   Magnetic,
   TextEffect,
-} from '@wii/ui'
+} from '@weimin96/wiui'
 import type { DemoRegistry } from './types.js'
 
 /* ---------- GlassSurface ---------- */
@@ -75,7 +75,7 @@ function CopyButtonDemo({ variant }: { variant: string }) {
   const iconOnly = variant === 'icon'
   const value =
     variant === 'icon'
-      ? "import { GlassSurface } from '@wii/ui'"
+      ? "import { GlassSurface } from '@weimin96/wiui'"
       : variant === 'link'
         ? 'https://wii-ui.local/components/glass-surface'
         : 'pnpm wii add file-manager'
@@ -232,7 +232,7 @@ export const effectsDemos: DemoRegistry = {
     render: variant => <CopyButtonDemo variant={variant} />,
     code: variant =>
       variant === 'icon'
-        ? `<CopyButton\n  value="import { GlassSurface } from '@wii/ui'"\n  label="复制导入语句"\n  showLabel={false}\n/>`
+        ? `<CopyButton\n  value="import { GlassSurface } from '@weimin96/wiui'"\n  label="复制导入语句"\n  showLabel={false}\n/>`
         : `<CopyButton\n  value="${variant === 'link' ? 'https://wii-ui.local/components/glass-surface' : 'pnpm wii add file-manager'}"\n  label="${variant === 'link' ? '复制链接' : '复制命令'}"\n  copiedLabel="已复制"\n/>`,
   },
   AnimatedNumber: {

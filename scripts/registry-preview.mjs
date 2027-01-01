@@ -60,8 +60,8 @@ export function previewRegistryItem(item, hostRoot) {
 // Validate every registry entry & enforce public-package-only imports
 for (const item of registry.items) {
   assert(item.name && item.componentName && item.version && item.migration, `Invalid registry item: ${item.name}`)
-  assert(item.dependencies.includes('@wii/ui'), `${item.name} must depend on @wii/ui`)
-  assert(item.styleImports.includes('@wii/ui/styles.css'), `${item.name} must declare @wii/ui/styles.css`)
+  assert(item.dependencies.includes('@weimin96/wiui'), `${item.name} must depend on @weimin96/wiui`)
+  assert(item.styleImports.includes('@weimin96/wiui/styles.css'), `${item.name} must declare @weimin96/wiui/styles.css`)
   for (const file of item.files) {
     const srcPath = resolve(root, file.source)
     assert(existsSync(srcPath), `Missing block file: ${file.source}`)
@@ -69,7 +69,7 @@ for (const item of registry.items) {
     const imports = Array.from(content.matchAll(/from\s+['"]([^'"]+)['"]/g)).map(m => m[1])
     for (const spec of imports) {
       assert(
-        spec === 'react' || spec === '@wii/ui',
+        spec === 'react' || spec === '@weimin96/wiui',
         `Block ${item.name} must only import public packages (found ${spec})`,
       )
     }

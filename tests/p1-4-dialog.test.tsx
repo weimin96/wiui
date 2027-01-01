@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react'
 import { describe, expect, it } from 'vitest'
-import { AlertDialog, Button, Dialog, Input, UIProvider } from '@wii/ui'
+import { AlertDialog, Button, Dialog, Input, UIProvider } from '@weimin96/wiui'
 
 function DirtyRenameDialog() {
   const [open, setOpen] = useState(false)

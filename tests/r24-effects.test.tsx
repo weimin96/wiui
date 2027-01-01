@@ -26,7 +26,7 @@ describe('R24 CopyButton, Magnetic, GlassSurface', () => {
     const onCopy = vi.fn()
     render(
       <UIProvider>
-        <CopyButton value="npm install @wii/ui" onCopy={onCopy} resetAfterMs={500} />
+        <CopyButton value="npm install @weimin96/wiui" onCopy={onCopy} resetAfterMs={500} />
       </UIProvider>,
     )
     const button = screen.getByRole('button', { name: '复制' })
@@ -34,8 +34,8 @@ describe('R24 CopyButton, Magnetic, GlassSurface', () => {
       fireEvent.click(button)
       await Promise.resolve()
     })
-    expect(writeText).toHaveBeenCalledWith('npm install @wii/ui')
-    expect(onCopy).toHaveBeenCalledWith('npm install @wii/ui')
+    expect(writeText).toHaveBeenCalledWith('npm install @weimin96/wiui')
+    expect(onCopy).toHaveBeenCalledWith('npm install @weimin96/wiui')
     expect(button).toHaveAttribute('data-state', 'copied')
     expect(button).toHaveTextContent('已复制')
     act(() => {

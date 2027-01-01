@@ -21,8 +21,8 @@ import {
   cascadeFloatingWindows,
   type DockNode,
   type DockTree,
-} from '@wii/interaction'
-import { UIProvider } from '@wii/ui'
+} from '@weimin96/wiui-interaction'
+import { UIProvider } from '@weimin96/wiui'
 import {
   DockLayout,
   type DockLayoutHandle,

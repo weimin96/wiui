@@ -14,7 +14,7 @@ import {
   Switch,
   Tabs,
   Textarea,
-} from '@wii/ui'
+} from '@weimin96/wiui'
 
 export type SettingsPageProps = {
   initialWorkspaceName?: string

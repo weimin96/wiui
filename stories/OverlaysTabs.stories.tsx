@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Button, Drawer, DropdownMenu, Popover, Tabs, UIProvider } from '@wii/ui'
+import { Button, Drawer, DropdownMenu, Popover, Tabs, UIProvider } from '@weimin96/wiui'
 
 const meta = {
   title: 'P1/OverlaysAndTabs',

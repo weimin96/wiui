@@ -7,7 +7,7 @@ import {
   validateAIEventSequence,
   type AIEvent,
   type AIMessage,
-} from '@wii/ui'
+} from '@weimin96/wiui'
 
 type MsgOverrides = { runId?: string; messageId?: string; sessionId?: string }
 

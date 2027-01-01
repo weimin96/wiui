@@ -19,7 +19,7 @@ import {
   TiltCard,
   type MagnifyDockItem,
   type StepperStep,
-} from '@wii/ui'
+} from '@weimin96/wiui'
 import type { DemoRegistry } from './types.js'
 
 /* ---------- ClickSpark ---------- */

@@ -1,6 +1,6 @@
 import { StrictMode, Suspense, lazy } from 'react'
 import { createRoot } from 'react-dom/client'
-import '@wii/ui/styles.css'
+import '@weimin96/wiui/styles.css'
 import './style.css'
 import { BrowserApp } from './browser/BrowserApp.js'
 

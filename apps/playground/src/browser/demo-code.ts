@@ -105,7 +105,7 @@ function completeMissingImports(imports: string[], codeBody: string): string[] {
 
   const extra: string[] = []
   if (missingHooks.length > 0) extra.push(`import { ${missingHooks.join(', ')} } from 'react'`)
-  if (missingUi.size > 0) extra.push(`import { ${[...missingUi].join(', ')} } from '@wii/ui'`)
+  if (missingUi.size > 0) extra.push(`import { ${[...missingUi].join(', ')} } from '@weimin96/wiui'`)
   return extra
 }
 

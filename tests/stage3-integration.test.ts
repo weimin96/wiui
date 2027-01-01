@@ -7,7 +7,7 @@ import {
   createFetchStreamTransport,
   createSSEDecoder,
   useAIConversation,
-} from '@wii/ui'
+} from '@weimin96/wiui'
 import {
   createDockTree,
   createUndoRedoHistory,
@@ -16,10 +16,10 @@ import {
   parseGridTSV,
   reconcileDockTree,
   tileFloatingWindows,
-} from '@wii/interaction'
+} from '@weimin96/wiui-interaction'
 
 describe('Stage 3 public entry integration', () => {
-  it('exports flagship components and AI stream runtime from @wii/ui', () => {
+  it('exports flagship components and AI stream runtime from @weimin96/wiui', () => {
     expect(typeof DataGrid).toBe('function')
     expect(typeof DockLayout).toBe('function')
     expect(typeof MultiObjectInspector).toBe('function')
@@ -29,7 +29,7 @@ describe('Stage 3 public entry integration', () => {
     expect(typeof useAIConversation).toBe('function')
   })
 
-  it('exports pure layout, grid, offsets and history primitives from @wii/interaction', () => {
+  it('exports pure layout, grid, offsets and history primitives from @weimin96/wiui-interaction', () => {
     expect(typeof createDockTree).toBe('function')
     expect(typeof reconcileDockTree).toBe('function')
     expect(typeof tileFloatingWindows).toBe('function')

@@ -12,7 +12,7 @@ import {
   type DynamicIslandStatus,
   type SetupChecklistItem,
   type WorkspaceTab,
-} from '@wii/ui'
+} from '@weimin96/wiui'
 import type { DemoRegistry } from './types.js'
 
 /* ---------- WorkspaceTabs ---------- */

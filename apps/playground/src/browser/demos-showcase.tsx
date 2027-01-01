@@ -21,7 +21,7 @@ import {
   LampEffect,
   OrbitingCircles,
   TextureCard,
-} from '@wii/ui'
+} from '@weimin96/wiui'
 import type { DemoRegistry } from './types.js'
 
 /* ---------- BentoGrid ---------- */

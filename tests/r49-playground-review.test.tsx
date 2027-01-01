@@ -11,7 +11,7 @@ import {
   Radio,
   SplitPanel,
   UIProvider,
-} from '@wii/ui'
+} from '@weimin96/wiui'
 import { transformDemoPreviewSource } from '../apps/playground/preview-wrap-plugin'
 import {
   __wrapPreview,
@@ -33,13 +33,13 @@ function syntaxOk(code: string): boolean {
 }
 
 describe('P0-01 AST preview import wrapping', () => {
-  it('wraps only real @wii/ui ImportDeclarations and never touches string/template literals', () => {
+  it('wraps only real @weimin96/wiui ImportDeclarations and never touches string/template literals', () => {
     const source = [
-      "import { Button, Tooltip as Tip, type ButtonProps } from '@wii/ui'",
-      "import type { DialogProps } from '@wii/ui'",
-      'const tpl = `import { Tooltip } from "@wii/ui"`',
-      "const str = \"import { Card } from '@wii/ui'\"",
-      '// import { Badge } from \'@wii/ui\'',
+      "import { Button, Tooltip as Tip, type ButtonProps } from '@weimin96/wiui'",
+      "import type { DialogProps } from '@weimin96/wiui'",
+      'const tpl = `import { Tooltip } from "@weimin96/wiui"`',
+      "const str = \"import { Card } from '@weimin96/wiui'\"",
+      '// import { Badge } from \'@weimin96/wiui\'',
       'export const view = <><Button /><Tip /><span>{tpl}{str}</span></>',
     ].join('\n')
 
@@ -49,15 +49,15 @@ describe('P0-01 AST preview import wrapping', () => {
     expect(result).toContain('Button as __wii_raw_Button')
     expect(result).toContain('Tooltip as __wii_raw_Tip')
     expect(result).toContain('type ButtonProps')
-    expect(result).toContain("import type { DialogProps } from '@wii/ui'")
-    expect(result).toContain('const tpl = `import { Tooltip } from "@wii/ui"`')
-    expect(result).toContain('const str = "import { Card } from \'@wii/ui\'"')
+    expect(result).toContain("import type { DialogProps } from '@weimin96/wiui'")
+    expect(result).toContain('const tpl = `import { Tooltip } from "@weimin96/wiui"`')
+    expect(result).toContain('const str = "import { Card } from \'@weimin96/wiui\'"')
     expect(result).not.toContain("__wrapPreview(__wii_raw_Tooltip")
     expect(syntaxOk(result!)).toBe(true)
   })
 
   it('ignores non-demo files and handles forwardRef/memo-like components and target member', () => {
-    expect(transformDemoPreviewSource("import { Button } from '@wii/ui'", '/repo/packages/ui/src/x.ts')).toBeNull()
+    expect(transformDemoPreviewSource("import { Button } from '@weimin96/wiui'", '/repo/packages/ui/src/x.ts')).toBeNull()
 
     const compound = {
       Group: (props: Record<string, unknown> & { children?: React.ReactNode }) => (
@@ -276,7 +276,7 @@ describe('preview prop controls and code sync', () => {
     expect(snippet.kind).toBe('snippet')
 
     const example = prepareDemoCode(
-      "import { useState } from 'react'\nimport { Button } from '@wii/ui'\nconst [on, setOn] = useState(false)\n<Button onClick={() => setOn(!on)}>{on ? '开' : '关'}</Button>",
+      "import { useState } from 'react'\nimport { Button } from '@weimin96/wiui'\nconst [on, setOn] = useState(false)\n<Button onClick={() => setOn(!on)}>{on ? '开' : '关'}</Button>",
       'Button',
     )
     expect(example.kind).toBe('example')

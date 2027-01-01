@@ -1,5 +1,5 @@
 {
-  "name": "@wii/demo",
+  "name": "@weimin96/wiui-demo",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -9,7 +9,7 @@
     "preview": "vite preview --port 4174"
   },
   "dependencies": {
-    "@wii/ui": "workspace:*",
+    "@weimin96/wiui": "workspace:*",
     "lucide-react": "^0.560.0",
     "react": "^19",
     "react-dom": "^19"

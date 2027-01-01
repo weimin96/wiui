@@ -10,7 +10,7 @@ import {
   type KeyboardEvent,
   type Ref,
 } from 'react'
-import { computeFloatingPosition, type FloatingPositionResult } from '@wii/interaction'
+import { computeFloatingPosition, type FloatingPositionResult } from '@weimin96/wiui-interaction'
 import { assignRef, cn } from './cn.js'
 import { isImeComposing } from './interaction-helpers.js'
 import { useLocale, useText } from './locale.js'

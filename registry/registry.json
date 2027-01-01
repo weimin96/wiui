@@ -1,7 +1,7 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry.json",
   "schemaVersion": 1,
-  "name": "@wii/registry",
+  "name": "@weimin96/wiui-registry",
   "version": "0.0.0",
   "homepage": "./",
   "items": [
@@ -11,10 +11,10 @@
       "type": "registry:block",
       "version": "0.0.0",
       "description": "文件与知识库管理工作区：结合分栏、目录树、受控数据表与批量操作。",
-      "dependencies": ["@wii/ui"],
-      "styleImports": ["@wii/ui/styles.css"],
+      "dependencies": ["@weimin96/wiui"],
+      "styleImports": ["@weimin96/wiui/styles.css"],
       "aliases": {
-        "ui": "@wii/ui"
+        "ui": "@weimin96/wiui"
       },
       "migration": "升级前先预览差异；保留宿主在 onSync / onSelect 中的业务逻辑。",
       "files": [
@@ -30,10 +30,10 @@
       "type": "registry:block",
       "version": "0.0.0",
       "description": "模型无关 AI 对话工作台：包含时间线、流式消息、工具调用、引用与审批卡片。",
-      "dependencies": ["@wii/ui"],
-      "styleImports": ["@wii/ui/styles.css"],
+      "dependencies": ["@weimin96/wiui"],
+      "styleImports": ["@weimin96/wiui/styles.css"],
       "aliases": {
-        "ui": "@wii/ui"
+        "ui": "@weimin96/wiui"
       },
       "migration": "保留宿主事件适配层，通过 AIEvent 接入而非绑定具体模型 SDK。",
       "files": [
@@ -49,10 +49,10 @@
       "type": "registry:block",
       "version": "0.0.0",
       "description": "分组设置页：结合 Tabs、Form 与内联失败保留。",
-      "dependencies": ["@wii/ui"],
-      "styleImports": ["@wii/ui/styles.css"],
+      "dependencies": ["@weimin96/wiui"],
+      "styleImports": ["@weimin96/wiui/styles.css"],
       "aliases": {
-        "ui": "@wii/ui"
+        "ui": "@weimin96/wiui"
       },
       "migration": "表单提交逻辑由宿主 onSave 回调提供，升级块模板不覆盖宿主校验。",
       "files": [
@@ -68,10 +68,10 @@
       "type": "registry:block",
       "version": "0.0.0",
       "description": "高密度工作台概览：结合 Toolbar、摘要 Card、DataTable 与可收起 Dock。",
-      "dependencies": ["@wii/ui"],
-      "styleImports": ["@wii/ui/styles.css"],
+      "dependencies": ["@weimin96/wiui"],
+      "styleImports": ["@weimin96/wiui/styles.css"],
       "aliases": {
-        "ui": "@wii/ui"
+        "ui": "@weimin96/wiui"
       },
       "migration": "指标数据与列表数据源由宿主 props 传入，组件不包含网络请求。",
       "files": [
@@ -87,10 +87,10 @@
       "type": "registry:block",
       "version": "0.0.0",
       "description": "AI 与企业审批中心：整合通知横幅、状态筛选、代码差异对比与批准/拒绝队列。",
-      "dependencies": ["@wii/ui"],
-      "styleImports": ["@wii/ui/styles.css"],
+      "dependencies": ["@weimin96/wiui"],
+      "styleImports": ["@weimin96/wiui/styles.css"],
       "aliases": {
-        "ui": "@wii/ui"
+        "ui": "@weimin96/wiui"
       },
       "migration": "审批决策通过 onDecision 回调交由宿主写入后端与审计日志。",
       "files": [
@@ -106,10 +106,10 @@
       "type": "registry:block",
       "version": "0.0.0",
       "description": "专业工作台模板：组合多文档标签栏、差异对比、执行计划、属性网格、快捷键录入与状态栏。",
-      "dependencies": ["@wii/ui"],
-      "styleImports": ["@wii/ui/styles.css"],
+      "dependencies": ["@weimin96/wiui"],
+      "styleImports": ["@weimin96/wiui/styles.css"],
       "aliases": {
-        "ui": "@wii/ui"
+        "ui": "@weimin96/wiui"
       },
       "migration": "工作区文件、属性状态与命令执行由宿主接入。",
       "files": [

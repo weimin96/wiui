@@ -24,7 +24,7 @@ import {
   type FilterChip,
   type SelectOption,
   type TreeNode,
-} from '@wii/ui'
+} from '@weimin96/wiui'
 import { RotateCw, Star, Trash2 } from 'lucide-react'
 import type { DemoRegistry } from './types.js'
 

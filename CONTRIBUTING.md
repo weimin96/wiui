@@ -1,16 +1,29 @@
-# 开发与评审流程
+# 贡献指南
 
-1. 从 [计划](PLAN.md) 选一个可独立验证的任务。核对现有实现、调用方和 [参考来源](docs/references.md)。说明用户目标、替代方案及不覆盖的场景。
-2. 先写最小故事与失败场景。类型约束、状态变化和可见结果明确后实现。修复缺陷先保留复现样例。
-3. 在同一变更中更新文档、目录、测试和必要的迁移说明。阶段变化同步 PLAN，单项状态更新 COMPONENTS.json。修改公共行为附前后差异。
-4. 在根目录执行 pnpm check:docs 或 node scripts/check-docs.mjs。工程脚本落地后按 [质量规范](docs/quality.md) 运行受影响测试。用 git status --short 查看新文件，git diff --check 检查已跟踪改动。
-5. 评审说明实际环境、操作结果、未覆盖风险、影响组件和回退方法。按任务范围分开变更，提交用 feat(ui)、fix(interaction)、docs、test 等前缀。发布遵循 [分发流程](docs/release.md)。
+## 开发环境
 
-## 新组件规格模板
+使用 Node 24 与 pnpm 11.22.0，在仓库根目录执行：
 
-- 任务与非目标。用户在什么上下文下要完成什么，哪些场景交给其他组件。
-- 结构与语义。部件、可访问名称、初始焦点、使用示例和错误示例。
-- 属性表。名称、类型、单位、默认值、冲突规则、事件顺序与取消。
-- 状态表。触发、可见反馈、数据所有者、失败恢复和卸载。
-- 验证。标准、紧凑、触屏、长文本、键盘、异步冲突、减少动效及跨端结果。
-- 交付。公开入口、样式依赖、来源许可、体积变化、兼容性及迁移办法。
+```sh
+pnpm install --frozen-lockfile
+pnpm build
+pnpm test
+```
+
+首次运行浏览器测试前执行 `pnpm exec playwright install chromium firefox webkit`。
+
+## 修改流程
+
+1. 先查阅 `COMPONENTS.json` 确认组件成熟度，并核对现有实现、调用方与测试。`planned` 条目不能生成安装指引或作为已实现导出使用。
+2. 行为变更同时更新实现、示例与测试：交互示例位于 `apps/playground` 与 `demo`，对应示例代码由 `pnpm check:examples` 编译校验。
+3. 组件目录变化时同步 `COMPONENTS.json`，并运行 `pnpm check:catalog` 核对公共导出。公共 API 变化运行 `pnpm check:api`。
+4. 新组件或行为调整需覆盖标准、紧凑、触屏、长文本、键盘操作、异步失败与减少动效等适用场景。
+5. 提交前按影响范围运行验证：`pnpm lint`、`pnpm typecheck`、`pnpm test`，交互变更运行 `pnpm test:e2e`，打包或发布相关变更运行 `pnpm check:consumer` 与 `pnpm check:release`。
+6. 评审说明实际环境、操作结果、未覆盖风险、影响组件与回退方法。提交信息使用 `feat(ui)`、`fix(interaction)`、`test` 等前缀。
+
+## 组件约定
+
+- 组件保持客户端 UI 职责，不引入业务、路由、网络请求或模型 SDK；这些由宿主应用负责。
+- 复用统一的控件、语义样式变量与公共入口，避免全局 CSS 重置或覆盖宿主样式。
+- 组件需提供可访问名称、键盘路径与焦点恢复，并适配 RTL 与减少动效设置。
+- 只读 MCP Server 与 CLI 从 `COMPONENTS.json`、公共导出和生成的 API 清单读取信息，保持它们与实际实现一致。

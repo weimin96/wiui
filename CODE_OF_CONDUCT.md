@@ -2,7 +2,7 @@
 
 ## Our Pledge
 
-We pledge to make participation in the Wii UI community a harassment-free, respectful, and constructive experience for everyone, regardless of background, experience level, or identity.
+We pledge to make participation in the wiui community a harassment-free, respectful, and constructive experience for everyone, regardless of background, experience level, or identity.
 
 ## Expected Behavior
 

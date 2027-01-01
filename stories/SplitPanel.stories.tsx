@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { SplitPanel, UIProvider } from '@wii/ui'
+import { SplitPanel, UIProvider } from '@weimin96/wiui'
 
 const meta = {
   title: 'P1/SplitPanel',

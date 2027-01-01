@@ -19,7 +19,7 @@ import {
   useToast,
   type UIContrast,
   type UIPreset,
-} from '@wii/ui'
+} from '@weimin96/wiui'
 import catalogData from '../../../../COMPONENTS.json'
 import apiManifest from '../api-manifest.json'
 import { loadDemoForComponent, prefetchDemoForComponent } from './demo-loader.js'

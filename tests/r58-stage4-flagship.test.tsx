@@ -19,7 +19,7 @@ import {
   type PropertyGridField,
   type TreeNode,
   type VirtualListHandle,
-} from '@wii/ui'
+} from '@weimin96/wiui'
 
 type Row = { id: string; name: string; score: number }
 

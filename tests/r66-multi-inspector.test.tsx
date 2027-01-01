@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { UIProvider } from '@wii/ui'
+import { UIProvider } from '@weimin96/wiui'
 import {
   MultiObjectInspector,
   type MultiObjectChangeMeta,

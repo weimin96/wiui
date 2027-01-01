@@ -30,7 +30,7 @@ import {
   useTaskNotifications,
   useToast,
   type AdaptiveToolbarAction,
-} from '@wii/ui'
+} from '@weimin96/wiui'
 import type { DemoRegistry } from './types.js'
 
 /* ---------- AsyncButton ---------- */

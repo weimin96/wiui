@@ -1,34 +1,124 @@
-# Wii UI
+# wiui
 
-供多个 React 产品共享的界面组件与交互规范。优先解决高密度工作台、异步反馈、浮层与可调整布局。项目名和 @wii 包作用域暂定。
+[![CI](https://github.com/weimin96/wiui/actions/workflows/ci.yml/badge.svg)](https://github.com/weimin96/wiui/actions/workflows/ci.yml)
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-## 本地运行
+面向高密度工作台、数据密集型应用与 AI 原生界面的 React 19 组件库与交互系统，包名 `@weimin96/wiui`。
 
-使用 Node 24 和 pnpm 11.22.0，在仓库根目录执行以下命令。
+## 简介
+
+wiui 提供一套共享的界面组件、交互算法与设计变量，重点解决复杂工作台中的高密度布局、键盘与焦点管理、异步反馈、大数据量渲染和 AI 交互场景。组件自带样式，不依赖 Tailwind，可直接接入任意 React 19 项目。
+
+当前为 `0.0.0` 私有预览版本：`COMPONENTS.json` 登记的 162 项组件与 Registry Blocks 均已实现，处于 `preview` 成熟度。
+
+## 特性
+
+- **完整组件集**：基础控件、表单内核、弹出层、`DataTable`、`VirtualList`、空间工作台（`SplitPanel`、`FloatingWindow`、`Workspace`、`Inspector`）、AI 原生界面（`StreamingText`、`ExecutionPlan`、`ApprovalCard`、`DiffViewer`）及 shadcn Registry Blocks。
+- **可访问性**：WCAG 2.2 AA 对比度校验，Chromium / Firefox / WebKit 下的 axe 与 ARIA 契约测试，完整的键盘导航与焦点恢复。
+- **国际化**：`LocaleProvider` 内置 `zh-CN`、`en-US`、`ja-JP`、`ar-SA`，其中阿拉伯语自动启用 RTL。
+- **主题与密度**：`clean` / `studio` / `expressive` / `touch` 视觉预设，浅色、深色与系统主题，紧凑、标准、宽松三档密度。
+- **无需 Tailwind**：引入 `@weimin96/wiui/styles.css` 即可使用，也可按域加载 `styles/{base,forms,data,workspace,ai,motion,rtl,a11y}.css`。
+- **工具链**：机器可读目录 `COMPONENTS.json`、W3C DTCG 与 Figma Variables 设计变量导出、只读 MCP Server 与命令行工具。
+
+## 环境要求
+
+- Node.js 24
+- pnpm 11.22.0
+- React 与 React DOM 19（作为 `peerDependencies`）
+
+## 快速开始
 
 ```sh
+git clone https://github.com/weimin96/wiui.git
+cd wiui
 pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-打开终端显示的本地地址。左右两个预览区独立切换浅色、深色、系统和密度。输入筛选词可测试空结果与恢复。点击“查看参数”验证跨 DOM 挂载的原生弹窗。刷新回到初始对照状态。
+打开终端显示的本地地址即可浏览组件、切换变体、主题与语言。访问 `/?view=lab` 进入工程验证区；`pnpm dev:demo` 启动 4174 端口的独立示例应用。
 
-- `pnpm check` 依次执行文档校验、lint、类型检查、生产构建、目录与公开类型比对、API 兼容性门禁、示例编译与消费端渲染验证、包体积与依赖图门禁、性能与内存预算、Next.js SSR/RSC 宿主验证、设计变量一致性、颜色对比、纯 Node SSR、Registry 冲突校验、Vitest 单元测试、Storybook 构建、Playwright 三引擎浏览器测试与 axe 扫描、空白消费端打包验证及离线回退演练。
-- `pnpm check:docs` 独立验证文档与目录索引，也可直接运行 `node scripts/check-docs.mjs`。
-- 专项命令：`pnpm dev:demo`、`pnpm build:demo`、`pnpm lint`、`pnpm typecheck`、`pnpm check:i18n`、`pnpm check:catalog`、`pnpm check:api`、`pnpm check:examples`、`pnpm check:bundles`、`pnpm check:performance`、`pnpm check:next`、`pnpm check:registry`、`pnpm test`、`pnpm storybook`、`pnpm build:storybook`、`pnpm test:e2e`、`pnpm test:visual`、`pnpm check:consumer`、`pnpm check:release`。
-- `packages/tokens` 提供语义颜色、密度与动效变量；`packages/interaction` 提供零 React 依赖的几何吸附、缩放、浮层定位与持久化算法；`packages/ui` 提供基础、工作台、数据与 AI 组件及 `@wii/ui/styles.css`；`registry/` 提供自建 shadcn Registry Blocks。开发服务经 `wii-source` 条件加载工作区源码，生产构建使用 `dist`。
-- `apps/playground` 默认是独立组件浏览站：按分类检索组件、切换变体、切换中文 / English / 日本語 / العربية RTL 与高对比度/Studio/Touch 预设、查看独立预览并复制示例代码；访问 `/?view=lab` 进入工程验证区。[demo](demo/README.md) 为不依赖 Tailwind 的独立消费接入示例应用（`pnpm dev:demo` 启动于 4174 端口）。当前所有包均为私有 `0.0.0`，目录登记的全部 162 项组件/Blocks 均已实现并处于 `preview` 阶段（`0` 项 `planned`）。
+首次运行浏览器测试前安装 Playwright 浏览器：
 
-本轮基线为 React 与 React DOM 19.3.1、TypeScript 5.9.3、Vite 7.3.8、Tailwind CSS 4.3.5。主题依赖浏览器支持 `light-dark()`。实际版本以锁文件为准。空白 Vite 消费端的 UIProvider、Button + Dialog + DataTable 实际体积由 `pnpm check:consumer` 测量，另外检查按需样式和窄屏滚动。首次运行浏览器检查前执行 `pnpm exec playwright install chromium firefox webkit`。
+```sh
+pnpm exec playwright install chromium firefox webkit
+```
 
-## 从哪里开始
+## 使用示例
 
-1. 开发者从 [计划](PLAN.md) 的 P5.4（真实项目接入复盘）、[精品组件规范](docs/flagship.md) 与 [Collect UI 借鉴记录](docs/collect-ui.md)、[Detail 借鉴记录](docs/detail-design.md)、[React Bits 借鉴记录](docs/reactbits.md) 与 [视觉语言对比与 Soft Mint 刷新](docs/visual-language.md) 与 [AI 工作台与媒体组件](docs/ai-media-components.md)、[展示布局与动效原语](docs/showcase-components.md)、[表单体系](docs/forms.md)、[异步交互行为规范](docs/async-patterns.md) 与 [真实项目接入复盘](docs/real-project.md) 开始。AI 先读 [协作约定](AGENTS.md) 和 [检索入口](llms.txt)。
-2. 选择组件时查 [组件地图](COMPONENTS.md) 和 [机器目录](COMPONENTS.json)。查看 [首批交互规格](docs/pilots.md) 后再拟定 API。
-3. 设计评审使用 [视觉](DESIGN.md)、[密度](docs/density.md)、[交互](INTERACTION.md)、[动效](MOTION.md)、[无障碍](docs/accessibility.md) 和 [拖拽与吸附](docs/spatial.md)。
-4. 工程实现遵循 [架构](docs/architecture.md)、[编码及 API](docs/component-api.md)、[国际化与 RTL](docs/i18n.md) 与 [贡献流程](CONTRIBUTING.md)。
-5. 交付前核对 [展示站](docs/playground.md)、[验收](docs/quality.md)、[分发与迁移](docs/release.md)。研究来源见 [参考索引](docs/references.md)。
+```tsx
+import { Button, Dialog, UIProvider } from '@weimin96/wiui'
+import '@weimin96/wiui/styles.css'
 
-## 维护边界
+export function App() {
+  return (
+    <UIProvider theme="light" density="default">
+      <Dialog.Root>
+        <Dialog.Trigger>
+          <Button variant="primary">新建条目</Button>
+        </Dialog.Trigger>
+        <Dialog.Content>
+          <Dialog.Header>
+            <Dialog.Title>新建条目</Dialog.Title>
+          </Dialog.Header>
+          <Dialog.Body>表单内容</Dialog.Body>
+        </Dialog.Content>
+      </Dialog.Root>
+    </UIProvider>
+  )
+}
+```
 
-计划维护顺序，机器目录维护单项成熟度，已发布制品与类型声明决定实际可用接口。文档的数值是待验证的起点，调整时同步示例与测试。试点项目只用于确认真实需求，本仓库不自动改动任何消费项目。
+在工作区中引用本地包：
+
+```json
+{
+  "dependencies": {
+    "@weimin96/wiui": "workspace:*"
+  }
+}
+```
+
+## 仓库结构
+
+| 路径 | 说明 |
+| --- | --- |
+| `packages/ui` | `@weimin96/wiui`：组件、样式与公共类型 |
+| `packages/interaction` | `@weimin96/wiui-interaction`：零 React 依赖的几何吸附、缩放、浮层定位与持久化算法 |
+| `packages/tokens` | `@weimin96/wiui-tokens`：语义颜色、密度与动效变量 |
+| `apps/playground` | 组件浏览站与工程验证区 |
+| `demo` | 不依赖 Tailwind 的独立接入示例 |
+| `registry` | 自建 shadcn Registry Blocks |
+| `stories` / `tests` / `e2e` | Storybook 故事、Vitest 单元测试、Playwright 浏览器测试 |
+
+## 常用命令
+
+| 命令 | 说明 |
+| --- | --- |
+| `pnpm dev` | 启动组件浏览站 |
+| `pnpm dev:demo` | 启动独立示例应用 |
+| `pnpm build` | 类型检查并构建浏览站与示例应用 |
+| `pnpm build:ui` | 构建组件包并生成 API 清单 |
+| `pnpm lint` / `pnpm typecheck` | 代码检查与类型检查 |
+| `pnpm test` | Vitest 单元测试 |
+| `pnpm test:e2e` | Playwright 交互与无障碍测试（Chromium、Firefox、WebKit） |
+| `pnpm test:visual` | Chromium 视觉回归 |
+| `pnpm storybook` / `pnpm build:storybook` | 启动 / 构建 Storybook |
+| `pnpm check:catalog` | 校验组件目录与公共导出 |
+| `pnpm check:api` | 公共 API 兼容性门禁 |
+| `pnpm check:contrast` | 校验浅色 / 深色语义色对比度 |
+| `pnpm check:tokens` | 校验设计变量导出与主题预设一致 |
+| `pnpm check:ssr` | 纯 Node 环境 SSR 渲染校验 |
+| `pnpm check:consumer` | 空白消费端安装与打包验证 |
+| `pnpm check:release` | 离线升级与回退演练 |
+| `pnpm wii help` | 组件检索、信息查询、Registry Block 安装与升级 CLI |
+| `pnpm mcp` | 启动只读 MCP Server |
+
+`pnpm check` 依次执行 lint、类型检查、构建、目录与公开类型比对、API 兼容性、示例编译、包体积、性能、Next.js SSR / RSC、设计变量、对比度、纯 Node SSR、Registry、单元测试、Storybook、Playwright、消费端打包与离线回退演练。
+
+## 贡献
+
+欢迎提交 Issue 与 Pull Request。开始之前请阅读 [贡献指南](CONTRIBUTING.md) 与 [行为准则](CODE_OF_CONDUCT.md)；安全问题请按 [安全策略](SECURITY.md) 私下报告。
+
+## 许可证
+
+基于 [Apache License 2.0](LICENSE) 开源，Copyright © 2026 wiui Contributors，归属说明见 [NOTICE](NOTICE)。

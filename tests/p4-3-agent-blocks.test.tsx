@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { AgentTimeline, ApprovalCard, Citation, ToolCall, UIProvider } from '@wii/ui'
+import { AgentTimeline, ApprovalCard, Citation, ToolCall, UIProvider } from '@weimin96/wiui'
 
 describe('ToolCall, Citation, ApprovalCard & AgentTimeline (P4.3)', () => {
   it('distinguishes pending, running, partial, denied, and failed tool states', () => {

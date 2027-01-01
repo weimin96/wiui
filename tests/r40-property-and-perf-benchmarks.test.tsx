@@ -9,7 +9,7 @@ import {
   UIProvider,
   VirtualList,
   type AIEvent,
-} from '@wii/ui'
+} from '@weimin96/wiui'
 
 /** Deterministic PRNG (Mulberry32) for reproducible property-based tests. */
 function mulberry32(seed: number): () => number {
