@@ -42,6 +42,7 @@
     "tokens:export": "node scripts/export-design-tokens.mjs",
     "wii": "node scripts/wii-cli.mjs",
     "mcp": "node scripts/wii-mcp-server.mjs",
+    "codemod": "node scripts/codemod.mjs",
     "changeset": "changeset",
     "version-packages": "changeset version",
     "release": "node scripts/release.mjs",
