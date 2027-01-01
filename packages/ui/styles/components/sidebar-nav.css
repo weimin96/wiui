@@ -896,13 +896,22 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 0.1875rem;
+  gap: var(--wii-sidebar-rail-gap, 0.1875rem);
   flex: 1 1 auto;
   min-block-size: 0;
   padding: 0.25rem;
   overflow: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
+}
+.wii-sidebar[data-sidebar-variant="rail"][data-rail-align="center"] > .wii-sidebar-nav > :first-child {
+  margin-block-start: auto;
+}
+.wii-sidebar[data-sidebar-variant="rail"][data-rail-align="center"] > .wii-sidebar-nav > :last-child {
+  margin-block-end: auto;
+}
+.wii-sidebar[data-sidebar-variant="rail"][data-rail-appearance="plain"]:not([data-collapsed]) > .wii-sidebar-nav {
+  row-gap: var(--wii-sidebar-rail-gap, clamp(0.1875rem, 4.5%, 1.5rem));
 }
 @media (forced-colors: active) {
 

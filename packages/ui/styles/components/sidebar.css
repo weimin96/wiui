@@ -534,12 +534,13 @@
 .wii-sidebar[data-sidebar-variant="rail"] {
   box-sizing: border-box;
   flex: none;
+  --_wii-rail-icon-size: var(--wii-sidebar-rail-icon-size, 1.125rem);
   inline-size: var(--wii-sidebar-rail-width, 4.25rem);
   min-inline-size: 3.75rem;
   min-block-size: 0;
   gap: 0;
   padding: 0;
-  border-inline-end: 1px solid var(--wii-border);
+  border-inline-end: 1px solid var(--wii-sidebar-rail-border, var(--wii-border));
   background: var(--wii-sidebar-rail-surface, var(--wii-surface-subtle));
 }
 .wii-sidebar[data-sidebar-variant="rail"] > .wii-sidebar-header {
@@ -553,7 +554,7 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 0.1875rem;
+  gap: var(--wii-sidebar-rail-gap, 0.1875rem);
   flex: 1 1 auto;
   min-block-size: 0;
   padding: 0.25rem;
@@ -587,7 +588,7 @@
   color: var(--wii-muted);
   font-family: var(--wii-font-sans);
   font-size: var(--wii-sidebar-rail-font-size, var(--wii-type-caption, 0.75rem));
-  font-weight: var(--wii-weight-medium, 500);
+  font-weight: var(--wii-sidebar-rail-font-weight, var(--wii-weight-medium, 500));
   line-height: 1.2;
   text-align: center;
   white-space: normal;
@@ -598,14 +599,14 @@
   color: var(--wii-text);
 }
 .wii-sidebar[data-sidebar-variant="rail"] .wii-sidebar-panel-icon {
-  inline-size: max(2rem, calc(var(--wii-sidebar-rail-icon-size, 1.125rem) + 0.75rem));
-  block-size: calc(var(--wii-sidebar-rail-icon-size, 1.125rem) + 0.375rem);
+  inline-size: max(2rem, calc(var(--_wii-rail-icon-size) + 0.75rem));
+  block-size: calc(var(--_wii-rail-icon-size) + 0.375rem);
   border-radius: var(--wii-sidebar-rail-icon-radius, 0.375rem);
   transition: background-color var(--wii-duration-fast, 140ms) var(--wii-ease-standard, ease);
 }
 .wii-sidebar[data-sidebar-variant="rail"] .wii-sidebar-item svg {
-  inline-size: var(--wii-sidebar-rail-icon-size, 1.125rem);
-  block-size: var(--wii-sidebar-rail-icon-size, 1.125rem);
+  inline-size: var(--_wii-rail-icon-size);
+  block-size: var(--_wii-rail-icon-size);
   opacity: 1;
 }
 .wii-sidebar[data-sidebar-variant="rail"] .wii-sidebar-panel-label {
@@ -630,6 +631,42 @@
   background: currentColor;
   pointer-events: none;
 }
+.wii-sidebar[data-sidebar-variant="rail"][data-rail-align="center"] > .wii-sidebar-nav > :first-child {
+  margin-block-start: auto;
+}
+.wii-sidebar[data-sidebar-variant="rail"][data-rail-align="center"] > .wii-sidebar-nav > :last-child {
+  margin-block-end: auto;
+}
+.wii-sidebar[data-sidebar-variant="rail"][data-rail-appearance="plain"] {
+  --_wii-rail-icon-size: var(--wii-sidebar-rail-icon-size, 1.25rem);
+  inline-size: var(--wii-sidebar-rail-width, 3.75rem);
+  border-inline-end-color: var(--wii-sidebar-rail-border, transparent);
+  background: var(--wii-sidebar-rail-surface, var(--wii-surface));
+}
+.wii-sidebar[data-sidebar-variant="rail"][data-rail-appearance="plain"]:not([data-collapsed]) > .wii-sidebar-nav {
+  row-gap: var(--wii-sidebar-rail-gap, clamp(0.1875rem, 4.5%, 1.5rem));
+}
+.wii-sidebar[data-sidebar-variant="rail"][data-rail-appearance="plain"] .wii-sidebar-item {
+  gap: 0.1875rem;
+  font-weight: var(--wii-sidebar-rail-font-weight, 400);
+}
+.wii-sidebar[data-sidebar-variant="rail"][data-rail-appearance="plain"] .wii-sidebar-panel-icon {
+  block-size: calc(var(--_wii-rail-icon-size) + 0.25rem);
+}
+.wii-sidebar[data-sidebar-variant="rail"][data-rail-appearance="plain"] .wii-sidebar-item[data-active] {
+  /* Weight also identifies the selected item for readers who cannot rely on hue. */
+  font-weight: var(--wii-sidebar-rail-active-weight, var(--wii-weight-medium, 500));
+  color: var(--wii-sidebar-rail-active-color, var(--wii-primary-hover));
+}
+.wii-sidebar[data-sidebar-variant="rail"][data-rail-appearance="plain"] .wii-sidebar-item[data-active] .wii-sidebar-panel-icon {
+  background: transparent;
+}
+.wii-sidebar[data-sidebar-variant="rail"][data-rail-appearance="plain"] .wii-sidebar-item[data-active]::before {
+  content: none;
+}
+[data-wii-contrast="more"] .wii-sidebar[data-sidebar-variant="rail"][data-rail-appearance="plain"] .wii-sidebar-item[data-active]::before {
+  content: "";
+}
 .wii-sidebar[data-sidebar-variant="rail"] .wii-sidebar-item:disabled {
   opacity: 0.5;
   cursor: default;
@@ -638,6 +675,11 @@
   .wii-sidebar[data-sidebar-variant="rail"] .wii-sidebar-item[data-active]::before {
     background: Highlight;
     forced-color-adjust: none;
+  }
+}
+@media (forced-colors: active) {
+  .wii-sidebar[data-sidebar-variant="rail"][data-rail-appearance="plain"] .wii-sidebar-item[data-active]::before {
+    content: "";
   }
 }
 @media (forced-colors: active) {

@@ -78,6 +78,8 @@ import '@weimin96/wiui/styles/terminal.css'
 
 默认宽度 68px、点击目标高度至少 44px，短容器内导航独立滚动。可以在宿主覆盖 `--wii-sidebar-rail-width`、`--wii-sidebar-rail-item-height`、`--wii-sidebar-rail-icon-size`、`--wii-sidebar-rail-font-size`、`--wii-sidebar-rail-surface`、`--wii-sidebar-rail-active-color` 和 `--wii-sidebar-rail-active-bg`。选中颜色定位在图标底和逻辑边缘，hover 复用中性按钮 token；暗色、RTL、高对比度与减少动效保持一致。没有默认折叠按钮。
 
+选择 `railAppearance="plain"` 可获得更轻的 60px 窄栏、20px 线性图标及常规字重标签，选中仅强调文字和图标（普通状态不绘制色块和边线）。`railAlign="center"` 将导航项在 header 与 footer 之间居中，空间不足时自然从首项滚动。默认 gap 在窄高容器自动压缩；`--wii-sidebar-rail-gap`、`--wii-sidebar-rail-font-weight`、`--wii-sidebar-rail-active-weight`、`--wii-sidebar-rail-border` 可覆盖该表现。两项均可独立选择，不修改普通列表或原 rail 默认样式。
+
 ## 多语言
 
 默认内置 `zh-CN`。`locale` 仅负责 `Intl` 格式与文字方向；切换语言时必须同时传入对应 `messages` 语言包：

@@ -12,14 +12,15 @@ async function geometry(rail: Locator) {
       const tile = item.querySelector('.wii-sidebar-panel-icon')!
       const label = item.querySelector('.wii-sidebar-panel-label')!.getBoundingClientRect()
       const style = getComputedStyle(item)
-      return { height: box.height, width: box.width, iconSize: icon.width,
+      return { height: box.height, width: box.width, top: box.top, bottom: box.bottom, iconSize: icon.width,
         iconCenter: icon.x + icon.width / 2, labelCenter: label.x + label.width / 2,
         center: box.x + box.width / 2, gap: label.y - icon.bottom,
         fontSize: parseFloat(style.fontSize), fontWeight: style.fontWeight,
-        background: style.backgroundColor, tile: getComputedStyle(tile).backgroundColor,
+        background: style.backgroundColor, color: style.color, tile: getComputedStyle(tile).backgroundColor,
         active: item.getAttribute('aria-current'), disabled: item.disabled,
         transition: style.transitionDuration,
         indicatorStart: getComputedStyle(item, '::before').insetInlineStart,
+        indicatorContent: getComputedStyle(item, '::before').content,
       }
     })
     return { width: root.width, height: root.height,
@@ -117,6 +118,74 @@ test('rail respects narrow containers, text zoom, RTL, dark/reduced motion and h
   if (browserName === 'chromium') {
     await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' })
     await expect.poll(() => settings.evaluate(el => getComputedStyle(el, '::before').backgroundColor)).not.toBe('rgba(0, 0, 0, 0)')
+    await expect(settings).toHaveCSS('outline-style', 'solid')
+  }
+})
+
+
+test('plain centered rail uses color and weight only, with elastic spacing and accessible overflow', async ({ page, browserName }) => {
+  await page.setViewportSize({ width: 960, height: 900 })
+  await page.goto('/?c=Sidebar&v=rail-plain')
+  const rail = page.locator('[data-wii-sidebar][data-rail-appearance="plain"][data-rail-align="center"]').first()
+  await expect(rail).toBeVisible()
+  await page.mouse.move(0, 0)
+  // A definite application height, the same contract as a desktop flex shell.
+  await rail.evaluate(el => { el.style.height = '620px' })
+  const full = await geometry(rail)
+  expect(full.width).toBe(60)
+  expect(full.navScroll).toBe(0)
+  const [selected, document] = full.items
+  expect(selected!.iconSize).toBe(20)
+  expect(document!.fontSize).toBe(12)
+  expect(document!.fontWeight).toBe('400')
+  expect(selected!.fontWeight).toBe('500')
+  expect(selected!.background).toBe('rgba(0, 0, 0, 0)')
+  expect(selected!.tile).toBe('rgba(0, 0, 0, 0)')
+  expect(selected!.indicatorContent).toBe('none')
+  expect(selected!.color).not.toBe(document!.color)
+  for (const item of full.items) {
+    expect(item.width).toBeGreaterThanOrEqual(44)
+    expect(item.height).toBeGreaterThanOrEqual(44)
+  }
+  const first = full.items[0]!
+  const last = full.items.at(-1)!
+  expect(Math.abs((first.top - full.navTop) - (full.navBottom - last.bottom))).toBeLessThan(2)
+  expect(document!.top - first.top).toBeGreaterThanOrEqual(68)
+  expect(document!.top - first.top).toBeLessThanOrEqual(74)
+  await rail.screenshot({ path: test.info().outputPath('plain-light.png') })
+  // In a short container, margin auto becomes zero, gap shrinks and all
+  // enabled items stay reachable without compressing the touch target.
+  await rail.evaluate(el => { el.style.height = '225px' })
+  const short = await geometry(rail)
+  expect(short.navScroll).toBeGreaterThan(0)
+  expect(short.items[1]!.top - short.items[0]!.top).toBeLessThan(document!.top - first.top - 6)
+  expect(short.items[0]!.top - short.navTop).toBeLessThanOrEqual(5)
+  expect(short.items[0]!.height).toBeGreaterThanOrEqual(44)
+  const settings = rail.getByRole('button', { name: '设置' })
+  await settings.focus()
+  await page.keyboard.press('Space')
+  await expect(settings).toHaveAttribute('aria-current', 'page')
+  await expect(settings).toBeFocused()
+  expect(await settings.evaluate(el => {
+    const box = el.getBoundingClientRect()
+    const nav = el.closest('nav')!.getBoundingClientRect()
+    return box.top >= nav.top - 1 && box.bottom <= nav.bottom + 1
+  })).toBe(true)
+  const shortened = await geometry(rail)
+  expect(shortened.footerBottom - shortened.footerTop).toBeCloseTo(full.footerBottom - full.footerTop, 0)
+  // Theme/RTL rely on the same logical footprint; contrast mode adds a
+  // non-color-only marker without changing the normal plain appearance.
+  await rail.evaluate(el => {
+    el.setAttribute('dir', 'rtl')
+    el.closest('[data-wii]')!.setAttribute('data-wii-theme', 'dark')
+    el.closest('[data-wii]')!.setAttribute('data-wii-contrast', 'more')
+  })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect.poll(() => settings.evaluate(el => getComputedStyle(el, '::before').content)).not.toBe('none')
+  expect((await geometry(rail)).items[3]!.transition).toBe('0s')
+  if (browserName === 'chromium') {
+    await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' })
+    await expect.poll(() => settings.evaluate(el => getComputedStyle(el, '::before').content)).not.toBe('none')
     await expect(settings).toHaveCSS('outline-style', 'solid')
   }
 })

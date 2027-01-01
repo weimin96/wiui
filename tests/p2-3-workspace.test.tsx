@@ -115,11 +115,15 @@ describe('P2.3 Workspace components', () => {
           </Sidebar.Nav>
           <Sidebar.Footer><button>Profile</button></Sidebar.Footer>
         </Sidebar.Root>
-        <Sidebar.Root aria-label="Normal navigation"><Sidebar.Nav>Standard list</Sidebar.Nav></Sidebar.Root>
+        <Sidebar.Root railAppearance="plain" railAlign="center" aria-label="Normal navigation"><Sidebar.Nav>Standard list</Sidebar.Nav></Sidebar.Root>
+        <Sidebar.Root variant="rail" railAppearance="plain" railAlign="center" aria-label="Plain rail"><Sidebar.Nav>Plain</Sidebar.Nav></Sidebar.Root>
       </UIProvider>,
     )
     expect(screen.getByRole('complementary', { name: 'Compact navigation' })).toHaveAttribute('data-sidebar-variant', 'rail')
     expect(screen.getByRole('complementary', { name: 'Normal navigation' })).not.toHaveAttribute('data-sidebar-variant')
+    expect(screen.getByRole('complementary', { name: 'Normal navigation' })).not.toHaveAttribute('data-rail-appearance')
+    expect(screen.getByRole('complementary', { name: 'Plain rail' })).toHaveAttribute('data-rail-appearance', 'plain')
+    expect(screen.getByRole('complementary', { name: 'Plain rail' })).toHaveAttribute('data-rail-align', 'center')
     const overview = screen.getByRole('button', { name: 'Overview' })
     expect(overview).toHaveAttribute('aria-current', 'page')
     expect(overview.querySelector('.wii-sidebar-panel-icon')).toHaveAttribute('aria-hidden', 'true')

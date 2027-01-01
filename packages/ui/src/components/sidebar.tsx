@@ -30,6 +30,10 @@ function validateBool(raw: unknown): boolean | null {
 export type SidebarRootProps = ComponentPropsWithRef<'aside'> & {
   /** Fixed compact navigation with vertically arranged icon and label. List is the default. */
   variant?: 'list' | 'rail'
+  /** Rail-only selection treatment. Plain uses the foreground accent without a tile or edge. */
+  railAppearance?: 'indicator' | 'plain'
+  /** Rail-only navigation alignment. Overflowing centered navigation still scrolls from its start. */
+  railAlign?: 'start' | 'center'
   defaultCollapsed?: boolean
   storageKey?: string
   'aria-label'?: string
@@ -38,6 +42,8 @@ export type SidebarRootProps = ComponentPropsWithRef<'aside'> & {
 
 function SidebarRoot({
   variant = 'list',
+  railAppearance = 'indicator',
+  railAlign = 'start',
   defaultCollapsed = false,
   storageKey,
   'aria-label': ariaLabel,
@@ -67,6 +73,8 @@ function SidebarRoot({
         aria-label={resolvedAriaLabel}
         data-wii-sidebar=""
         data-sidebar-variant={variant === 'rail' ? 'rail' : undefined}
+        data-rail-appearance={variant === 'rail' && railAppearance === 'plain' ? 'plain' : undefined}
+        data-rail-align={variant === 'rail' && railAlign === 'center' ? 'center' : undefined}
         data-collapsed={collapsed ? '' : undefined}
         className={cn('wii-sidebar', className)}
       >

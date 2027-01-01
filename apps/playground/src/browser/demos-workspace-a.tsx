@@ -237,13 +237,13 @@ type SectionId = (typeof navItems)[number]['id']
 
 const railIcons = { overview: LayoutDashboard, documents: Files, members: Users, settings: Settings }
 
-function SidebarDemo({ collapsed = false, rail = false }: { collapsed?: boolean; rail?: boolean }) {
+function SidebarDemo({ collapsed = false, rail = false, plain = false }: { collapsed?: boolean; rail?: boolean; plain?: boolean }) {
   const [active, setActive] = useState<SectionId>('overview')
   const current = navItems.find(item => item.id === active) ?? navItems[0]
   return (
     <div className="browser-demo-stack browser-demo-wide">
-      <div style={{ display: 'flex', alignItems: 'stretch', width: '100%', minHeight: rail ? 360 : 230, ...panelStyle }}>
-        <Sidebar.Root defaultCollapsed={collapsed} variant={rail ? 'rail' : 'list'} aria-label="项目导航"
+      <div style={{ display: 'flex', alignItems: 'stretch', width: '100%', minHeight: plain ? 570 : rail ? 360 : 230, ...panelStyle }}>
+        <Sidebar.Root defaultCollapsed={collapsed} variant={rail ? 'rail' : 'list'} railAppearance={plain ? 'plain' : undefined} railAlign={plain ? 'center' : undefined} aria-label="项目导航"
           style={rail ? undefined : { borderRight: '1px solid var(--wii-border-subtle)', background: 'var(--wii-surface-sunken)' }}>
           <Sidebar.Header>{rail ? <span aria-label="项目" role="img" style={{ display: 'grid', placeItems: 'center', width: 30, height: 30, borderRadius: 8, background: 'var(--wii-primary)', color: 'var(--wii-on-primary)' }}><Layers size={19} aria-hidden="true" /></span> : <><strong>项目</strong><Sidebar.Toggle /></>}</Sidebar.Header>
           <Sidebar.Nav aria-label="项目页面">
@@ -367,9 +367,9 @@ export const workspaceADemos: DemoRegistry = {
   },
   Sidebar: {
     summary: '项目侧栏提供带选中态的页面入口，可切换折叠状态，也可选择固定窄栏图标导航。',
-    variants: [{ id: 'expanded', label: '展开导航' }, { id: 'collapsed', label: '折叠态' }, { id: 'rail', label: '紧凑固定侧栏' }],
-    render: variant => <SidebarDemo key={variant} collapsed={variant === 'collapsed'} rail={variant === 'rail'} />,
-    code: variant => variant === 'rail'
+    variants: [{ id: 'expanded', label: '展开导航' }, { id: 'collapsed', label: '折叠态' }, { id: 'rail', label: '紧凑固定侧栏' }, { id: 'rail-plain', label: '极简居中侧栏' }],
+    render: variant => <SidebarDemo key={variant} collapsed={variant === 'collapsed'} rail={variant === 'rail' || variant === 'rail-plain'} plain={variant === 'rail-plain'} />,
+    code: variant => variant === 'rail' || variant === 'rail-plain'
       ? `import { useState } from 'react'
 import { Sidebar, IconButton } from '@weimin96/wiui'
 import { LayoutDashboard, Files, Settings, Layers, UserRound } from 'lucide-react'
@@ -377,7 +377,7 @@ import { LayoutDashboard, Files, Settings, Layers, UserRound } from 'lucide-reac
 export function CompactRail() {
   const [active, setActive] = useState('overview')
   return (
-    <Sidebar.Root variant="rail" aria-label="项目导航">
+    <Sidebar.Root variant="rail"${variant === 'rail-plain' ? ' railAppearance="plain" railAlign="center"' : ''} aria-label="项目导航">
       <Sidebar.Header><Layers size={20} /></Sidebar.Header>
       <Sidebar.Nav aria-label="项目页面">
         <Sidebar.Item icon={<LayoutDashboard />} active={active === 'overview'} onClick={() => setActive('overview')}>概览</Sidebar.Item>
