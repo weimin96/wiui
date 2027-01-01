@@ -158,7 +158,9 @@ createRoot(document.getElementById('root')!).render(
 
   // Phase 2: Upgrade to v0.1.0 offline & verify build
   writeConsumerManifest(uiV1Tgz)
-  run('pnpm', ['install', '--offline'], appDir)
+  // The simulated upgrade intentionally changes package.json before the
+  // lockfile is refreshed, so opt out of pnpm's CI frozen-lockfile default.
+  run('pnpm', ['install', '--offline', '--no-frozen-lockfile'], appDir)
   assert.equal(readInstalledUiVersion(), '0.1.0')
   run('pnpm', ['typecheck'], appDir)
   run('pnpm', ['build'], appDir)
