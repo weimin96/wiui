@@ -862,6 +862,9 @@
   font-family: var(--wii-font-mono, ui-monospace, monospace);
   font-size: 0.78rem;
 }
+[data-wii] :is(.wii-input, .wii-textarea, .wii-search-input-field, .wii-password-input-field):focus:placeholder-shown:not([readonly])::placeholder {
+  text-indent: var(--wii-placeholder-focus-gap, 0.3125rem);
+}
 .wii-input-group-control > input,
 .wii-input-group-control > .wii-input {
   width: 100%;

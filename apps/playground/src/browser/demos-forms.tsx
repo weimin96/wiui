@@ -1054,6 +1054,7 @@ function PasswordInputDemo({ variant }: { variant: string }) {
         onValueChange={setVal}
         defaultVisible={variant === 'visible'}
         aria-label="访问密钥"
+        placeholder="输入访问密钥"
       />
     </div>
   )

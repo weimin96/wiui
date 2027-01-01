@@ -1,0 +1,116 @@
+import { expect, test, type Locator } from '@playwright/test'
+
+test.use({ deviceScaleFactor: 2, viewport: { width: 960, height: 680 } })
+
+type Pixels = { caretMin: number; caretMax: number; textMin: number; textMax: number }
+
+async function screenshotGlyphs(field: Locator): Promise<Pixels | null> {
+  const data = (await field.screenshot({ caret: 'initial', animations: 'allow', scale: 'device' })).toString('base64')
+  return field.page().evaluate(async base64 => {
+    const img = new Image()
+    img.src = 'data:image/png;base64,' + base64
+    await img.decode()
+    const canvas = document.createElement('canvas')
+    canvas.width = img.width
+    canvas.height = img.height
+    const ctx = canvas.getContext('2d')!
+    ctx.drawImage(img, 0, 0)
+    const { data } = ctx.getImageData(0, 0, img.width, img.height)
+    const caret: number[] = []
+    const text: number[] = []
+    // Use contrasting fixture colors to distinguish actual rasterized native
+    // caret pixels from the placeholder glyphs (2 physical px / CSS px).
+    for (let y = 3; y < img.height - 3; y++) {
+      for (let x = 0; x < img.width; x++) {
+        const i = (y * img.width + x) * 4
+        const [r, g, b] = [data[i]!, data[i + 1]!, data[i + 2]!]
+        if (r > 170 && g < 75 && b < 90) caret.push(x)
+        if (g > 85 && r < 65 && b < 65) text.push(x)
+      }
+    }
+    if (!caret.length || !text.length) return null
+    return { caretMin: Math.min(...caret), caretMax: Math.max(...caret), textMin: Math.min(...text), textMax: Math.max(...text) }
+  }, data)
+}
+
+async function pixelsWithFreshCaret(field: Locator): Promise<Pixels> {
+  for (let attempt = 0; attempt < 4; attempt++) {
+    await field.blur()
+    await field.focus()
+    const pixels = await screenshotGlyphs(field)
+    if (pixels) return pixels
+  }
+  throw new Error('Native caret/placeholder pixels not visible in fresh focus screenshot')
+}
+
+const fields = [
+  ['Input', '.wii-input'],
+  ['Textarea', '.wii-textarea'],
+  ['SearchInput', '.wii-search-input-field'],
+  ['PasswordInput', '.wii-password-input-field'],
+] as const
+
+for (const [component, selector] of fields) {
+  test(component + ' adds a logical gap to focused empty placeholder only; native caret and text selection stay in place', async ({ page }) => {
+    await page.goto('/?c=' + component)
+    const field = page.locator('[data-preview-stage]').first().locator(selector).first()
+    await expect(field).toBeVisible()
+    await field.fill('')
+    await page.addStyleTag({ content: `[data-preview-stage] ${selector} {caret-color:#e12630} [data-preview-stage] ${selector}::placeholder {color:#008800}` })
+
+    for (const dir of ['ltr', 'rtl'] as const) {
+      await field.evaluate((el: HTMLInputElement | HTMLTextAreaElement, direction) => {
+        el.dir = direction
+        el.placeholder = direction === 'ltr' ? '9 位 ID 或完整 UUID' : 'معرّف الجهاز الكامل'
+        el.style.setProperty('--wii-placeholder-focus-gap', '0px')
+      }, dir)
+      const original = await pixelsWithFreshCaret(field)
+      const before = await field.evaluate(el => {
+        const css = getComputedStyle(el)
+        return { padding: css.paddingInlineStart, indent: css.textIndent }
+      })
+      await field.evaluate(el => el.style.removeProperty('--wii-placeholder-focus-gap'))
+      const corrected = await pixelsWithFreshCaret(field)
+      const after = await field.evaluate(el => {
+        const css = getComputedStyle(el)
+        return { padding: css.paddingInlineStart, indent: css.textIndent }
+      })
+      expect(after).toEqual(before)
+      expect(Math.abs(corrected.caretMin - original.caretMin)).toBeLessThanOrEqual(1)
+      expect(Math.abs(corrected.caretMax - original.caretMax)).toBeLessThanOrEqual(1)
+
+      const glyphShift = dir === 'ltr' ? corrected.textMin - original.textMin : original.textMax - corrected.textMax
+      const gap = dir === 'ltr' ? corrected.textMin - corrected.caretMax - 1 : corrected.caretMin - corrected.textMax - 1
+      expect(glyphShift).toBeGreaterThanOrEqual(8)
+      expect(glyphShift).toBeLessThanOrEqual(12)
+      expect(gap).toBeGreaterThanOrEqual(5)
+      await expect.poll(() => field.evaluate(el => getComputedStyle(el, '::placeholder').textIndent)).toBe('5px')
+
+      // Real entry of CJK text and selection use the same native field geometry.
+      await page.keyboard.insertText('设备９')
+      await expect(field).toHaveValue('设备９')
+      const selection = await field.evaluate((el: HTMLInputElement | HTMLTextAreaElement) => {
+        el.setSelectionRange(1, 2)
+        return { selected: [el.selectionStart, el.selectionEnd], indent: getComputedStyle(el).textIndent, placeholder: el.matches(':placeholder-shown') }
+      })
+      expect(selection.selected).toEqual([1, 2])
+      expect(selection.indent).toBe(before.indent)
+      expect(selection.placeholder).toBe(false)
+      await expect.poll(() => field.evaluate(el => getComputedStyle(el, '::placeholder').textIndent)).toBe('0px')
+      await field.fill('')
+      await field.blur()
+      await expect.poll(() => field.evaluate(el => getComputedStyle(el, '::placeholder').textIndent)).toBe('0px')
+    }
+
+    await field.evaluate((el: HTMLInputElement | HTMLTextAreaElement) => { el.readOnly = true })
+    await field.focus()
+    await expect.poll(() => field.evaluate(el => getComputedStyle(el, '::placeholder').textIndent)).toBe('0px')
+    await field.evaluate((el: HTMLInputElement | HTMLTextAreaElement) => {
+      el.readOnly = false
+      el.removeAttribute('placeholder')
+    })
+    await field.focus()
+    expect(await field.evaluate(el => el.matches(':placeholder-shown'))).toBe(false)
+    await expect.poll(() => field.evaluate(el => getComputedStyle(el, '::placeholder').textIndent)).toBe('0px')
+  })
+}
