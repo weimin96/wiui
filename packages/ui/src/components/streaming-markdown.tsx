@@ -1,4 +1,4 @@
-import { Fragment, useMemo, type ComponentPropsWithRef, type ReactNode } from 'react'
+import { Fragment, memo, useMemo, type ComponentPropsWithRef, type ReactNode } from 'react'
 import { cn } from './cn.js'
 
 export type StreamingMarkdownCodeBlock = {
@@ -368,6 +368,152 @@ function renderList(block: MarkdownListBlock, key: number): ReactNode {
   )
 }
 
+const STABLE_PREFIX_CACHE_MAX = 64
+const stablePrefixCache = new Map<string, MdBlock[]>()
+
+/**
+ * Splits markdown content at the last top-level blank-line boundary outside any fenced code block.
+ * Completed leading blocks stay cached in O(1) by prefix while only the trailing streaming tail re-parses.
+ */
+function splitStableMarkdownPrefix(content: string): { stable: string; tail: string } {
+  const len = content.length
+  if (len === 0) return { stable: '', tail: '' }
+
+  let inFence = false
+  let fenceChar = ''
+  let fenceLen = 0
+  let lastSafeEnd = 0
+  let lineStart = 0
+
+  while (lineStart < len) {
+    let lineEnd = content.indexOf('\n', lineStart)
+    const hasNewline = lineEnd !== -1
+    if (!hasNewline) lineEnd = len
+    const rawLine = content.slice(lineStart, lineEnd)
+    const trimmed = rawLine.trim()
+
+    if (inFence) {
+      const closeMatch = trimmed.match(/^(`{3,}|~{3,})$/)
+      if (closeMatch && closeMatch[1] && closeMatch[1][0] === fenceChar && closeMatch[1].length >= fenceLen) {
+        inFence = false
+        fenceChar = ''
+        fenceLen = 0
+      }
+    } else {
+      const openMatch = trimmed.match(/^(`{3,}|~{3,})(.*)$/)
+      if (openMatch && openMatch[1]) {
+        inFence = true
+        fenceChar = openMatch[1][0] ?? '`'
+        fenceLen = openMatch[1].length
+      } else if (trimmed === '' && hasNewline) {
+        lastSafeEnd = lineEnd + 1
+      }
+    }
+
+    if (!hasNewline) break
+    lineStart = lineEnd + 1
+  }
+
+  if (lastSafeEnd <= 0 || lastSafeEnd >= len) {
+    return { stable: '', tail: content }
+  }
+  return { stable: content.slice(0, lastSafeEnd), tail: content.slice(lastSafeEnd) }
+}
+
+function parseBlocksIncremental(content: string): MdBlock[] {
+  const { stable, tail } = splitStableMarkdownPrefix(content)
+  if (!stable) return parseBlocks(content)
+
+  let stableBlocks = stablePrefixCache.get(stable)
+  if (!stableBlocks) {
+    stableBlocks = parseBlocks(stable)
+    if (stablePrefixCache.size >= STABLE_PREFIX_CACHE_MAX) {
+      const oldestKey = stablePrefixCache.keys().next().value
+      if (oldestKey !== undefined) stablePrefixCache.delete(oldestKey)
+    }
+    stablePrefixCache.set(stable, stableBlocks)
+  }
+
+  const tailBlocks = tail ? parseBlocks(tail) : []
+  if (tailBlocks.length === 0) return stableBlocks
+  return [...stableBlocks, ...tailBlocks]
+}
+
+const MarkdownBlockView = memo(function MarkdownBlockView({
+  block,
+  index,
+  renderCodeBlock,
+}: {
+  block: MdBlock
+  index: number
+  renderCodeBlock?: (block: StreamingMarkdownCodeBlock) => ReactNode
+}) {
+  if (block.type === 'code') {
+    if (renderCodeBlock) {
+      return <>{renderCodeBlock({ lang: block.lang, text: block.text, closed: block.closed })}</>
+    }
+    return (
+      <pre
+        className="wii-md-code-block"
+        data-lang={block.lang || undefined}
+        data-streaming={!block.closed ? '' : undefined}
+      >
+        {block.lang && <span className="wii-md-code-lang">{block.lang}</span>}
+        <code>{block.text}</code>
+      </pre>
+    )
+  }
+  if (block.type === 'heading') {
+    const Tag =
+      block.level === 1 ? 'h3' : block.level === 2 ? 'h4' : block.level === 3 ? 'h5' : 'h6'
+    return <Tag className="wii-md-heading">{renderInline(block.text)}</Tag>
+  }
+  if (block.type === 'quote') {
+    return <blockquote className="wii-md-quote">{renderInlineLines(block.text)}</blockquote>
+  }
+  if (block.type === 'list') {
+    return renderList(block, index)
+  }
+  if (block.type === 'table') {
+    return (
+      <div className="wii-md-table-wrap">
+        <table className="wii-md-table">
+          <thead>
+            <tr>
+              {block.headers.map((header, cellIndex) => (
+                <th
+                  key={cellIndex}
+                  style={block.alignments[cellIndex] ? { textAlign: block.alignments[cellIndex]! } : undefined}
+                >
+                  {renderInline(header)}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {block.rows.map((row, rowIndex) => (
+              <tr key={rowIndex}>
+                {row.map((cell, cellIndex) => (
+                  <td
+                    key={cellIndex}
+                    style={block.alignments[cellIndex] ? { textAlign: block.alignments[cellIndex]! } : undefined}
+                  >
+                    {renderInline(cell)}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    )
+  }
+  if (block.type === 'hr') {
+    return <hr className="wii-md-hr" />
+  }
+  return <p className="wii-md-p">{renderInlineLines(block.text)}</p>
+})
+
 export function StreamingMarkdown({
   content,
   streaming = false,
@@ -375,7 +521,7 @@ export function StreamingMarkdown({
   className,
   ...props
 }: StreamingMarkdownProps) {
-  const blocks = useMemo(() => parseBlocks(content), [content])
+  const blocks = useMemo(() => parseBlocksIncremental(content), [content])
 
   return (
     <div
@@ -384,79 +530,14 @@ export function StreamingMarkdown({
       data-streaming={streaming ? '' : undefined}
       className={cn('wii-streaming-markdown', className)}
     >
-      {blocks.map((block, idx) => {
-        if (block.type === 'code') {
-          if (renderCodeBlock) {
-            return (
-              <Fragment key={idx}>
-                {renderCodeBlock({ lang: block.lang, text: block.text, closed: block.closed })}
-              </Fragment>
-            )
-          }
-          return (
-            <pre
-              key={idx}
-              className="wii-md-code-block"
-              data-lang={block.lang || undefined}
-              data-streaming={!block.closed ? '' : undefined}
-            >
-              {block.lang && <span className="wii-md-code-lang">{block.lang}</span>}
-              <code>{block.text}</code>
-            </pre>
-          )
-        }
-        if (block.type === 'heading') {
-          const Tag =
-            block.level === 1 ? 'h3' : block.level === 2 ? 'h4' : block.level === 3 ? 'h5' : 'h6'
-          return <Tag key={idx} className="wii-md-heading">{renderInline(block.text)}</Tag>
-        }
-        if (block.type === 'quote') {
-          return (
-            <blockquote key={idx} className="wii-md-quote">{renderInlineLines(block.text)}</blockquote>
-          )
-        }
-        if (block.type === 'list') {
-          return renderList(block, idx)
-        }
-        if (block.type === 'table') {
-          return (
-            <div key={idx} className="wii-md-table-wrap">
-              <table className="wii-md-table">
-                <thead>
-                  <tr>
-                    {block.headers.map((header, cellIndex) => (
-                      <th
-                        key={cellIndex}
-                        style={block.alignments[cellIndex] ? { textAlign: block.alignments[cellIndex]! } : undefined}
-                      >
-                        {renderInline(header)}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {block.rows.map((row, rowIndex) => (
-                    <tr key={rowIndex}>
-                      {row.map((cell, cellIndex) => (
-                        <td
-                          key={cellIndex}
-                          style={block.alignments[cellIndex] ? { textAlign: block.alignments[cellIndex]! } : undefined}
-                        >
-                          {renderInline(cell)}
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )
-        }
-        if (block.type === 'hr') {
-          return <hr key={idx} className="wii-md-hr" />
-        }
-        return <p key={idx} className="wii-md-p">{renderInlineLines(block.text)}</p>
-      })}
+      {blocks.map((block, idx) => (
+        <MarkdownBlockView
+          key={`${idx}-${block.type}`}
+          block={block}
+          index={idx}
+          renderCodeBlock={renderCodeBlock}
+        />
+      ))}
       {streaming && <span className="wii-md-cursor" aria-hidden="true" />}
     </div>
   )

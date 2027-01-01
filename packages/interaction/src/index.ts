@@ -1,5 +1,6 @@
 export * from './grid-engine.js'
 export * from './history.js'
+export * from './command-registry.js'
 
 export type Rect = {
   x: number

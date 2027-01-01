@@ -87,6 +87,8 @@ export type DataGridProps = {
   rowHeight?: number
   /** 虚拟化视口上下额外预渲染的行数，默认 5。 */
   overscan?: number
+  /** 列虚拟化时视口左右额外预渲染的列数，默认 3；列数大于 12 时自动启用横向虚拟化。 */
+  columnOverscan?: number
   /** 网格容器的无障碍名称，默认使用本地化文案 text('dataGridLabel')。 */
   ariaLabel?: string
   /** 选区矩形变化时的回调，参数为 0-based 闭区间行列范围；网格无行列时为 null。 */
@@ -123,7 +125,54 @@ type GridPatch = GridPatchEntry[]
 const DEFAULT_HEIGHT = 360
 const DEFAULT_ROW_HEIGHT = 36
 const DEFAULT_OVERSCAN = 5
+const DEFAULT_COL_OVERSCAN = 3
 const DEFAULT_COL_WIDTH = 140
+const DEFAULT_VIEWPORT_WIDTH = 960
+const COL_VIRTUALIZE_THRESHOLD = 12
+
+function computeVisibleColumnIndices(
+  colOffsets: number[],
+  colWidths: number[],
+  scrollLeft: number,
+  viewportWidth: number,
+  overscan: number,
+  pinnedIndices: number[],
+): number[] {
+  const count = colOffsets.length
+  if (count === 0) return []
+  const viewEnd = scrollLeft + Math.max(1, viewportWidth)
+
+  let lo = 0
+  let hi = count - 1
+  while (lo < hi) {
+    const mid = (lo + hi) >>> 1
+    const endX = (colOffsets[mid] ?? 0) + (colWidths[mid] ?? DEFAULT_COL_WIDTH)
+    if (endX <= scrollLeft) lo = mid + 1
+    else hi = mid
+  }
+  const start = Math.max(0, lo - overscan)
+
+  let end = lo
+  while (end < count && (colOffsets[end] ?? 0) < viewEnd) {
+    end += 1
+  }
+  const stop = Math.min(count, end + overscan)
+
+  const out: number[] = []
+  const seen = new Set<number>()
+  for (let i = start; i < stop; i += 1) {
+    out.push(i)
+    seen.add(i)
+  }
+  for (const idx of pinnedIndices) {
+    if (idx >= 0 && idx < count && !seen.has(idx)) {
+      seen.add(idx)
+      out.push(idx)
+    }
+  }
+  out.sort((a, b) => a - b)
+  return out
+}
 
 function colWidthPx(col: DataGridColumn): number {
   const w = col.width !== undefined && Number.isFinite(col.width) && col.width > 0 ? col.width : DEFAULT_COL_WIDTH
@@ -241,6 +290,9 @@ type DataGridRowViewProps = {
   row: DataGridRow
   rowIndex: number
   columns: DataGridColumn[]
+  visibleColIndices: number[] | null
+  colOffsets: number[]
+  colWidths: number[]
   rowHeight: number
   gridTemplateColumns: string
   totalColWidth: number
@@ -259,6 +311,9 @@ function DataGridRowView({
   row,
   rowIndex: r,
   columns,
+  visibleColIndices,
+  colOffsets,
+  colWidths,
   rowHeight,
   gridTemplateColumns,
   totalColWidth,
@@ -272,51 +327,81 @@ function DataGridRowView({
   onCellPointerDown,
   onCellPointerEnter,
 }: DataGridRowViewProps): JSX.Element {
+  const virtualCols = visibleColIndices !== null
+  const renderCell = (col: DataGridColumn, c: number) => {
+    const isActive = active.row === r && active.col === c
+    const inSelection = containsGridRect(rect, r, c)
+    const isEditingCell = editRow === r && editCol === c
+    const hasError = isEditingCell && editHasError
+    return (
+      <div
+        key={col.id}
+        role="gridcell"
+        id={`${baseId}-cell-${r}-${c}`}
+        aria-colindex={c + 1}
+        aria-selected={inSelection ? true : undefined}
+        data-row-index={r}
+        data-col-index={c}
+        data-active={isActive ? '' : undefined}
+        data-invalid={hasError ? '' : undefined}
+        tabIndex={-1}
+        className="wii-data-grid-cell"
+        style={
+          virtualCols
+            ? {
+                position: 'absolute',
+                top: 0,
+                bottom: 0,
+                left: colOffsets[c] ?? 0,
+                width: colWidths[c] ?? DEFAULT_COL_WIDTH,
+              }
+            : undefined
+        }
+        onPointerDown={event => onCellPointerDown(r, c, event)}
+        onPointerEnter={() => onCellPointerEnter(r, c)}
+      >
+        {isEditingCell ? (
+          renderEditor(col, r)
+        ) : (
+          <span className="wii-data-grid-value">{cellDisplayValue(row[col.id])}</span>
+        )}
+      </div>
+    )
+  }
+
   return (
     <div
       role="row"
       aria-rowindex={r + 1}
       data-row-index={r}
       className="wii-data-grid-row"
-      style={{
-        position: 'absolute',
-        top: r * rowHeight,
-        left: 0,
-        height: rowHeight,
-        display: 'grid',
-        gridTemplateColumns,
-        minWidth: totalColWidth,
-      }}
+      style={
+        virtualCols
+          ? {
+              position: 'absolute',
+              top: r * rowHeight,
+              left: 0,
+              height: rowHeight,
+              width: totalColWidth,
+              minWidth: totalColWidth,
+            }
+          : {
+              position: 'absolute',
+              top: r * rowHeight,
+              left: 0,
+              height: rowHeight,
+              display: 'grid',
+              gridTemplateColumns,
+              minWidth: totalColWidth,
+            }
+      }
     >
-      {columns.map((col, c) => {
-        const isActive = active.row === r && active.col === c
-        const inSelection = containsGridRect(rect, r, c)
-        const isEditingCell = editRow === r && editCol === c
-        const hasError = isEditingCell && editHasError
-        return (
-          <div
-            key={col.id}
-            role="gridcell"
-            id={`${baseId}-cell-${r}-${c}`}
-            aria-colindex={c + 1}
-            aria-selected={inSelection ? true : undefined}
-            data-row-index={r}
-            data-col-index={c}
-            data-active={isActive ? '' : undefined}
-            data-invalid={hasError ? '' : undefined}
-            tabIndex={-1}
-            className="wii-data-grid-cell"
-            onPointerDown={event => onCellPointerDown(r, c, event)}
-            onPointerEnter={() => onCellPointerEnter(r, c)}
-          >
-            {isEditingCell ? (
-              renderEditor(col, r)
-            ) : (
-              <span className="wii-data-grid-value">{cellDisplayValue(row[col.id])}</span>
-            )}
-          </div>
-        )
-      })}
+      {virtualCols
+        ? visibleColIndices.map(c => {
+            const col = columns[c]
+            return col ? renderCell(col, c) : null
+          })
+        : columns.map((col, c) => renderCell(col, c))}
     </div>
   )
 }
@@ -345,6 +430,7 @@ export function DataGrid({
   height = DEFAULT_HEIGHT,
   rowHeight = DEFAULT_ROW_HEIGHT,
   overscan = DEFAULT_OVERSCAN,
+  columnOverscan = DEFAULT_COL_OVERSCAN,
   ariaLabel,
   onSelectionChange,
   onEditConflict,
@@ -356,6 +442,8 @@ export function DataGrid({
   const safeHeight = Number.isFinite(height) && height > 0 ? height : DEFAULT_HEIGHT
   const safeRowH = Number.isFinite(rowHeight) && rowHeight > 0 ? rowHeight : DEFAULT_ROW_HEIGHT
   const safeOverscan = Number.isFinite(overscan) && overscan >= 0 ? Math.floor(overscan) : DEFAULT_OVERSCAN
+  const safeColOverscan =
+    Number.isFinite(columnOverscan) && columnOverscan >= 0 ? Math.floor(columnOverscan) : DEFAULT_COL_OVERSCAN
 
   const rowCount = rows.length
   const colCount = columns.length
@@ -363,6 +451,8 @@ export function DataGrid({
   const maxCol = Math.max(0, colCount - 1)
 
   const [scrollTop, setScrollTop] = useState(0)
+  const [scrollLeft, setScrollLeft] = useState(0)
+  const [viewportWidth, setViewportWidth] = useState(DEFAULT_VIEWPORT_WIDTH)
   const [sel, setSel] = useState<GridSelectionState>({
     active: { row: 0, col: 0 },
     anchor: { row: 0, col: 0 },
@@ -406,8 +496,17 @@ export function DataGrid({
     ? `${baseId}-cell-${active.row}-${active.col}`
     : undefined
 
-  const gridTemplateColumns = columns.map(col => `${colWidthPx(col)}px`).join(' ')
-  const totalColWidth = columns.reduce((sum, col) => sum + colWidthPx(col), 0)
+  const colWidths: number[] = []
+  const colOffsets: number[] = []
+  let totalColWidth = 0
+  for (let i = 0; i < columns.length; i += 1) {
+    colOffsets.push(totalColWidth)
+    const w = colWidthPx(columns[i]!)
+    colWidths.push(w)
+    totalColWidth += w
+  }
+  const virtualizeCols = colCount > COL_VIRTUALIZE_THRESHOLD
+  const gridTemplateColumns = virtualizeCols ? '' : colWidths.map(w => `${w}px`).join(' ')
   const canUndo = history.canUndo()
   const canRedo = history.canRedo()
 
@@ -421,6 +520,32 @@ export function DataGrid({
     editTargetCol !== undefined &&
     editTargetCol.editable === true
   const activeEdit = isEditTargetValid ? edit : null
+
+  const visibleColIndices = virtualizeCols
+    ? computeVisibleColumnIndices(
+        colOffsets,
+        colWidths,
+        scrollLeft,
+        viewportWidth,
+        safeColOverscan,
+        isEditTargetValid ? [active.col, editColIndex] : [active.col],
+      )
+    : null
+
+  useEffect(() => {
+    const el = scrollRef.current
+    if (!el || typeof ResizeObserver === 'undefined') return
+    const updateWidth = (w: number) => {
+      if (w > 0) setViewportWidth(w)
+    }
+    updateWidth(el.clientWidth)
+    const observer = new ResizeObserver(entries => {
+      const entry = entries[0]
+      if (entry) updateWidth(entry.contentRect.width)
+    })
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
 
   useEffect(() => {
     const handleWindowPointerUp = () => {
@@ -469,6 +594,20 @@ export function DataGrid({
       const targetTop = Math.min(maxScroll, Math.max(0, rawTarget))
       if (container) container.scrollTop = targetTop
       setScrollTop(targetTop)
+
+      if (virtualizeCols) {
+        const colLeft = colOffsets[next.active.col] ?? 0
+        const colW = colWidths[next.active.col] ?? DEFAULT_COL_WIDTH
+        const viewW = container && container.clientWidth > 0 ? container.clientWidth : viewportWidth
+        const curLeft = container ? container.scrollLeft : scrollLeft
+        let targetLeft = curLeft
+        if (colLeft < curLeft) targetLeft = colLeft
+        else if (colLeft + colW > curLeft + viewW) targetLeft = Math.max(0, colLeft + colW - viewW)
+        if (targetLeft !== curLeft) {
+          if (container) container.scrollLeft = targetLeft
+          setScrollLeft(targetLeft)
+        }
+      }
     }
     const nextRect = normalizeGridRect(next.anchor, next.focus)
     onSelectionChange?.(nextRect)
@@ -1018,32 +1157,67 @@ export function DataGrid({
         tabIndex={0}
         className="wii-data-grid-scroll"
         style={{ maxHeight: `${safeHeight}px`, overflow: 'auto', position: 'relative' }}
-        onScroll={event => setScrollTop(event.currentTarget.scrollTop)}
+        onScroll={event => {
+          setScrollTop(event.currentTarget.scrollTop)
+          if (virtualizeCols) setScrollLeft(event.currentTarget.scrollLeft)
+        }}
         onKeyDown={handleGridKeyDown}
         onPaste={handlePasteEvent}
       >
         <div
           role="row"
           className="wii-data-grid-header"
-          style={{
-            position: 'sticky',
-            top: 0,
-            display: 'grid',
-            gridTemplateColumns,
-            minWidth: totalColWidth,
-            height: safeRowH,
-          }}
+          style={
+            virtualizeCols
+              ? {
+                  position: 'sticky',
+                  top: 0,
+                  width: totalColWidth,
+                  minWidth: totalColWidth,
+                  height: safeRowH,
+                }
+              : {
+                  position: 'sticky',
+                  top: 0,
+                  display: 'grid',
+                  gridTemplateColumns,
+                  minWidth: totalColWidth,
+                  height: safeRowH,
+                }
+          }
         >
-          {columns.map((col, index) => (
-            <div
-              key={col.id}
-              role="columnheader"
-              aria-colindex={index + 1}
-              className="wii-data-grid-header-cell"
-            >
-              {col.header}
-            </div>
-          ))}
+          {virtualizeCols && visibleColIndices
+            ? visibleColIndices.map(index => {
+                const col = columns[index]
+                if (!col) return null
+                return (
+                  <div
+                    key={col.id}
+                    role="columnheader"
+                    aria-colindex={index + 1}
+                    className="wii-data-grid-header-cell"
+                    style={{
+                      position: 'absolute',
+                      top: 0,
+                      bottom: 0,
+                      left: colOffsets[index] ?? 0,
+                      width: colWidths[index] ?? DEFAULT_COL_WIDTH,
+                    }}
+                  >
+                    {col.header}
+                  </div>
+                )
+              })
+            : columns.map((col, index) => (
+                <div
+                  key={col.id}
+                  role="columnheader"
+                  aria-colindex={index + 1}
+                  className="wii-data-grid-header-cell"
+                >
+                  {col.header}
+                </div>
+              ))}
         </div>
 
         <div
@@ -1062,6 +1236,9 @@ export function DataGrid({
                 row={row}
                 rowIndex={r}
                 columns={columns}
+                visibleColIndices={visibleColIndices}
+                colOffsets={colOffsets}
+                colWidths={colWidths}
                 rowHeight={safeRowH}
                 gridTemplateColumns={gridTemplateColumns}
                 totalColWidth={totalColWidth}
