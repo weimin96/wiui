@@ -10,3 +10,4 @@ test-results/
 !.env.example
 
 /tests/next-host/.next/
+packages/cli/templates/

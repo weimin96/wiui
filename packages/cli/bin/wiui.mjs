@@ -107,14 +107,16 @@ function cmdAdd(positional, flags) {
   const targetDir = resolve(process.cwd(), typeof flags.dir === 'string' ? flags.dir : '.')
   const destDir = resolve(targetDir, 'src/components/wiui-blocks')
   const destFile = resolve(destDir, `${matched}.tsx`)
+  const packagedSource = resolve(__dirname, '../templates', `${matched}.tsx`)
   const repoSource = resolve(__dirname, '../../../registry/blocks', `${matched}.tsx`)
+  const sourceFile = existsSync(packagedSource) ? packagedSource : repoSource
   mkdirSync(destDir, { recursive: true })
-  if (existsSync(repoSource)) {
-    copyFileSync(repoSource, destFile)
+  if (existsSync(sourceFile)) {
+    copyFileSync(sourceFile, destFile)
     const result = { ok: true, action: 'add', block: matched, file: destFile }
     console.log(flags.json ? JSON.stringify(result, null, 2) : `Added ${matched} -> ${destFile}`)
   } else {
-    console.error(`Registry source not found locally at ${repoSource}. Fetch from https://weimin96.github.io/wiui/registry/${matched}.json`)
+    console.error(`Registry source not found locally at ${sourceFile}. Fetch from https://weimin96.github.io/wiui/registry/${matched}.json`)
     process.exit(1)
   }
 }

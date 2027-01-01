@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { gzipSync } from 'node:zlib'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
-const packages = ['packages/tokens', 'packages/interaction', 'packages/ui']
+const packages = ['packages/tokens', 'packages/interaction', 'packages/ui', 'packages/cli']
 const catalog = JSON.parse(readFileSync(resolve(root, 'COMPONENTS.json'), 'utf8'))
 const registry = JSON.parse(readFileSync(resolve(root, 'registry/registry.json'), 'utf8'))
 const blockNames = new Set(registry.items.map(item => item.componentName))

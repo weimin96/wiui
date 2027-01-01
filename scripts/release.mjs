@@ -20,6 +20,7 @@ const packages = [
   { dir: 'packages/tokens', name: '@weimin96/wiui-tokens' },
   { dir: 'packages/interaction', name: '@weimin96/wiui-interaction' },
   { dir: 'packages/ui', name: '@weimin96/wiui' },
+  { dir: 'packages/cli', name: '@weimin96/wiui-cli' },
 ]
 const manifests = packages.map(pkg => ({
   ...pkg,
@@ -41,6 +42,7 @@ console.log(`Release plan: ${targets.map(pkg => `${pkg.name}@${version}`).join('
 
 // Build and run the same publish gates locally and in GitHub Actions.
 run('pnpm', ['build:ui'])
+run('pnpm', ['--filter', '@weimin96/wiui-cli', 'build'])
 run('node', ['scripts/generate-public-entries.mjs', '--check'])
 run('node', ['scripts/check-i18n.mjs'])
 run('node', ['scripts/check-publish-manifest.mjs'])

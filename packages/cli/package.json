@@ -3,13 +3,29 @@
   "version": "0.1.0-beta.0",
   "description": "Standalone CLI for initializing WiUI, running diagnostics, and adding flagship Registry Blocks.",
   "license": "Apache-2.0",
+  "homepage": "https://weimin96.github.io/wiui/",
+  "keywords": [
+    "wiui",
+    "react",
+    "ui",
+    "cli",
+    "registry"
+  ],
   "type": "module",
   "bin": {
     "wiui": "./bin/wiui.mjs"
   },
   "files": [
-    "bin/"
+    "bin/",
+    "templates/",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
   ],
+  "scripts": {
+    "build": "node scripts/sync-templates.mjs",
+    "prepack": "node scripts/sync-templates.mjs"
+  },
   "engines": {
     "node": ">=20"
   },
@@ -17,5 +33,9 @@
     "type": "git",
     "url": "https://github.com/weimin96/wiui.git",
     "directory": "packages/cli"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
   }
 }
