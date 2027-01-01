@@ -88,7 +88,7 @@ const DOC_COLUMNS: DataTableColumn<DocRow>[] = [
   { id: 'updated', header: '更新时间', width: 150, sortable: true, sortValue: row => row.updated, cell: row => row.updated.slice(5) },
 ]
 
-function DataTableBasicDemo({ simple = false }: { simple?: boolean }) {
+function DataTableBasicDemo({ simple = false, mixed = false }: { simple?: boolean; mixed?: boolean }) {
   const [query, setQuery] = useState('')
   return (
     <div style={{ display: 'grid', gap: 8 }}>
@@ -109,11 +109,12 @@ function DataTableBasicDemo({ simple = false }: { simple?: boolean }) {
       </div>
       <DataTable
         rows={DOC_ROWS}
-        columns={DOC_COLUMNS}
+        columns={mixed ? DOC_COLUMNS.map((col, i) => ({ ...col, resizable: i === 0, pinned: i === 0 || i === 1 ? 'left' : undefined })) : DOC_COLUMNS}
         getRowKey={row => row.id}
         pageSize={3}
-        selectable={!simple}
-        pagination={!simple}
+        selectable={!simple && !mixed}
+        pagination={!simple && !mixed}
+        resizable={!simple && !mixed}
         filterQuery={query}
         filterPredicate={(row, keyword) => row.title.includes(keyword) || row.owner.includes(keyword)}
         emptyText="没有匹配的文档"
@@ -1851,9 +1852,10 @@ export const dataDemos: DemoRegistry = {
       { id: 'basic', label: '默认列表' },
       { id: 'selected', label: '批量选择' },
       { id: 'simple', label: '简洁列表' },
+      { id: 'mixed', label: '按列允许调整' },
     ],
-    render: variant => (variant === 'selected' ? <DataTableSelectedDemo /> : <DataTableBasicDemo simple={variant === 'simple'} />),
-    code: variant => (variant === 'selected' ? DATA_TABLE_SELECTED_CODE : variant === 'simple' ? `const rows = [{ id: '1', title: '文档' }]\n<DataTable rows={rows} columns={[{ id: 'title', header: '文档标题', cell: row => row.title }]} getRowKey={row => row.id} selectable={false} pagination={false} />` : DATA_TABLE_BASIC_CODE),
+    render: variant => (variant === 'selected' ? <DataTableSelectedDemo /> : <DataTableBasicDemo simple={variant === 'simple'} mixed={variant === 'mixed'} />),
+    code: variant => (variant === 'selected' ? DATA_TABLE_SELECTED_CODE : variant === 'simple' ? `const rows = [{ id: '1', title: '文档' }]\n<DataTable rows={rows} columns={[{ id: 'title', header: '文档标题', cell: row => row.title }]} getRowKey={row => row.id} selectable={false} pagination={false} resizable={false} />` : variant === 'mixed' ? `const rows = [{ id: '1', title: '文档', owner: '作者' }]\n<DataTable rows={rows} columns={[{ id: 'title', header: '文档标题', resizable: true, pinned: 'left', cell: row => row.title }, { id: 'owner', header: '负责人', pinned: 'left', cell: row => row.owner }]} getRowKey={row => row.id} selectable={false} pagination={false} resizable={false} />` : DATA_TABLE_BASIC_CODE),
   },
   Tree: {
     summary: '按层级浏览目录，支持键盘导航、异步加载子节点与搜索。',

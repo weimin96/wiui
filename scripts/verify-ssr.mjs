@@ -82,6 +82,7 @@ const tree = h(
     }),
     h(UI.DataTable, {
       columns: [{ id: 'name', header: 'Name', cell: row => row.name }],
+      resizable: false,
       rows: [{ id: '1', name: 'Row One' }],
       getRowKey: row => row.id,
     }),
@@ -106,6 +107,7 @@ assert(html.includes('SSR Ready'), 'Expected Banner content')
 assert(html.includes('Section A body'), 'Expected Accordion content')
 assert(html.includes('Collapsible body'), 'Expected Collapsible content')
 assert(html.includes('Row One'), 'Expected DataTable row')
+assert(!html.includes('wii-table-resize-btn'), 'Fixed DataTable SSR must not include a resize control')
 assert(html.includes('Virtual 1'), 'Expected VirtualList row')
 assert(html.includes('export const ssr = true'), 'Expected CodeBlock content')
 assert(html.includes('Branch 1'), 'Expected MessageBranch content')

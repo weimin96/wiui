@@ -128,7 +128,7 @@ const DataTable = lazy(() =>
 - 排版可在消费方UIProvider作用域覆盖 --wii-font-sans、--wii-font-display、--wii-font-mono；组件Card/Dialog/BottomSheet标题使用 --wii-font-heading（默认sans）与 --wii-weight-heading（默认600），不内置业务字体。列表图标用 Avatar fallback/icon/shape="rounded"/decorative，避免邻近文字被重复朗读。
 - 复制用 CopyButton value（原始文本或按需异步加载），只在点击后解析，单飞与实际写入回执控制反馈，可用 writer 提供宿主剪贴板接口（拒绝须抛错）。KeyValue 使用相同复制时序，不再把不支持剪贴板误报为成功。业务凭据仍由宿主显式授权/读取，不能用Alt自动显露。
 - 持久业务通知用 `Toast.Viewport placement="bottom-end"` + `Toast.Notification`：业务通过条件渲染控制存在，`onDismiss` 手动关闭，`actions` 和 `children` 承载详情、重试等内容，不启动计时器；可选 `tooltip` 是根元素原生 title 提示，不替代无障碍文本。普通短暂反馈仍用 `Toast.Provider/useToast`。
-- 纯列表或业务自管选择用 `DataTable selectable={false} pagination={false}`，完整保留列、排序、筛选、展开、虚拟化与按需增量加载；不生成隐藏的选择列和页脚导航。拥有自己的展开按钮时用 `showExpandControl={false}` + 受控 `expandedRowKeys` 保留详情行。
+- 纯列表或业务自管选择用 `DataTable selectable={false} pagination={false}`，完整保留列、排序、筛选、展开、虚拟化与按需增量加载；不生成隐藏的选择列和页脚导航。固定列用 `resizable={false}` 完全移除调整列宽控件；单个列可设置 `resizable: true/false` 覆盖全表默认值，排序、列宽配置及粘性列仍有效。拥有自己的展开按钮时用 `showExpandControl={false}` + 受控 `expandedRowKeys` 保留详情行。
 - 工作台分栏用 `SplitPanel`：`defaultSize` 是相对百分比，`minSize/maxSize` 是两端窗格各自的像素调整约束；键盘 Home/End、指针和分隔条的 ARIA 范围共享同一套边界计算。百分比布局及持久化格式不变。
 - 保留日志、草稿与滚动容器用 `Tabs.Content forceMount`，非激活面板仍挂载但不可见、不可聚焦；其内部的独立 portal 生命周期由业务控制。
 

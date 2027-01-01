@@ -34,6 +34,8 @@ export type DataTableColumn<T> = {
   width?: number
   minWidth?: number
   sortable?: boolean
+  /** Override the table-level resize setting for this column. */
+  resizable?: boolean
   /** Pin this column to the left or right edge during horizontal scroll. */
   pinned?: 'left' | 'right'
   sortValue?: (row: T) => string | number
@@ -65,6 +67,8 @@ export type DataTableProps<T> = {
   selectable?: boolean
   selection?: SelectionState
   onSelectionChange?: (next: SelectionState) => void
+  /** Allow user resizing of columns; column.resizable can override this. Defaults to true. */
+  resizable?: boolean
   columnWidths?: Record<string, number>
   onColumnWidthsChange?: (widths: Record<string, number>) => void
   /** Controlled hidden column IDs. */
@@ -166,6 +170,7 @@ export function DataTable<T>({
   selectable = true,
   selection: controlledSelection,
   onSelectionChange,
+  resizable = true,
   columnWidths: controlledWidths,
   onColumnWidthsChange,
   hiddenColumnIds: controlledHiddenIds,
@@ -206,6 +211,7 @@ export function DataTable<T>({
   const [virtualScroll, setVirtualScroll] = useState<{ key: string; top: number }>({ key: '', top: 0 })
   const lastSelectedKeyRef = useRef<string | null>(null)
   const skipShiftChangeRef = useRef(false)
+  const activeResize = useRef<{ columnId: string; stop: () => void } | null>(null)
 
   const sort = controlledSort !== undefined ? controlledSort : uncontrolledSort
   const selection = controlledSelection !== undefined ? controlledSelection : uncontrolledSelection
@@ -219,6 +225,16 @@ export function DataTable<T>({
     () => columns.filter(col => !hiddenSet.has(col.id)),
     [columns, hiddenSet],
   )
+
+  // A live pointer drag belongs to an enabled, visible column, not to a
+  // stale event handler after a controlled configuration change or unmount.
+  useLayoutEffect(() => {
+    const current = activeResize.current
+    if (current && !visibleColumns.some(col => col.id === current.columnId && (col.resizable ?? resizable))) {
+      current.stop()
+    }
+  }, [visibleColumns, resizable])
+  useLayoutEffect(() => () => activeResize.current?.stop(), [])
 
   const setSort = useCallback(
     (next: SortState) => {
@@ -395,30 +411,44 @@ export function DataTable<T>({
   }
 
   const widenColumn = (colId: string, defaultWidth = 160, delta = 24) => {
-    const minW = columns.find(c => c.id === colId)?.minWidth ?? 72
+    const col = visibleColumns.find(c => c.id === colId)
+    if (!col || !(col.resizable ?? resizable)) return
+    const minW = col.minWidth ?? 72
     const next = { ...widths, [colId]: Math.max(minW, (widths[colId] ?? defaultWidth) + delta) }
     setWidths(next)
   }
 
   const startResizeDrag = (event: ReactPointerEvent<HTMLButtonElement>, col: DataTableColumn<T>) => {
-    if (event.button !== 0) return
+    if (event.button !== 0 || !(col.resizable ?? resizable)) return
+    const ownerWindow = event.currentTarget.ownerDocument.defaultView
+    if (!ownerWindow) return
+    activeResize.current?.stop()
+    const pointerId = event.pointerId
     const startX = event.clientX
     const startW = widths[col.id] ?? col.width ?? 160
     const minW = col.minWidth ?? 72
     let moved = false
 
     const onMove = (moveEvt: PointerEvent) => {
+      if (moveEvt.pointerId !== pointerId) return
       const dx = (moveEvt.clientX - startX) * (dir === 'rtl' ? -1 : 1)
       if (Math.abs(dx) > 3) moved = true
       if (!moved) return
       setWidths({ ...widths, [col.id]: Math.max(minW, Math.round(startW + dx)) })
     }
-    const onUp = () => {
-      window.removeEventListener('pointermove', onMove)
-      window.removeEventListener('pointerup', onUp)
+    const stop = () => {
+      ownerWindow.removeEventListener('pointermove', onMove)
+      ownerWindow.removeEventListener('pointerup', onUp)
+      ownerWindow.removeEventListener('pointercancel', onUp)
+      if (activeResize.current?.stop === stop) activeResize.current = null
     }
-    window.addEventListener('pointermove', onMove)
-    window.addEventListener('pointerup', onUp)
+    const onUp = (upEvt: PointerEvent) => {
+      if (upEvt.pointerId === pointerId) stop()
+    }
+    activeResize.current = { columnId: col.id, stop }
+    ownerWindow.addEventListener('pointermove', onMove)
+    ownerWindow.addEventListener('pointerup', onUp)
+    ownerWindow.addEventListener('pointercancel', onUp)
   }
 
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -669,7 +699,7 @@ export function DataTable<T>({
                       ) : (
                         <span>{col.header}</span>
                       )}
-                      <button
+                      {(col.resizable ?? resizable) && <button
                         type="button"
                         className="wii-table-resize-btn"
                         aria-label={text('widen', col.header)}
@@ -687,7 +717,7 @@ export function DataTable<T>({
                         onClick={() => widenColumn(col.id, col.width)}
                       >
                         ↔
-                      </button>
+                      </button>}
                     </div>
                   </th>
                 )
