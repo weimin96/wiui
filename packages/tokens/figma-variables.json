@@ -198,10 +198,10 @@
       "name": "preset/clean/dimension/radius-control",
       "type": "FLOAT",
       "valuesByMode": {
-        "Light": 12,
-        "Dark": 12,
-        "High Contrast Light": 12,
-        "High Contrast Dark": 12
+        "Light": 10,
+        "Dark": 10,
+        "High Contrast Light": 10,
+        "High Contrast Dark": 10
       },
       "cssVar": "--wii-radius-control"
     },
@@ -209,10 +209,10 @@
       "name": "preset/clean/dimension/radius-container",
       "type": "FLOAT",
       "valuesByMode": {
-        "Light": 16,
-        "Dark": 16,
-        "High Contrast Light": 16,
-        "High Contrast Dark": 16
+        "Light": 14,
+        "Dark": 14,
+        "High Contrast Light": 14,
+        "High Contrast Dark": 14
       },
       "cssVar": "--wii-radius-container"
     },
@@ -220,10 +220,10 @@
       "name": "preset/clean/dimension/radius-overlay",
       "type": "FLOAT",
       "valuesByMode": {
-        "Light": 24,
-        "Dark": 24,
-        "High Contrast Light": 24,
-        "High Contrast Dark": 24
+        "Light": 20,
+        "Dark": 20,
+        "High Contrast Light": 20,
+        "High Contrast Dark": 20
       },
       "cssVar": "--wii-radius-overlay"
     },
@@ -231,21 +231,32 @@
       "name": "preset/studio/dimension/radius",
       "type": "FLOAT",
       "valuesByMode": {
-        "Light": 6,
-        "Dark": 6,
-        "High Contrast Light": 6,
-        "High Contrast Dark": 6
+        "Light": 5,
+        "Dark": 5,
+        "High Contrast Light": 5,
+        "High Contrast Dark": 5
       },
       "cssVar": "--wii-radius"
+    },
+    {
+      "name": "preset/studio/dimension/radius-xs",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 4,
+        "Dark": 4,
+        "High Contrast Light": 4,
+        "High Contrast Dark": 4
+      },
+      "cssVar": "--wii-radius-xs"
     },
     {
       "name": "preset/studio/dimension/radius-control",
       "type": "FLOAT",
       "valuesByMode": {
-        "Light": 8,
-        "Dark": 8,
-        "High Contrast Light": 8,
-        "High Contrast Dark": 8
+        "Light": 6,
+        "Dark": 6,
+        "High Contrast Light": 6,
+        "High Contrast Dark": 6
       },
       "cssVar": "--wii-radius-control"
     },
@@ -253,10 +264,10 @@
       "name": "preset/studio/dimension/radius-container",
       "type": "FLOAT",
       "valuesByMode": {
-        "Light": 12,
-        "Dark": 12,
-        "High Contrast Light": 12,
-        "High Contrast Dark": 12
+        "Light": 8,
+        "Dark": 8,
+        "High Contrast Light": 8,
+        "High Contrast Dark": 8
       },
       "cssVar": "--wii-radius-container"
     },
@@ -264,10 +275,10 @@
       "name": "preset/studio/dimension/radius-overlay",
       "type": "FLOAT",
       "valuesByMode": {
-        "Light": 16,
-        "Dark": 16,
-        "High Contrast Light": 16,
-        "High Contrast Dark": 16
+        "Light": 12,
+        "Dark": 12,
+        "High Contrast Light": 12,
+        "High Contrast Dark": 12
       },
       "cssVar": "--wii-radius-overlay"
     },
@@ -275,10 +286,10 @@
       "name": "preset/studio/dimension/control",
       "type": "FLOAT",
       "valuesByMode": {
-        "Light": 32,
-        "Dark": 32,
-        "High Contrast Light": 32,
-        "High Contrast Dark": 32
+        "Light": 30,
+        "Dark": 30,
+        "High Contrast Light": 30,
+        "High Contrast Dark": 30
       },
       "cssVar": "--wii-control"
     },
@@ -286,10 +297,10 @@
       "name": "preset/studio/dimension/row",
       "type": "FLOAT",
       "valuesByMode": {
-        "Light": 40,
-        "Dark": 40,
-        "High Contrast Light": 40,
-        "High Contrast Dark": 40
+        "Light": 36,
+        "Dark": 36,
+        "High Contrast Light": 36,
+        "High Contrast Dark": 36
       },
       "cssVar": "--wii-row"
     },
@@ -297,10 +308,10 @@
       "name": "preset/studio/dimension/card-pad",
       "type": "FLOAT",
       "valuesByMode": {
-        "Light": 16,
-        "Dark": 16,
-        "High Contrast Light": 16,
-        "High Contrast Dark": 16
+        "Light": 14,
+        "Dark": 14,
+        "High Contrast Light": 14,
+        "High Contrast Dark": 14
       },
       "cssVar": "--wii-card-pad"
     },
@@ -906,6 +917,49 @@
         }
       },
       "cssVar": "--wii-surface"
+    },
+    {
+      "name": "color/surface-subtle",
+      "type": "COLOR",
+      "valuesByMode": {
+        "Light": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9686274509803922,
+            0.9725490196078431,
+            0.9607843137254902
+          ],
+          "alpha": 1
+        },
+        "Dark": {
+          "colorSpace": "srgb",
+          "components": [
+            0.09019607843137255,
+            0.09803921568627451,
+            0.09411764705882353
+          ],
+          "alpha": 1
+        },
+        "High Contrast Light": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9686274509803922,
+            0.9725490196078431,
+            0.9607843137254902
+          ],
+          "alpha": 1
+        },
+        "High Contrast Dark": {
+          "colorSpace": "srgb",
+          "components": [
+            0.09019607843137255,
+            0.09803921568627451,
+            0.09411764705882353
+          ],
+          "alpha": 1
+        }
+      },
+      "cssVar": "--wii-surface-subtle"
     },
     {
       "name": "color/surface-raised",

@@ -759,7 +759,6 @@ function BrowserShell({
               <div className="browser-comp-head-main">
                 <div className="browser-comp-meta">
                   <span className="browser-pill">{FAMILY_LABEL[selectedEntry.family] ?? selectedEntry.family}</span>
-                  <span className="browser-meta-text">{selectedEntry.phase}</span>
                   <span className="browser-meta-text">{STATUS_LABEL[selectedEntry.status] ?? selectedEntry.status}</span>
                 </div>
                 <h1>{selectedEntry.name}</h1>
