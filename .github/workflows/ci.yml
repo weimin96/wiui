@@ -3,18 +3,31 @@ name: CI
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - '**.md'
+      - LICENSE
+      - NOTICE
+      - '.changeset/**'
+      - '.github/ISSUE_TEMPLATE/**'
+      - '.github/PULL_REQUEST_TEMPLATE.md'
   pull_request:
   workflow_dispatch:
     inputs:
-      update_visual:
-        description: Regenerate macOS visual baselines on the runner
+      full:
+        description: Run extended release gates (Storybook, examples, bundles, performance, Next, consumer, rollback drill)
         type: boolean
         default: false
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
 jobs:
   verify:
-    name: Lint, Typecheck, Test, Build & E2E
-    if: ${{ inputs.update_visual != true }}
+    name: Lint, Build, Tests & Chromium E2E
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -25,64 +38,20 @@ jobs:
           cache: pnpm
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-      - name: i18n completeness
-        run: pnpm check:i18n
       - name: Lint
         run: pnpm lint
-      - name: Typecheck & Build
+      - name: Typecheck & build packages, playground and demo
         run: pnpm build
-      - name: Catalog-vs-Types, API compatibility & Registry checks
-        run: pnpm check:catalog && pnpm check:api && pnpm check:registry
-      - name: Token consistency, contrast and SSR
-        run: pnpm check:tokens && pnpm check:contrast && pnpm check:ssr
+      - name: Contract checks
+        run: pnpm check:i18n && pnpm check:tokens && pnpm check:contrast && pnpm check:catalog && pnpm check:api && pnpm check:ssr && pnpm check:registry
       - name: Unit tests (Vitest)
         run: pnpm test
-      - name: Build Storybook
-        run: pnpm build:storybook
-      - name: Install Playwright browsers
-        run: pnpm exec playwright install --with-deps chromium firefox webkit
-      - name: Browser tests (Playwright)
-        run: pnpm test:e2e
-      - name: Demo examples compile & consumer render verification
-        run: pnpm check:examples
-      - name: Bundle, rendering and memory budgets
-        run: pnpm check:bundles && pnpm check:performance
-      - name: Next.js production SSR and RSC navigation
-        run: pnpm check:next
+      - name: Install Chromium for E2E
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Browser tests (Chromium + demo)
+        run: pnpm exec playwright test --project=chromium --project=demo-chromium
+      - name: Extended release gates (manual dispatch only)
+        if: ${{ inputs.full == true }}
         env:
           NEXT_TELEMETRY_DISABLED: '1'
-      - name: Consumer tarball verification
-        run: pnpm check:consumer
-      - name: Offline release & rollback drill
-        run: pnpm check:release
-
-  visual:
-    name: Chromium pixel comparison
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm build
-      - run: pnpm exec playwright install chromium
-      - name: Run visual regression
-        if: ${{ inputs.update_visual != true }}
-        run: pnpm test:visual
-      - name: Regenerate visual baselines
-        if: ${{ inputs.update_visual == true }}
-        run: UPDATE_VISUAL=1 pnpm test:visual
-      - name: Upload regenerated baselines
-        if: ${{ inputs.update_visual == true }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: visual-baselines
-          path: e2e/visual-baselines/darwin/*.png
-      - uses: actions/upload-artifact@v4
-        if: failure()
-        with:
-          name: visual-diffs
-          path: test-results/
+        run: pnpm build:storybook && pnpm check:examples && pnpm check:bundles && pnpm check:performance && pnpm check:next && pnpm check:consumer && pnpm check:release

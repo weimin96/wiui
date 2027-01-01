@@ -1,0 +1,53 @@
+name: Visual Regression
+
+on:
+  workflow_dispatch:
+    inputs:
+      update_visual:
+        description: Regenerate macOS pixel baselines on the runner
+        type: boolean
+        default: false
+  schedule:
+    - cron: '0 3 * * 1'
+
+concurrency:
+  group: visual-regression
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  visual:
+    name: Chromium pixel comparison (macOS)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm exec playwright install chromium
+      - name: Run visual regression
+        if: ${{ inputs.update_visual != true }}
+        run: pnpm test:visual
+      - name: Regenerate visual baselines
+        if: ${{ inputs.update_visual == true }}
+        run: UPDATE_VISUAL=1 pnpm test:visual
+      - name: Upload regenerated baselines
+        if: ${{ inputs.update_visual == true }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-baselines
+          path: e2e/visual-baselines/darwin/*.png
+          retention-days: 7
+      - name: Upload visual diffs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-diffs
+          path: test-results/
+          retention-days: 7

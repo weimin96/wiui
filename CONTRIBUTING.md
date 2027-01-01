@@ -30,6 +30,7 @@ pnpm test
 
 ## 发布与部署
 
-- **网站**：推送到 `main` 自动运行 `Deploy GitHub Pages`，先构建组件包，再以 `/wiui/` 为基础路径构建 `apps/playground` 并部署到 <https://weimin96.github.io/wiui/>；也可在 Actions 中手动触发。
-- **CI**：推送到 `main` 或提交 Pull Request 时运行 `CI`，执行类型检查、构建、目录与 API 兼容性校验、单元测试、Storybook、三引擎 Playwright 测试以及打包与离线回退演练。
+- **网站**：推送到 `main` 且改动涉及 `apps/playground`、`packages`、`COMPONENTS.json` 或构建配置时，自动构建组件包并以 `/wiui/` 为基础路径构建 `apps/playground`，部署到 <https://weimin96.github.io/wiui/>；也可在 Actions 中手动触发。
+- **CI**：推送到 `main` 或提交 Pull Request 时执行 lint、构建、静态契约校验、单元测试以及 Chromium + Demo 的 Playwright 测试；跳过纯文档改动，并在同一分支有新提交时取消旧运行。需要完整发布门禁时手动运行 `CI` 并设置 `full=true`，会追加 Storybook、示例编译、包体积、性能、Next.js、消费端打包与离线回退演练。
+- **视觉回归**：`Visual Regression` 在 macOS runner 上每周运行一次，也可手动触发；设置 `update_visual=true` 可在该 runner 上重新录制像素基线。
 - **npm 发布**：在仓库 Secrets 中配置 `NPM_TOKEN`（拥有 `@weimin96` 作用域发布权限的 npm token）。发布 GitHub Release（标签 `vX.Y.Z`，需与 `packages/*` 版本一致）会依次发布 `@weimin96/wiui-tokens`、`@weimin96/wiui-interaction` 与 `@weimin96/wiui`；也可以在 Actions 中手动运行 `Release` 并选择 dry-run 先做打包校验。版本号通过 `pnpm version-packages` 维护。
