@@ -1,7 +1,20 @@
 {
   "name": "@weimin96/wiui-tokens",
   "version": "0.0.0",
-  "private": true,
+  "description": "Design tokens, themes and Figma variables for wiui.",
+  "license": "Apache-2.0",
+  "homepage": "https://weimin96.github.io/wiui/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/weimin96/wiui.git",
+    "directory": "packages/tokens"
+  },
+  "keywords": [
+    "design-tokens",
+    "theme",
+    "css-variables",
+    "figma"
+  ],
   "type": "module",
   "sideEffects": [
     "*.css"
@@ -15,5 +28,9 @@
     "./theme.css": "./theme.css",
     "./tokens.dtcg.json": "./tokens.dtcg.json",
     "./figma-variables.json": "./figma-variables.json"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
   }
 }

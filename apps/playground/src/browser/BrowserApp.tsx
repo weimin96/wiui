@@ -533,7 +533,7 @@ function BrowserShell({
             >
               <Menu size={18} />
             </IconButton>
-            <a className="browser-brand" href="/">
+            <a className="browser-brand" href={import.meta.env.BASE_URL}>
               <span className="browser-brand-mark" aria-hidden="true">
                 <Layers size={16} />
               </span>
@@ -656,7 +656,7 @@ function BrowserShell({
               主题变量
             </Button>
 
-            <a className="browser-lab-link" href="/?view=lab">
+            <a className="browser-lab-link" href={`${import.meta.env.BASE_URL}?view=lab`}>
               工程验证
             </a>
           </div>

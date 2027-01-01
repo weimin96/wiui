@@ -27,3 +27,9 @@ pnpm test
 - 复用统一的控件、语义样式变量与公共入口，避免全局 CSS 重置或覆盖宿主样式。
 - 组件需提供可访问名称、键盘路径与焦点恢复，并适配 RTL 与减少动效设置。
 - 只读 MCP Server 与 CLI 从 `COMPONENTS.json`、公共导出和生成的 API 清单读取信息，保持它们与实际实现一致。
+
+## 发布与部署
+
+- **网站**：推送到 `main` 自动运行 `Deploy GitHub Pages`，先构建组件包，再以 `/wiui/` 为基础路径构建 `apps/playground` 并部署到 <https://weimin96.github.io/wiui/>；也可在 Actions 中手动触发。
+- **CI**：推送到 `main` 或提交 Pull Request 时运行 `CI`，执行类型检查、构建、目录与 API 兼容性校验、单元测试、Storybook、三引擎 Playwright 测试以及打包与离线回退演练。
+- **npm 发布**：在仓库 Secrets 中配置 `NPM_TOKEN`（拥有 `@weimin96` 作用域发布权限的 npm token）。发布 GitHub Release（标签 `vX.Y.Z`，需与 `packages/*` 版本一致）会依次发布 `@weimin96/wiui-tokens`、`@weimin96/wiui-interaction` 与 `@weimin96/wiui`；也可以在 Actions 中手动运行 `Release` 并选择 dry-run 先做打包校验。版本号通过 `pnpm version-packages` 维护。

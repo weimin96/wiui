@@ -1185,7 +1185,7 @@ export function LabsApp() {
         <div className="flex items-center gap-5">
           <strong className="play-brand"><Layers size={20} />Wii UI</strong>
           <nav className="flex gap-4" aria-label="示例导航">
-            <a href="/">组件浏览</a>
+            <a href={import.meta.env.BASE_URL}>组件浏览</a>
             <a href="#controls">组件示例</a>
             <a href="#catalog">组件目录</a>
           </nav>

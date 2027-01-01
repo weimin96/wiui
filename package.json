@@ -9,7 +9,7 @@
     "type": "git",
     "url": "https://github.com/weimin96/wiui.git"
   },
-  "homepage": "https://github.com/weimin96/wiui#readme",
+  "homepage": "https://weimin96.github.io/wiui/",
   "bugs": {
     "url": "https://github.com/weimin96/wiui/issues"
   },
@@ -41,6 +41,7 @@
     "mcp": "node scripts/wii-mcp-server.mjs",
     "changeset": "changeset",
     "version-packages": "changeset version",
+    "release": "pnpm build:ui && pnpm -r --filter './packages/*' publish --access public --no-git-checks",
     "build": "pnpm typecheck && pnpm --filter @weimin96/wiui-playground build && pnpm --filter @weimin96/wiui-demo build",
     "check": "pnpm check:i18n && pnpm lint && pnpm build && pnpm check:catalog && pnpm check:api && pnpm check:examples && pnpm check:bundles && pnpm check:performance && pnpm check:next && pnpm check:tokens && pnpm check:contrast && pnpm check:ssr && pnpm check:registry && pnpm test && pnpm build:storybook && pnpm test:e2e && pnpm check:consumer && pnpm check:release",
     "check:i18n": "node scripts/check-i18n.mjs",

@@ -1,7 +1,21 @@
 {
   "name": "@weimin96/wiui-interaction",
   "version": "0.0.0",
-  "private": true,
+  "description": "React-free geometry, snapping, overlay positioning and state persistence algorithms for wiui.",
+  "license": "Apache-2.0",
+  "homepage": "https://weimin96.github.io/wiui/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/weimin96/wiui.git",
+    "directory": "packages/interaction"
+  },
+  "keywords": [
+    "interaction",
+    "geometry",
+    "snapping",
+    "overlay",
+    "typescript"
+  ],
   "type": "module",
   "sideEffects": false,
   "files": [
@@ -16,5 +30,9 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
   }
 }

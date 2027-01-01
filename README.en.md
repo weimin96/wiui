@@ -1,6 +1,7 @@
 # wiui
 
 [![CI](https://github.com/weimin96/wiui/actions/workflows/ci.yml/badge.svg)](https://github.com/weimin96/wiui/actions/workflows/ci.yml)
+[![Website](https://img.shields.io/badge/website-weimin96.github.io%2Fwiui-blue.svg)](https://weimin96.github.io/wiui/)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
 A React 19 component library and interaction system for dense workbenches, data-intensive applications, and AI-native products. Package name: `@weimin96/wiui`.
@@ -10,6 +11,8 @@ A React 19 component library and interaction system for dense workbenches, data-
 wiui provides a shared set of UI components, interaction algorithms, and design tokens focused on high-density layouts, keyboard and focus management, async feedback, large data rendering, and AI interfaces. Components ship with their own styles, require no Tailwind setup, and drop into any React 19 project.
 
 This is a private `0.0.0` preview: all 162 components and Registry Blocks listed in `COMPONENTS.json` are implemented at `preview` maturity.
+
+Live demo: [weimin96.github.io/wiui](https://weimin96.github.io/wiui/)
 
 ## Features
 
