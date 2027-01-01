@@ -133,7 +133,7 @@ const GROUP_MEMBERS: Array<[DemoGroup, string[]]> = [
       'ChangeReview',
     ],
   ],
-  ['blocksMotion', ['FileManager', 'ChatWorkspace', 'SettingsPage', 'Dashboard', 'ApprovalCenter', 'WorkbenchIDE', 'DataStudio', 'MorphCard', 'Spotlight']],
+  ['blocksMotion', ['FileManager', 'ChatWorkspace', 'SettingsPage', 'Dashboard', 'ApprovalCenter', 'WorkbenchIDE', 'DataStudio', 'ProfessionalWorkspace', 'MorphCard', 'Spotlight']],
   [
     'featured',
     [

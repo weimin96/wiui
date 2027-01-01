@@ -137,6 +137,25 @@
           "target": "src/blocks/DataStudio.tsx"
         }
       ]
+    },
+    {
+      "name": "professional-workspace",
+      "componentName": "ProfessionalWorkspace",
+      "type": "registry:block",
+      "version": "0.1.0-beta.0",
+      "description": "专业工作台旗舰模板：组合可撤销 DockLayout、属性面板、统一命令中心与人机协同事务撤销总线。",
+      "dependencies": ["@weimin96/wiui"],
+      "styleImports": ["@weimin96/wiui/styles.css"],
+      "aliases": {
+        "ui": "@weimin96/wiui"
+      },
+      "migration": "业务命令与属性变更通过 TransactionBus 与 CommandRegistry 接入宿主状态。",
+      "files": [
+        {
+          "source": "registry/blocks/ProfessionalWorkspace.tsx",
+          "target": "src/blocks/ProfessionalWorkspace.tsx"
+        }
+      ]
     }
   ]
 }

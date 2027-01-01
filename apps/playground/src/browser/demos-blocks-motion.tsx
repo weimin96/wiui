@@ -19,6 +19,7 @@ import {
 import { ApprovalCenter } from '../../../../registry/blocks/ApprovalCenter.js'
 import { WorkbenchIDE } from '../../../../registry/blocks/WorkbenchIDE.js'
 import { DataStudio } from '../../../../registry/blocks/DataStudio.js'
+import { ProfessionalWorkspace } from '../../../../registry/blocks/ProfessionalWorkspace.js'
 import type { DemoRegistry } from './types.js'
 
 /* ---------- 共享布局 ---------- */
@@ -1045,6 +1046,16 @@ export const blocksMotionDemos: DemoRegistry = {
       </div>
     ),
     code: () => `<DataStudio title="WiUI Data Studio" />`,
+  },
+  ProfessionalWorkspace: {
+    summary: '专业工作台旗舰模板：结合可撤销 DockLayout、属性面板、命令中心与统一事务撤销总线。',
+    variants: [{ id: 'default', label: '旗舰专业工作台' }],
+    render: () => (
+      <div style={{ maxWidth: 760 }}>
+        <ProfessionalWorkspace workspaceName="WiUI Professional Workspace" />
+      </div>
+    ),
+    code: () => `<ProfessionalWorkspace workspaceName="WiUI Professional Workspace" />`,
   },
   MorphCard: {
     summary: '单张卡片内切换摘要与详情，支持受控展开与 Esc 收起。',

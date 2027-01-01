@@ -969,9 +969,14 @@ export type { GridPos, GridRect } from '@weimin96/wiui-interaction'
 
 export {
   DockLayout,
+  createTransactionBus,
   type DockLayoutProps,
   type DockPanelDef,
   type DockLayoutHandle,
+  type TransactionBus,
+  type TransactionEntry,
+  type TransactionInput,
+  type TransactionSource,
 } from './components/dock-layout.js'
 export {
   QueryBuilder,

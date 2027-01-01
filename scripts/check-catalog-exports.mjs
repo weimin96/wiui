@@ -106,6 +106,7 @@ const ALLOWED_EXTRA_RUNTIME_EXPORTS = new Set([
   'evaluateFilterRule',
   'filterRowsByGroup',
   'isFilterGroup',
+  'createTransactionBus',
 ])
 
 let verifiedUi = 0

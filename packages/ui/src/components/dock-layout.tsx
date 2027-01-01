@@ -16,6 +16,7 @@ import {
 import {
   collectDockGroups,
   computeDockDropZone,
+  createUndoRedoHistory,
   createWindowManagerState,
   dockPanelInTree,
   openFloatingWindow,
@@ -34,6 +35,13 @@ import {
   type DockTree,
   type WindowManagerItem,
   type WindowRect,
+} from '@weimin96/wiui-interaction'
+export {
+  createTransactionBus,
+  type TransactionBus,
+  type TransactionEntry,
+  type TransactionInput,
+  type TransactionSource,
 } from '@weimin96/wiui-interaction'
 import { cn } from './cn.js'
 import { FloatingWindow, type FloatingDockSide } from './floating-window.js'
@@ -58,6 +66,14 @@ export type DockLayoutHandle = {
   floatPanel: (panelId: string) => void
   /** 获取当前对齐非浮动有效面板后的停靠树 */
   getTree: () => DockNode | null
+  /** 撤销上一次布局结构变更 */
+  undoLayout: () => boolean
+  /** 重做已撤销的布局结构变更 */
+  redoLayout: () => boolean
+  /** 是否存在可撤销的布局历史 */
+  canUndoLayout: () => boolean
+  /** 是否存在可重做的布局历史 */
+  canRedoLayout: () => boolean
 }
 
 export type DockLayoutProps = {
@@ -266,6 +282,7 @@ export function DockLayout({
   const idPrefix = useMemo(() => scopeId.replace(/[^a-zA-Z0-9_-]/g, ''), [scopeId])
 
   const [dropTarget, setDropTarget] = useState<DropTarget | null>(null)
+  const [layoutHistory] = useState(() => createUndoRedoHistory<InternalDockState>())
 
   useEffect(() => {
     effectiveTreeRef.current = effectiveTree
@@ -277,7 +294,16 @@ export function DockLayout({
   }, [panelIds])
 
   const commit = useCallback(
-    (candidateTree: DockTree, candidateWindows: WindowManagerItem[], notifyTree = true) => {
+    (
+      candidateTree: DockTree,
+      candidateWindows: WindowManagerItem[],
+      notifyTree = true,
+      recordHistory = true,
+    ) => {
+      const prevState: InternalDockState = {
+        tree: effectiveTreeRef.current,
+        windows: rawWindowsRef.current,
+      }
       const currentPanelIds = panelIdsRef.current
       const validSet = new Set(currentPanelIds)
       const seenPanels = new Set<string>()
@@ -289,14 +315,31 @@ export function DockLayout({
       }
       const nextTree = reconcileDockTree(candidateTree, computeDockValidIds(currentPanelIds, windows))
       const nextState: InternalDockState = { tree: nextTree, windows }
+      if (recordHistory && notifyTree) {
+        layoutHistory.push({ label: 'layout', before: prevState, after: nextState })
+      }
       effectiveTreeRef.current = nextTree
       rawWindowsRef.current = windows
       setRawState(nextState)
       writeVersionedLayout(storageKey, 1, { tree: nextTree, windows })
       if (notifyTree) onLayoutChange?.(nextTree)
     },
-    [storageKey, onLayoutChange],
+    [storageKey, onLayoutChange, layoutHistory],
   )
+
+  const undoLayout = useCallback(() => {
+    const entry = layoutHistory.undo()
+    if (!entry) return false
+    commit(entry.patch.tree, entry.patch.windows, true, false)
+    return true
+  }, [layoutHistory, commit])
+
+  const redoLayout = useCallback(() => {
+    const entry = layoutHistory.redo()
+    if (!entry) return false
+    commit(entry.patch.tree, entry.patch.windows, true, false)
+    return true
+  }, [layoutHistory, commit])
 
   const getRootBounds = useCallback((): { width: number; height: number } | undefined => {
     const el = rootRef.current
@@ -407,8 +450,12 @@ export function DockLayout({
       dockPanel: (panelId, groupId, side) => dockPanelToGroup(panelId, groupId, side),
       floatPanel: panelId => floatPanelInternal(panelId),
       getTree: () => effectiveTreeRef.current,
+      undoLayout,
+      redoLayout,
+      canUndoLayout: () => layoutHistory.canUndo(),
+      canRedoLayout: () => layoutHistory.canRedo(),
     }),
-    [dockPanelToGroup, floatPanelInternal],
+    [dockPanelToGroup, floatPanelInternal, undoLayout, redoLayout, layoutHistory],
   )
 
   const onSeparatorWindowMove = useCallback(

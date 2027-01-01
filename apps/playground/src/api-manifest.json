@@ -1,6 +1,6 @@
 {
   "generatedFrom": "packages/ui/dist/index.d.ts",
-  "count": 167,
+  "count": 168,
   "components": [
     {
       "name": "Button",
@@ -14348,6 +14348,18 @@
           "description": "对应交互或状态变化事件触发的回调函数"
         }
       ],
+      "parts": []
+    },
+    {
+      "name": "ProfessionalWorkspace",
+      "family": "blocks",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "registry/blocks/ProfessionalWorkspace.tsx",
+      "compoundMembers": [],
+      "propTargetMember": null,
+      "propsType": null,
+      "props": [],
       "parts": []
     }
   ],
