@@ -949,6 +949,7 @@ export {
   type AIStreamTransport,
   type AIStreamRuntimeOptions,
   type AIStreamRuntimeSnapshot,
+  type AIStreamRuntimePersistedState,
   type AIStreamRuntime,
 } from './components/ai-conversation-runtime.js'
 export {
@@ -981,6 +982,8 @@ export {
   type DockLayoutProps,
   type DockPanelDef,
   type DockLayoutHandle,
+  type DockPanelLifecyclePhase,
+  type DockPanelLifecycleEvent,
   type TransactionBus,
   type TransactionEntry,
   type TransactionInput,

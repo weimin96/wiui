@@ -20,6 +20,10 @@ export type CommandDefinition<C extends CommandContext = CommandContext> = {
   /** Normalized keybinding string such as "Mod+K", "Shift+Alt+P", or "Escape". */
   shortcut?: string
   keywords?: string[]
+  /** Optional scope(s) in which this command is active (e.g. "editor", "grid", "modal"). Omit or use "global" for always-active commands. */
+  scope?: string | string[]
+  /** Priority tie-breaker when multiple commands share the same shortcut in the same scope. Higher wins. Default 0. */
+  priority?: number
   /** Predicate returning whether the command is currently enabled/available. */
   when?: (context: C) => boolean
   /** Command handler; may be synchronous or async. Receives an AbortSignal for cancellation. */
@@ -43,6 +47,12 @@ export type CommandRegistry<C extends CommandContext = CommandContext> = {
   execute(id: string, context?: C): Promise<CommandExecutionRecord>
   cancel(id: string): boolean
   matchShortcut(event: ShortcutEventLike, context?: C): CommandDefinition<C> | undefined
+  /** Push a command scope onto the active scope stack (most recent scope takes precedence). Returns a disposer that pops it. */
+  pushScope(scope: string): () => void
+  /** Remove the most recent occurrence of a scope from the active scope stack. */
+  popScope(scope: string): boolean
+  /** Snapshot of active scopes from lowest to highest precedence. */
+  getActiveScopes(): ReadonlyArray<string>
   getHistory(): ReadonlyArray<CommandExecutionRecord>
   subscribe(listener: () => void): () => void
 }
@@ -95,6 +105,7 @@ export function createCommandRegistry<C extends CommandContext = CommandContext>
   const maxHistory = options?.maxHistory ?? 100
   const commands = new Map<string, CommandDefinition<C>>()
   const activeControllers = new Map<string, AbortController>()
+  let activeScopes: string[] = []
   let history: CommandExecutionRecord[] = []
   const listeners = new Set<() => void>()
 
@@ -107,7 +118,34 @@ export function createCommandRegistry<C extends CommandContext = CommandContext>
     notify()
   }
 
+  const resolveEffectiveScopes = (context?: C): string[] => {
+    const ctx = context as Record<string, unknown> | undefined
+    const extra: string[] = []
+    if (typeof ctx?.scope === 'string' && ctx.scope) extra.push(ctx.scope)
+    if (Array.isArray(ctx?.scopes)) {
+      for (const s of ctx.scopes) {
+        if (typeof s === 'string' && s) extra.push(s)
+      }
+    }
+    return extra.length > 0 ? [...activeScopes, ...extra] : activeScopes
+  }
+
+  /** Returns -1 if command is out of scope, 0 for global, or >= 1 for highest matching active scope rank. */
+  const getScopeRank = (cmd: CommandDefinition<C>, context?: C): number => {
+    if (!cmd.scope) return 0
+    const scopes = Array.isArray(cmd.scope) ? cmd.scope : [cmd.scope]
+    if (scopes.length === 0 || scopes.includes('global')) return 0
+    const effective = resolveEffectiveScopes(context)
+    let best = -1
+    for (const s of scopes) {
+      const idx = effective.lastIndexOf(s)
+      if (idx !== -1 && idx + 1 > best) best = idx + 1
+    }
+    return best
+  }
+
   const isEnabled = (cmd: CommandDefinition<C>, context?: C): boolean => {
+    if (getScopeRank(cmd, context) < 0) return false
     if (!cmd.when) return true
     return Boolean(cmd.when((context ?? {}) as C))
   }
@@ -199,13 +237,50 @@ export function createCommandRegistry<C extends CommandContext = CommandContext>
     },
 
     matchShortcut(event, context) {
+      let bestCmd: CommandDefinition<C> | undefined
+      let bestRank = -1
+      let bestPriority = -Infinity
       for (const cmd of commands.values()) {
         if (!cmd.shortcut) continue
         if (!eventMatchesShortcut(event, cmd.shortcut)) continue
         if (!isEnabled(cmd, context)) continue
-        return cmd
+        const rank = getScopeRank(cmd, context)
+        const priority = cmd.priority ?? 0
+        if (rank > bestRank || (rank === bestRank && priority > bestPriority)) {
+          bestCmd = cmd
+          bestRank = rank
+          bestPriority = priority
+        }
       }
-      return undefined
+      return bestCmd
+    },
+
+    pushScope(scope) {
+      if (!scope) return () => {}
+      activeScopes = [...activeScopes, scope]
+      notify()
+      let disposed = false
+      return () => {
+        if (disposed) return
+        disposed = true
+        const idx = activeScopes.lastIndexOf(scope)
+        if (idx !== -1) {
+          activeScopes = [...activeScopes.slice(0, idx), ...activeScopes.slice(idx + 1)]
+          notify()
+        }
+      }
+    },
+
+    popScope(scope) {
+      const idx = activeScopes.lastIndexOf(scope)
+      if (idx === -1) return false
+      activeScopes = [...activeScopes.slice(0, idx), ...activeScopes.slice(idx + 1)]
+      notify()
+      return true
+    },
+
+    getActiveScopes() {
+      return activeScopes
     },
 
     getHistory() {

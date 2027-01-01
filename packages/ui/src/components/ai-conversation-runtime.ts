@@ -232,6 +232,13 @@ export type AIStreamRuntimeSnapshot = {
   errors: Record<string, string>
 }
 
+export type AIStreamRuntimePersistedState = {
+  version: 1
+  exportedAt: number
+  state: AIStoreState
+  errors: Record<string, string>
+}
+
 export type AIStreamRuntime = {
   start(options?: {
     sessionId?: string
@@ -244,6 +251,10 @@ export type AIStreamRuntime = {
   getState(): AIStoreState
   getSnapshot(): AIStreamRuntimeSnapshot
   getActiveRun(sessionId?: string): { messageId: string; runId: string; runGeneration: number } | null
+  /** Exports a JSON-serializable snapshot of all sessions, messages, tool calls, and errors. */
+  exportHistory(): AIStreamRuntimePersistedState
+  /** Restores a previously exported snapshot, stopping any active runs first. */
+  restoreHistory(persisted: AIStreamRuntimePersistedState): void
   subscribe(listener: () => void): () => void
   dispose(): void
 }
@@ -810,6 +821,22 @@ export function createAIStreamRuntime(options: AIStreamRuntimeOptions): AIStream
       return run
         ? { messageId: run.messageId, runId: run.runId, runGeneration: run.runGeneration }
         : null
+    },
+    exportHistory(): AIStreamRuntimePersistedState {
+      return {
+        version: 1,
+        exportedAt: Date.now(),
+        state: JSON.parse(JSON.stringify(state)) as AIStoreState,
+        errors: { ...errors },
+      }
+    },
+    restoreHistory(persisted: AIStreamRuntimePersistedState) {
+      for (const sid of [...activeRuns.keys()]) {
+        stop(sid)
+      }
+      const nextState = JSON.parse(JSON.stringify(persisted.state)) as AIStoreState
+      const nextErrors = { ...(persisted.errors ?? {}) }
+      emit(nextState, nextErrors)
     },
     subscribe(listener: () => void) {
       listeners.add(listener)
