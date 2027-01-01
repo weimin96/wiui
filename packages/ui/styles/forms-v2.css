@@ -1909,11 +1909,11 @@
   }
 }
 
-/* Reserve a small logical inline-start gap between the native caret and
-   the first placeholder glyph only while an editable field is focused and
-   empty. Actual content, padding, selection and unfocused text stay native. */
-[data-wii] :is(.wii-input, .wii-textarea, .wii-search-input-field, .wii-password-input-field):focus:placeholder-shown:not([readonly])::placeholder {
-  text-indent: var(--wii-placeholder-focus-gap, 0.3125rem);
+/* Keep the empty editable placeholder at one stable inline-start offset,
+   whether focused or not, so it never jumps when the native caret appears.
+   Actual content, padding, selection and non-editable fields stay native. */
+[data-wii] :is(.wii-input, .wii-textarea, .wii-search-input-field, .wii-password-input-field):placeholder-shown:not([readonly]):not(:disabled)::placeholder {
+  text-indent: var(--wii-placeholder-gap, var(--wii-placeholder-focus-gap, 0.3125rem));
 }
 
 [data-wii] .wii-search-input-clear,
