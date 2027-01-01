@@ -4,6 +4,8 @@
 [![Website](https://img.shields.io/badge/website-weimin96.github.io%2Fwiui-blue.svg)](https://weimin96.github.io/wiui/)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
+**简体中文** | [English](README.en.md)
+
 面向 AI 原生应用、专业工作台和数据密集型软件的 React 19 组件与交互系统，包名 `@weimin96/wiui`。
 
 > A React UI and interaction system for AI-native applications, professional workspaces, and data-intensive software.
@@ -187,6 +189,7 @@ import { enUS } from '@weimin96/wiui/locale/en-US'
 | `pnpm check:consumer` | 空白消费端安装与打包验证 |
 | `pnpm check:release` | 离线升级与回退演练 |
 | `pnpm wii help` | 组件检索、信息查询、Registry Block 安装与升级 CLI |
+| `pnpm codemod` | 自动迁移工具（升级 `UIProvider` 语言包与已弃用属性） |
 | `pnpm mcp` | 启动只读 MCP Server |
 
 `pnpm check` 依次执行 lint、类型检查、构建、目录与公开类型比对、API 兼容性、示例编译、包体积、性能、Next.js SSR / RSC、设计变量、对比度、纯 Node SSR、Registry、单元测试、Storybook、Playwright、消费端打包与离线回退演练。

@@ -9,7 +9,7 @@ import {
   Sun,
   X,
 } from 'lucide-react'
-import { Button, IconButton, Input, Link, UIPortal, UIProvider, useToast } from '@weimin96/wiui'
+import { Badge, Button, Checkbox, IconButton, Input, Link, Switch, UIPortal, UIProvider, useToast } from '@weimin96/wiui'
 import tokens from '../../../packages/tokens/theme.css?url'
 
 export const themes = [
@@ -21,6 +21,12 @@ export const densities = [
   ['compact', '紧凑'],
   ['default', '标准'],
   ['comfortable', '宽松'],
+] as const
+export const presets = [
+  ['clean', 'Clean'],
+  ['studio', 'Studio'],
+  ['expressive', 'Expressive'],
+  ['touch', 'Touch'],
 ] as const
 const files = [
   ['主题变量表', 'theme.css', tokens, Braces],
@@ -77,7 +83,10 @@ function Landscape() {
 export function ThemePreview({ name, initial }: { name: string; initial: 'light' | 'dark' }) {
   const [theme, setTheme] = useState<(typeof themes)[number][0]>(initial)
   const [density, setDensity] = useState<(typeof densities)[number][0]>('default')
+  const [preset, setPreset] = useState<(typeof presets)[number][0]>('clean')
   const [query, setQuery] = useState('')
+  const [checked, setChecked] = useState(true)
+  const [enabled, setEnabled] = useState(true)
   const dialog = useRef<HTMLDialogElement>(null)
   const matches = files.filter(([title]) => title.includes(query.trim()))
   const toast = useToast()
@@ -93,7 +102,7 @@ export function ThemePreview({ name, initial }: { name: string; initial: 'light'
   }
 
   return (
-    <UIProvider theme={theme} density={density}>
+    <UIProvider theme={theme} density={density} preset={preset}>
       <section aria-label={name} className="preview">
         <Landscape />
         <div className="preview-body">
@@ -122,6 +131,19 @@ export function ThemePreview({ name, initial }: { name: string; initial: 'light'
                 variant="ghost"
                 aria-pressed={density === key}
                 onClick={() => setDensity(key)}
+              >
+                {label}
+              </Button>
+            ))}
+          </div>
+          <div className="segments density" role="group" aria-label="视觉预设">
+            {presets.map(([key, label]) => (
+              <Button
+                key={key}
+                size="sm"
+                variant="ghost"
+                aria-pressed={preset === key}
+                onClick={() => setPreset(key)}
               >
                 {label}
               </Button>
@@ -175,6 +197,36 @@ export function ThemePreview({ name, initial }: { name: string; initial: 'light'
                 <span style={{ backgroundColor: 'var(--wii-' + key + ')' }} />
               </Button>
             ))}
+          </div>
+          <div
+            aria-label="控件视觉校准矩阵"
+            style={{
+              display: 'grid',
+              gap: 8,
+              padding: 10,
+              borderRadius: 'var(--wii-radius-container, 10px)',
+              border: '1px solid var(--wii-border)',
+              background: 'var(--wii-layer-surface, var(--wii-surface))',
+            }}
+          >
+            <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--wii-muted)' }}>
+              控件视觉校准矩阵 · {preset} / {density}
+            </div>
+            <div className="flex items-center flex-wrap gap-2">
+              <Button size="sm" variant="primary">主操作</Button>
+              <Button size="sm" variant="secondary">次操作</Button>
+              <Button size="sm" variant="outline">描边</Button>
+              <Button size="sm" variant="ghost">轻量</Button>
+              <Button size="sm" variant="primary" disabled>禁用</Button>
+            </div>
+            <div className="flex items-center flex-wrap gap-3">
+              <Input size="sm" defaultValue="12,480.00" aria-label="校准数值输入" style={{ width: 132 }} />
+              <Checkbox checked={checked} onChange={e => setChecked(e.target.checked)} label="已选" />
+              <Switch checked={enabled} onCheckedChange={setEnabled} label="启用" />
+              <Badge tone="success" dot>正常</Badge>
+              <Badge tone="warning">告警</Badge>
+              <Badge tone="danger">异常</Badge>
+            </div>
           </div>
         </div>
         <UIPortal target={document.body}>

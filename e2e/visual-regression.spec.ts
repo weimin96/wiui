@@ -194,4 +194,28 @@ test.describe('Phase 3 visual regression contracts (Chromium baseline)', () => {
     const baseline = JSON.parse(readFileSync(BASELINE, 'utf8')) as typeof results
     expect(normalizeSnapshot(results)).toEqual(normalizeSnapshot(baseline))
   })
+
+  test('multi-preset, dark and RTL visual matrix renders key controls without errors', async ({ page }) => {
+    const errors: string[] = []
+    page.on('pageerror', err => errors.push(err.message))
+    await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'light' })
+
+    for (const component of ['Button', 'Input', 'DataGrid', 'WorkbenchIDE']) {
+      await mount(page, component)
+      await expect(page.locator('[data-preview-stage]')).toBeVisible()
+    }
+
+    await mount(page, 'Button')
+    for (const preset of ['Clean', 'Studio', 'Expressive', 'Touch']) {
+      await choose(page, /视觉预设/, preset)
+      await settleVisualStyles(page)
+      await expect(page.locator('[data-preview-stage] button.wii-button').first()).toBeVisible()
+    }
+
+    await page.getByRole('button', { name: '深色' }).click()
+    await choose(page, /语言与方向/, 'العربية (RTL)')
+    const root = await captureRoot(page)
+    expect(root.direction).toBe('rtl')
+    expect(errors).toEqual([])
+  })
 })
