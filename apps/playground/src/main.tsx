@@ -5,20 +5,30 @@ import './style.css'
 import { BrowserApp } from './browser/BrowserApp.js'
 
 const LabsApp = lazy(() => import('./Labs.js').then(module => ({ default: module.LabsApp })))
+const DocsHub = lazy(() => import('./DocsHub.js').then(module => ({ default: module.DocsHub })))
 
 function Root() {
   const params = new URLSearchParams(window.location.search)
   const base = import.meta.env.BASE_URL.replace(/\/$/, '')
-  const isLab =
-    params.get('view') === 'lab' ||
-    window.location.pathname.replace(/\/$/, '') === `${base}/lab`
-  return isLab ? (
-    <Suspense fallback={<div className="app-loading">正在加载工程验证区…</div>}>
-      <LabsApp />
-    </Suspense>
-  ) : (
-    <BrowserApp />
-  )
+  const path = window.location.pathname.replace(/\/$/, '')
+  const view = params.get('view')
+  const isLab = view === 'lab' || path === `${base}/lab`
+  const isDocs = view === 'docs' || path === `${base}/docs`
+  if (isLab) {
+    return (
+      <Suspense fallback={<div className="app-loading">正在加载工程验证区…</div>}>
+        <LabsApp />
+      </Suspense>
+    )
+  }
+  if (isDocs) {
+    return (
+      <Suspense fallback={<div className="app-loading">正在加载文档中心…</div>}>
+        <DocsHub />
+      </Suspense>
+    )
+  }
+  return <BrowserApp />
 }
 
 createRoot(document.getElementById('root')!).render(

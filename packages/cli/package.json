@@ -1,0 +1,21 @@
+{
+  "name": "@weimin96/wiui-cli",
+  "version": "0.1.0-beta.0",
+  "description": "Standalone CLI for initializing WiUI, running diagnostics, and adding flagship Registry Blocks.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": {
+    "wiui": "./bin/wiui.mjs"
+  },
+  "files": [
+    "bin/"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/weimin96/wiui.git",
+    "directory": "packages/cli"
+  }
+}
