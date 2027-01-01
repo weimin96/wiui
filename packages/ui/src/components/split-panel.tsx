@@ -88,6 +88,43 @@ function normalizeLayout(panes: PaneConfig[], candidate?: SplitLayout): SplitLay
   return result
 }
 
+type PairBounds = {
+  combinedPct: number
+  currentBeforePx: number
+  minPx: number
+  maxPx: number
+}
+
+/** Resize one adjacent pair without changing its combined share of the container. */
+function pairBounds(before: PaneConfig, after: PaneConfig, layout: SplitLayout, availablePx: number): PairBounds {
+  const beforePct = layout[before.id] ?? before.defaultSize
+  const afterPct = layout[after.id] ?? after.defaultSize
+  const combinedPct = beforePct + afterPct
+  const combinedPx = combinedPct * availablePx / 100
+  const currentBeforePx = beforePct * availablePx / 100
+  const nonnegative = (value: number, fallback: number) => Number.isFinite(value) ? Math.max(0, value) : fallback
+  let beforeMin = Math.min(combinedPx, nonnegative(before.minSize, 0))
+  let afterMin = Math.min(combinedPx, nonnegative(after.minSize, 0))
+  // A viewport can temporarily be smaller than both minimums combined.
+  // Shrink the two minimums proportionally, rather than privileging either pane.
+  if (beforeMin + afterMin > combinedPx) {
+    const ratio = combinedPx / (beforeMin + afterMin)
+    beforeMin *= ratio
+    afterMin *= ratio
+  }
+  const beforeMax = Math.min(combinedPx, nonnegative(before.maxSize ?? combinedPx, combinedPx))
+  const afterMax = Math.min(combinedPx, nonnegative(after.maxSize ?? combinedPx, combinedPx))
+  const minPx = Math.max(beforeMin, combinedPx - afterMax)
+  const maxPx = Math.min(combinedPx - afterMin, beforeMax)
+  if (minPx > maxPx) {
+    // Conflicting maxima/minima are mathematically infeasible. Keep a stable
+    // size within the usable minimum range instead of alternating violations.
+    const stablePx = Math.min(combinedPx - afterMin, Math.max(beforeMin, currentBeforePx))
+    return { combinedPct, currentBeforePx, minPx: stablePx, maxPx: stablePx }
+  }
+  return { combinedPct, currentBeforePx, minPx, maxPx }
+}
+
 type SplitContextValue = {
   orientation: 'horizontal' | 'vertical'
   isNarrow: boolean
@@ -98,6 +135,7 @@ type SplitContextValue = {
   collapsed: Record<string, boolean>
   containerRef: React.RefObject<HTMLDivElement | null>
   resizePair: (leftId: string, rightId: string, deltaPx: number, commit: boolean) => void
+  getPairRange: (before: string, after: string) => { min: number; max: number } | undefined
   commitCurrentLayout: () => void
   restoreLayoutSnapshot: (snapshot: SplitLayout) => void
   resetLayout: () => void
@@ -116,8 +154,11 @@ function useSplitContext(name: string) {
 export type SplitPanelPaneProps = ComponentPropsWithRef<'div'> & {
   id: string
   label?: string
+  /** Initial relative percentage; shares are normalized to 100 across all panes. */
   defaultSize?: number
+  /** Minimum pane size in pixels, applied by the adjacent resize handle. */
   minSize?: number
+  /** Maximum pane size in pixels, applied by either adjacent resize handle. */
   maxSize?: number
   collapsible?: boolean
 }
@@ -201,6 +242,7 @@ function SplitPanelHandle({
     isNarrow,
     layout,
     resizePair,
+    getPairRange,
     commitCurrentLayout,
     restoreLayoutSnapshot,
     resetLayout,
@@ -229,6 +271,11 @@ function SplitPanelHandle({
   if (isNarrow) return null
 
   const valueNow = Math.round(layout[before] ?? 50)
+  const range = getPairRange(before, after)
+  // Preserve the current (possibly restored) value as an attainable position
+  // while advertising the exact keyboard/pointer boundaries for this pair.
+  const valueMin = Math.min(valueNow, range?.min ?? 0)
+  const valueMax = Math.max(valueNow, range?.max ?? 100)
 
   const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (!isPrimaryPointerDown(event)) return
@@ -314,8 +361,8 @@ function SplitPanelHandle({
       aria-label={resolvedAriaLabel}
       aria-orientation={orientation === 'horizontal' ? 'vertical' : 'horizontal'}
       aria-controls={`wii-pane-${before} wii-pane-${after}`}
-      aria-valuemin={10}
-      aria-valuemax={90}
+      aria-valuemin={valueMin}
+      aria-valuemax={valueMax}
       aria-valuenow={valueNow}
       data-wii-split-handle=""
       data-orientation={orientation}
@@ -377,6 +424,7 @@ function SplitPanelGroup({
     return saved?.collapsed ?? {}
   })
   const [isNarrow, setIsNarrow] = useState(false)
+  const [measuredAvailablePx, setMeasuredAvailablePx] = useState<number>()
   const [activeNarrowPane, setActiveNarrowPane] = useState(() => panes[0]?.id ?? '')
 
   const containerRef = useRef<HTMLDivElement | null>(null)
@@ -391,21 +439,6 @@ function SplitPanelGroup({
     collapsedRef.current = collapsed
   }, [collapsed])
 
-  useEffect(() => {
-    const el = containerRef.current
-    if (!el || typeof ResizeObserver === 'undefined') return
-    const check = () => {
-      const rect = el.getBoundingClientRect()
-      if (rect.width > 0) {
-        setIsNarrow(rect.width < narrowBreakpoint)
-      }
-    }
-    check()
-    const observer = new ResizeObserver(check)
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [narrowBreakpoint])
-
   const getAvailablePx = useCallback(() => {
     const el = containerRef.current
     const rect = el?.getBoundingClientRect()
@@ -413,6 +446,36 @@ function SplitPanelGroup({
     const handleCount = Math.max(0, panes.length - 1)
     return Math.max(200, total - handleCount * 8)
   }, [orientation, panes.length])
+
+  useEffect(() => {
+    const el = containerRef.current
+    if (!el) return
+    const check = () => {
+      const rect = el.getBoundingClientRect()
+      if (rect.width > 0) setIsNarrow(rect.width < narrowBreakpoint)
+      setMeasuredAvailablePx(getAvailablePx())
+    }
+    check()
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', check)
+      return () => window.removeEventListener('resize', check)
+    }
+    const observer = new ResizeObserver(check)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [narrowBreakpoint, getAvailablePx])
+
+  const getPairRange = useCallback((beforeId: string, afterId: string) => {
+    const before = panes.find(p => p.id === beforeId)
+    const after = panes.find(p => p.id === afterId)
+    if (!before || !after) return undefined
+    const available = measuredAvailablePx ?? getAvailablePx()
+    const bounds = pairBounds(before, after, layout, available)
+    return {
+      min: Math.round(bounds.minPx / available * 100),
+      max: Math.round(bounds.maxPx / available * 100),
+    }
+  }, [panes, layout, measuredAvailablePx, getAvailablePx])
 
   const commitLayout = useCallback(
     (nextLayout: SplitLayout, nextCollapsed = collapsedRef.current) => {
@@ -438,19 +501,10 @@ function SplitPanelGroup({
 
       const available = getAvailablePx()
       const current = layoutRef.current
-      const leftPct = current[leftId] ?? leftPane.defaultSize
-      const rightPct = current[rightId] ?? rightPane.defaultSize
-      const combinedPct = leftPct + rightPct
-      const combinedPx = (combinedPct / 100) * available
-
-      const leftMin = Math.min(leftPane.minSize, combinedPx * 0.8)
-      const rightMin = Math.min(rightPane.minSize, combinedPx * 0.8)
-      const leftMax = leftPane.maxSize ? Math.min(leftPane.maxSize, combinedPx - rightMin) : combinedPx - rightMin
-
-      const currentLeftPx = (leftPct / 100) * available
-      const nextLeftPx = Math.max(leftMin, Math.min(leftMax, currentLeftPx + deltaPx))
+      const bounds = pairBounds(leftPane, rightPane, current, available)
+      const nextLeftPx = Math.max(bounds.minPx, Math.min(bounds.maxPx, bounds.currentBeforePx + deltaPx))
       const nextLeftPct = Number(((nextLeftPx / available) * 100).toFixed(2))
-      const nextRightPct = Number((combinedPct - nextLeftPct).toFixed(2))
+      const nextRightPct = Number((bounds.combinedPct - nextLeftPct).toFixed(2))
 
       const nextLayout: SplitLayout = {
         ...current,
@@ -491,7 +545,7 @@ function SplitPanelGroup({
 
   const jumpToBoundary = useCallback(
     (leftId: string, rightId: string, edge: 'min' | 'max') => {
-      const delta = edge === 'min' ? -10000 : 10000
+      const delta = edge === 'min' ? -Infinity : Infinity
       resizePair(leftId, rightId, delta, true)
     },
     [resizePair],
@@ -509,6 +563,7 @@ function SplitPanelGroup({
         collapsed,
         containerRef,
         resizePair,
+        getPairRange,
         commitCurrentLayout,
         restoreLayoutSnapshot,
         resetLayout,

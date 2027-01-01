@@ -127,6 +127,7 @@ const DataTable = lazy(() =>
 - 审批类普通弹窗用 `Dialog.Root closeOnOutsideClick={false}`，`Dialog.Content initialFocus="[data-default-deny]:not(:disabled)"`。`onOpenChange` 携带关闭原因，繁忙时由受控状态拒绝关闭；安全授权逻辑仍属于应用。模态背景及新增非所属 portal 被隔离。
 - 持久业务通知用 `Toast.Viewport placement="bottom-end"` + `Toast.Notification`：业务通过条件渲染控制存在，`onDismiss` 手动关闭，`actions` 和 `children` 承载详情、重试等内容，不启动计时器；可选 `tooltip` 是根元素原生 title 提示，不替代无障碍文本。普通短暂反馈仍用 `Toast.Provider/useToast`。
 - 纯列表或业务自管选择用 `DataTable selectable={false} pagination={false}`，完整保留列、排序、筛选、展开、虚拟化与按需增量加载；不生成隐藏的选择列和页脚导航。拥有自己的展开按钮时用 `showExpandControl={false}` + 受控 `expandedRowKeys` 保留详情行。
+- 工作台分栏用 `SplitPanel`：`defaultSize` 是相对百分比，`minSize/maxSize` 是两端窗格各自的像素调整约束；键盘 Home/End、指针和分隔条的 ARIA 范围共享同一套边界计算。百分比布局及持久化格式不变。
 - 保留日志、草稿与滚动容器用 `Tabs.Content forceMount`，非激活面板仍挂载但不可见、不可聚焦；其内部的独立 portal 生命周期由业务控制。
 
 本地开发可先在 WiUI 工作树运行 `pnpm install --frozen-lockfile` 与 `pnpm build:ui`，再由消费项目的**仅本机**开发配置链接 package 目录或临时 `pnpm pack` 产物。Vite 跨工作树链接时将 `react` / `react-dom` 配置为 dedupe，避免重复 React 实例。不要提交机器绝对路径或临时 tarball；可复现的 CI 必须锁定已发布版本或可访问的精确源码。

@@ -137,3 +137,42 @@ describe('SplitPanel (experimental)', () => {
     window.localStorage.removeItem(key)
   })
 })
+
+it('uses both panes’ maximums and minimums for resize endpoints and ARIA bounds', () => {
+  const onCommit = vi.fn()
+  render(<UIProvider><SplitPanel.Group onLayoutCommit={onCommit}>
+    <SplitPanel.Pane id="left" defaultSize={50} minSize={230} maxSize={520}>Left</SplitPanel.Pane>
+    <SplitPanel.Handle before="left" after="right" />
+    <SplitPanel.Pane id="right" defaultSize={50} minSize={340} maxSize={450}>Right</SplitPanel.Pane>
+  </SplitPanel.Group></UIProvider>)
+  // jsdom uses the existing 800px fallback minus one 8px handle.
+  const handle = screen.getByRole('separator')
+  expect(handle).toHaveAttribute('aria-valuemin', '43')
+  expect(handle).toHaveAttribute('aria-valuemax', '57')
+  expect(handle).toHaveAttribute('aria-valuenow', '50')
+  fireEvent.keyDown(handle, { key: 'Home' })
+  expect(handle).toHaveAttribute('aria-valuenow', '43')
+  expect(onCommit).toHaveBeenLastCalledWith({ left: 43.18, right: 56.82 })
+  fireEvent.keyDown(handle, { key: 'End' })
+  expect(handle).toHaveAttribute('aria-valuenow', '57')
+  expect(onCommit).toHaveBeenLastCalledWith({ left: 57.07, right: 42.93 })
+  fireEvent.keyDown(handle, { key: 'ArrowRight' })
+  expect(handle).toHaveAttribute('aria-valuenow', '57')
+  expect(onCommit).toHaveBeenLastCalledWith({ left: 57.07, right: 42.93 })
+})
+
+it('keeps a finite nonnegative layout when the viewport cannot fit both pane minimums', () => {
+  const onCommit = vi.fn()
+  render(<UIProvider><SplitPanel.Group onLayoutCommit={onCommit}>
+    <SplitPanel.Pane id="left" defaultSize={50} minSize={500}>Left</SplitPanel.Pane>
+    <SplitPanel.Handle before="left" after="right" />
+    <SplitPanel.Pane id="right" defaultSize={50} minSize={500}>Right</SplitPanel.Pane>
+  </SplitPanel.Group></UIProvider>)
+  const handle = screen.getByRole('separator')
+  expect(handle).toHaveAttribute('aria-valuemin', '50')
+  expect(handle).toHaveAttribute('aria-valuemax', '50')
+  fireEvent.keyDown(handle, { key: 'Home' })
+  expect(onCommit).toHaveBeenLastCalledWith({ left: 50, right: 50 })
+  fireEvent.keyDown(handle, { key: 'End' })
+  expect(onCommit).toHaveBeenLastCalledWith({ left: 50, right: 50 })
+})
