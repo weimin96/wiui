@@ -503,6 +503,9 @@
   --wii-btn-h: var(--wii-control, 2.25rem);
   padding: 0 var(--_wii-button-padding-inline, 0.875rem);
 }
+.wii-button[data-size="md"]:not(.wii-icon-button) {
+  --wii-btn-h: var(--wii-button-height-md, var(--wii-control, 2.25rem));
+}
 .wii-button[data-size="lg"] {
   --wii-btn-h: 2.625rem;
   padding: 0 var(--_wii-button-padding-inline, 1.125rem);

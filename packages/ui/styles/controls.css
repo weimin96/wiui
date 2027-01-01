@@ -75,6 +75,12 @@
   padding: 0 var(--_wii-button-padding-inline, 0.875rem);
 }
 
+/* Optional medium text-action height, independent from field density and
+   IconButton's square click box. Touch targets still take precedence. */
+.wii-button[data-size="md"]:not(.wii-icon-button) {
+  --wii-btn-h: var(--wii-button-height-md, var(--wii-control, 2.25rem));
+}
+
 .wii-button[data-size="lg"] {
   --wii-btn-h: 2.625rem;
   padding: 0 var(--_wii-button-padding-inline, 1.125rem);

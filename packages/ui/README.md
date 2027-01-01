@@ -38,7 +38,7 @@ import { Button } from '@weimin96/wiui/button'
 import '@weimin96/wiui/styles/button.css'
 ```
 
-普通 Button 的水平内边距可通过单一 CSS 长度 `--wii-button-padding-inline` 定制（例如 `0px` 对齐全宽列表内容）。该 token 优先于各尺寸与前后图标的原默认值，不改变 IconButton 的独立方形几何。
+普通 Button 的水平内边距可通过单一 CSS 长度 `--wii-button-padding-inline` 定制（例如 `0px` 对齐全宽列表内容）。该 token 优先于各尺寸与前后图标的原默认值，不改变 IconButton 的独立方形几何。 普通中号 Button（含 CopyButton）另可通过 CSS 长度 `--wii-button-height-md` 与表单及紧凑工具栏独立定高；未配置时仍沿用 `--wii-control`，不会改变其他 size、IconButton、字段或粗指针最小点击区。
 
 `Button variant="primary" tone="neutral"` 默认保持文字/表面反转的高对比强调。若宿主主题有单独的中性色主操作色板，可覆盖 `--wii-button-neutral-primary-bg`、`--wii-button-neutral-primary-fg`、`--wii-button-neutral-primary-hover` 与 `--wii-button-neutral-primary-active`；这四项不影响品牌主按钮、危险按钮或普通 neutral hover/active。
 
