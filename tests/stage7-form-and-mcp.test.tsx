@@ -148,7 +148,7 @@ describe('Stage 7: MCP get_component AI guidance', () => {
       }
     }
     expect(res.found).toBe(true)
-    expect(res.aiGuidance?.maturity).toBe('beta')
+    expect(res.aiGuidance?.maturity).toBe('stable')
     expect(res.aiGuidance?.performanceNotes).toContain('2D row + column virtualization')
   })
 })
