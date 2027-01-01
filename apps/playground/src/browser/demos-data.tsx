@@ -5,6 +5,8 @@ import {
   Button,
   Calendar,
   Cascader,
+  ChartLegend,
+  ChartTooltip,
   createFilterGroup,
   DataGrid,
   DataTable,
@@ -2157,6 +2159,34 @@ export const dataDemos: DemoRegistry = {
     variants: [{ id: 'default', label: '文档编辑' }],
     render: () => <RichTextEditor defaultValue={'## 发布说明\n\n支持 **结构化格式** 与即时预览。'} />,
     code: () => `<RichTextEditor value={content} onChange={setContent} />`,
+  },
+  ChartLegend: {
+    summary: '可交互数据图表图例，支持语义色块与系列显隐切换。',
+    variants: [{ id: 'default', label: '多系列图例' }],
+    render: () => (
+      <ChartLegend
+        items={[
+          { id: 'p50', label: 'P50 延迟', value: '24ms', color: '#0f766e' },
+          { id: 'p95', label: 'P95 延迟', value: '68ms', color: '#2563eb' },
+        ]}
+      />
+    ),
+    code: () => `<ChartLegend items={series} onToggleSeries={toggleSeries} />`,
+  },
+  ChartTooltip: {
+    summary: '结构化图表提示浮层，支持多指标等宽对齐与底部趋势说明。',
+    variants: [{ id: 'default', label: '多指标浮层' }],
+    render: () => (
+      <ChartTooltip
+        title="2026-06-15"
+        rows={[
+          { id: 'r1', label: '构建吞吐', value: '1,240/h', color: '#0f766e' },
+          { id: 'r2', label: '失败率', value: '0.02%', color: '#dc2626' },
+        ]}
+        footer="环比提升 14%"
+      />
+    ),
+    code: () => `<ChartTooltip title="2026-06-15" rows={rows} footer="环比提升 14%" />`,
   },
   BulkActions: {
     summary: '为选中项提供批量操作，展示成功、跳过、失败与仅重试失败项。',

@@ -1,10 +1,10 @@
 {
   "sizes": {
-    "./styles.css": 50318,
+    "./styles.css": 51740,
     "./styles/base.css": 14941,
     "./styles/forms.css": 21911,
-    "./styles/data.css": 22402,
-    "./styles/workspace.css": 23322,
+    "./styles/data.css": 22835,
+    "./styles/workspace.css": 24283,
     "./styles/ai.css": 24919,
     "./styles/motion.css": 20211,
     "./styles/rtl.css": 127,
