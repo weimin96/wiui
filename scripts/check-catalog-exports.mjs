@@ -89,6 +89,8 @@ const ALLOWED_EXTRA_RUNTIME_EXPORTS = new Set([
   'createAIStore',
   'applyGridBatchTransaction',
   'revertGridBatchTransaction',
+  'createMultiStepFlow',
+  'migrateFormDraft',
   'createSharedValidationSchema',
   'resolveWorkspaceContainerTier',
   'filterAdaptiveColumns',

@@ -13,6 +13,7 @@ import {
   type ReactNode,
   type Ref,
 } from 'react'
+import { createPortal } from 'react-dom'
 import {
   collectDockGroups,
   computeDockDropZone,
@@ -64,6 +65,10 @@ export type DockLayoutHandle = {
   dockPanel: (panelId: string, groupId: string, side: DockDropSide) => void
   /** 将指定面板转为布局容器内的浮动窗口（默认 320x220 并按序号错位） */
   floatPanel: (panelId: string) => void
+  /** 将指定面板弹出为独立浏览器窗口（通过 createPortal 共享 React 状态，关闭时自动收回） */
+  popoutPanel: (panelId: string) => boolean
+  /** 将已弹出的独立浏览器窗口面板收回停靠布局 */
+  reclaimPopout: (panelId: string) => void
   /** 获取当前对齐非浮动有效面板后的停靠树 */
   getTree: () => DockNode | null
   /** 撤销上一次布局结构变更 */
@@ -296,6 +301,11 @@ export function DockLayout({
   const idPrefix = useMemo(() => scopeId.replace(/[^a-zA-Z0-9_-]/g, ''), [scopeId])
 
   const [dropTarget, setDropTarget] = useState<DropTarget | null>(null)
+  const [popouts, setPopouts] = useState<Array<{ panelId: string; win: Window; container: HTMLElement }>>([])
+  const popoutsRef = useRef(popouts)
+  useEffect(() => {
+    popoutsRef.current = popouts
+  }, [popouts])
   const [layoutHistory] = useState(() => createUndoRedoHistory<InternalDockState>())
 
   useEffect(() => {
@@ -499,18 +509,85 @@ export function DockLayout({
     [commit, getRootBounds],
   )
 
+  const reclaimPopout = useCallback(
+    (panelId: string) => {
+      const target = popoutsRef.current.find(p => p.panelId === panelId)
+      if (!target) return
+      setPopouts(prev => prev.filter(p => p.panelId !== panelId))
+      try {
+        if (!target.win.closed) target.win.close()
+      } catch {
+        // ignore cross-origin or already-closed errors
+      }
+      const nextWindows = rawWindowsRef.current.filter(w => w.panelId !== panelId)
+      let nextTree = reconcileDockTree(
+        effectiveTreeRef.current,
+        computeDockValidIds(panelIdsRef.current, nextWindows),
+      )
+      const groups = collectDockGroups(nextTree)
+      const lastGroup = groups[groups.length - 1]
+      if (lastGroup) nextTree = setActiveDockPanel(nextTree, lastGroup.id, panelId)
+      commit(nextTree, nextWindows, true)
+    },
+    [commit],
+  )
+
+  const popoutPanelInternal = useCallback(
+    (panelId: string): boolean => {
+      if (typeof window === 'undefined' || typeof window.open !== 'function') return false
+      const panel = panelList.find(p => p.id === panelId)
+      if (!panel) return false
+      if (popoutsRef.current.some(p => p.panelId === panelId)) return true
+      const popWin = window.open('', `wiui-popout-${panelId}`, 'width=720,height=520')
+      if (!popWin) return false
+      popWin.document.title = panel.title
+      const container = popWin.document.createElement('div')
+      container.setAttribute('data-wii-popout-root', panelId)
+      popWin.document.body.appendChild(container)
+      popWin.addEventListener('beforeunload', () => {
+        reclaimPopout(panelId)
+      })
+      setPopouts(prev => [...prev, { panelId, win: popWin, container }])
+      const rest = rawWindowsRef.current.filter(w => w.panelId !== panelId)
+      const hiddenEntry: WindowManagerItem = {
+        id: panelId,
+        panelId,
+        rect: { x: 16, y: 16, width: 320, height: 220 },
+        open: false,
+      }
+      const nextTree = removePanelFromTree(effectiveTreeRef.current, panelId)
+      commit(nextTree, [...rest, hiddenEntry], true)
+      return true
+    },
+    [panelList, commit, reclaimPopout],
+  )
+
+  useEffect(() => {
+    return () => {
+      for (const p of popoutsRef.current) {
+        try {
+          if (!p.win.closed) p.win.close()
+        } catch {
+          // ignore
+        }
+      }
+    }
+  }, [])
+
   useImperativeHandle(
     ref,
     () => ({
       dockPanel: (panelId, groupId, side) => dockPanelToGroup(panelId, groupId, side),
       floatPanel: panelId => floatPanelInternal(panelId),
+      popoutPanel: panelId => popoutPanelInternal(panelId),
+      reclaimPopout: panelId => reclaimPopout(panelId),
       getTree: () => effectiveTreeRef.current,
       undoLayout,
       redoLayout,
       canUndoLayout: () => layoutHistory.canUndo(),
       canRedoLayout: () => layoutHistory.canRedo(),
     }),
-    [dockPanelToGroup, floatPanelInternal, undoLayout, redoLayout, layoutHistory],
+    [dockPanelToGroup, floatPanelInternal, popoutPanelInternal, reclaimPopout, undoLayout, redoLayout, layoutHistory],
   )
 
   const onSeparatorWindowMove = useCallback(
@@ -905,6 +982,11 @@ export function DockLayout({
             {panel.content}
           </FloatingWindow>
         )
+      })}
+      {popouts.map(p => {
+        const panel = panelMap.get(p.panelId)
+        if (!panel) return null
+        return <Fragment key={`popout-${p.panelId}`}>{createPortal(panel.content, p.container)}</Fragment>
       })}
     </div>
   )

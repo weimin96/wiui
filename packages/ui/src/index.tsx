@@ -1116,8 +1116,10 @@ export {
 } from './components/run-replay.js'
 export {
   applyGridBatchTransaction,
+  createMultiStepFlow,
   createSharedValidationSchema,
   exportGridXLSX,
+  migrateFormDraft,
   parseGridXLSX,
   revertGridBatchTransaction,
   type FieldValidationRule,
@@ -1134,7 +1136,15 @@ export {
   type GridXlsxColumn,
   type GridXlsxExportOptions,
   type GridXlsxParsedSheet,
+  type MigrateFormDraftOptions,
+  type MigrateFormDraftResult,
+  type MultiStepAdvanceResult,
+  type MultiStepDefinition,
+  type MultiStepFlow,
+  type MultiStepFlowOptions,
+  type MultiStepState,
   type SharedValidationSchema,
+  type VersionedFormDraft,
 } from '@weimin96/wiui-interaction'
 
 export {
