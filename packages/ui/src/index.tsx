@@ -1117,6 +1117,8 @@ export {
 export {
   applyGridBatchTransaction,
   createSharedValidationSchema,
+  exportGridXLSX,
+  parseGridXLSX,
   revertGridBatchTransaction,
   type FieldValidationRule,
   type GridBatchAppliedCell,
@@ -1128,6 +1130,10 @@ export {
   type GridBatchRevertResult,
   type GridBatchTransactionResult,
   type GridBatchUndoEntry,
+  type GridXlsxCellValue,
+  type GridXlsxColumn,
+  type GridXlsxExportOptions,
+  type GridXlsxParsedSheet,
   type SharedValidationSchema,
 } from '@weimin96/wiui-interaction'
 

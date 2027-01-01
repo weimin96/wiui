@@ -5,6 +5,7 @@ export * from './filter-engine.js'
 export * from './transaction-bus.js'
 export * from './grid-datasource.js'
 export * from './validation-contract.js'
+export * from './grid-xlsx.js'
 
 export type Rect = {
   x: number
