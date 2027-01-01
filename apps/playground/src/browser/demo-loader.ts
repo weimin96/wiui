@@ -133,6 +133,8 @@ const GROUP_MEMBERS: Array<[DemoGroup, string[]]> = [
       'RunInspector',
       'ChangeReview',
       'ToolCallTree',
+      'ApprovalQueue',
+      'ConversationTree',
     ],
   ],
   ['blocksMotion', ['FileManager', 'ChatWorkspace', 'SettingsPage', 'Dashboard', 'ApprovalCenter', 'WorkbenchIDE', 'DataStudio', 'ProfessionalWorkspace', 'MorphCard', 'Spotlight']],

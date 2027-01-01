@@ -221,6 +221,8 @@
     "./styles/change-review.css": "./styles/components/change-review.css",
     "./styles/tool-call-tree.css": "./styles/components/tool-call-tree.css",
     "./styles/sparkline.css": "./styles/components/sparkline.css",
+    "./styles/approval-queue.css": "./styles/components/approval-queue.css",
+    "./styles/conversation-tree.css": "./styles/components/conversation-tree.css",
     "./button": {
       "types": "./dist/entries/button.d.ts",
       "import": "./dist/entries/button.js"
@@ -868,6 +870,14 @@
     "./sparkline": {
       "types": "./dist/entries/sparkline.d.ts",
       "import": "./dist/entries/sparkline.js"
+    },
+    "./approval-queue": {
+      "types": "./dist/entries/approval-queue.d.ts",
+      "import": "./dist/entries/approval-queue.js"
+    },
+    "./conversation-tree": {
+      "types": "./dist/entries/conversation-tree.d.ts",
+      "import": "./dist/entries/conversation-tree.js"
     }
   },
   "scripts": {

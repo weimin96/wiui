@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import {
   AgentTimeline,
   ApprovalCard,
+  ApprovalQueue,
   ArtifactPanel,
   Button,
   ChangeReview,
@@ -10,6 +11,7 @@ import {
   Citation,
   CodeBlock,
   ConversationList,
+  ConversationTree,
   FileAttachment,
   ReasoningPanel,
   RunInspector,
@@ -731,6 +733,34 @@ export const aiDemos: DemoRegistry = {
       />
     ),
     code: () => `<ToolCallTree title="Agent 工具调用树" nodes={toolNodes} onCancelNode={cancelTool} />`,
+  },
+  ApprovalQueue: {
+    summary: '批量风险审批队列，支持按风险等级过滤及多选批量批准/拒绝。',
+    variants: [{ id: 'default', label: '批量审批' }],
+    render: () => (
+      <ApprovalQueue
+        items={[
+          { id: 'a1', title: '发布 npm 预览包', target: '@weimin96/wiui', impact: '触发 OIDC 自动发布', risk: 'high', status: 'pending', actor: 'ReleaseAgent' },
+          { id: 'a2', title: '更新对比度基线', target: 'theme.css', impact: '同步 80 组色板', risk: 'low', status: 'pending', actor: 'DesignAgent' },
+        ]}
+      />
+    ),
+    code: () => `<ApprovalQueue items={approvalItems} onDecision={decide} onBatchDecision={decideBatch} />`,
+  },
+  ConversationTree: {
+    summary: '可视化会话分支与版本树，高亮当前活跃路径并支持切换分支。',
+    variants: [{ id: 'default', label: '多分支会话' }],
+    render: () => (
+      <ConversationTree
+        activeNodeId="n3"
+        nodes={[
+          { id: 'n1', parentId: null, role: 'user', label: '优化 DataGrid 编辑身份' },
+          { id: 'n2', parentId: 'n1', role: 'assistant', label: '方案 A：使用 rowId 映射' },
+          { id: 'n3', parentId: 'n1', role: 'assistant', label: '方案 B：rowId + 冲突回调' },
+        ]}
+      />
+    ),
+    code: () => `<ConversationTree nodes={branchNodes} activeNodeId={activeId} onSelectNode={setActiveId} />`,
   },
 }
 

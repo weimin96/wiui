@@ -1014,3 +1014,215 @@
   color: var(--wii-danger);
   font-size: 0.75rem;
 }
+
+/* ---------- ApprovalQueue ---------- */
+.wii-approval-queue {
+  display: grid;
+  border: 1px solid var(--wii-border);
+  border-radius: var(--wii-radius-container, 12px);
+  background: var(--wii-surface);
+  overflow: hidden;
+}
+
+.wii-approval-queue-head {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--wii-border);
+  background: var(--wii-layer-panel, var(--wii-surface-subtle));
+}
+
+.wii-approval-queue-title-row,
+.wii-approval-queue-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.wii-approval-queue-meta {
+  font-size: 0.75rem;
+  color: var(--wii-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.wii-approval-queue-filters,
+.wii-approval-queue-batch,
+.wii-approval-queue-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.wii-approval-queue-list {
+  display: grid;
+}
+
+.wii-approval-queue-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--wii-border-subtle);
+}
+
+.wii-approval-queue-check {
+  margin-top: 3px;
+  accent-color: var(--wii-primary);
+}
+
+.wii-approval-queue-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.wii-approval-queue-item-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8125rem;
+}
+
+.wii-approval-queue-risk {
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  background: var(--wii-surface-sunken);
+  color: var(--wii-muted);
+}
+
+.wii-approval-queue-risk[data-risk="high"] {
+  background: color-mix(in srgb, var(--wii-danger) 12%, var(--wii-surface));
+  color: var(--wii-danger);
+}
+
+.wii-approval-queue-risk[data-risk="medium"] {
+  background: color-mix(in srgb, var(--wii-warning) 14%, var(--wii-surface));
+  color: var(--wii-warning);
+}
+
+.wii-approval-queue-target {
+  font-family: var(--wii-font-mono);
+  font-size: 0.75rem;
+  color: var(--wii-muted);
+}
+
+.wii-approval-queue-impact {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--wii-text);
+}
+
+.wii-approval-queue-empty {
+  padding: 16px;
+  text-align: center;
+  color: var(--wii-muted);
+  font-size: 0.8125rem;
+}
+
+/* ---------- ConversationTree ---------- */
+.wii-conv-tree {
+  display: grid;
+  border: 1px solid var(--wii-border);
+  border-radius: var(--wii-radius-container, 12px);
+  background: var(--wii-surface);
+  overflow: hidden;
+}
+
+.wii-conv-tree-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--wii-border);
+  background: var(--wii-layer-panel, var(--wii-surface-subtle));
+}
+
+.wii-conv-tree-count {
+  font-size: 0.75rem;
+  color: var(--wii-muted);
+}
+
+.wii-conv-tree-body {
+  padding: 8px;
+}
+
+.wii-conv-tree-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.wii-conv-tree-list[data-depth]:not([data-depth="0"]) {
+  margin-inline-start: 16px;
+  padding-inline-start: 10px;
+  border-inline-start: 1px solid var(--wii-border);
+}
+
+.wii-conv-tree-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--wii-radius-xs, 6px);
+  background: transparent;
+  color: var(--wii-text);
+  font: inherit;
+  font-size: 0.8125rem;
+  text-align: start;
+  cursor: pointer;
+}
+
+.wii-conv-tree-btn:hover {
+  background: var(--wii-surface-hover);
+}
+
+.wii-conv-tree-btn[data-on-path] {
+  border-color: var(--wii-border);
+}
+
+.wii-conv-tree-btn[data-active] {
+  background: var(--wii-surface-selected);
+  border-color: var(--wii-primary);
+}
+
+.wii-conv-tree-role {
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  color: var(--wii-muted);
+}
+
+.wii-conv-tree-branch-tag {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--wii-primary-soft);
+  color: var(--wii-primary);
+  font-size: 0.6875rem;
+}
+
+.wii-conv-tree-label {
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wii-conv-tree-time {
+  font-size: 0.75rem;
+  color: var(--wii-muted);
+}
+
+.wii-conv-tree-empty {
+  padding: 14px;
+  text-align: center;
+  color: var(--wii-muted);
+  font-size: 0.8125rem;
+}

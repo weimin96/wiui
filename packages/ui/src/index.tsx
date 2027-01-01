@@ -1014,6 +1014,18 @@ export {
   type SparklineTone,
   type SparklineVariant,
 } from './components/sparkline.js'
+export {
+  ApprovalQueue,
+  type ApprovalQueueItem,
+  type ApprovalQueueProps,
+  type ApprovalQueueRisk,
+  type ApprovalQueueStatus,
+} from './components/approval-queue.js'
+export {
+  ConversationTree,
+  type ConversationTreeNode,
+  type ConversationTreeProps,
+} from './components/conversation-tree.js'
 export type {
   DockNode,
   DockTree,

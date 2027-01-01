@@ -1360,6 +1360,22 @@
       "family": "data",
       "status": "preview",
       "use": "轻量无依赖 SVG 数据趋势微图，支持折线、面积与柱状三种形态及自动涨跌语义色与百分比变化"
+    },
+    {
+      "name": "ApprovalQueue",
+      "zhName": "批量审批队列",
+      "phase": "P5",
+      "family": "ai",
+      "status": "preview",
+      "use": "高风险 AI 操作批量审批队列，支持风险等级筛选、多选批量批准/拒绝与单条决策"
+    },
+    {
+      "name": "ConversationTree",
+      "zhName": "会话分支树",
+      "phase": "P5",
+      "family": "ai",
+      "status": "preview",
+      "use": "可视化多版本 AI 对话分支树，高亮当前活跃祖先路径并支持切换分支节点"
     }
   ]
 }
