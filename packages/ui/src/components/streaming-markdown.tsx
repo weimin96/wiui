@@ -1,4 +1,4 @@
-import { Fragment, memo, useMemo, type ComponentPropsWithRef, type ReactNode } from 'react'
+import { Fragment, memo, useState, type ComponentPropsWithRef, type ReactNode } from 'react'
 import { cn } from './cn.js'
 
 export type StreamingMarkdownCodeBlock = {
@@ -370,75 +370,128 @@ function renderList(block: MarkdownListBlock, key: number): ReactNode {
   )
 }
 
-const STABLE_PREFIX_CACHE_MAX = 64
-const stablePrefixCache = new Map<string, MdBlock[]>()
+export type MarkdownFenceState = {
+  char: '`' | '~'
+  len: number
+}
+
+export type MarkdownStreamState = {
+  /** Full content string represented by this parser state. */
+  content: string
+  /** Character offset up to which completed top-level blocks have been committed. */
+  committedOffset: number
+  /** Character offset up to which complete-line boundary scanning has progressed. */
+  scannedOffset: number
+  /** Active fenced code block state at `scannedOffset`, if any. */
+  fence: MarkdownFenceState | null
+  /** Immutable array of completed top-level blocks for `content.slice(0, committedOffset)`. */
+  completedBlocks: MdBlock[]
+  /** Parsed blocks for the trailing uncommitted slice `content.slice(committedOffset)`. */
+  tailBlocks: MdBlock[]
+  /** Combined blocks array ready for rendering. */
+  blocks: MdBlock[]
+  /** Number of characters scanned during the most recent advance (O(delta) on append). */
+  lastScannedChars: number
+}
 
 /**
- * Splits markdown content at the last top-level blank-line boundary outside any fenced code block.
- * Completed leading blocks stay cached in O(1) by prefix while only the trailing streaming tail re-parses.
+ * Advances a per-instance incremental Markdown parser state.
+ * - On append (`nextContent.startsWith(prev.content)`), scans ONLY newly arrived complete lines
+ *   starting from `prev.scannedOffset` (O(delta)), commits any newly finished top-level blocks
+ *   once, and re-parses only the trailing uncommitted block.
+ * - On non-append replacement/regeneration, cleanly resets and parses from offset 0.
  */
-function splitStableMarkdownPrefix(content: string): { stable: string; tail: string } {
-  const len = content.length
-  if (len === 0) return { stable: '', tail: '' }
+export function advanceMarkdownStreamState(
+  prev: MarkdownStreamState | null,
+  nextContent: string,
+): MarkdownStreamState {
+  if (prev && prev.content === nextContent) {
+    return prev
+  }
 
-  let inFence = false
-  let fenceChar = ''
-  let fenceLen = 0
-  let lastSafeEnd = 0
-  let lineStart = 0
+  const isAppend =
+    prev !== null &&
+    nextContent.length >= prev.content.length &&
+    nextContent.startsWith(prev.content)
+
+  let committedOffset = isAppend ? prev.committedOffset : 0
+  let scannedOffset = isAppend ? prev.scannedOffset : 0
+  let fence: MarkdownFenceState | null = isAppend ? prev.fence : null
+  let completedBlocks = isAppend ? prev.completedBlocks : []
+
+  const len = nextContent.length
+  const scanStart = scannedOffset
+  let lastSafeEnd = committedOffset
+  let lineStart = scannedOffset
 
   while (lineStart < len) {
-    let lineEnd = content.indexOf('\n', lineStart)
-    const hasNewline = lineEnd !== -1
-    if (!hasNewline) lineEnd = len
-    const rawLine = content.slice(lineStart, lineEnd)
+    const lineEnd = nextContent.indexOf('\n', lineStart)
+    if (lineEnd === -1) {
+      // Stop before an incomplete trailing line so the next append resumes right here.
+      break
+    }
+    const rawLine = nextContent.slice(lineStart, lineEnd)
     const trimmed = rawLine.trim()
 
-    if (inFence) {
+    if (fence) {
       const closeMatch = trimmed.match(/^(`{3,}|~{3,})$/)
-      if (closeMatch && closeMatch[1] && closeMatch[1][0] === fenceChar && closeMatch[1].length >= fenceLen) {
-        inFence = false
-        fenceChar = ''
-        fenceLen = 0
+      if (
+        closeMatch &&
+        closeMatch[1] &&
+        closeMatch[1][0] === fence.char &&
+        closeMatch[1].length >= fence.len
+      ) {
+        fence = null
       }
     } else {
       const openMatch = trimmed.match(/^(`{3,}|~{3,})(.*)$/)
       if (openMatch && openMatch[1]) {
-        inFence = true
-        fenceChar = openMatch[1][0] ?? '`'
-        fenceLen = openMatch[1].length
-      } else if (trimmed === '' && hasNewline) {
+        fence = {
+          char: (openMatch[1][0] as '`' | '~') ?? '`',
+          len: openMatch[1].length,
+        }
+      } else if (trimmed === '') {
         lastSafeEnd = lineEnd + 1
       }
     }
 
-    if (!hasNewline) break
     lineStart = lineEnd + 1
+    scannedOffset = lineStart
   }
 
-  if (lastSafeEnd <= 0 || lastSafeEnd >= len) {
-    return { stable: '', tail: content }
-  }
-  return { stable: content.slice(0, lastSafeEnd), tail: content.slice(lastSafeEnd) }
-}
+  const lastScannedChars = scannedOffset - scanStart
 
-function parseBlocksIncremental(content: string): MdBlock[] {
-  const { stable, tail } = splitStableMarkdownPrefix(content)
-  if (!stable) return parseBlocks(content)
-
-  let stableBlocks = stablePrefixCache.get(stable)
-  if (!stableBlocks) {
-    stableBlocks = parseBlocks(stable)
-    if (stablePrefixCache.size >= STABLE_PREFIX_CACHE_MAX) {
-      const oldestKey = stablePrefixCache.keys().next().value
-      if (oldestKey !== undefined) stablePrefixCache.delete(oldestKey)
+  if (lastSafeEnd > committedOffset) {
+    const newlyCommittedSlice = nextContent.slice(committedOffset, lastSafeEnd)
+    const newlyCommittedBlocks = parseBlocks(newlyCommittedSlice)
+    if (newlyCommittedBlocks.length > 0) {
+      completedBlocks =
+        completedBlocks.length === 0
+          ? newlyCommittedBlocks
+          : [...completedBlocks, ...newlyCommittedBlocks]
     }
-    stablePrefixCache.set(stable, stableBlocks)
+    committedOffset = lastSafeEnd
   }
 
-  const tailBlocks = tail ? parseBlocks(tail) : []
-  if (tailBlocks.length === 0) return stableBlocks
-  return [...stableBlocks, ...tailBlocks]
+  const tailText = committedOffset < len ? nextContent.slice(committedOffset) : ''
+  const tailBlocks = tailText ? parseBlocks(tailText) : []
+  const blocks =
+    tailBlocks.length === 0
+      ? completedBlocks
+      : completedBlocks.length === 0
+        ? tailBlocks
+        : [...completedBlocks, ...tailBlocks]
+
+  return {
+    content: nextContent,
+    committedOffset,
+    scannedOffset,
+    fence,
+    completedBlocks,
+    tailBlocks,
+    blocks,
+    lastScannedChars,
+  }
 }
 
 const MarkdownBlockView = memo(function MarkdownBlockView({
@@ -524,7 +577,17 @@ export function StreamingMarkdown({
   className,
   ...props
 }: StreamingMarkdownProps) {
-  const blocks = useMemo(() => parseBlocksIncremental(content), [content])
+  const [streamState, setStreamState] = useState<MarkdownStreamState>(() =>
+    advanceMarkdownStreamState(null, content),
+  )
+  const currentState =
+    streamState.content === content
+      ? streamState
+      : advanceMarkdownStreamState(streamState, content)
+  if (currentState !== streamState) {
+    setStreamState(currentState)
+  }
+  const blocks = currentState.blocks
 
   return (
     <div

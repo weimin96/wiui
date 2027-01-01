@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { formatGridTSV } from '@weimin96/wiui-interaction'
 import {
   Button,
   CopyButton,
@@ -104,9 +105,15 @@ export function DataStudio({
   }
 
   const exportTsv = useMemo(() => {
-    const header = columns.map(c => c.header).join('\t')
-    const body = filteredRows.map(r => columns.map(c => String(r[c.id] ?? '')).join('\t')).join('\n')
-    return `${header}\n${body}`
+    const headerRow = columns.map(c => c.header)
+    const bodyRows = filteredRows.map(r =>
+      columns.map(c => {
+        const val = r[c.id]
+        if (typeof val === 'string' || typeof val === 'number' || typeof val === 'boolean') return val
+        return val == null ? '' : String(val)
+      }),
+    )
+    return formatGridTSV([headerRow, ...bodyRows])
   }, [columns, filteredRows])
 
   return (
