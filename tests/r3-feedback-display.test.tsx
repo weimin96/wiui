@@ -38,7 +38,7 @@ describe('R3 Feedback & Display Controls', () => {
   it('only explicit pulsing indicators animate and a custom decorative indicator replaces the dot', () => {
     render(<UIProvider>
       <Badge variant="plain" tone="success" dot pulse>协作中</Badge>
-      <Badge variant="plain" tone="success" dot pulse indicator={<svg data-testid="wifi" />}>在线</Badge>
+      <Badge variant="plain" tone="success" dot pulse pulsePattern="stagger" indicator={<svg data-testid="wifi" />}>在线</Badge>
       <Badge tone="success" indicator={<span>图标</span>}>静态图标</Badge>
       <Badge tone="success" pulse>仍然静态</Badge>
       <Badge variant="plain" tone="neutral" dot>离线</Badge>
@@ -47,6 +47,7 @@ describe('R3 Feedback & Display Controls', () => {
     const icon = screen.getByText('在线')
     expect(icon).toHaveAttribute('data-pulse', '')
     expect(icon).toHaveAttribute('data-custom-indicator', '')
+    expect(icon).toHaveAttribute('data-pulse-pattern', 'stagger')
     expect(icon.querySelector('.wii-badge-dot')).toBeNull()
     expect(screen.getByTestId('wifi').parentElement).toHaveAttribute('aria-hidden', 'true')
     expect(screen.getByText('静态图标')).not.toHaveAttribute('data-pulse')

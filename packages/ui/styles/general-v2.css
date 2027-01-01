@@ -374,8 +374,20 @@
   animation: wii-badge-dot-pulse calc(2.8s * var(--wii-motion-scale, 1)) ease-in-out infinite;
 }
 
-[data-wii] .wii-badge[data-pulse] > .wii-badge-indicator {
+[data-wii] .wii-badge[data-pulse]:where(:not([data-pulse-pattern="stagger"])) > .wii-badge-indicator {
   animation: wii-badge-indicator-pulse calc(2.8s * var(--wii-motion-scale, 1)) ease-in-out infinite;
+}
+
+/* Explicitly indexed SVG segments light up in order, then remain bright
+   together. The icon's own structure and layout never change. */
+[data-wii] .wii-badge[data-pulse]:where([data-pulse-pattern="stagger"]) > .wii-badge-indicator :where(svg) [data-wii-motion-segment] {
+  animation: wii-badge-segment-stagger calc(2.4s * var(--wii-motion-scale, 1)) ease-in-out infinite both;
+  animation-delay: calc(180ms * var(--wii-motion-segment-index, 0) * var(--wii-motion-scale, 1));
+}
+
+@keyframes wii-badge-segment-stagger {
+  0%, 2%, 78%, 100% { opacity: calc(1 - 0.72 * clamp(0, var(--wii-motion-scale, 1), 1)); }
+  6%, 64% { opacity: 1; }
 }
 
 @keyframes wii-badge-dot-pulse {
@@ -388,12 +400,14 @@
   50% { opacity: 0.78; }
 }
 
-[data-wii][data-wii-motion="reduced"] .wii-badge[data-pulse] > :is(.wii-badge-dot, .wii-badge-indicator) {
+[data-wii][data-wii-motion="reduced"] .wii-badge[data-pulse] > :is(.wii-badge-dot, .wii-badge-indicator),
+[data-wii][data-wii-motion="reduced"] .wii-badge[data-pulse-pattern="stagger"] > .wii-badge-indicator [data-wii-motion-segment] {
   animation: none;
 }
 
 @media (prefers-reduced-motion: reduce), (forced-colors: active) {
-  [data-wii] .wii-badge[data-pulse] > :is(.wii-badge-dot, .wii-badge-indicator) {
+  [data-wii] .wii-badge[data-pulse] > :is(.wii-badge-dot, .wii-badge-indicator),
+  [data-wii] .wii-badge[data-pulse-pattern="stagger"] > .wii-badge-indicator [data-wii-motion-segment] {
     animation: none;
   }
 }

@@ -404,6 +404,16 @@ function BuildCard() {
 
 /* ---------- Badge ---------- */
 
+function SegmentedSignalIcon() {
+  const order = (index: number) => ({ '--wii-motion-segment-index': index } as CSSProperties)
+  return <svg width="14" height="14" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none">
+    <circle cx="12" cy="20" r="1" data-wii-motion-segment="" style={order(0)} fill="currentColor" stroke="none" />
+    <path d="M9 16a4 4 0 0 1 6 0" data-wii-motion-segment="" style={order(1)} />
+    <path d="M6 12.5a8.5 8.5 0 0 1 12 0" data-wii-motion-segment="" style={order(2)} />
+    <path d="M3 9a13 13 0 0 1 18 0" data-wii-motion-segment="" style={order(3)} />
+  </svg>
+}
+
 function BadgeStatusPreview() {
   return (
     <div style={rowStyle}>
@@ -417,6 +427,7 @@ function BadgeStatusPreview() {
       <Badge variant="plain" tone="primary" dot>已就绪</Badge>
       <Badge variant="plain" tone="primary" dot={false}>已配置</Badge>
       <Badge variant="plain" tone="success" indicator={<Wifi size={14} />} pulse>在线</Badge>
+      <Badge variant="plain" tone="success" indicator={<SegmentedSignalIcon />} pulse pulsePattern="stagger">信号在线</Badge>
     </div>
   )
 }
@@ -434,6 +445,17 @@ function BadgeMetaPreview() {
 const badgeStatusCode = `
 import { Badge } from '@weimin96/wiui'
 import { Wifi } from 'lucide-react'
+import type { CSSProperties } from 'react'
+
+function SegmentedSignalIcon() {
+  const order = (index: number) => ({ '--wii-motion-segment-index': index } as CSSProperties)
+  return <svg width="14" height="14" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none">
+    <circle cx="12" cy="20" r="1" data-wii-motion-segment="" style={order(0)} fill="currentColor" stroke="none" />
+    <path d="M9 16a4 4 0 0 1 6 0" data-wii-motion-segment="" style={order(1)} />
+    <path d="M6 12.5a8.5 8.5 0 0 1 12 0" data-wii-motion-segment="" style={order(2)} />
+    <path d="M3 9a13 13 0 0 1 18 0" data-wii-motion-segment="" style={order(3)} />
+  </svg>
+}
 
 export function ServiceBadges() {
   return (
@@ -448,6 +470,7 @@ export function ServiceBadges() {
       <Badge variant="plain" tone="primary" dot>已就绪</Badge>
       <Badge variant="plain" tone="primary" dot={false}>已配置</Badge>
       <Badge variant="plain" tone="success" indicator={<Wifi size={14} />} pulse>在线</Badge>
+      <Badge variant="plain" tone="success" indicator={<SegmentedSignalIcon />} pulse pulsePattern="stagger">信号在线</Badge>
     </div>
   )
 }

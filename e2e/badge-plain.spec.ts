@@ -56,7 +56,7 @@ test('plain status uses neutral readable text, transparent background and one op
   await page.goto('/?c=Badge&v=status')
   const stage = page.locator('[data-preview-stage]').first()
   const plain = stage.locator('[data-wii-badge][data-variant="plain"]')
-  await expect(plain).toHaveCount(7)
+  await expect(plain).toHaveCount(8)
   for (const [theme, contrast] of [['light', 'normal'], ['dark', 'normal'], ['light', 'more'], ['dark', 'more']] as const) {
     await plain.first().evaluate((el, settings) => {
       const provider = el.closest('[data-wii]')!
@@ -168,5 +168,82 @@ test('opt-in status pulse animates only its dot or replacement icon, without lay
     await page.emulateMedia({ reducedMotion: 'no-preference', forcedColors: 'active' })
     await expect(dot).toHaveCSS('animation-name', 'none')
     await expect(icon).toHaveCSS('animation-name', 'none')
+  }
+})
+
+async function staggerOpacities(badge: Locator, time: number) {
+  return badge.evaluate((el, currentTime) => {
+    const segments = [...el.querySelectorAll<SVGElement>('[data-wii-motion-segment]')]
+    return segments.map(segment => {
+      const animation = segment.getAnimations().find(a => a instanceof CSSAnimation)!
+      animation.pause()
+      animation.currentTime = currentTime
+      return Number(getComputedStyle(segment).opacity)
+    })
+  }, time)
+}
+
+test('staggered indicator illuminates only marked SVG segments from the lowest index through the last, with stable geometry and motion preferences', async ({ page, browserName }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/?c=Badge&v=status')
+  const badge = page.locator('[data-preview-stage]').first().getByText('信号在线', { exact: true })
+  const segments = badge.locator('[data-wii-motion-segment]')
+  await expect(segments).toHaveCount(4)
+  await expect(badge.locator('.wii-badge-indicator')).toHaveCSS('animation-name', 'none')
+  await expect(badge.locator('.wii-badge-dot')).toHaveCount(0)
+  for (let i = 0; i < 4; i++) {
+    await expect(segments.nth(i)).toHaveCSS('animation-name', 'wii-badge-segment-stagger')
+    await expect(segments.nth(i)).toHaveCSS('animation-delay', `${i * 0.18}s`)
+    await expect(segments.nth(i)).toHaveCSS('animation-duration', '2.4s')
+  }
+  const before = (await badge.boundingBox())!
+  // Pause the *real* computed CSS animations on both browser engines and
+  // sample elapsed-time frames, including each element's staggered delay.
+  for (let visible = 1; visible <= 4; visible++) {
+    const opacities = await staggerOpacities(badge, 160 + (visible - 1) * 180)
+    expect(opacities.slice(0, visible)).toEqual(new Array(visible).fill(1))
+    opacities.slice(visible).forEach(value => expect(value).toBeLessThan(0.4))
+    const current = (await badge.boundingBox())!
+    expect(current.width).toBe(before.width)
+    expect(current.height).toBe(before.height)
+  }
+  // Opt-in must not style arbitrary unmarked SVG children.
+  await badge.evaluate(el => {
+    const svg = el.querySelector('svg')!
+    const unmarked = document.createElementNS('http://www.w3.org/2000/svg', 'path')
+    unmarked.setAttribute('d', 'M2 22h1')
+    unmarked.setAttribute('data-testid', 'unmarked')
+    svg.appendChild(unmarked)
+  })
+  await expect(badge.getByTestId('unmarked')).toHaveCSS('animation-name', 'none')
+  const configureMotion = (motion: 'system' | 'reduced', scale?: string) => badge.evaluate((el, settings) => {
+    const scope = el.closest<HTMLElement>('[data-wii]')!
+    scope.setAttribute('data-wii-motion', settings.motion)
+    if (settings.scale === undefined) scope.style.removeProperty('--wii-motion-scale')
+    else scope.style.setProperty('--wii-motion-scale', settings.scale)
+  }, { motion, scale })
+  await configureMotion('system', '0.5')
+  await expect(segments.last()).toHaveCSS('animation-duration', '1.2s')
+  await expect(segments.last()).toHaveCSS('animation-delay', '0.27s')
+  await configureMotion('system', '0')
+  for (const segment of await segments.all()) {
+    await expect(segment).toHaveCSS('animation-duration', '0s')
+    await expect(segment).toHaveCSS('opacity', '1')
+  }
+  await configureMotion('reduced')
+  for (const segment of await segments.all()) {
+    await expect(segment).toHaveCSS('animation-name', 'none')
+    await expect(segment).toHaveCSS('opacity', '1')
+  }
+  await configureMotion('system')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  for (const segment of await segments.all()) {
+    await expect(segment).toHaveCSS('animation-name', 'none')
+    await expect(segment).toHaveCSS('opacity', '1')
+  }
+  if (browserName === 'chromium') {
+    await page.emulateMedia({ reducedMotion: 'no-preference', forcedColors: 'active' })
+    await expect(segments.first()).toHaveCSS('animation-name', 'none')
+    await expect(segments.first()).toHaveCSS('opacity', '1')
   }
 })

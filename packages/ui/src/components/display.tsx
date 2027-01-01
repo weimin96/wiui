@@ -13,6 +13,8 @@ export type BadgeProps = ComponentPropsWithRef<'span'> & {
   indicator?: ReactNode
   /** Opt into the gentle pulse of an explicit dot or indicator. */
   pulse?: boolean
+  /** A stagger animates only explicitly marked SVG segments in indicator. */
+  pulsePattern?: 'pulse' | 'stagger'
 }
 
 export function Badge({
@@ -22,6 +24,7 @@ export function Badge({
   dot = false,
   indicator,
   pulse = false,
+  pulsePattern = 'pulse',
   className,
   children,
   ...props
@@ -37,6 +40,7 @@ export function Badge({
       data-size={size}
       data-custom-indicator={hasIndicator ? '' : undefined}
       data-pulse={shouldPulse ? '' : undefined}
+      data-pulse-pattern={shouldPulse && hasIndicator ? pulsePattern : undefined}
       className={cn('wii-badge', className)}
     >
       {hasIndicator ? <span className="wii-badge-indicator" aria-hidden="true">{indicator}</span>
