@@ -490,3 +490,69 @@
 .wii-data-grid-status:empty {
   line-height: 0;
 }
+
+/* ---------- QueryBuilder ---------- */
+.wii-query-builder {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.wii-query-builder-group {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--wii-border);
+  border-radius: var(--wii-radius-container, 10px);
+  background: var(--wii-layer-panel, var(--wii-surface-subtle));
+}
+
+.wii-query-builder-group[data-depth="1"],
+.wii-query-builder-group[data-depth="2"] {
+  border-inline-start: 2px solid var(--wii-primary);
+  background: var(--wii-surface);
+}
+
+.wii-query-builder-group-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.wii-query-builder-rules {
+  display: grid;
+  gap: 6px;
+}
+
+.wii-query-builder-rule {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.wii-query-builder-rule[data-disabled] {
+  opacity: 0.55;
+}
+
+.wii-query-builder-toggle {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--wii-primary);
+  cursor: pointer;
+}
+
+.wii-query-builder-field {
+  width: 132px;
+}
+
+.wii-query-builder-op {
+  width: 118px;
+}
+
+.wii-query-builder-val {
+  flex: 1 1 130px;
+  min-width: 110px;
+}

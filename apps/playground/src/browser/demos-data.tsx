@@ -3,6 +3,7 @@ import {
   Badge,
   BulkActions,
   Button,
+  createFilterGroup,
   DataGrid,
   DataTable,
   FilePicker,
@@ -10,6 +11,7 @@ import {
   FileTree,
   Input,
   LogViewer,
+  QueryBuilder,
   Timeline,
   TransferList,
   Tree,
@@ -19,6 +21,7 @@ import {
   type DataGridColumn,
   type DataGridRow,
   type DataTableColumn,
+  type FilterGroup,
   type LogEntry,
   type SelectionState,
   type TimelineItem,
@@ -1953,6 +1956,12 @@ export const dataDemos: DemoRegistry = {
     render: () => <DataGridBudgetDemo />,
     code: () => DATA_GRID_BUDGET_CODE,
   },
+  QueryBuilder: {
+    summary: '递归 AND/OR 结构化条件构建器，支持字段类型运算符与嵌套条件分组。',
+    variants: [{ id: 'default', label: '默认条件组' }],
+    render: () => <QueryBuilderDemo />,
+    code: () => `<QueryBuilder fields={fields} value={filterGroup} onChange={setFilterGroup} />`,
+  },
   BulkActions: {
     summary: '为选中项提供批量操作，展示成功、跳过、失败与仅重试失败项。',
     variants: [
@@ -2047,3 +2056,31 @@ export default function Example() {
   return <DataGrid rows={rows} columns={columns} onRowsChange={next => setRows(next)} height={260} />
 }
 `
+
+function QueryBuilderDemo() {
+  const [group, setGroup] = useState<FilterGroup>(() =>
+    createFilterGroup('and', [
+      { id: 'r1', field: 'category', operator: 'eq', value: 'Data', enabled: true },
+    ]),
+  )
+  return (
+    <QueryBuilder
+      fields={[
+        { id: 'name', label: '名称', type: 'text' },
+        {
+          id: 'category',
+          label: '分类',
+          type: 'select',
+          options: [
+            { value: 'Core', label: 'Core' },
+            { value: 'Data', label: 'Data' },
+            { value: 'AI', label: 'AI' },
+          ],
+        },
+        { id: 'latency', label: 'P95 延迟', type: 'number' },
+      ]}
+      value={group}
+      onChange={setGroup}
+    />
+  )
+}

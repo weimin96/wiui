@@ -581,3 +581,282 @@
 .wii-timeline-step[data-status="running"] {
   border-inline-start-color: var(--wii-primary, #1d4ed8);
 }
+
+/* ---------- RunInspector ---------- */
+.wii-run-inspector {
+  display: grid;
+  border: 1px solid var(--wii-border);
+  border-radius: var(--wii-radius-container, 12px);
+  background: var(--wii-surface);
+  overflow: hidden;
+}
+
+.wii-run-inspector-head {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--wii-border);
+  background: var(--wii-layer-panel, var(--wii-surface-subtle));
+}
+
+.wii-run-inspector-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.wii-run-inspector-title {
+  font-size: 0.875rem;
+}
+
+.wii-run-inspector-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.75rem;
+  color: var(--wii-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.wii-run-inspector-fail-badge {
+  color: var(--wii-danger);
+  font-weight: 600;
+}
+
+.wii-run-inspector-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.wii-run-inspector-body {
+  display: grid;
+  grid-template-columns: minmax(180px, 0.9fr) minmax(0, 1.3fr);
+  min-width: 0;
+}
+
+@media (max-width: 640px) {
+  .wii-run-inspector-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.wii-run-inspector-list {
+  display: grid;
+  align-content: start;
+  border-inline-end: 1px solid var(--wii-border);
+}
+
+.wii-run-inspector-step {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 8px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--wii-border-subtle);
+  background: transparent;
+  color: var(--wii-text);
+  text-align: start;
+  font: inherit;
+  cursor: pointer;
+}
+
+.wii-run-inspector-step:hover {
+  background: var(--wii-surface-hover);
+}
+
+.wii-run-inspector-step[aria-selected="true"] {
+  background: var(--wii-surface-selected);
+}
+
+.wii-run-inspector-step-title {
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.wii-run-inspector-step-meta {
+  display: flex;
+  gap: 6px;
+  font-size: 0.75rem;
+  color: var(--wii-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.wii-run-inspector-detail {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  padding: 12px;
+  min-width: 0;
+}
+
+.wii-run-inspector-detail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.wii-run-inspector-error {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--wii-radius-xs, 6px);
+  background: color-mix(in srgb, var(--wii-danger) 10%, var(--wii-surface));
+  color: var(--wii-danger);
+  font-size: 0.8125rem;
+}
+
+.wii-run-inspector-io {
+  display: grid;
+  gap: 4px;
+}
+
+.wii-run-inspector-io-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--wii-muted);
+}
+
+.wii-run-inspector-io pre {
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--wii-border-subtle);
+  border-radius: var(--wii-radius-xs, 6px);
+  background: var(--wii-surface-sunken);
+  font-family: var(--wii-font-mono);
+  font-size: 0.75rem;
+  overflow: auto;
+}
+
+.wii-run-inspector-empty {
+  padding: 16px;
+  text-align: center;
+  font-size: 0.8125rem;
+  color: var(--wii-muted);
+}
+
+/* ---------- ChangeReview ---------- */
+.wii-change-review {
+  display: grid;
+  border: 1px solid var(--wii-border);
+  border-radius: var(--wii-radius-container, 12px);
+  background: var(--wii-surface);
+  overflow: hidden;
+}
+
+.wii-change-review-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--wii-border);
+  background: var(--wii-layer-panel, var(--wii-surface-subtle));
+}
+
+.wii-change-review-summary {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.wii-change-review-count {
+  font-size: 0.75rem;
+  color: var(--wii-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.wii-change-review-batch,
+.wii-change-review-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.wii-change-review-body {
+  display: grid;
+  grid-template-columns: minmax(170px, 220px) minmax(0, 1fr);
+  min-width: 0;
+}
+
+@media (max-width: 640px) {
+  .wii-change-review-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.wii-change-review-files {
+  display: grid;
+  align-content: start;
+  border-inline-end: 1px solid var(--wii-border);
+}
+
+.wii-change-review-file {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-bottom: 1px solid var(--wii-border-subtle);
+  background: transparent;
+  color: var(--wii-text);
+  font: inherit;
+  font-size: 0.8125rem;
+  text-align: start;
+  cursor: pointer;
+}
+
+.wii-change-review-file:hover {
+  background: var(--wii-surface-hover);
+}
+
+.wii-change-review-file[aria-selected="true"] {
+  background: var(--wii-surface-selected);
+}
+
+.wii-change-review-filename {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--wii-font-mono);
+  font-size: 0.75rem;
+}
+
+.wii-change-review-status {
+  font-size: 0.6875rem;
+  color: var(--wii-muted);
+  text-transform: uppercase;
+}
+
+.wii-change-review-status[data-status="accepted"] {
+  color: var(--wii-success);
+}
+
+.wii-change-review-status[data-status="rejected"] {
+  color: var(--wii-danger);
+}
+
+.wii-change-review-diff {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  min-width: 0;
+}
+
+.wii-change-review-diff-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.wii-change-review-item-summary {
+  margin-inline-start: 8px;
+  font-size: 0.75rem;
+  color: var(--wii-muted);
+}

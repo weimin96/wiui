@@ -1312,6 +1312,30 @@
       "family": "blocks",
       "status": "preview",
       "use": "数据密集型应用模板：结合搜索筛选、双向虚拟化可编辑 DataGrid、变更计数状态栏与 TSV 导出"
+    },
+    {
+      "name": "QueryBuilder",
+      "zhName": "条件构建器",
+      "phase": "P5",
+      "family": "data",
+      "status": "preview",
+      "use": "递归 AND/OR 结构化条件筛选器，配合 FilterEngine 为数据表格与工作台提供复杂查询构建能力"
+    },
+    {
+      "name": "RunInspector",
+      "zhName": "运行检查器",
+      "phase": "P5",
+      "family": "ai",
+      "status": "preview",
+      "use": "查看一次 Agent 执行全过程的步骤耗时、Token 消耗、状态筛选及输入输出与错误详情"
+    },
+    {
+      "name": "ChangeReview",
+      "zhName": "变更审阅器",
+      "phase": "P5",
+      "family": "ai",
+      "status": "preview",
+      "use": "多文件 AI 代码修改审阅面板，支持文件列表切换、DiffViewer 对比以及单文件或批量接受/拒绝"
     }
   ]
 }

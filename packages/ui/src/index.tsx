@@ -973,6 +973,24 @@ export {
   type DockPanelDef,
   type DockLayoutHandle,
 } from './components/dock-layout.js'
+export {
+  QueryBuilder,
+  type QueryBuilderField,
+  type QueryBuilderOperatorOption,
+  type QueryBuilderProps,
+} from './components/query-builder.js'
+export {
+  RunInspector,
+  type RunInspectorProps,
+  type RunInspectorStep,
+  type RunInspectorStepStatus,
+} from './components/run-inspector.js'
+export {
+  ChangeReview,
+  type ChangeReviewDecision,
+  type ChangeReviewItem,
+  type ChangeReviewProps,
+} from './components/change-review.js'
 export type {
   DockNode,
   DockTree,
