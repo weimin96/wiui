@@ -218,6 +218,13 @@ export type AIStreamRuntimeOptions = {
   onDiagnostic?: (message: string) => void
   /** Emit an optimistic local `message.start` (seq 0) immediately on `start`. Default `true`. */
   emitStartLocally?: boolean
+  /**
+   * Controls how stream EOF without an explicit `message.done` event or `[DONE]` sentinel is handled:
+   * - `'eof'` (default): treats clean EOF as normal completion and synthesizes `message.done`.
+   * - `'explicit'`: treats unexpected EOF without explicit completion as an interrupted stream
+   *   (retries if retry budget remains, otherwise settles to `message.stop` + `disconnected` + error).
+   */
+  completionPolicy?: 'eof' | 'explicit'
 }
 
 export type AIStreamRuntimeSnapshot = {
@@ -388,6 +395,7 @@ async function readStreamWithDecoder(
 
 export function createAIStreamRuntime(options: AIStreamRuntimeOptions): AIStreamRuntime {
   const initialSessionId = options.initialSessionId ?? 'default'
+  const completionPolicy = options.completionPolicy ?? 'eof'
   let state: AIStoreState = createAIStore(initialSessionId)
   let errors: Record<string, string> = {}
   let snapshot: AIStreamRuntimeSnapshot = { state, errors }
@@ -555,10 +563,11 @@ export function createAIStreamRuntime(options: AIStreamRuntimeOptions): AIStream
         failure = err
       }
 
+      let sawDoneSentinel = false
+
       if (!failed && stream !== undefined) {
         if (!isRunActive(run)) return
         const decoder = createSSEDecoder()
-        let sawDoneSentinel = false
 
         const handleMessage = (msg: SSEMessage): boolean => {
           if (msg.id !== undefined && msg.id !== '') run.lastEventId = msg.id
@@ -614,27 +623,36 @@ export function createAIStreamRuntime(options: AIStreamRuntimeOptions): AIStream
         // unflushed batch and must not be outranked by a synthesized `message.done` at `lastSeq + 1`.
         const pendingState = reduceAIEvents(state, drainPending(run))
         const status = getMessageStatus(pendingState, run.sessionId, run.messageId)
-        const extra: AIEvent[] = []
-        if (status === 'streaming' || status === undefined) {
-          const doneSeq = run.lastSeq + 1
-          extra.push({
-            type: 'message.done',
-            sessionId: run.sessionId,
-            eventId: `${run.runId}:auto-done:g${run.runGeneration}:${run.lastSeq}`,
-            messageId: run.messageId,
-            runId: run.runId,
-            seq: doneSeq,
-          })
-          run.lastSeq = doneSeq
+        if (
+          completionPolicy === 'explicit' &&
+          !sawDoneSentinel &&
+          (status === 'streaming' || status === undefined)
+        ) {
+          state = pendingState
+          failure = new Error('AI stream ended before explicit completion signal')
+        } else {
+          const extra: AIEvent[] = []
+          if (status === 'streaming' || status === undefined) {
+            const doneSeq = run.lastSeq + 1
+            extra.push({
+              type: 'message.done',
+              sessionId: run.sessionId,
+              eventId: `${run.runId}:auto-done:g${run.runGeneration}:${run.lastSeq}`,
+              messageId: run.messageId,
+              runId: run.runId,
+              seq: doneSeq,
+            })
+            run.lastSeq = doneSeq
+          }
+          if (pendingState.sessions[run.sessionId]?.connection !== 'connected') {
+            extra.push(makeConnectionEvent(run.sessionId, 'connected'))
+          }
+          if (activeRuns.get(run.sessionId)?.token === run.token) activeRuns.delete(run.sessionId)
+          run.stopped = true
+          run.scheduled = false
+          emit(extra.length > 0 ? reduceAIEvents(pendingState, extra) : pendingState, errors)
+          return
         }
-        if (pendingState.sessions[run.sessionId]?.connection !== 'connected') {
-          extra.push(makeConnectionEvent(run.sessionId, 'connected'))
-        }
-        if (activeRuns.get(run.sessionId)?.token === run.token) activeRuns.delete(run.sessionId)
-        run.stopped = true
-        run.scheduled = false
-        emit(extra.length > 0 ? reduceAIEvents(pendingState, extra) : pendingState, errors)
-        return
       }
 
       // Transport/read failure while run is still active.

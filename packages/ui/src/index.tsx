@@ -934,6 +934,7 @@ export {
   type DataGridColumn,
   type DataGridSelection,
   type DataGridChangeMeta,
+  type DataGridEditConflict,
   type DataGridProps,
 } from './components/data-grid.js'
 export type { GridPos, GridRect } from '@weimin96/wiui-interaction'

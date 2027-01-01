@@ -6,7 +6,7 @@
       "name": "Button",
       "family": "general",
       "phase": "P1",
-      "status": "preview",
+      "status": "beta",
       "importSnippet": "import { Button } from '@weimin96/wiui'",
       "compoundMembers": [],
       "propTargetMember": null,
@@ -491,7 +491,7 @@
       "name": "Input",
       "family": "form",
       "phase": "P1",
-      "status": "preview",
+      "status": "beta",
       "importSnippet": "import { Input } from '@weimin96/wiui'",
       "compoundMembers": [],
       "propTargetMember": null,
@@ -581,7 +581,7 @@
       "name": "Tooltip",
       "family": "overlay",
       "phase": "P1",
-      "status": "preview",
+      "status": "beta",
       "importSnippet": "import { Tooltip } from '@weimin96/wiui'",
       "compoundMembers": [
         "Root",
@@ -846,7 +846,7 @@
       "name": "Toast",
       "family": "feedback",
       "phase": "P1",
-      "status": "preview",
+      "status": "beta",
       "importSnippet": "import { Toast } from '@weimin96/wiui'",
       "compoundMembers": [
         "Provider"
@@ -943,7 +943,7 @@
       "name": "Dialog",
       "family": "overlay",
       "phase": "P1",
-      "status": "preview",
+      "status": "beta",
       "importSnippet": "import { Dialog } from '@weimin96/wiui'",
       "compoundMembers": [
         "Root",
@@ -1134,7 +1134,7 @@
       "name": "AlertDialog",
       "family": "overlay",
       "phase": "P1",
-      "status": "preview",
+      "status": "beta",
       "importSnippet": "import { AlertDialog } from '@weimin96/wiui'",
       "compoundMembers": [
         "Root",
@@ -1339,7 +1339,7 @@
       "name": "Drawer",
       "family": "overlay",
       "phase": "P1",
-      "status": "preview",
+      "status": "beta",
       "importSnippet": "import { Drawer } from '@weimin96/wiui'",
       "compoundMembers": [
         "Root",
@@ -1532,7 +1532,7 @@
       "name": "Popover",
       "family": "overlay",
       "phase": "P1",
-      "status": "preview",
+      "status": "beta",
       "importSnippet": "import { Popover } from '@weimin96/wiui'",
       "compoundMembers": [
         "Root",
@@ -1900,7 +1900,7 @@
       "name": "Tabs",
       "family": "navigation",
       "phase": "P1",
-      "status": "preview",
+      "status": "beta",
       "importSnippet": "import { Tabs } from '@weimin96/wiui'",
       "compoundMembers": [
         "Root",
@@ -4201,7 +4201,7 @@
       "name": "Select",
       "family": "form",
       "phase": "P3",
-      "status": "preview",
+      "status": "beta",
       "importSnippet": "import { Select } from '@weimin96/wiui'",
       "compoundMembers": [],
       "propTargetMember": null,
@@ -4333,7 +4333,7 @@
       "name": "Checkbox",
       "family": "form",
       "phase": "P3",
-      "status": "preview",
+      "status": "beta",
       "importSnippet": "import { Checkbox } from '@weimin96/wiui'",
       "compoundMembers": [],
       "propTargetMember": null,
@@ -4591,7 +4591,7 @@
       "name": "Switch",
       "family": "form",
       "phase": "P3",
-      "status": "preview",
+      "status": "beta",
       "importSnippet": "import { Switch } from '@weimin96/wiui'",
       "compoundMembers": [],
       "propTargetMember": null,
@@ -6104,7 +6104,7 @@
       "name": "DataTable",
       "family": "data",
       "phase": "P3",
-      "status": "preview",
+      "status": "beta",
       "importSnippet": "import { DataTable } from '@weimin96/wiui'",
       "compoundMembers": [],
       "propTargetMember": null,
@@ -6876,7 +6876,7 @@
       "name": "Form",
       "family": "form",
       "phase": "P3",
-      "status": "preview",
+      "status": "beta",
       "importSnippet": "import { Form } from '@weimin96/wiui'",
       "compoundMembers": [
         "Root",
@@ -13816,7 +13816,7 @@
       "name": "DataGrid",
       "family": "data",
       "phase": "P5",
-      "status": "preview",
+      "status": "beta",
       "importSnippet": "import { DataGrid } from '@weimin96/wiui'",
       "compoundMembers": [],
       "propTargetMember": null,
@@ -13869,6 +13869,12 @@
           "type": "((selection: DataGridSelection | null) => void)",
           "required": false,
           "description": "选区矩形变化时的回调，参数为 0-based 闭区间行列范围；网格无行列时为 null。"
+        },
+        {
+          "name": "onEditConflict",
+          "type": "((conflict: DataGridEditConflict) => void | \"overwrite\" | \"cancel\")",
+          "required": false,
+          "description": "编辑期间同一单元格被外部并发修改时的冲突处理回调；返回 'cancel' 放弃本次提交，否则继续覆盖。"
         },
         {
           "name": "className",
@@ -14104,7 +14110,7 @@
     "ShortcutRecorder": "about accessKey aria-activedescendant aria-atomic aria-autocomplete aria-braillelabel aria-brailleroledescription aria-busy aria-checked aria-colcount aria-colindex aria-colindextext aria-colspan aria-controls aria-current aria-describedby aria-description aria-details aria-disabled aria-dropeffect aria-errormessage aria-expanded aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-level aria-live aria-modal aria-multiline aria-multiselectable aria-orientation aria-owns aria-placeholder aria-posinset aria-pressed aria-readonly aria-relevant aria-required aria-roledescription aria-rowcount aria-rowindex aria-rowindextext aria-rowspan aria-selected aria-setsize aria-sort aria-valuemax aria-valuemin aria-valuenow aria-valuetext autoCapitalize autoCorrect autoFocus autoSave checkConflict children className color content contentEditable contextMenu dangerouslySetInnerHTML datatype defaultChecked defaultValue dir disabled draggable enterKeyHint exportparts hidden id inert inlist inputMode is itemID itemProp itemRef itemScope itemType key lang nonce onAbort onAbortCapture onAnimationEnd onAnimationEndCapture onAnimationIteration onAnimationIterationCapture onAnimationStart onAnimationStartCapture onAuxClick onAuxClickCapture onBeforeInput onBeforeInputCapture onBeforeToggle onBlur onBlurCapture onCanPlay onCanPlayCapture onCanPlayThrough onCanPlayThroughCapture onChangeCapture onClick onClickCapture onCompositionEnd onCompositionEndCapture onCompositionStart onCompositionStartCapture onCompositionUpdate onCompositionUpdateCapture onContextMenu onContextMenuCapture onCopy onCopyCapture onCut onCutCapture onDoubleClick onDoubleClickCapture onDrag onDragCapture onDragEnd onDragEndCapture onDragEnter onDragEnterCapture onDragExit onDragExitCapture onDragLeave onDragLeaveCapture onDragOver onDragOverCapture onDragStart onDragStartCapture onDrop onDropCapture onDurationChange onDurationChangeCapture onEmptied onEmptiedCapture onEncrypted onEncryptedCapture onEnded onEndedCapture onError onErrorCapture onFocus onFocusCapture onGotPointerCapture onGotPointerCaptureCapture onInput onInputCapture onInvalid onInvalidCapture onKeyDown onKeyDownCapture onKeyPress onKeyPressCapture onKeyUp onKeyUpCapture onLoad onLoadCapture onLoadStart onLoadStartCapture onLoadedData onLoadedDataCapture onLoadedMetadata onLoadedMetadataCapture onLostPointerCapture onLostPointerCaptureCapture onMouseDown onMouseDownCapture onMouseEnter onMouseLeave onMouseMove onMouseMoveCapture onMouseOut onMouseOutCapture onMouseOver onMouseOverCapture onMouseUp onMouseUpCapture onPaste onPasteCapture onPause onPauseCapture onPlay onPlayCapture onPlaying onPlayingCapture onPointerCancel onPointerCancelCapture onPointerDown onPointerDownCapture onPointerEnter onPointerLeave onPointerMove onPointerMoveCapture onPointerOut onPointerOutCapture onPointerOver onPointerOverCapture onPointerUp onPointerUpCapture onProgress onProgressCapture onRateChange onRateChangeCapture onReset onResetCapture onScroll onScrollCapture onScrollEnd onScrollEndCapture onSeeked onSeekedCapture onSeeking onSeekingCapture onSelect onSelectCapture onStalled onStalledCapture onSubmit onSubmitCapture onSuspend onSuspendCapture onTimeUpdate onTimeUpdateCapture onToggle onTouchCancel onTouchCancelCapture onTouchEnd onTouchEndCapture onTouchMove onTouchMoveCapture onTouchStart onTouchStartCapture onTransitionCancel onTransitionCancelCapture onTransitionEnd onTransitionEndCapture onTransitionRun onTransitionRunCapture onTransitionStart onTransitionStartCapture onValueChange onVolumeChange onVolumeChangeCapture onWaiting onWaitingCapture onWheel onWheelCapture part placeholder popover popoverTarget popoverTargetAction prefix property radioGroup ref rel resource results rev role security slot spellCheck style suppressContentEditableWarning suppressHydrationWarning tabIndex title translate typeof unselectable value vocab",
     "MessageBranch": "about accessKey activeIndex aria-activedescendant aria-atomic aria-autocomplete aria-braillelabel aria-brailleroledescription aria-busy aria-checked aria-colcount aria-colindex aria-colindextext aria-colspan aria-controls aria-current aria-describedby aria-description aria-details aria-disabled aria-dropeffect aria-errormessage aria-expanded aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-level aria-live aria-modal aria-multiline aria-multiselectable aria-orientation aria-owns aria-placeholder aria-posinset aria-pressed aria-readonly aria-relevant aria-required aria-roledescription aria-rowcount aria-rowindex aria-rowindextext aria-rowspan aria-selected aria-setsize aria-sort aria-valuemax aria-valuemin aria-valuenow aria-valuetext autoCapitalize autoCorrect autoFocus autoSave branches children className color content contentEditable contextMenu dangerouslySetInnerHTML datatype defaultChecked defaultIndex defaultValue dir draggable enterKeyHint exportparts hidden id inert inlist inputMode is itemID itemProp itemRef itemScope itemType key lang nonce onAbort onAbortCapture onAnimationEnd onAnimationEndCapture onAnimationIteration onAnimationIterationCapture onAnimationStart onAnimationStartCapture onAuxClick onAuxClickCapture onBeforeInput onBeforeInputCapture onBeforeToggle onBlur onBlurCapture onCanPlay onCanPlayCapture onCanPlayThrough onCanPlayThroughCapture onChange onChangeCapture onClick onClickCapture onCompositionEnd onCompositionEndCapture onCompositionStart onCompositionStartCapture onCompositionUpdate onCompositionUpdateCapture onContextMenu onContextMenuCapture onCopy onCopyCapture onCut onCutCapture onDoubleClick onDoubleClickCapture onDrag onDragCapture onDragEnd onDragEndCapture onDragEnter onDragEnterCapture onDragExit onDragExitCapture onDragLeave onDragLeaveCapture onDragOver onDragOverCapture onDragStart onDragStartCapture onDrop onDropCapture onDurationChange onDurationChangeCapture onEmptied onEmptiedCapture onEncrypted onEncryptedCapture onEnded onEndedCapture onError onErrorCapture onFocus onFocusCapture onGotPointerCapture onGotPointerCaptureCapture onIndexChange onInput onInputCapture onInvalid onInvalidCapture onKeyDown onKeyDownCapture onKeyPress onKeyPressCapture onKeyUp onKeyUpCapture onLoad onLoadCapture onLoadStart onLoadStartCapture onLoadedData onLoadedDataCapture onLoadedMetadata onLoadedMetadataCapture onLostPointerCapture onLostPointerCaptureCapture onMouseDown onMouseDownCapture onMouseEnter onMouseLeave onMouseMove onMouseMoveCapture onMouseOut onMouseOutCapture onMouseOver onMouseOverCapture onMouseUp onMouseUpCapture onPaste onPasteCapture onPause onPauseCapture onPlay onPlayCapture onPlaying onPlayingCapture onPointerCancel onPointerCancelCapture onPointerDown onPointerDownCapture onPointerEnter onPointerLeave onPointerMove onPointerMoveCapture onPointerOut onPointerOutCapture onPointerOver onPointerOverCapture onPointerUp onPointerUpCapture onProgress onProgressCapture onRateChange onRateChangeCapture onReset onResetCapture onScroll onScrollCapture onScrollEnd onScrollEndCapture onSeeked onSeekedCapture onSeeking onSeekingCapture onSelect onSelectCapture onStalled onStalledCapture onSubmit onSubmitCapture onSuspend onSuspendCapture onTimeUpdate onTimeUpdateCapture onToggle onTouchCancel onTouchCancelCapture onTouchEnd onTouchEndCapture onTouchMove onTouchMoveCapture onTouchStart onTouchStartCapture onTransitionCancel onTransitionCancelCapture onTransitionEnd onTransitionEndCapture onTransitionRun onTransitionRunCapture onTransitionStart onTransitionStartCapture onVolumeChange onVolumeChangeCapture onWaiting onWaitingCapture onWheel onWheelCapture part popover popoverTarget popoverTargetAction prefix property radioGroup ref rel resource results rev role security slot spellCheck style suppressContentEditableWarning suppressHydrationWarning tabIndex title translate typeof unselectable vocab",
     "ExecutionPlan": "about accessKey aria-activedescendant aria-atomic aria-autocomplete aria-braillelabel aria-brailleroledescription aria-busy aria-checked aria-colcount aria-colindex aria-colindextext aria-colspan aria-controls aria-current aria-describedby aria-description aria-details aria-disabled aria-dropeffect aria-errormessage aria-expanded aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-level aria-live aria-modal aria-multiline aria-multiselectable aria-orientation aria-owns aria-placeholder aria-posinset aria-pressed aria-readonly aria-relevant aria-required aria-roledescription aria-rowcount aria-rowindex aria-rowindextext aria-rowspan aria-selected aria-setsize aria-sort aria-valuemax aria-valuemin aria-valuenow aria-valuetext autoCapitalize autoCorrect autoFocus autoSave children className color content contentEditable contextMenu dangerouslySetInnerHTML datatype defaultChecked defaultValue dir draggable enterKeyHint exportparts hidden id inert inlist inputMode is itemID itemProp itemRef itemScope itemType key lang nonce onAbort onAbortCapture onAnimationEnd onAnimationEndCapture onAnimationIteration onAnimationIterationCapture onAnimationStart onAnimationStartCapture onAuxClick onAuxClickCapture onBeforeInput onBeforeInputCapture onBeforeToggle onBlur onBlurCapture onCanPlay onCanPlayCapture onCanPlayThrough onCanPlayThroughCapture onChange onChangeCapture onClick onClickCapture onCompositionEnd onCompositionEndCapture onCompositionStart onCompositionStartCapture onCompositionUpdate onCompositionUpdateCapture onContextMenu onContextMenuCapture onCopy onCopyCapture onCut onCutCapture onDoubleClick onDoubleClickCapture onDrag onDragCapture onDragEnd onDragEndCapture onDragEnter onDragEnterCapture onDragExit onDragExitCapture onDragLeave onDragLeaveCapture onDragOver onDragOverCapture onDragStart onDragStartCapture onDrop onDropCapture onDurationChange onDurationChangeCapture onEmptied onEmptiedCapture onEncrypted onEncryptedCapture onEnded onEndedCapture onError onErrorCapture onFocus onFocusCapture onGotPointerCapture onGotPointerCaptureCapture onInput onInputCapture onInvalid onInvalidCapture onKeyDown onKeyDownCapture onKeyPress onKeyPressCapture onKeyUp onKeyUpCapture onLoad onLoadCapture onLoadStart onLoadStartCapture onLoadedData onLoadedDataCapture onLoadedMetadata onLoadedMetadataCapture onLostPointerCapture onLostPointerCaptureCapture onMouseDown onMouseDownCapture onMouseEnter onMouseLeave onMouseMove onMouseMoveCapture onMouseOut onMouseOutCapture onMouseOver onMouseOverCapture onMouseUp onMouseUpCapture onPaste onPasteCapture onPause onPauseCapture onPlay onPlayCapture onPlaying onPlayingCapture onPointerCancel onPointerCancelCapture onPointerDown onPointerDownCapture onPointerEnter onPointerLeave onPointerMove onPointerMoveCapture onPointerOut onPointerOutCapture onPointerOver onPointerOverCapture onPointerUp onPointerUpCapture onProgress onProgressCapture onRateChange onRateChangeCapture onReset onResetCapture onRetryStep onScroll onScrollCapture onScrollEnd onScrollEndCapture onSeeked onSeekedCapture onSeeking onSeekingCapture onSelect onSelectCapture onStalled onStalledCapture onSubmit onSubmitCapture onSuspend onSuspendCapture onTimeUpdate onTimeUpdateCapture onToggle onTouchCancel onTouchCancelCapture onTouchEnd onTouchEndCapture onTouchMove onTouchMoveCapture onTouchStart onTouchStartCapture onTransitionCancel onTransitionCancelCapture onTransitionEnd onTransitionEndCapture onTransitionRun onTransitionRunCapture onTransitionStart onTransitionStartCapture onVolumeChange onVolumeChangeCapture onWaiting onWaitingCapture onWheel onWheelCapture part popover popoverTarget popoverTargetAction prefix property radioGroup ref rel resource results rev role security slot spellCheck steps style suppressContentEditableWarning suppressHydrationWarning tabIndex title translate typeof unselectable vocab",
-    "DataGrid": "ariaLabel className columns height onRowsChange onSelectionChange overscan rowHeight rows",
+    "DataGrid": "ariaLabel className columns height onEditConflict onRowsChange onSelectionChange overscan rowHeight rows",
     "DockLayout": "className defaultFloatingPanels defaultLayout height onLayoutChange onPanelClose panels ref storageKey"
   }
 }

@@ -66,6 +66,14 @@ export type DataGridChangeMeta = {
   cells: Array<{ rowId: string; columnId: string; before: DataGridCellValue; after: DataGridCellValue }>
 }
 
+export type DataGridEditConflict = {
+  rowId: string
+  columnId: string
+  originalValue: DataGridCellValue
+  currentValue: DataGridCellValue
+  draftValue: DataGridCellValue
+}
+
 export type DataGridProps = {
   /** 受控行数据数组；所有修改通过 onRowsChange 交由宿主提交，组件不直接改写传入对象。 */
   rows: DataGridRow[]
@@ -83,6 +91,8 @@ export type DataGridProps = {
   ariaLabel?: string
   /** 选区矩形变化时的回调，参数为 0-based 闭区间行列范围；网格无行列时为 null。 */
   onSelectionChange?: (selection: DataGridSelection | null) => void
+  /** 编辑期间同一单元格被外部并发修改时的冲突处理回调；返回 'cancel' 放弃本次提交，否则继续覆盖。 */
+  onEditConflict?: (conflict: DataGridEditConflict) => 'overwrite' | 'cancel' | void
   /** 附加到组件根容器的自定义 CSS 类名。 */
   className?: string
 }
@@ -95,8 +105,9 @@ type GridSelectionState = {
 
 type EditState = {
   sessionId: number
-  row: number
-  col: number
+  rowId: string
+  columnId: string
+  originalValue: DataGridCellValue
   draft: string
   error: string | null
 }
@@ -336,6 +347,7 @@ export function DataGrid({
   overscan = DEFAULT_OVERSCAN,
   ariaLabel,
   onSelectionChange,
+  onEditConflict,
   className,
 }: DataGridProps): JSX.Element {
   const text = useText()
@@ -399,6 +411,17 @@ export function DataGrid({
   const canUndo = history.canUndo()
   const canRedo = history.canRedo()
 
+  const editRowIndex = edit ? rows.findIndex(r => r.id === edit.rowId) : -1
+  const editColIndex = edit ? columns.findIndex(c => c.id === edit.columnId) : -1
+  const editTargetRow = editRowIndex >= 0 ? rows[editRowIndex] : undefined
+  const editTargetCol = editColIndex >= 0 ? columns[editColIndex] : undefined
+  const isEditTargetValid =
+    Boolean(edit) &&
+    editTargetRow !== undefined &&
+    editTargetCol !== undefined &&
+    editTargetCol.editable === true
+  const activeEdit = isEditTargetValid ? edit : null
+
   useEffect(() => {
     const handleWindowPointerUp = () => {
       draggingRef.current = false
@@ -410,7 +433,7 @@ export function DataGrid({
     }
   }, [])
 
-  const editSessionKey = edit ? edit.sessionId : 0
+  const editSessionKey = activeEdit ? activeEdit.sessionId : 0
   useEffect(() => {
     if (editSessionKey === 0) return
     const el = editorRef.current
@@ -620,14 +643,16 @@ export function DataGrid({
 
   const startEdit = (pos: GridPos, initialDraft: string, selectAll: boolean) => {
     const col = columns[pos.col]
-    if (!col || col.editable !== true) return
+    const row = rows[pos.row]
+    if (!col || !row || col.editable !== true) return
     editSeqRef.current += 1
     selectAllOnFocusRef.current = selectAll
     settledSessionRef.current = null
     setEdit({
       sessionId: editSeqRef.current,
-      row: pos.row,
-      col: pos.col,
+      rowId: row.id,
+      columnId: col.id,
+      originalValue: row[col.id] ?? '',
       draft: initialDraft,
       error: null,
     })
@@ -670,19 +695,21 @@ export function DataGrid({
   ): boolean => {
     if (!edit) return false
     if (settledSessionRef.current === edit.sessionId) return false
-    const col = columns[edit.col]
-    const row = rows[edit.row]
+    const targetRowIndex = rows.findIndex(r => r.id === edit.rowId)
+    const targetColIndex = columns.findIndex(c => c.id === edit.columnId)
+    const col = targetColIndex >= 0 ? columns[targetColIndex] : undefined
+    const row = targetRowIndex >= 0 ? rows[targetRowIndex] : undefined
 
     const commitSuccess = (value: DataGridCellValue) => {
       settledSessionRef.current = edit.sessionId
       setEdit(null)
       setLiveStatus('')
-      commitWrites([{ row: edit.row, col: edit.col, value }], 'edit')
+      commitWrites([{ row: targetRowIndex, col: targetColIndex, value }], 'edit')
       focusGrid()
       if (move !== 'none') {
         const key =
           move === 'down' ? 'ArrowDown' : move === 'up' ? 'ArrowUp' : move === 'left' ? 'ArrowLeft' : 'ArrowRight'
-        const next = nextGridPos({ row: edit.row, col: edit.col }, key, rowCount, colCount)
+        const next = nextGridPos({ row: targetRowIndex, col: targetColIndex }, key, rowCount, colCount)
         if (rowCount > 0 && colCount > 0) {
           moveSelection({ active: next, anchor: next, focus: next }, true)
         }
@@ -708,6 +735,23 @@ export function DataGrid({
       setEdit({ ...edit, error: parsed.error })
       setLiveStatus('')
       return false
+    }
+
+    const currentValue = row[col.id] ?? ''
+    if (currentValue !== edit.originalValue && onEditConflict) {
+      const resolution = onEditConflict({
+        rowId: row.id,
+        columnId: col.id,
+        originalValue: edit.originalValue,
+        currentValue,
+        draftValue: parsed.value,
+      })
+      if (resolution === 'cancel') {
+        settledSessionRef.current = edit.sessionId
+        setEdit(null)
+        focusGrid()
+        return false
+      }
     }
 
     commitSuccess(parsed.value)
@@ -743,7 +787,7 @@ export function DataGrid({
   }
 
   const handleGridKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
-    if (edit || isImeComposing(event)) return
+    if (activeEdit || isImeComposing(event)) return
     const mod = event.ctrlKey || event.metaKey
     const lowerKey = event.key.length === 1 ? event.key.toLowerCase() : event.key
 
@@ -835,7 +879,7 @@ export function DataGrid({
   }
 
   const handlePasteEvent = (event: ReactClipboardEvent<HTMLDivElement>) => {
-    if (edit) return
+    if (activeEdit) return
     const plain = event.clipboardData?.getData('text/plain')
     if (plain !== undefined) {
       event.preventDefault()
@@ -845,7 +889,7 @@ export function DataGrid({
 
   const handleCellPointerDown = (r: number, c: number, event: ReactPointerEvent<HTMLDivElement>) => {
     if (!isPrimaryPointerDown(event)) return
-    if (edit && edit.row === r && edit.col === c) return
+    if (edit && isEditTargetValid && editRowIndex === r && editColIndex === c) return
     draggingRef.current = true
     const pos = { row: r, col: c }
     focusGrid()
@@ -853,7 +897,7 @@ export function DataGrid({
   }
 
   const handleCellPointerEnter = (r: number, c: number) => {
-    if (!draggingRef.current || edit) return
+    if (!draggingRef.current || activeEdit) return
     if (rowCount === 0 || colCount === 0) return
     const nextFocus = clampPos({ row: r, col: c })
     moveSelection({ active: nextFocus, anchor, focus: nextFocus }, false)
@@ -1024,8 +1068,8 @@ export function DataGrid({
                 baseId={baseId}
                 active={active}
                 rect={rect}
-                editRow={edit ? edit.row : -1}
-                editCol={edit ? edit.col : -1}
+                editRow={isEditTargetValid ? editRowIndex : -1}
+                editCol={isEditTargetValid ? editColIndex : -1}
                 editHasError={Boolean(edit?.error)}
                 renderEditor={renderEditor}
                 onCellPointerDown={handleCellPointerDown}
@@ -1038,9 +1082,9 @@ export function DataGrid({
 
       {rowCount === 0 && <div className="wii-data-grid-empty">{text('empty')}</div>}
 
-      {edit?.error ? (
+      {activeEdit?.error ? (
         <div className="wii-data-grid-error" role="alert">
-          {edit.error}
+          {activeEdit.error}
         </div>
       ) : null}
       <div className="wii-data-grid-status" role="status" aria-live="polite">
