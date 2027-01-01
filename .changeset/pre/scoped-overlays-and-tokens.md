@@ -1,6 +1,7 @@
 ---
 "@weimin96/wiui": minor
-"@weimin96/wiui-tokens": major
+"@weimin96/wiui-interaction": minor
+"@weimin96/wiui-tokens": minor
 ---
 
 修复嵌套浮层关闭和焦点恢复、AI 消息乱序回放、跨页选择、固定列和动态行高。补齐按需样式及数据表格等控件的多语言消息。

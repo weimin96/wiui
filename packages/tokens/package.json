@@ -1,6 +1,6 @@
 {
   "name": "@weimin96/wiui-tokens",
-  "version": "0.0.0",
+  "version": "0.1.0-beta.0",
   "description": "Design tokens, themes and Figma variables for wiui.",
   "license": "Apache-2.0",
   "homepage": "https://weimin96.github.io/wiui/",
@@ -22,7 +22,10 @@
   "files": [
     "theme.css",
     "tokens.dtcg.json",
-    "figma-variables.json"
+    "figma-variables.json",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
   ],
   "exports": {
     "./theme.css": "./theme.css",

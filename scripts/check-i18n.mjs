@@ -5,71 +5,57 @@ import ts from 'typescript'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const componentsDir = resolve(root, 'packages/ui/src/components')
-const localeFile = resolve(componentsDir, 'locale.tsx')
-
+const localesDir = resolve(root, 'packages/ui/src/locales')
+const localeFiles = ['zh-CN.ts', 'en-US.ts', 'ja-JP.ts', 'ar-SA.ts']
 const problems = []
-const localeSource = ts.createSourceFile(
-  localeFile,
-  readFileSync(localeFile, 'utf8'),
-  ts.ScriptTarget.Latest,
-  true,
-  ts.ScriptKind.TSX,
-)
 
-let phrasesObject
-localeSource.forEachChild(node => {
-  if (
-    ts.isVariableStatement(node) &&
-    node.declarationList.declarations.some(
-      decl => ts.isIdentifier(decl.name) && decl.name.text === 'phrases',
-    )
-  ) {
-    const decl = node.declarationList.declarations[0]
-    const init = decl.initializer
-    if (init && ts.isAsExpression(init)) phrasesObject = init.expression
-    if (init && ts.isObjectLiteralExpression(init)) phrasesObject = init
+function readCatalog(file) {
+  const source = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TS)
+  let object
+  source.forEachChild(node => {
+    if (!ts.isVariableStatement(node)) return
+    for (const decl of node.declarationList.declarations) {
+      if (!ts.isIdentifier(decl.name)) continue
+      let init = decl.initializer
+      if (init && ts.isAsExpression(init)) init = init.expression
+      if (init && ts.isObjectLiteralExpression(init)) object = init
+    }
+  })
+  if (!object) throw new Error('Unable to locate catalog object in ' + file)
+  const entries = new Map()
+  for (const prop of object.properties) {
+    if (!ts.isPropertyAssignment(prop)) continue
+    const key = ts.isIdentifier(prop.name) || ts.isStringLiteral(prop.name) ? prop.name.text : null
+    const init = prop.initializer
+    if (!key || !(ts.isStringLiteral(init) || ts.isNoSubstitutionTemplateLiteral(init))) {
+      problems.push(`locale: ${file} has an invalid entry`)
+      continue
+    }
+    if (entries.has(key)) problems.push(`locale: duplicate phrase key "${key}"`)
+    entries.set(key, init.text)
   }
-})
-if (!phrasesObject || !ts.isObjectLiteralExpression(phrasesObject)) {
-  console.error('Unable to locate the phrases catalog in locale.tsx')
-  process.exit(1)
+  return entries
 }
 
-const seenKeys = new Set()
-let phraseCount = 0
-for (const prop of phrasesObject.properties) {
-  if (!ts.isPropertyAssignment(prop)) continue
-  const key = ts.isIdentifier(prop.name) || ts.isStringLiteral(prop.name) ? prop.name.text : null
-  if (!key) continue
-  if (seenKeys.has(key)) problems.push(`locale: duplicate phrase key "${key}"`)
-  seenKeys.add(key)
-  phraseCount++
-  const init = prop.initializer
-  if (!ts.isArrayLiteralExpression(init) || init.elements.length !== 4) {
-    problems.push(`locale: "${key}" must be a 4-language tuple [zh, en, ja, ar]`)
-    continue
+const catalogs = localeFiles.map(file => ({ file, entries: readCatalog(resolve(localesDir, file)) }))
+const [zh, ...translations] = catalogs
+const phraseCount = zh.entries.size
+for (const catalog of translations) {
+  for (const [key, value] of catalog.entries) {
+    if (!zh.entries.has(key)) problems.push(`${catalog.file}: unknown key "${key}"`)
+    if (!value.trim()) problems.push(`${catalog.file}: "${key}" is empty`)
+    if (catalog.file !== 'ja-JP.ts' && /[\u4e00-\u9fff]/.test(value)) problems.push(`${catalog.file}: "${key}" contains CJK text`)
   }
-  const values = init.elements.map(element =>
-    ts.isStringLiteral(element) || ts.isNoSubstitutionTemplateLiteral(element) ? element.text : null,
-  )
-  if (values.some(value => value === null)) {
-    problems.push(`locale: "${key}" contains a non-literal entry`)
-    continue
-  }
-  if (values.some(value => value.trim().length === 0)) {
-    problems.push(`locale: "${key}" has an empty translation`)
-  }
-  const isPluralVariant = /_(zero|one|two|few|many|other)$/.test(key)
-  const [, en, , ar] = values
-  if (/[\u4e00-\u9fff]/.test(en)) problems.push(`locale: en translation "${key}" still contains CJK text`)
-  if (/[\u4e00-\u9fff]/.test(ar)) problems.push(`locale: ar translation "${key}" still contains CJK text`)
-  if (!isPluralVariant) {
-    for (let i = 0; i < 4; i++) {
-      const expected = new Set(values[0].match(/\{\d+\}/g) ?? [])
-      const actual = new Set(values[i].match(/\{\d+\}/g) ?? [])
-      if (expected.size !== actual.size || [...expected].some(token => !actual.has(token))) {
-        problems.push(`locale: "${key}" placeholder mismatch in language index ${i}`)
-      }
+  for (const key of zh.entries.keys()) if (!catalog.entries.has(key)) problems.push(`${catalog.file}: missing key "${key}"`)
+}
+for (const [key, value] of zh.entries) {
+  if (!value.trim()) problems.push(`zh-CN.ts: "${key}" is empty`)
+  if (/_(zero|one|two|few|many|other)$/.test(key)) continue
+  const expected = new Set(value.match(/\{\d+\}/g) ?? [])
+  for (const catalog of catalogs) {
+    const actual = new Set((catalog.entries.get(key) ?? '').match(/\{\d+\}/g) ?? [])
+    if (expected.size !== actual.size || [...expected].some(token => !actual.has(token))) {
+      problems.push(`${catalog.file}: "${key}" placeholder mismatch`)
     }
   }
 }

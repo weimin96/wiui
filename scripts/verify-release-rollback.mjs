@@ -15,6 +15,10 @@ import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
+const baseVersion = JSON.parse(readFileSync(join(root, 'packages/ui/package.json'), 'utf8')).version
+const targetVersion = baseVersion.includes('-')
+  ? `${baseVersion.split('-')[0]}-drill.1`
+  : baseVersion.replace(/(\d+)$/, (_, patch) => String(Number(patch) + 1))
 
 function run(cmd, args, cwd) {
   return execFileSync(cmd, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
@@ -56,14 +60,14 @@ try {
   const uiV0Tgz = join(tarballsDir, files.find(f => /^weimin96-wiui-\d+\.\d+\.\d+(?:[-+].+)?\.tgz$/.test(f)) ?? '')
   assert(tokensTgz.endsWith('.tgz') && interactionTgz.endsWith('.tgz') && uiV0Tgz.endsWith('.tgz'))
 
-  // Create a simulated next version tarball (0.1.0) for upgrade + rollback drill
-  const uiV1Tgz = buildSimulatedVersionTarball(uiV0Tgz, '0.1.0', tarballsDir)
+  // Create a simulated next version tarball for upgrade + rollback drill
+  const uiV1Tgz = buildSimulatedVersionTarball(uiV0Tgz, targetVersion, tarballsDir)
 
   const checksums = {
-    'weimin96-wiui-tokens-0.0.0': sha256(tokensTgz),
-    'weimin96-wiui-interaction-0.0.0': sha256(interactionTgz),
-    'weimin96-wiui-0.0.0': sha256(uiV0Tgz),
-    'weimin96-wiui-0.1.0': sha256(uiV1Tgz),
+    [`weimin96-wiui-tokens-${baseVersion}`]: sha256(tokensTgz),
+    [`weimin96-wiui-interaction-${baseVersion}`]: sha256(interactionTgz),
+    [`weimin96-wiui-${baseVersion}`]: sha256(uiV0Tgz),
+    [`weimin96-wiui-${targetVersion}`]: sha256(uiV1Tgz),
   }
 
   const writeConsumerManifest = uiTgzPath => {
@@ -148,33 +152,33 @@ createRoot(document.getElementById('root')!).render(
   const readInstalledUiVersion = () =>
     JSON.parse(readFileSync(join(appDir, 'node_modules/@weimin96/wiui/package.json'), 'utf8')).version
 
-  // Phase 1: Install baseline v0.0.0 offline & save lockfile backup
+  // Phase 1: Install baseline version offline & save lockfile backup
   writeConsumerManifest(uiV0Tgz)
   run('pnpm', ['install', '--offline'], appDir)
-  assert.equal(readInstalledUiVersion(), '0.0.0')
+  assert.equal(readInstalledUiVersion(), baseVersion)
   run('pnpm', ['typecheck'], appDir)
   run('pnpm', ['build'], appDir)
   copyFileSync(join(appDir, 'pnpm-lock.yaml'), join(tempRoot, 'pnpm-lock.v0.yaml'))
 
-  // Phase 2: Upgrade to v0.1.0 offline & verify build
+  // Phase 2: Upgrade to the simulated next version offline & verify build
   writeConsumerManifest(uiV1Tgz)
   // The simulated upgrade intentionally changes package.json before the
   // lockfile is refreshed, so opt out of pnpm's CI frozen-lockfile default.
   run('pnpm', ['install', '--offline', '--no-frozen-lockfile'], appDir)
-  assert.equal(readInstalledUiVersion(), '0.1.0')
+  assert.equal(readInstalledUiVersion(), targetVersion)
   run('pnpm', ['typecheck'], appDir)
   run('pnpm', ['build'], appDir)
 
-  // Phase 3: Rollback to v0.0.0 + restore lockfile offline & verify build
+  // Phase 3: Rollback to baseline + restore lockfile offline & verify build
   writeConsumerManifest(uiV0Tgz)
   copyFileSync(join(tempRoot, 'pnpm-lock.v0.yaml'), join(appDir, 'pnpm-lock.yaml'))
   run('pnpm', ['install', '--offline', '--frozen-lockfile'], appDir)
-  assert.equal(readInstalledUiVersion(), '0.0.0')
+  assert.equal(readInstalledUiVersion(), baseVersion)
   run('pnpm', ['typecheck'], appDir)
   run('pnpm', ['build'], appDir)
 
   console.log('Release offline install + upgrade + rollback drill PASSED:')
-  console.log(JSON.stringify({ steps: ['install@0.0.0', 'upgrade@0.1.0', 'rollback@0.0.0'], checksums }, null, 2))
+  console.log(JSON.stringify({ steps: [`install@${baseVersion}`, `upgrade@${targetVersion}`, `rollback@${baseVersion}`], checksums }, null, 2))
 } finally {
   rmSync(resolve(tempRoot), { recursive: true, force: true })
 }

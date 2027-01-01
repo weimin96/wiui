@@ -14,7 +14,7 @@
       "props": [
         {
           "name": "type",
-          "type": "\"reset\" | \"button\" | \"submit\"",
+          "type": "\"button\" | \"submit\" | \"reset\"",
           "required": false,
           "description": "交互模式或原生元素类型（默认：button）",
           "enumOptions": [
@@ -146,15 +146,8 @@
       "propsType": "AsyncButtonProps",
       "props": [
         {
-          "name": "loadingText",
-          "type": "ReactNode",
-          "required": false,
-          "description": "加载中在指示器旁并排显示的辅助文案（仅在加载遮罩显示时出现）",
-          "nullable": true
-        },
-        {
           "name": "type",
-          "type": "\"reset\" | \"button\" | \"submit\"",
+          "type": "\"button\" | \"submit\" | \"reset\"",
           "required": false,
           "description": "交互模式或原生元素类型",
           "enumOptions": [
@@ -226,6 +219,13 @@
           "type": "ReactNode",
           "required": false,
           "description": "按钮主内容区右侧的后置图标节点，包裹在无障碍隐藏的图标槽位中",
+          "nullable": true
+        },
+        {
+          "name": "loadingText",
+          "type": "ReactNode",
+          "required": false,
+          "description": "加载中在指示器旁并排显示的辅助文案（仅在加载遮罩显示时出现）",
           "nullable": true
         },
         {
@@ -345,22 +345,8 @@
       "propsType": "IconButtonProps",
       "props": [
         {
-          "name": "loading",
-          "type": "boolean",
-          "required": false,
-          "description": "加载或处理中状态，用于展示加载反馈并防止重复提交（默认：false）",
-          "defaultValue": "false"
-        },
-        {
-          "name": "loadingText",
-          "type": "ReactNode",
-          "required": false,
-          "description": "加载中在指示器旁并排显示的辅助文案（仅在加载遮罩显示时出现）",
-          "nullable": true
-        },
-        {
           "name": "type",
-          "type": "\"reset\" | \"button\" | \"submit\"",
+          "type": "\"button\" | \"submit\" | \"reset\"",
           "required": false,
           "description": "交互模式或原生元素类型",
           "enumOptions": [
@@ -368,6 +354,13 @@
             "reset",
             "submit"
           ]
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "加载或处理中状态，用于展示加载反馈并防止重复提交（默认：false）",
+          "defaultValue": "false"
         },
         {
           "name": "variant",
@@ -426,6 +419,13 @@
           "type": "ReactNode",
           "required": false,
           "description": "按钮主内容区右侧的后置图标节点，包裹在无障碍隐藏的图标槽位中",
+          "nullable": true
+        },
+        {
+          "name": "loadingText",
+          "type": "ReactNode",
+          "required": false,
+          "description": "加载中在指示器旁并排显示的辅助文案（仅在加载遮罩显示时出现）",
           "nullable": true
         },
         {
@@ -2423,7 +2423,7 @@
       "props": [
         {
           "name": "type",
-          "type": "\"reset\" | \"button\" | \"submit\"",
+          "type": "\"button\" | \"submit\" | \"reset\"",
           "required": false,
           "description": "交互模式或原生元素类型",
           "enumOptions": [
@@ -2557,7 +2557,7 @@
           "props": [
             {
               "name": "type",
-              "type": "\"reset\" | \"button\" | \"submit\"",
+              "type": "\"button\" | \"submit\" | \"reset\"",
               "required": false,
               "description": "交互模式或原生元素类型",
               "enumOptions": [
@@ -3706,15 +3706,8 @@
       "propsType": "CopyButtonProps",
       "props": [
         {
-          "name": "loadingText",
-          "type": "ReactNode",
-          "required": false,
-          "description": "加载中在指示器旁并排显示的辅助文案（仅在加载遮罩显示时出现）",
-          "nullable": true
-        },
-        {
           "name": "type",
-          "type": "\"reset\" | \"button\" | \"submit\"",
+          "type": "\"button\" | \"submit\" | \"reset\"",
           "required": false,
           "description": "交互模式或原生元素类型",
           "enumOptions": [
@@ -3787,6 +3780,13 @@
           "type": "ReactNode",
           "required": false,
           "description": "按钮主内容区右侧的后置图标节点，包裹在无障碍隐藏的图标槽位中",
+          "nullable": true
+        },
+        {
+          "name": "loadingText",
+          "type": "ReactNode",
+          "required": false,
+          "description": "加载中在指示器旁并排显示的辅助文案（仅在加载遮罩显示时出现）",
           "nullable": true
         },
         {
@@ -7404,7 +7404,7 @@
           "props": [
             {
               "name": "type",
-              "type": "\"reset\" | \"button\" | \"submit\"",
+              "type": "\"button\" | \"submit\" | \"reset\"",
               "required": false,
               "description": "交互模式或原生元素类型",
               "enumOptions": [
@@ -8261,7 +8261,7 @@
         },
         {
           "name": "status",
-          "type": "\"uploading\" | \"ready\" | \"failed\"",
+          "type": "\"ready\" | \"failed\" | \"uploading\"",
           "required": false,
           "description": "当前业务或执行状态",
           "enumOptions": [
@@ -10335,15 +10335,8 @@
       "propsType": "HoldButtonProps",
       "props": [
         {
-          "name": "loadingText",
-          "type": "ReactNode",
-          "required": false,
-          "description": "加载中在指示器旁并排显示的辅助文案（仅在加载遮罩显示时出现）",
-          "nullable": true
-        },
-        {
           "name": "type",
-          "type": "\"reset\" | \"button\" | \"submit\"",
+          "type": "\"button\" | \"submit\" | \"reset\"",
           "required": false,
           "description": "交互模式或原生元素类型",
           "enumOptions": [
@@ -10415,6 +10408,13 @@
           "type": "ReactNode",
           "required": false,
           "description": "按钮主内容区右侧的后置图标节点，包裹在无障碍隐藏的图标槽位中",
+          "nullable": true
+        },
+        {
+          "name": "loadingText",
+          "type": "ReactNode",
+          "required": false,
+          "description": "加载中在指示器旁并排显示的辅助文案（仅在加载遮罩显示时出现）",
           "nullable": true
         },
         {

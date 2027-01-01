@@ -1,19 +1,27 @@
 {
   "sizes": {
-    "./styles.css": 41731,
-    "./styles/base.css": 13357,
-    "./styles/forms.css": 19552,
-    "./styles/data.css": 18493,
-    "./styles/workspace.css": 19816,
-    "./styles/ai.css": 21188,
-    "./styles/motion.css": 18648,
+    "./styles.css": 43060,
+    "./styles/base.css": 13456,
+    "./styles/forms.css": 19647,
+    "./styles/data.css": 19082,
+    "./styles/workspace.css": 20609,
+    "./styles/ai.css": 21373,
+    "./styles/motion.css": 18749,
     "./styles/rtl.css": 127,
     "./styles/a11y.css": 371,
+    "./styles/button.css": 4956,
+    "./styles/input.css": 4169,
+    "./styles/dialog.css": 3865,
+    "./styles/data-table.css": 6166,
+    "./styles/chat-composer.css": 4401,
     "Button": 1359,
-    "Dialog": 22741,
-    "DataTable": 24497,
+    "UIProvider": 8691,
+    "Button+UIProvider": 9902,
+    "Dialog": 11687,
+    "DataTable": 13380,
     "Workspace": 288,
-    "ChatComposer": 23955
+    "ChatComposer": 12739,
+    "Button/entry": 1359
   },
   "edges": {
     "Button": [
@@ -21,7 +29,23 @@
       "packages/ui/dist/components/slot.js",
       "packages/ui/dist/components/button.js"
     ],
+    "UIProvider": [
+      "packages/ui/dist/locales/zh-CN.js",
+      "packages/ui/dist/components/locale.js",
+      "packages/ui/dist/components/overlay-stack.js",
+      "packages/ui/dist/components/provider.js"
+    ],
+    "Button+UIProvider": [
+      "packages/ui/dist/locales/zh-CN.js",
+      "packages/ui/dist/components/locale.js",
+      "packages/ui/dist/components/overlay-stack.js",
+      "packages/ui/dist/components/provider.js",
+      "packages/ui/dist/components/cn.js",
+      "packages/ui/dist/components/slot.js",
+      "packages/ui/dist/components/button.js"
+    ],
     "Dialog": [
+      "packages/ui/dist/locales/zh-CN.js",
       "packages/ui/dist/components/locale.js",
       "packages/ui/dist/components/overlay-stack.js",
       "packages/ui/dist/components/provider.js",
@@ -30,6 +54,7 @@
       "packages/ui/dist/components/dialog.js"
     ],
     "DataTable": [
+      "packages/ui/dist/locales/zh-CN.js",
       "packages/ui/dist/components/locale.js",
       "packages/ui/dist/components/cn.js",
       "packages/ui/dist/components/slot.js",
@@ -42,11 +67,17 @@
       "packages/ui/dist/components/workbench.js"
     ],
     "ChatComposer": [
+      "packages/ui/dist/locales/zh-CN.js",
       "packages/ui/dist/components/locale.js",
       "packages/ui/dist/components/cn.js",
       "packages/ui/dist/components/slot.js",
       "packages/ui/dist/components/button.js",
       "packages/ui/dist/components/chat.js"
+    ],
+    "Button/entry": [
+      "packages/ui/dist/components/cn.js",
+      "packages/ui/dist/components/slot.js",
+      "packages/ui/dist/components/button.js"
     ]
   }
 }

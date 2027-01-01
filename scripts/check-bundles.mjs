@@ -7,7 +7,6 @@ import { build } from 'vite'
 
 const rootDir = fileURLToPath(new URL('../', import.meta.url))
 const pkg = JSON.parse(readFileSync(new URL('../packages/ui/package.json', import.meta.url)))
-const styles = Object.keys(pkg.exports).filter(path => path.endsWith('.css'))
 const sizes = {}
 const edges = {}
 async function measure(name, source) {
@@ -38,10 +37,39 @@ async function measure(name, source) {
       .map(([id]) => id.replace(rootDir.endsWith(sep) ? rootDir : rootDir + sep, '')))
   }
 }
-for (const path of styles) await measure(path, `import '@weimin96/wiui${path.slice(1)}'`)
-for (const name of ['Button', 'Dialog', 'DataTable', 'Workspace', 'ChatComposer']) {
-  await measure(name, `export { ${name} } from '@weimin96/wiui'`)
+const domainStyles = [
+  './styles.css',
+  './styles/base.css',
+  './styles/forms.css',
+  './styles/data.css',
+  './styles/workspace.css',
+  './styles/ai.css',
+  './styles/motion.css',
+  './styles/rtl.css',
+  './styles/a11y.css',
+]
+const componentStyleSamples = [
+  './styles/button.css',
+  './styles/input.css',
+  './styles/dialog.css',
+  './styles/data-table.css',
+  './styles/chat-composer.css',
+]
+for (const path of [...domainStyles, ...componentStyleSamples]) {
+  assert(path in pkg.exports, `Missing style export ${path}`)
+  await measure(path, `import '@weimin96/wiui${path.slice(1)}'`)
 }
+const jsCases = {
+  Button: `export { Button } from '@weimin96/wiui'`,
+  UIProvider: `export { UIProvider } from '@weimin96/wiui'`,
+  'Button+UIProvider': `export { Button, UIProvider } from '@weimin96/wiui'`,
+  Dialog: `export { Dialog } from '@weimin96/wiui'`,
+  DataTable: `export { DataTable } from '@weimin96/wiui'`,
+  Workspace: `export { Workspace } from '@weimin96/wiui'`,
+  ChatComposer: `export { ChatComposer } from '@weimin96/wiui'`,
+  'Button/entry': `export { Button } from '@weimin96/wiui/button'`,
+}
+for (const [name, source] of Object.entries(jsCases)) await measure(name, source)
 console.table(sizes)
 console.log('Included JS modules', edges)
 

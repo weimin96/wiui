@@ -9,15 +9,20 @@ import {
   X,
 } from 'lucide-react'
 import {
+  arSAMessages,
   Button,
   CopyButton,
   DropdownMenu,
+  enUSMessages,
   IconButton,
   Input,
+  jaJPMessages,
   Toast,
   UIProvider,
   useToast,
+  zhCNMessages,
   type UIContrast,
+  type UIMessages,
   type UIPreset,
 } from '@weimin96/wiui'
 import catalogData from '../../../../COMPONENTS.json'
@@ -81,6 +86,13 @@ type ApiEntry = {
 type ThemeKey = 'light' | 'dark' | 'system'
 type DensityKey = 'default' | 'compact' | 'comfortable'
 type LocaleKey = 'zh-CN' | 'en-US' | 'ja-JP' | 'ar-SA'
+
+const LOCALE_MESSAGES: Record<LocaleKey, UIMessages> = {
+  'zh-CN': zhCNMessages,
+  'en-US': enUSMessages,
+  'ja-JP': jaJPMessages,
+  'ar-SA': arSAMessages,
+}
 
 const catalog = (catalogData as { components: CatalogEntry[] }).components
 const apiEntries = (apiManifest as { components: ApiEntry[] }).components
@@ -1103,6 +1115,7 @@ export function BrowserApp() {
       density={density}
       preset={preset}
       locale={locale}
+      messages={LOCALE_MESSAGES[locale]}
       motion={reduced ? 'reduced' : 'system'}
       contrast={contrast}
     >

@@ -60,7 +60,7 @@ describe('R56: complete four-language i18n catalog and formatting APIs', () => {
 
   it('switches component defaults live across English, Japanese and Arabic RTL', () => {
     const { rerender } = render(
-      <UIProvider locale="en-US">
+      <UIProvider locale="en-US" messages={enUSMessages}>
         <CopyButton value="x" />
         <SearchInput />
       </UIProvider>,
@@ -69,7 +69,7 @@ describe('R56: complete four-language i18n catalog and formatting APIs', () => {
     expect(screen.getByPlaceholderText('Search…')).toBeInTheDocument()
 
     rerender(
-      <UIProvider locale="ja-JP">
+      <UIProvider locale="ja-JP" messages={jaJPMessages}>
         <CopyButton value="x" />
         <SearchInput />
       </UIProvider>,
@@ -78,7 +78,7 @@ describe('R56: complete four-language i18n catalog and formatting APIs', () => {
     expect(screen.getByPlaceholderText('検索…')).toBeInTheDocument()
 
     rerender(
-      <UIProvider locale="ar-SA">
+      <UIProvider locale="ar-SA" messages={arSAMessages}>
         <CopyButton value="x" />
         <SearchInput />
       </UIProvider>,

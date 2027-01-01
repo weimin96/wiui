@@ -1,9 +1,17 @@
 # Changelog
 
 All notable changes to wiui are documented in this file.
-Current packages remain in private pre-release (`0.0.0`, component maturity `preview`).
+Current packages are published as pre-release `0.1.0-beta.0` (component maturity `preview`).
 
-## Unreleased (`0.0.0`)
+## 0.1.0-beta.0
+
+### Packaging
+
+- 三个包采用统一版本（`fixed`），首次以 `beta` 标签发布 `0.1.0-beta.0`
+- 新增 156 个组件独立入口（`@weimin96/wiui/<component>`）与组件级 CSS（`@weimin96/wiui/styles/<component>.css`）
+- 默认仅打包 `zh-CN` 文案，`en-US`、`ja-JP`、`ar-SA` 改为按需语言包子路径
+- 移除发布包中无效的 `wii-source` 条件，开发期源码解析移至工作区别名
+- 发布包补齐 README、LICENSE、NOTICE，并新增发布清单校验
 
 ### Added
 

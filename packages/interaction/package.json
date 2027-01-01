@@ -1,6 +1,6 @@
 {
   "name": "@weimin96/wiui-interaction",
-  "version": "0.0.0",
+  "version": "0.1.0-beta.0",
   "description": "React-free geometry, snapping, overlay positioning and state persistence algorithms for wiui.",
   "license": "Apache-2.0",
   "homepage": "https://weimin96.github.io/wiui/",
@@ -19,11 +19,13 @@
   "type": "module",
   "sideEffects": false,
   "files": [
-    "dist"
+    "dist",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
   ],
   "exports": {
     ".": {
-      "wii-source": "./src/index.ts",
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     }

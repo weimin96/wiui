@@ -14,10 +14,6 @@ export {
 export {
   LocaleProvider,
   useLocale,
-  zhCNMessages,
-  enUSMessages,
-  jaJPMessages,
-  arSAMessages,
   getDefaultDirection,
   resolveLocaleMessages,
   createTranslator,
@@ -29,6 +25,11 @@ export {
   type LocaleContextValue,
   type LocaleProviderProps,
 } from './components/locale.js'
+
+export { zhCN, zhCNMessages } from './locales/zh-CN.js'
+export { enUS, enUSMessages } from './locales/en-US.js'
+export { jaJP, jaJPMessages } from './locales/ja-JP.js'
+export { arSA, arSAMessages } from './locales/ar-SA.js'
 
 export {
   Slot,

@@ -6,6 +6,7 @@ import { createInterface } from 'node:readline'
 import ts from 'typescript'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
+const uiVersion = JSON.parse(readFileSync(resolve(root, 'packages/ui/package.json'), 'utf8')).version
 const nodeRequire = createRequire(import.meta.url)
 
 function loadCatalog() {
@@ -1357,7 +1358,7 @@ function callTool(name, args = {}) {
       browserTests: ['chromium', 'firefox', 'webkit'],
       supportedPresets: ['clean', 'studio', 'expressive', 'touch'],
       builtinLocales: ['zh-CN', 'en-US', 'ja-JP', 'ar-SA'],
-      maturityNote: 'All 162 catalog entries are currently at preview maturity (0.0.0).',
+      maturityNote: `All 162 catalog entries are currently at preview maturity (${uiVersion}).`,
     }
   }
 
@@ -1373,7 +1374,7 @@ export function handleMcpRequest(req) {
       result: {
         protocolVersion: '2024-11-05',
         capabilities: { tools: {} },
-        serverInfo: { name: 'wiui-mcp', version: '0.0.0' },
+        serverInfo: { name: 'wiui-mcp', version: uiVersion },
       },
     }
   }

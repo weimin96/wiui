@@ -10,7 +10,7 @@
 
 wiui 提供一套共享的界面组件、交互算法与设计变量，重点解决复杂工作台中的高密度布局、键盘与焦点管理、异步反馈、大数据量渲染和 AI 交互场景。组件自带样式，不依赖 Tailwind，可直接接入任意 React 19 项目。
 
-当前为 `0.0.0` 私有预览版本：`COMPONENTS.json` 登记的 162 项组件与 Registry Blocks 均已实现，处于 `preview` 成熟度。
+当前为 `0.1.0-beta.0` 预览版本（npm `beta` 标签）：`COMPONENTS.json` 登记的 162 项组件与 Registry Blocks 均已实现，处于 `preview` 成熟度。
 
 在线体验：[weimin96.github.io/wiui](https://weimin96.github.io/wiui/)
 
@@ -18,9 +18,9 @@ wiui 提供一套共享的界面组件、交互算法与设计变量，重点解
 
 - **完整组件集**：基础控件、表单内核、弹出层、`DataTable`、`VirtualList`、空间工作台（`SplitPanel`、`FloatingWindow`、`Workspace`、`Inspector`）、AI 原生界面（`StreamingText`、`ExecutionPlan`、`ApprovalCard`、`DiffViewer`）及 shadcn Registry Blocks。
 - **可访问性**：WCAG 2.2 AA 对比度校验，Chromium / Firefox / WebKit 下的 axe 与 ARIA 契约测试，完整的键盘导航与焦点恢复。
-- **国际化**：`LocaleProvider` 内置 `zh-CN`、`en-US`、`ja-JP`、`ar-SA`，其中阿拉伯语自动启用 RTL。
+- **国际化**：默认仅内置 `zh-CN`；`en-US`、`ja-JP`、`ar-SA` 语言包按需从 `@weimin96/wiui/locale/*` 引入，阿拉伯语自动启用 RTL。
 - **主题与密度**：`clean` / `studio` / `expressive` / `touch` 视觉预设，浅色、深色与系统主题，紧凑、标准、宽松三档密度。
-- **无需 Tailwind**：引入 `@weimin96/wiui/styles.css` 即可使用，也可按域加载 `styles/{base,forms,data,workspace,ai,motion,rtl,a11y}.css`。
+- **无需 Tailwind**：支持全量 `styles.css`、业务域 `styles/{base,forms,data,workspace,ai,motion,rtl,a11y}.css` 与组件级 `styles/<component>.css`；同时提供 `@weimin96/wiui/<component>` 组件独立入口。
 - **工具链**：机器可读目录 `COMPONENTS.json`、W3C DTCG 与 Figma Variables 设计变量导出、只读 MCP Server 与命令行工具。
 
 ## 环境要求
@@ -80,6 +80,40 @@ export function App() {
   }
 }
 ```
+
+## 按需引入
+
+根入口支持 Tree Shaking；需要更小的开发解析范围或精确控制样式时，可以使用组件独立入口与组件级样式：
+
+```tsx
+import { Button } from '@weimin96/wiui/button'
+import '@weimin96/wiui/styles/button.css'
+```
+
+重型组件可配合 `React.lazy` 动态加载：
+
+```tsx
+const DataTable = lazy(() =>
+  import('@weimin96/wiui/data-table').then(module => ({ default: module.DataTable }))
+)
+```
+
+组件级 CSS 由 `scripts/generate-public-entries.mjs` 从现有样式源自动生成，包含所需的设计变量、基础规则、状态与关键帧，因此无需手工维护重复样式。
+
+## 多语言
+
+默认内置 `zh-CN`。其他语言按需引入并传给 `UIProvider`：
+
+```tsx
+import { UIProvider } from '@weimin96/wiui'
+import { enUS } from '@weimin96/wiui/locale/en-US'
+
+<UIProvider locale="en-US" messages={enUS}>
+  <App />
+</UIProvider>
+```
+
+可选语言包：`locale/zh-CN`、`locale/en-US`、`locale/ja-JP`、`locale/ar-SA`。`locale` 仍负责数字、日期等 `Intl` 格式与文本方向，`messages` 提供对应文案。
 
 ## 仓库结构
 

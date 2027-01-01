@@ -1,11 +1,12 @@
 import { build } from 'vite'
 import { fileURLToPath } from 'node:url'
+import { workspaceAliases } from './workspace-source-aliases.mjs'
 
 const rootDir = fileURLToPath(new URL('../', import.meta.url))
 
 /**
  * Builds the AI conversation runtime browser fixture into memory (no disk writes).
- * Uses the `wii-source` export condition so workspace source is bundled directly and deduped React is shared.
+ * Uses workspace source aliases so library source is bundled directly and deduped React is shared.
  */
 export async function buildAIRuntimeFixtureBundle() {
   const { output } = await build({
@@ -14,7 +15,7 @@ export async function buildAIRuntimeFixtureBundle() {
     logLevel: 'error',
     esbuild: { jsx: 'automatic' },
     resolve: {
-      conditions: ['wii-source'],
+      alias: workspaceAliases,
       dedupe: ['react', 'react-dom'],
     },
     build: {

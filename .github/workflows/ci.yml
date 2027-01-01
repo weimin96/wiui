@@ -43,7 +43,7 @@ jobs:
       - name: Typecheck & build packages, playground and demo
         run: pnpm build
       - name: Contract checks
-        run: pnpm check:i18n && pnpm check:tokens && pnpm check:contrast && pnpm check:catalog && pnpm check:api && pnpm check:ssr && pnpm check:registry
+        run: pnpm check:i18n && pnpm check:entries && pnpm check:tokens && pnpm check:contrast && pnpm check:catalog && pnpm check:api && pnpm check:publish && pnpm check:ssr && pnpm check:registry
       - name: Unit tests (Vitest)
         run: pnpm test
       - name: Install Chromium for E2E

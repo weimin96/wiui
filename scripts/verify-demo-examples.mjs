@@ -4,10 +4,11 @@ import http from 'node:http'
 import { resolve, extname } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import ts from 'typescript'
-import { createServer, build, defaultClientConditions } from 'vite'
+import { createServer, build } from 'vite'
 import react from '@vitejs/plugin-react'
 import { chromium } from '@playwright/test'
 import { inferExamplesTypeContext } from './example-type-context.mjs'
+import { workspaceAliases } from './workspace-source-aliases.mjs'
 
 const rootDir = fileURLToPath(new URL('../', import.meta.url))
 const playgroundDir = resolve(rootDir, 'apps/playground')
@@ -111,7 +112,7 @@ const viteServer = await createServer({
     react(),
   ],
   resolve: {
-    conditions: ['wii-source', ...defaultClientConditions],
+    alias: workspaceAliases,
     dedupe: ['react', 'react-dom'],
   },
   ssr: { noExternal: ['@weimin96/wiui', '@weimin96/wiui-interaction', '@weimin96/wiui-tokens'] },

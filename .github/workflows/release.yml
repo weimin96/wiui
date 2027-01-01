@@ -60,7 +60,12 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           DRY_RUN: ${{ inputs.dry_run }}
         run: |
-          args=(--access public --no-git-checks)
+          version=$(node -p "require('./packages/ui/package.json').version")
+          tag=latest
+          case "$version" in
+            *-*) pre="${version#*-}"; tag="${pre%%.*}" ;;
+          esac
+          args=(--access public --no-git-checks --tag "$tag")
           if [ "${DRY_RUN}" = "true" ]; then
             args+=(--dry-run)
           fi

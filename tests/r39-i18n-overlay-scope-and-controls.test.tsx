@@ -7,6 +7,8 @@ import {
   Dialog,
   createOverlayManager,
   DataTable,
+  arSAMessages,
+  enUSMessages,
   Input,
   InputGroup,
   PasswordInput,
@@ -29,7 +31,7 @@ function LocaleProbe() {
 describe('R39: i18n LocaleProvider, Touch Preset, Scoped OverlayManager & Core Inputs', () => {
   it('auto-resolves built-in message bundles and RTL direction from UIProvider locale', () => {
     const { rerender } = render(
-      <UIProvider locale="en-US">
+      <UIProvider locale="en-US" messages={enUSMessages}>
         <LocaleProbe />
       </UIProvider>,
     )
@@ -38,7 +40,7 @@ describe('R39: i18n LocaleProvider, Touch Preset, Scoped OverlayManager & Core I
     expect(screen.getByTestId('close')).toHaveTextContent('Close')
 
     rerender(
-      <UIProvider locale="ar-SA">
+      <UIProvider locale="ar-SA" messages={arSAMessages}>
         <LocaleProbe />
       </UIProvider>,
     )
@@ -80,7 +82,7 @@ describe('R39: i18n LocaleProvider, Touch Preset, Scoped OverlayManager & Core I
   })
 
   it('localizes data actions, selection and page navigation including overrides', () => {
-    render(<UIProvider locale="en-US" messages={{ nextPage: 'Forward' }}>
+    render(<UIProvider locale="en-US" messages={{ ...enUSMessages, nextPage: 'Forward' }}>
       <DataTable rows={[1, 2]} getRowKey={String} columns={[{ id: 'id', header: 'ID', cell: String }]} pageSize={1} />
     </UIProvider>)
     fireEvent.click(screen.getByLabelText('Select row 1'))
@@ -93,7 +95,7 @@ describe('R39: i18n LocaleProvider, Touch Preset, Scoped OverlayManager & Core I
     const onSearch = vi.fn()
     const onClear = vi.fn()
     render(
-      <UIProvider locale="en-US">
+      <UIProvider locale="en-US" messages={enUSMessages}>
         <SearchInput defaultValue="table" onSearch={onSearch} onClear={onClear} aria-label="Search" />
       </UIProvider>,
     )
@@ -110,7 +112,7 @@ describe('R39: i18n LocaleProvider, Touch Preset, Scoped OverlayManager & Core I
 
   it('PasswordInput toggles visibility with localized aria-label and aria-pressed', () => {
     render(
-      <UIProvider locale="en-US">
+      <UIProvider locale="en-US" messages={enUSMessages}>
         <PasswordInput defaultValue="secret" aria-label="Password" />
       </UIProvider>,
     )
@@ -208,7 +210,7 @@ describe('R39: i18n LocaleProvider, Touch Preset, Scoped OverlayManager & Core I
   it('BottomSheet opens as modal dialog, closes on Escape, and restores focus', () => {
     const onOpenChange = vi.fn()
     render(
-      <UIProvider locale="en-US" isolatedOverlays>
+      <UIProvider locale="en-US" messages={enUSMessages} isolatedOverlays>
         <BottomSheet open title="Filters" snap="half" onOpenChange={onOpenChange}>
           <p>Sheet content</p>
         </BottomSheet>

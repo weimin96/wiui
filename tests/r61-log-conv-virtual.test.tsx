@@ -2,6 +2,9 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   ConversationList,
+  arSAMessages,
+  enUSMessages,
+  jaJPMessages,
   LogViewer,
   UIProvider,
   type ConversationItem,
@@ -300,21 +303,21 @@ describe('R61 LogViewer and ConversationList shared virtual window', () => {
       expect(screen.getByRole('log', { name: '自定义日志区' })).toBeInTheDocument()
 
       rerender(
-        <UIProvider locale="en-US">
+        <UIProvider locale="en-US" messages={enUSMessages}>
           <LogViewer entries={logs} virtualized />
         </UIProvider>,
       )
       expect(screen.getByRole('log', { name: 'Log list' })).toBeInTheDocument()
 
       rerender(
-        <UIProvider locale="ja-JP">
+        <UIProvider locale="ja-JP" messages={jaJPMessages}>
           <LogViewer entries={logs} virtualized />
         </UIProvider>,
       )
       expect(screen.getByRole('log', { name: 'ログ一覧' })).toBeInTheDocument()
 
       rerender(
-        <UIProvider locale="ar-SA">
+        <UIProvider locale="ar-SA" messages={arSAMessages}>
           <LogViewer entries={logs} virtualized />
         </UIProvider>,
       )

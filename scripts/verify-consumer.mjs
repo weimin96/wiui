@@ -369,6 +369,34 @@ createRoot(document.getElementById('root')!).render(<StrictMode><ConsumerApp /><
     splitServer.kill('SIGTERM')
   }
 
+  // Step 7: Component subpath entry + component CSS + explicit locale bundle.
+  writeFileSync(
+    main,
+    `import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import { UIProvider } from '@weimin96/wiui'
+import { Button } from '@weimin96/wiui/button'
+import { enUS } from '@weimin96/wiui/locale/en-US'
+import '@weimin96/wiui/styles/button.css'
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <UIProvider locale="en-US" messages={enUS}>
+      <Button variant="primary">Create</Button>
+    </UIProvider>
+  </StrictMode>,
+)
+`,
+  )
+  run('pnpm', ['typecheck'], appDir)
+  run('pnpm', ['build'], appDir)
+  const subpathSize = measureAssets(join(appDir, 'dist'))
+  const subpathCssFile = readdirSync(join(appDir, 'dist/assets')).find(f => f.endsWith('.css'))
+  assert(subpathCssFile, 'Subpath consumer build missing CSS asset')
+  const subpathCss = readFileSync(join(appDir, 'dist/assets', subpathCssFile), 'utf8')
+  assert(subpathCss.includes('.wii-button'), 'Component CSS is missing Button rules')
+  assert(!subpathCss.includes('.wii-datatable'), 'Component CSS unexpectedly includes DataTable rules')
+
   console.log('Consumer tarball verification PASSED:')
   console.log(
     JSON.stringify(
@@ -389,6 +417,10 @@ createRoot(document.getElementById('root')!).render(<StrictMode><ConsumerApp /><
           jsGzip: withComponents.jsGzip - baseline.jsGzip,
           cssRaw: withComponents.cssRaw - baseline.cssRaw,
           cssGzip: withComponents.cssGzip - baseline.cssGzip,
+        },
+        withSubpathEntry: {
+          exports: ['@weimin96/wiui/button', '@weimin96/wiui/styles/button.css', '@weimin96/wiui/locale/en-US'],
+          ...subpathSize,
         },
       },
       null,

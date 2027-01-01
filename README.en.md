@@ -10,7 +10,7 @@ A React 19 component library and interaction system for dense workbenches, data-
 
 wiui provides a shared set of UI components, interaction algorithms, and design tokens focused on high-density layouts, keyboard and focus management, async feedback, large data rendering, and AI interfaces. Components ship with their own styles, require no Tailwind setup, and drop into any React 19 project.
 
-This is a private `0.0.0` preview: all 162 components and Registry Blocks listed in `COMPONENTS.json` are implemented at `preview` maturity.
+This is a `0.1.0-beta.0` preview (npm `beta` tag): all 162 components and Registry Blocks listed in `COMPONENTS.json` are implemented at `preview` maturity.
 
 Live demo: [weimin96.github.io/wiui](https://weimin96.github.io/wiui/)
 
@@ -18,9 +18,9 @@ Live demo: [weimin96.github.io/wiui](https://weimin96.github.io/wiui/)
 
 - **Component set**: primitives and controls, a form kernel, overlays, `DataTable`, `VirtualList`, spatial workbench pieces (`SplitPanel`, `FloatingWindow`, `Workspace`, `Inspector`), AI-native UI (`StreamingText`, `ExecutionPlan`, `ApprovalCard`, `DiffViewer`), and shadcn Registry Blocks.
 - **Accessibility**: WCAG 2.2 AA contrast verification, axe and ARIA contract tests in Chromium, Firefox, and WebKit, plus keyboard navigation and focus restoration.
-- **Internationalization**: `LocaleProvider` ships `zh-CN`, `en-US`, `ja-JP`, and `ar-SA` with automatic RTL for Arabic.
+- **Internationalization**: only `zh-CN` is bundled by default; import `en-US`, `ja-JP`, or `ar-SA` bundles on demand from `@weimin96/wiui/locale/*`. Arabic enables RTL automatically.
 - **Theming**: `clean` / `studio` / `expressive` / `touch` presets, light / dark / system color schemes, and three density levels.
-- **No Tailwind required**: import `@weimin96/wiui/styles.css`, or load per-domain CSS from `styles/{base,forms,data,workspace,ai,motion,rtl,a11y}.css`.
+- **No Tailwind required**: import the full `styles.css`, a domain entry from `styles/{base,forms,data,workspace,ai,motion,rtl,a11y}.css`, or a per-component `styles/<component>.css`. Component subpath entries are available at `@weimin96/wiui/<component>`.
 - **Tooling**: machine-readable `COMPONENTS.json`, W3C DTCG and Figma Variables exports, a read-only MCP server, and a CLI.
 
 ## Requirements
@@ -80,6 +80,40 @@ Reference the workspace package from another package in the repository:
   }
 }
 ```
+
+## On-Demand Imports
+
+The root entry supports tree shaking. For smaller dev-time module graphs or precise style control, import a component entry together with its component stylesheet:
+
+```tsx
+import { Button } from '@weimin96/wiui/button'
+import '@weimin96/wiui/styles/button.css'
+```
+
+Heavy components can be loaded lazily:
+
+```tsx
+const DataTable = lazy(() =>
+  import('@weimin96/wiui/data-table').then(module => ({ default: module.DataTable }))
+)
+```
+
+Per-component stylesheets are generated from the authored style partials by `scripts/generate-public-entries.mjs`, including the required tokens, foundation rules, states, and keyframes.
+
+## Locales
+
+`zh-CN` is bundled by default. Load other locales explicitly and pass them to `UIProvider`:
+
+```tsx
+import { UIProvider } from '@weimin96/wiui'
+import { enUS } from '@weimin96/wiui/locale/en-US'
+
+<UIProvider locale="en-US" messages={enUS}>
+  <App />
+</UIProvider>
+```
+
+Available bundles: `locale/zh-CN`, `locale/en-US`, `locale/ja-JP`, `locale/ar-SA`. The `locale` string still drives `Intl` formatting and text direction; `messages` supplies the catalog.
 
 ## Repository Layout
 

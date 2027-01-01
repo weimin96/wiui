@@ -1,12 +1,12 @@
 import { describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
-import { Banner, DiffViewer, KeyValue, StreamingMarkdown, UIProvider } from '@weimin96/wiui'
+import { Banner, DiffViewer, KeyValue, StreamingMarkdown, UIProvider, enUSMessages } from '@weimin96/wiui'
 
 describe('R42: Banner, KeyValue, DiffViewer & StreamingMarkdown', () => {
   it('Banner renders status/alert role and supports localized dismiss', () => {
     const onDismiss = vi.fn()
     render(
-      <UIProvider locale="en-US">
+      <UIProvider locale="en-US" messages={enUSMessages}>
         <Banner tone="warning" title="Quota low" dismissible onDismiss={onDismiss}>
           92% used
         </Banner>
