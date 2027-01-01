@@ -75,6 +75,9 @@ export function DocsHub() {
                 <p style={{ margin: 0, fontSize: 13, color: 'var(--wii-muted)' }}>
                   默认内置 <code>zh-CN</code>，按需引入 <code>en-US</code>、<code>ja-JP</code>、<code>ar-SA</code>（自动启用 RTL 方向与本地化周起始日）。
                 </p>
+                <p style={{ margin: 0, fontSize: 13, color: 'var(--wii-muted)' }}>
+                  <strong>明确不做 Figma 组件库</strong>：WiUI 坚持代码优先，仅提供设计变量 JSON 导出，不维护独立 <code>.fig</code> 组件设计稿，所有视觉与交互规范以代码和 Playground 校准矩阵为准。
+                </p>
               </Card.Root>
             )}
 
