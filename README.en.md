@@ -19,7 +19,7 @@ WiUI (`@weimin96/wiui`) pairs a self-contained React 19 component library with f
 
 No Tailwind CSS dependency is required. Styles can be loaded globally, by domain, or per component.
 
-**Maturity Tiers** (`COMPONENTS.json`, 202 total entries: 194 components + 8 flagship Registry Blocks): 10 core primitives (`Button`, `Input`, `Dialog`, `AlertDialog`, `Drawer`, `Popover`, `Tooltip`, `Tabs`, `Select`, `Toast`) are `stable`, 5 are `beta`, and the remaining specialized components are `preview`.
+**Maturity Tiers** (`COMPONENTS.json`, 202 total entries: 194 components + 8 flagship Registry Blocks): **36** core primitives & flagship engines (`Button`, `Input`, `Form`, `Dialog`, `Select`, `Combobox`, `DatePicker`, `DataTable`, `DataGrid`, `Tree`, `VirtualList`, `DockLayout`, `SplitPanel`, `CommandCenter`, `ChatComposer`, etc.) are `stable`, **16** high-frequency complex components are `beta`, and the remaining specialized components are `preview`.
 
 Live Playground: [weimin96.github.io/wiui](https://weimin96.github.io/wiui/)
 

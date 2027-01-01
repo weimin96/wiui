@@ -77,8 +77,23 @@ async function scanCatalog(page: Page, theme: 'light' | 'dark') {
   return failures
 }
 
+test.describe('Cross-browser core accessibility matrix (Chromium, Firefox, WebKit)', () => {
+  test('core primitives and flagship surfaces have zero axe violations across all browsers', async ({ page }) => {
+    const core = ['Button', 'Input', 'Dialog', 'DataGrid', 'ChatComposer', 'WorkbenchIDE']
+    for (const name of core) {
+      await page.goto(`/?c=${name}`)
+      await waitForPreview(page)
+      const violations = await auditStage(page)
+      expect(violations, `${name} axe violations`).toEqual([])
+    }
+  })
+})
+
 test.describe('R60 full-catalog accessibility coverage (WCAG 2.2 AA)', () => {
-  test.skip(({ browserName }) => browserName !== 'chromium', 'Full 162-component axe scans run once in Chromium.')
+  test.skip(
+    ({ browserName }) => browserName !== 'chromium' && process.env.FULL_A11Y_ALL_BROWSERS !== '1',
+    'Full 202-component axe scans run in Chromium by default (set FULL_A11Y_ALL_BROWSERS=1 for all browsers).',
+  )
 
   test('all component previews have zero axe violations in light theme', async ({ page }) => {
     test.setTimeout(600_000)

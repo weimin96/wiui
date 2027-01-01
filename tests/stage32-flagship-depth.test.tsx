@@ -47,16 +47,16 @@ describe('Stage 32: Flagship Depth (Grouping, Pivot, Formulas, Dock Migrations, 
     const treeV1: DockTree = {
       type: 'group',
       id: 'g1',
-      tabs: ['editor'],
-      activeTab: 'editor',
+      panelIds: ['editor'],
+      activePanelId: 'editor',
     }
     const serialized = serializeDockLayoutVersioned(treeV1, 1)
     const migrated = migrateDockLayout(serialized, 2, {
       1: tree =>
-        tree.type === 'group' ? { ...tree, tabs: [...tree.tabs, 'inspector'] } : tree,
+        tree && tree.type === 'group' ? { ...tree, panelIds: [...tree.panelIds, 'inspector'] } : tree,
     })
     expect(migrated.schemaVersion).toBe(2)
-    expect(migrated.tree.type === 'group' && migrated.tree.tabs).toEqual(['editor', 'inspector'])
+    expect(migrated.tree && migrated.tree.type === 'group' && migrated.tree.panelIds).toEqual(['editor', 'inspector'])
 
     const store = createWorkspaceLayoutStore({ ide: migrated.tree })
     expect(store.getActiveWorkspace()).toBe('ide')

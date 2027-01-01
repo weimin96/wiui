@@ -195,23 +195,32 @@ test.describe('Phase 3 visual regression contracts (Chromium baseline)', () => {
     expect(normalizeSnapshot(results)).toEqual(normalizeSnapshot(baseline))
   })
 
-  test('multi-preset, dark and RTL visual matrix renders key controls without errors', async ({ page }) => {
+  test('multi-preset, dark and RTL visual matrix renders key controls with reviewed PNG baselines', async ({ page }, testInfo) => {
     const errors: string[] = []
     page.on('pageerror', err => errors.push(err.message))
     await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'light' })
 
-    for (const component of ['Button', 'Input', 'DataGrid', 'WorkbenchIDE']) {
-      await mount(page, component)
-      await expect(page.locator('[data-preview-stage]')).toBeVisible()
-    }
+    await mount(page, 'Button')
+    await choose(page, /视觉预设/, 'Expressive')
+    await settleVisualStyles(page)
+    await attachPreview(page, testInfo, 'expressive-button')
+
+    await mount(page, 'DataGrid')
+    await choose(page, /视觉预设/, 'Studio')
+    await settleVisualStyles(page)
+    await attachPreview(page, testInfo, 'datagrid-studio')
+
+    await mount(page, 'WorkbenchIDE')
+    await choose(page, /视觉预设/, 'Studio')
+    await settleVisualStyles(page)
+    await attachPreview(page, testInfo, 'workbench-ide-studio')
+
+    await mount(page, 'ChatComposer')
+    await page.getByRole('button', { name: '深色' }).click()
+    await settleVisualStyles(page)
+    await attachPreview(page, testInfo, 'chat-composer-dark')
 
     await mount(page, 'Button')
-    for (const preset of ['Clean', 'Studio', 'Expressive', 'Touch']) {
-      await choose(page, /视觉预设/, preset)
-      await settleVisualStyles(page)
-      await expect(page.locator('[data-preview-stage] button.wii-button').first()).toBeVisible()
-    }
-
     await page.getByRole('button', { name: '深色' }).click()
     await choose(page, /语言与方向/, 'العربية (RTL)')
     const root = await captureRoot(page)

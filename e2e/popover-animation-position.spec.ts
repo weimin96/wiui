@@ -37,7 +37,7 @@ for (const direction of ['ltr', 'rtl'] as const) test(`popover stays within the 
       await frame()
       const rect = el.getBoundingClientRect()
       samples.push({ left: parseFloat(el.style.left), top: parseFloat(el.style.top),
-        width: rect.width, right: rect.right, bottom: rect.bottom, layoutWidth: el.offsetWidth,
+        width: rect.width, right: rect.right, bottom: rect.bottom, layoutWidth: (el as HTMLElement).offsetWidth,
         opacity: parseFloat(getComputedStyle(el).opacity) })
     } while (performance.now() < end)
     return samples

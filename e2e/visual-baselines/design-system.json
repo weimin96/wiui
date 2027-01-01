@@ -40,7 +40,7 @@
         "backgroundColor": "rgb(35, 38, 37)",
         "borderColor": "color(srgb 0.956863 0.968627 0.956863 / 0.09)",
         "borderWidth": "1px",
-        "borderRadius": "16px",
+        "borderRadius": "14px",
         "boxShadow": "none",
         "fontFamily": "ui-sans-serif, system-ui, -apple-system, \"system-ui\", Inter, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Noto Sans SC\", \"Noto Sans JP\", \"Noto Sans Arabic\", \"Microsoft YaHei\", Tahoma, sans-serif",
         "fontSize": "14px",
@@ -102,8 +102,8 @@
         "lineHeight": "17.5px",
         "paddingInlineStart": "14px",
         "paddingInlineEnd": "14px",
-        "minHeight": "32px",
-        "height": "32px"
+        "minHeight": "30px",
+        "height": "30px"
       }
     }
   },

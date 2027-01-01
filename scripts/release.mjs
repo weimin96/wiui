@@ -53,6 +53,11 @@ run('pnpm', ['check:contrast'])
 run('pnpm', ['check:tokens'])
 run('pnpm', ['check:ssr'])
 run('pnpm', ['test'])
+if (process.env.SKIP_BROWSER_E2E !== '1') {
+  run('pnpm', ['--filter', '@weimin96/wiui-playground', 'build'])
+  run('pnpm', ['--filter', '@weimin96/wiui-demo', 'build'])
+  run('pnpm', ['test:e2e:core'])
+}
 run('pnpm', ['check:consumer'])
 run('pnpm', ['check:release'])
 
