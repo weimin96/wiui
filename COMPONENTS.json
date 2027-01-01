@@ -1344,6 +1344,22 @@
       "family": "blocks",
       "status": "preview",
       "use": "旗舰专业工作台模板：集成可撤销停靠布局 DockLayout、属性面板、命令中心与人机统一事务撤销总线"
+    },
+    {
+      "name": "ToolCallTree",
+      "zhName": "工具调用树",
+      "phase": "P5",
+      "family": "ai",
+      "status": "preview",
+      "use": "展示嵌套与并行 AI 工具调用层级，支持一键展开收起、取消运行中节点及查看输出与错误"
+    },
+    {
+      "name": "Sparkline",
+      "zhName": "趋势微图",
+      "phase": "P5",
+      "family": "data",
+      "status": "preview",
+      "use": "轻量无依赖 SVG 数据趋势微图，支持折线、面积与柱状三种形态及自动涨跌语义色与百分比变化"
     }
   ]
 }

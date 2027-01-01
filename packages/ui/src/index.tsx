@@ -1002,6 +1002,18 @@ export {
   type ChangeReviewItem,
   type ChangeReviewProps,
 } from './components/change-review.js'
+export {
+  ToolCallTree,
+  type ToolCallTreeNode,
+  type ToolCallTreeProps,
+  type ToolCallTreeStatus,
+} from './components/tool-call-tree.js'
+export {
+  Sparkline,
+  type SparklineProps,
+  type SparklineTone,
+  type SparklineVariant,
+} from './components/sparkline.js'
 export type {
   DockNode,
   DockTree,

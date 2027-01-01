@@ -18,6 +18,7 @@ import {
   TaskProgress,
   TokenUsage,
   ToolCall,
+  ToolCallTree,
   ToolResult,
   type AICitation,
   type AIApprovalRecord,
@@ -708,6 +709,28 @@ export const aiDemos: DemoRegistry = {
     variants: [{ id: 'default', label: '多文件审阅' }],
     render: () => <ChangeReviewDemo />,
     code: () => `<ChangeReview changes={changes} onDecision={handleDecision} onBatchDecision={handleBatch} />`,
+  },
+  ToolCallTree: {
+    summary: '嵌套与并行 AI 工具调用树，支持一键展开/收起及取消运行中任务。',
+    variants: [{ id: 'default', label: '嵌套并行调用' }],
+    render: () => (
+      <ToolCallTree
+        title="Agent 工具调用树"
+        nodes={[
+          {
+            id: 'root',
+            name: 'analyze_repo',
+            status: 'completed',
+            durationMs: 185,
+            children: [
+              { id: 'c1', name: 'read_file', status: 'completed', durationMs: 28, parallel: true, summary: 'data-grid.tsx' },
+              { id: 'c2', name: 'run_vitest', status: 'running', durationMs: 140, parallel: true, summary: '552 tests' },
+            ],
+          },
+        ]}
+      />
+    ),
+    code: () => `<ToolCallTree title="Agent 工具调用树" nodes={toolNodes} onCancelNode={cancelTool} />`,
   },
 }
 

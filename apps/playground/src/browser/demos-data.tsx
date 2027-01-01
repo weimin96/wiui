@@ -12,6 +12,7 @@ import {
   Input,
   LogViewer,
   QueryBuilder,
+  Sparkline,
   Timeline,
   TransferList,
   Tree,
@@ -1961,6 +1962,23 @@ export const dataDemos: DemoRegistry = {
     variants: [{ id: 'default', label: '默认条件组' }],
     render: () => <QueryBuilderDemo />,
     code: () => `<QueryBuilder fields={fields} value={filterGroup} onChange={setFilterGroup} />`,
+  },
+  Sparkline: {
+    summary: '轻量无依赖 SVG 数据趋势微图，支持面积、折线与柱状及涨跌百分比。',
+    variants: [
+      { id: 'area', label: '面积趋势' },
+      { id: 'bar', label: '柱状微图' },
+    ],
+    render: variant => (
+      <Sparkline
+        data={[12, 16, 14, 21, 19, 28]}
+        variant={variant === 'bar' ? 'bar' : 'area'}
+        showDelta
+        ariaLabel="延迟趋势"
+      />
+    ),
+    code: variant =>
+      `<Sparkline data={[12, 16, 14, 21, 19, 28]} variant="${variant === 'bar' ? 'bar' : 'area'}" showDelta />`,
   },
   BulkActions: {
     summary: '为选中项提供批量操作，展示成功、跳过、失败与仅重试失败项。',

@@ -574,3 +574,30 @@
 .wii-data-grid-header-cell[data-pinned="right"] {
   box-shadow: -2px 0 6px -2px light-dark(rgb(16 24 20 / 0.08), rgb(0 0 0 / 0.35));
 }
+
+/* ---------- Sparkline ---------- */
+.wii-sparkline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  vertical-align: middle;
+}
+
+.wii-sparkline-svg {
+  display: block;
+  overflow: visible;
+}
+
+.wii-sparkline-delta {
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.wii-sparkline-delta[data-tone="positive"] {
+  color: var(--wii-data-positive, #14794e);
+}
+
+.wii-sparkline-delta[data-tone="negative"] {
+  color: var(--wii-data-negative, #b93b2f);
+}
