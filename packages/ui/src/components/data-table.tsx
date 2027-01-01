@@ -43,11 +43,17 @@ export type SelectionState = {
   selectedKeys: string[]
 }
 
+export type DataTableAlignment = 'start' | 'center' | 'end'
+
 export type DataTableColumn<T> = {
   id: string
   header: string
   width?: number
   minWidth?: number
+  /** Logical alignment of the body cells (start/end follow the writing direction). */
+  align?: DataTableAlignment
+  /** Logical header alignment; defaults to the body alignment. */
+  headerAlign?: DataTableAlignment
   sortable?: boolean
   /** Override the table-level resize setting for this column. */
   resizable?: boolean
@@ -743,6 +749,7 @@ export function DataTable<T>({
                     key={col.id}
                     aria-sort={col.sortable ? ariaSort : undefined}
                     data-pinned={col.pinned}
+                    data-header-align={col.headerAlign ?? col.align}
                     style={{
                       ...(width ? { width: `${width}px`, minWidth: `${width}px` } : {}),
                       ...pinStyle,
@@ -891,8 +898,8 @@ export function DataTable<T>({
                             ? { insetInlineEnd: `${pinOffsets.right[col.id] ?? 0}px` }
                             : undefined
                       return (
-                        <td key={col.id} data-pinned={col.pinned} style={pinStyle}>
-                          {col.cell(row)}
+                        <td key={col.id} data-pinned={col.pinned} data-cell-align={col.align} style={pinStyle}>
+                          {col.align ? <div className="wii-table-cell-align">{col.cell(row)}</div> : col.cell(row)}
                         </td>
                       )
                     })}

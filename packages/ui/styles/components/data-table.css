@@ -792,6 +792,43 @@
   justify-content: space-between;
   gap: 0.25rem;
 }
+.wii-datatable th[data-header-align="center"],
+.wii-datatable td[data-cell-align="center"] {
+  text-align: center;
+}
+.wii-datatable th[data-header-align="end"],
+.wii-datatable td[data-cell-align="end"] {
+  text-align: end;
+}
+.wii-table-cell-align {
+  display: flex;
+  min-inline-size: 0;
+  align-items: center;
+}
+.wii-datatable td[data-cell-align="start"] > .wii-table-cell-align { justify-content: start; }
+.wii-datatable td[data-cell-align="center"] > .wii-table-cell-align { justify-content: center; }
+.wii-datatable td[data-cell-align="end"] > .wii-table-cell-align { justify-content: end; }
+.wii-datatable th[data-header-align="center"] > .wii-table-th-inner {
+  justify-content: center;
+}
+.wii-datatable th[data-header-align="end"] > .wii-table-th-inner {
+  justify-content: end;
+}
+.wii-datatable th:is([data-header-align="center"], [data-header-align="end"]) > .wii-table-th-inner:has(> .wii-table-resize-btn) {
+  position: relative;
+  padding-inline-end: 1.75rem;
+}
+.wii-datatable th[data-header-align="center"] > .wii-table-th-inner:has(> .wii-table-resize-btn) {
+  padding-inline-start: 1.75rem;
+}
+.wii-datatable th:is([data-header-align="center"], [data-header-align="end"]) .wii-table-sort-btn {
+  margin-inline-start: 0;
+}
+.wii-datatable th:is([data-header-align="center"], [data-header-align="end"]) > .wii-table-th-inner > .wii-table-resize-btn {
+  position: absolute;
+  inset-inline-end: 0;
+  margin-inline-start: 0;
+}
 .wii-table-sort-btn,
 .wii-table-resize-btn {
   border: 0;

@@ -433,6 +433,7 @@ export {
   isFilterGroup,
   type DataTableProps,
   type DataTableColumn,
+  type DataTableAlignment,
   type SortDirection,
   type SortEntry,
   type SortState,

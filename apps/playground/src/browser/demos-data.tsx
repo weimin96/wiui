@@ -106,7 +106,7 @@ const DOC_COLUMNS: DataTableColumn<DocRow>[] = [
   { id: 'updated', header: '更新时间', width: 150, sortable: true, sortValue: row => row.updated, cell: row => row.updated.slice(5) },
 ]
 
-function DataTableBasicDemo({ simple = false, mixed = false }: { simple?: boolean; mixed?: boolean }) {
+function DataTableBasicDemo({ simple = false, mixed = false, aligned = false }: { simple?: boolean; mixed?: boolean; aligned?: boolean }) {
   const [query, setQuery] = useState('')
   return (
     <div style={{ display: 'grid', gap: 8 }}>
@@ -127,12 +127,16 @@ function DataTableBasicDemo({ simple = false, mixed = false }: { simple?: boolea
       </div>
       <DataTable
         rows={DOC_ROWS}
-        columns={mixed ? DOC_COLUMNS.map((col, i) => ({ ...col, resizable: i === 0, pinned: i === 0 || i === 1 ? 'left' : undefined })) : DOC_COLUMNS}
+        columns={aligned ? DOC_COLUMNS.map(col => ({
+          ...col, align: col.id === 'status' ? 'center' : col.id === 'title' ? 'start' : 'end',
+          headerAlign: col.id === 'title' || col.id === 'updated' ? 'center' : undefined,
+          resizable: col.id === 'title',
+        })) : mixed ? DOC_COLUMNS.map((col, i) => ({ ...col, resizable: i === 0, pinned: i === 0 || i === 1 ? 'left' : undefined })) : DOC_COLUMNS}
         getRowKey={row => row.id}
         pageSize={3}
-        selectable={!simple && !mixed}
-        pagination={!simple && !mixed}
-        resizable={!simple && !mixed}
+        selectable={!simple && !mixed && !aligned}
+        pagination={!simple && !mixed && !aligned}
+        resizable={!simple && !mixed && !aligned}
         filterQuery={query}
         filterPredicate={(row, keyword) => row.title.includes(keyword) || row.owner.includes(keyword)}
         emptyText="没有匹配的文档"
@@ -1871,9 +1875,14 @@ export const dataDemos: DemoRegistry = {
       { id: 'selected', label: '批量选择' },
       { id: 'simple', label: '简洁列表' },
       { id: 'mixed', label: '按列允许调整' },
+      { id: 'aligned', label: '列对齐' },
     ],
-    render: variant => (variant === 'selected' ? <DataTableSelectedDemo /> : <DataTableBasicDemo simple={variant === 'simple'} mixed={variant === 'mixed'} />),
-    code: variant => (variant === 'selected' ? DATA_TABLE_SELECTED_CODE : variant === 'simple' ? `const rows = [{ id: '1', title: '文档' }]\n<DataTable rows={rows} columns={[{ id: 'title', header: '文档标题', cell: row => row.title }]} getRowKey={row => row.id} selectable={false} pagination={false} resizable={false} />` : variant === 'mixed' ? `const rows = [{ id: '1', title: '文档', owner: '作者' }]\n<DataTable rows={rows} columns={[{ id: 'title', header: '文档标题', resizable: true, pinned: 'left', cell: row => row.title }, { id: 'owner', header: '负责人', pinned: 'left', cell: row => row.owner }]} getRowKey={row => row.id} selectable={false} pagination={false} resizable={false} />` : DATA_TABLE_BASIC_CODE),
+    render: variant => (variant === 'selected' ? <DataTableSelectedDemo /> : <DataTableBasicDemo simple={variant === 'simple'} mixed={variant === 'mixed'} aligned={variant === 'aligned'} />),
+    code: variant => (variant === 'selected' ? DATA_TABLE_SELECTED_CODE : variant === 'simple' ? `const rows = [{ id: '1', title: '文档' }]\n<DataTable rows={rows} columns={[{ id: 'title', header: '文档标题', cell: row => row.title }]} getRowKey={row => row.id} selectable={false} pagination={false} resizable={false} />` : variant === 'mixed' ? `const rows = [{ id: '1', title: '文档', owner: '作者' }]\n<DataTable rows={rows} columns={[{ id: 'title', header: '文档标题', resizable: true, pinned: 'left', cell: row => row.title }, { id: 'owner', header: '负责人', pinned: 'left', cell: row => row.owner }]} getRowKey={row => row.id} selectable={false} pagination={false} resizable={false} />` : variant === 'aligned' ? `const rows = [{ id: '1', title: '文档', count: 12 }]
+<DataTable rows={rows} columns={[
+  { id: 'title', header: '标题', align: 'start', cell: row => row.title },
+  { id: 'count', header: '数量', align: 'end', headerAlign: 'center', cell: row => row.count },
+]} getRowKey={row => row.id} selectable={false} pagination={false} resizable={false} />` : DATA_TABLE_BASIC_CODE),
   },
   Tree: {
     summary: '按层级浏览目录，支持键盘导航、异步加载子节点与搜索。',
