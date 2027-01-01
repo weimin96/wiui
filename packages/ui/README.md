@@ -107,6 +107,36 @@ import '@weimin96/wiui/styles/terminal.css'
 </SettingsGroup>
 ```
 
+## 工具栏弹层与工作区导航
+
+`Popover.Content` 可分开定位两个轴：例如工具栏按钮下的面板，横向对齐按钮的逻辑末端，纵向避开整条工具栏。空间不足时自动翻转和避让；`closeOnFocusOutside` 让 Tab 从触发器进入面板、焦点移出时关闭，Escape 回到触发器。
+
+```tsx
+const toolbarRef = useRef<HTMLDivElement>(null)
+return (
+  <div ref={toolbarRef}>
+    <Popover.Root>
+      <Popover.Trigger><Button>筛选</Button></Popover.Trigger>
+      <Popover.Content aria-label="筛选" align="end" side="bottom" sideOffset={8}
+        collisionPadding={12} verticalAnchorRef={toolbarRef} closeOnFocusOutside>
+        <Checkbox label="只看未读" />
+      </Popover.Content>
+    </Popover.Root>
+  </div>
+)
+```
+
+`Dialog.Content` 和 `AlertDialog.Content` 支持 `size="sm" | "md" | "lg"`、`backdropClassName`；不指定时保持既有宽度。尺寸与遮罩样式不改变初始焦点、模态隔离或关闭策略。
+
+```tsx
+<WorkspaceTabs mode="navigation" tabs={pages} activeId={page}
+  onActiveChange={setPage} label="工作区" trailing={<ToolsMenu />} />
+```
+
+默认模式用于可关闭的文档标签页；`navigation` 模式用于切换页面，以 `aria-current="page"` 表示当前页。方向键、Home、End 只移动焦点，Enter 或点击才换页；`trailing` 中的工具始终在可滚动导航之外。
+
+分栏在窄屏可由业务列表控制：`SplitPanel.Group appearance="plain" narrowPaneId={currentPane} showNarrowTabs={false}`。给需保留的 `SplitPanel.Pane` 加 `keepMounted`，即可在进入详情并返回后保留列表筛选、滚动或草稿。折叠表单同样可用 `Collapsible.Content keepMounted` 或 `Accordion.Content keepMounted`。关闭时内容隐藏且不可交互，但其 React 生命周期继续；不要用隐藏替代停止任务或回收资源。
+
 ## 多语言
 
 默认内置 `zh-CN`。`locale` 仅负责 `Intl` 格式与文字方向；切换语言时必须同时传入对应 `messages` 语言包：
