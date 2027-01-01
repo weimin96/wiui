@@ -32,6 +32,10 @@ export const ButtonGroupContext = createContext<ButtonGroupContextValue | null>(
 export type ButtonProps = Omit<ComponentPropsWithRef<'button'>, 'type'> & {
   type?: 'button' | 'submit' | 'reset'
   variant?: ButtonVariant
+  /** Inverted neutral emphasis only affects primary buttons. */
+  tone?: 'brand' | 'neutral'
+  /** Logical alignment for a full-width or fixed-width action. */
+  align?: 'start' | 'center' | 'end'
   size?: ButtonSize
   shape?: ButtonShape
   fullWidth?: boolean
@@ -122,6 +126,8 @@ function startRotateFeedback(button: HTMLElement): RotateFeedbackRun | null {
 export function Button({
   type = 'button',
   variant: variantProp,
+  tone,
+  align,
   size: sizeProp,
   shape,
   fullWidth = false,
@@ -230,6 +236,8 @@ export function Button({
     'aria-pressed': pressed !== undefined ? pressed : props['aria-pressed'],
     'data-wii-button': '',
     'data-variant': variant,
+    'data-tone': tone,
+    'data-align': align,
     'data-size': size,
     'data-shape': shape,
     'data-full-width': fullWidth ? '' : undefined,
