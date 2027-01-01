@@ -10,6 +10,7 @@ const dryRun =
   process.env.DRY_RUN === 'true' ||
   process.env.npm_config_dry_run === 'true' ||
   process.env.npm_config_dry_run === ''
+const only = process.env.RELEASE_ONLY?.trim()
 
 function run(command, args) {
   execFileSync(command, args, { cwd: root, stdio: 'inherit' })
@@ -34,7 +35,9 @@ for (const pkg of manifests) {
 const npmTag = version.includes('-') ? version.split('-')[1].split('.')[0] : 'latest'
 const releaseTag = process.env.GITHUB_EVENT_NAME === 'release' ? process.env.GITHUB_REF_NAME : null
 if (releaseTag) assert.equal(releaseTag, `v${version}`, `Release tag ${releaseTag} does not match package version v${version}`)
-console.log(`Release plan: ${manifests.map(pkg => `${pkg.name}@${version}`).join(', ')} -> npm tag "${npmTag}"${dryRun ? ' (dry run)' : ''}`)
+const targets = only ? manifests.filter(pkg => pkg.name === only) : manifests
+assert(targets.length > 0, `RELEASE_ONLY does not match a publishable package: ${only}`)
+console.log(`Release plan: ${targets.map(pkg => `${pkg.name}@${version}`).join(', ')} -> npm tag "${npmTag}"${dryRun ? ' (dry run)' : ''}`)
 
 // Build and run the same publish gates locally and in GitHub Actions.
 run('pnpm', ['build:ui'])
@@ -47,7 +50,7 @@ run('pnpm', ['check:release'])
 
 const publishArgs = ['--access', 'public', '--no-git-checks', '--tag', npmTag]
 if (dryRun) publishArgs.push('--dry-run')
-for (const pkg of packages) {
+for (const pkg of targets) {
   run('pnpm', ['--filter', pkg.name, 'publish', ...publishArgs])
 }
-console.log(dryRun ? 'Release dry run PASSED (nothing was published).' : `Published ${manifests.length} package(s) with npm tag "${npmTag}".`)
+console.log(dryRun ? 'Release dry run PASSED (nothing was published).' : `Published ${targets.length} package(s) with npm tag "${npmTag}".`)

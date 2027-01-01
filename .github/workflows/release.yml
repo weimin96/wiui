@@ -9,6 +9,10 @@ on:
         description: Run the full release gates and pnpm publish --dry-run without publishing
         type: boolean
         default: true
+      package:
+        description: Optional package name to publish (empty publishes all three)
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -41,3 +45,4 @@ jobs:
         run: pnpm release
         env:
           DRY_RUN: ${{ inputs.dry_run }}
+          RELEASE_ONLY: ${{ inputs.package }}
