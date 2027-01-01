@@ -189,6 +189,7 @@ function mergeThreeWay(localText, baseText, upstreamText) {
   }
 }
 
+async function run() {
 if (!cmd || cmd === 'help' || cmd === '--help') {
   console.log(`wiui CLI
 Usage:
@@ -206,7 +207,7 @@ Options for add / update:
   --dry-run       Preview actions without writing files, lock file, or base snapshots
   --json          Print machine-readable JSON to stdout
   --force         add: overwrite existing files; update: overwrite local edits with upstream`)
-  process.exit(0)
+  return
 }
 
 if (cmd === 'search') {
@@ -222,7 +223,7 @@ if (cmd === 'search') {
     console.log(`${c.name} (${c.zhName}) [${c.family}/${c.status}] — ${c.use ?? ''}`)
   }
   console.log(`Matched ${matches.length} / ${catalog.components.length} components.`)
-  process.exit(0)
+  return
 }
 
 if (cmd === 'list') {
@@ -232,7 +233,7 @@ if (cmd === 'list') {
   for (const c of items) {
     console.log(`${c.name}\t${c.zhName}\t${c.family}\t${c.status}`)
   }
-  process.exit(0)
+  return
 }
 
 if (cmd === 'info') {
@@ -244,7 +245,7 @@ if (cmd === 'info') {
   }
   const api = manifest[name]
   console.log(JSON.stringify({ ...entry, import: api?.importSnippet ?? null, propCount: api?.props?.length ?? 0, props: api?.props ?? [] }, null, 2))
-  process.exit(0)
+  return
 }
 
 if (cmd === 'audit') {
@@ -334,7 +335,7 @@ if (cmd === 'add') {
       console.log(`Style imports: ${styleImports.join(', ') || '(none)'}`)
       for (const f of files) console.log(`  ${f.action}: ${f.source} -> ${f.target}`)
     }
-    process.exit(0)
+    return
   }
 
   // Preserve historical conflict protection (exit 1 without --force), checked upfront so a
@@ -367,7 +368,7 @@ if (cmd === 'add') {
   if (json) {
     process.stdout.write(`${JSON.stringify({ command: 'add', block: item.name, dryRun: false, target: targetBase, version, dependencies, styleImports, files: filesResult, warnings }, null, 2)}\n`)
   }
-  process.exit(0)
+  return
 }
 
 if (cmd === 'update') {
@@ -537,7 +538,7 @@ if (cmd === 'diff') {
     }
   }
   console.log(diffs === 0 ? `No differences with registry block "${item.name}".` : `Total differing lines: ${diffs}`)
-  process.exit(0)
+  return
 }
 
 if (cmd === 'theme') {
@@ -557,15 +558,18 @@ if (cmd === 'theme') {
   } else {
     process.stdout.write(template)
   }
-  process.exit(0)
+  return
 }
 
 if (cmd === 'doctor') {
   execFileSync(process.execPath, [resolve(root, 'scripts/check-contrast.mjs')], { stdio: 'inherit' })
   execFileSync(process.execPath, [resolve(root, 'scripts/verify-ssr.mjs')], { stdio: 'inherit' })
   console.log('Doctor checks passed.')
-  process.exit(0)
+  return
 }
 
 console.error(`Unknown command: ${cmd}`)
 process.exit(1)
+}
+
+await run()
