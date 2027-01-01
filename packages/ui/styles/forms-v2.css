@@ -1890,6 +1890,25 @@
   color: var(--wii-subtle);
 }
 
+/* Real placeholders have their own readable semantic color. Keep the
+   pre-existing disabled appearance and all entered text/labels untouched. */
+[data-wii] :is(
+  .wii-input, .wii-textarea, .wii-number-input-field, .wii-multi-select-search input,
+  .wii-picker-input, .wii-tags-input-field, .wii-search-input-field, .wii-password-input-field, .wii-prompt-textarea
+):not(:disabled)::placeholder {
+  color: var(--wii-placeholder, var(--wii-subtle, #656d7a));
+  opacity: 1;
+}
+
+@media (forced-colors: active) {
+  [data-wii] :is(
+    .wii-input, .wii-textarea, .wii-number-input-field, .wii-multi-select-search input,
+    .wii-picker-input, .wii-tags-input-field, .wii-search-input-field, .wii-password-input-field, .wii-prompt-textarea
+  ):not(:disabled)::placeholder {
+    color: GrayText;
+  }
+}
+
 /* Reserve a small logical inline-start gap between the native caret and
    the first placeholder glyph only while an editable field is focused and
    empty. Actual content, padding, selection and unfocused text stay native. */

@@ -56,7 +56,7 @@ for (const [component, selector] of fields) {
     const field = page.locator('[data-preview-stage]').first().locator(selector).first()
     await expect(field).toBeVisible()
     await field.fill('')
-    await page.addStyleTag({ content: `[data-preview-stage] ${selector} {caret-color:#e12630} [data-preview-stage] ${selector}::placeholder {color:#008800}` })
+    await page.addStyleTag({ content: `[data-preview-stage] ${selector} {caret-color:#e12630;--wii-placeholder:#008800}` })
 
     for (const dir of ['ltr', 'rtl'] as const) {
       await field.evaluate((el: HTMLInputElement | HTMLTextAreaElement, direction) => {

@@ -21,7 +21,8 @@ function collectTokens(selector) {
 }
 
 const base = collectTokens('[data-wii]')
-const highContrast = collectTokens('[data-wii][data-wii-contrast="more"]')
+// High-contrast mode inherits any base tokens not explicitly overridden.
+const highContrast = new Map([...base, ...collectTokens('[data-wii][data-wii-contrast="more"]')])
 
 function hexToRgb(hex) {
   const n = Number.parseInt(hex.slice(1), 16)
@@ -47,7 +48,12 @@ function contrastRatio(hexA, hexB) {
 const baseChecks = [
   { fg: '--wii-text', bg: '--wii-surface', min: 7.0, label: 'Body text on surface' },
   { fg: '--wii-muted', bg: '--wii-surface', min: 4.5, label: 'Muted text on surface' },
-  { fg: '--wii-subtle', bg: '--wii-surface', min: 4.5, label: 'Subtle/placeholder text on surface' },
+  { fg: '--wii-subtle', bg: '--wii-surface', min: 4.5, label: 'Subtle text on surface' },
+  { fg: '--wii-placeholder', bg: '--wii-surface', min: 4.5, label: 'Placeholder on surface' },
+  { fg: '--wii-placeholder', bg: '--wii-surface-raised', min: 4.5, label: 'Placeholder on raised surface' },
+  { fg: '--wii-placeholder', bg: '--wii-surface-subtle', min: 4.5, label: 'Placeholder on subtle surface' },
+  { fg: '--wii-placeholder', bg: '--wii-surface-sunken', min: 4.5, label: 'Placeholder on sunken surface' },
+  { fg: '--wii-placeholder', bg: '--wii-surface-hover', min: 4.5, label: 'Placeholder on hover surface' },
   { fg: '--wii-primary', bg: '--wii-surface', min: 4.5, label: 'Primary accent on surface' },
   { fg: '--wii-on-primary', bg: '--wii-primary', min: 4.5, label: 'Text on primary button' },
   { fg: '--wii-danger', bg: '--wii-surface', min: 4.5, label: 'Danger text on surface' },
@@ -61,7 +67,12 @@ const baseChecks = [
 const highContrastChecks = [
   { fg: '--wii-text', bg: '--wii-surface', min: 7.0, label: 'Body text on surface' },
   { fg: '--wii-muted', bg: '--wii-surface', min: 7.0, label: 'Muted text on surface' },
-  { fg: '--wii-subtle', bg: '--wii-surface', min: 7.0, label: 'Subtle/placeholder text on surface' },
+  { fg: '--wii-subtle', bg: '--wii-surface', min: 7.0, label: 'Subtle text on surface' },
+  { fg: '--wii-placeholder', bg: '--wii-surface', min: 7.0, label: 'Placeholder on surface' },
+  { fg: '--wii-placeholder', bg: '--wii-surface-raised', min: 7.0, label: 'Placeholder on raised surface' },
+  { fg: '--wii-placeholder', bg: '--wii-surface-subtle', min: 7.0, label: 'Placeholder on subtle surface' },
+  { fg: '--wii-placeholder', bg: '--wii-surface-sunken', min: 7.0, label: 'Placeholder on sunken surface' },
+  { fg: '--wii-placeholder', bg: '--wii-surface-hover', min: 7.0, label: 'Placeholder on hover surface' },
   { fg: '--wii-primary', bg: '--wii-surface', min: 7.0, label: 'Primary accent on surface' },
   { fg: '--wii-on-primary', bg: '--wii-primary', min: 7.0, label: 'Text on primary button' },
   { fg: '--wii-danger', bg: '--wii-surface', min: 7.0, label: 'Danger text on surface' },

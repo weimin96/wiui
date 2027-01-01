@@ -53,6 +53,8 @@
   --wii-text: light-dark(#171a18, #f4f7f4);
   --wii-muted: light-dark(#5c635e, #a9b3ac);
   --wii-subtle: light-dark(#6c736d, #93a098);
+  /* Placeholder hints are distinct from both entered text and secondary UI copy. */
+  --wii-placeholder: light-dark(#656d7a, #929eae);
   --wii-on-solid: light-dark(#ffffff, #0c1410);
 
   /* Borders: accessible control boundaries paired with quiet hairline dividers */
@@ -230,6 +232,7 @@
   --wii-text: light-dark(#0b0e0c, #ffffff);
   --wii-muted: light-dark(#303732, #e2e9e4);
   --wii-subtle: light-dark(#363e38, #d7e0da);
+  --wii-placeholder: light-dark(#485047, #b0bbb3);
   --wii-border: light-dark(#707872, #9da8a1);
   --wii-border-subtle: light-dark(#7b837d, #8b968f);
   --wii-border-strong: light-dark(#2c332e, #dce4de);
@@ -269,6 +272,7 @@
     --wii-text: light-dark(#0b0e0c, #ffffff);
     --wii-muted: light-dark(#303732, #e2e9e4);
     --wii-subtle: light-dark(#363e38, #d7e0da);
+    --wii-placeholder: light-dark(#485047, #b0bbb3);
     --wii-border: light-dark(#707872, #9da8a1);
     --wii-border-subtle: light-dark(#7b837d, #8b968f);
     --wii-border-strong: light-dark(#2c332e, #dce4de);

@@ -196,3 +196,18 @@
     outline: 2px solid Mark;
   }
 }
+[data-wii] :is(
+  .wii-input, .wii-textarea, .wii-number-input-field, .wii-multi-select-search input,
+  .wii-picker-input, .wii-tags-input-field, .wii-search-input-field, .wii-password-input-field, .wii-prompt-textarea
+):not(:disabled)::placeholder {
+  color: var(--wii-placeholder, var(--wii-subtle, #656d7a));
+  opacity: 1;
+}
+@media (forced-colors: active) {
+  [data-wii] :is(
+    .wii-input, .wii-textarea, .wii-number-input-field, .wii-multi-select-search input,
+    .wii-picker-input, .wii-tags-input-field, .wii-search-input-field, .wii-password-input-field, .wii-prompt-textarea
+  ):not(:disabled)::placeholder {
+    color: GrayText;
+  }
+}
