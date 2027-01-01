@@ -256,7 +256,7 @@ export type FormController<Values extends FormValues = FormValues> = {
   validateFields: (names: string[], options?: { focusOnError?: boolean }) => Promise<FormErrors>
   submitForm: (event?: FormEvent<HTMLFormElement>) => Promise<void>
   cancelSubmit: () => void
-  reset: (nextValues?: Partial<Values>, options?: { clearDraft?: boolean }) => void
+  reset: (nextValues?: Partial<Values>, options?: { clearDraft?: boolean; keepDirtyValues?: boolean }) => void
   discardDraft: () => void
   clearSubmitError: () => void
   getFieldValue: (name: string) => unknown
@@ -501,6 +501,7 @@ class FormStore {
   submitError: string | null = null
   statusMessage = ''
   dirty = false
+  private dirtyFields = new Set<string>()
   draftRestored: boolean
   options: StoreOptions
   text: TextFunction = createTranslator('zh-CN')
@@ -1113,6 +1114,7 @@ class FormStore {
     this.values = next
     const wasDirty = this.dirty
     this.dirty = true
+    this.dirtyFields.add(name)
     const serverErr = this.options.serverErrors?.[name]
     let metaChanged = !wasDirty || this.submitError !== null
     if (serverErr && this.dismissedServerErrors[name] !== serverErr) {
@@ -1226,13 +1228,27 @@ class FormStore {
     this.notifyAll()
   }
 
-  reset = (nextValues?: FormValues, options?: { clearDraft?: boolean }) => {
-    this.values = nextValues ? { ...nextValues } : { ...(this.options.defaultValues ?? {}) }
+  reset = (nextValues?: FormValues, options?: { clearDraft?: boolean; keepDirtyValues?: boolean }) => {
+    const baseValues = nextValues ? { ...nextValues } : { ...(this.options.defaultValues ?? {}) }
+    if (options?.keepDirtyValues && this.dirtyFields.size > 0) {
+      let merged: FormValues = baseValues
+      for (const dirtyPath of this.dirtyFields) {
+        merged = setPathValue(merged, dirtyPath, getPathValue(this.values, dirtyPath))
+      }
+      this.values = merged
+      this.dirty = true
+    } else {
+      this.values = baseValues
+      this.dirty = false
+      this.dirtyFields.clear()
+    }
+    for (const fieldName of new Set([...this.fields.keys(), ...this.fieldGenerations.keys()])) {
+      this.fieldGenerations.set(fieldName, (this.fieldGenerations.get(fieldName) ?? 0) + 1)
+    }
     this.fieldErrors = {}
     this.formErrors = {}
     this.submitErrorActions = {}
     this.touched = {}
-    this.dirty = false
     this.submitCount = 0
     this.submitError = null
     this.statusMessage = ''

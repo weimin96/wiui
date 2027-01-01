@@ -1266,14 +1266,37 @@ function callTool(name, args = {}) {
     if (!entry) {
       return { found: false, error: `Unknown component: ${target}` }
     }
+    const apiEntry = manifest[entry.name] ?? null
+    const performanceNotes =
+      entry.name === 'DataGrid'
+        ? 'Supports 2D row + column virtualization (auto-enabled above 12 columns) and rowId/columnId edit identity.'
+        : entry.name === 'StreamingMarkdown'
+          ? 'Caches completed leading blocks incrementally so streaming appends only re-parse the trailing block.'
+          : entry.name === 'Form'
+            ? 'Uses field-level subscriptions via useFormField/useFormSelector to avoid full-form re-renders; supports reset(next, { keepDirtyValues: true }).'
+            : entry.family === 'data'
+              ? 'Use fixed rowHeight or virtualized modes for >1,000 rows.'
+              : null
+    const compositionTips =
+      apiEntry?.parts?.length > 0
+        ? `Compound component (${apiEntry.parts.map(p => p.name).join(', ')}); keep sub-parts inside ${entry.name}.Root.`
+        : entry.family === 'overlay'
+          ? 'Coordinates z-index, Escape order, and focus restoration through UIProvider overlay stack.'
+          : null
     return {
       found: true,
       component: entry,
       distribution: entry.family === 'blocks' ? 'registry' : 'package',
-      importSnippet: manifest[entry.name]?.importSnippet ?? null,
-      propTargetMember: manifest[entry.name]?.propTargetMember ?? null,
-      parts: manifest[entry.name]?.parts ?? [],
-      api: manifest[entry.name] ?? null,
+      importSnippet: apiEntry?.importSnippet ?? null,
+      propTargetMember: apiEntry?.propTargetMember ?? null,
+      parts: apiEntry?.parts ?? [],
+      api: apiEntry,
+      aiGuidance: {
+        maturity: entry.status,
+        whenToUse: entry.use ?? null,
+        performanceNotes,
+        compositionTips,
+      },
     }
   }
 
