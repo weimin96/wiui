@@ -4,13 +4,22 @@
 [![Website](https://img.shields.io/badge/website-weimin96.github.io%2Fwiui-blue.svg)](https://weimin96.github.io/wiui/)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-面向高密度工作台、数据密集型应用与 AI 原生界面的 React 19 组件库与交互系统，包名 `@weimin96/wiui`。
+面向 AI 原生应用、专业工作台和数据密集型软件的 React 19 组件与交互系统，包名 `@weimin96/wiui`。
+
+> A React UI and interaction system for AI-native applications, professional workspaces, and data-intensive software.
 
 ## 简介
 
-wiui 提供一套共享的界面组件、交互算法与设计变量，重点解决复杂工作台中的高密度布局、键盘与焦点管理、异步反馈、大数据量渲染和 AI 交互场景。组件自带样式，不依赖 Tailwind，可直接接入任意 React 19 项目。
+wiui 提供一套共享的界面组件、交互算法与设计变量，围绕四大能力方向构建：
 
-当前为 `0.1.0-beta.0` 预览版本（npm `beta` 标签）：`COMPONENTS.json` 登记的 162 项组件与 Registry Blocks 均已实现，处于 `preview` 成熟度。
+- **WiUI Core**：高可靠交互原语、表单内核、无障碍与焦点管理。
+- **WiUI Data**：双向虚拟化可编辑 `DataGrid`、`DataTable`、事务撤销重做与大数据量渲染。
+- **WiUI Workspace**：空间布局（`DockLayout`、`SplitPanel`、`FloatingWindow`）、`PropertyGrid` 与统一 `CommandRegistry` 命令系统。
+- **WiUI AI**：流式状态运行时、增量 `StreamingMarkdown`、`ExecutionPlan`、`ApprovalCard` 与代码变更审阅工作流。
+
+组件自带样式，不依赖 Tailwind，可直接接入任意 React 19 项目。
+
+当前为 `0.1.0-beta.0` 版本（npm `beta` 标签）：`COMPONENTS.json` 登记的 162 项组件与 Registry Blocks 均已实现，其中 15 项核心基础组件已进入 `beta` 成熟度，其余组件处于 `preview` 成熟度。
 
 在线体验：[weimin96.github.io/wiui](https://weimin96.github.io/wiui/)
 
