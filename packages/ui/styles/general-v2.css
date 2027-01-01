@@ -26,9 +26,9 @@
 }
 
 [data-wii] .wii-button[data-pressed] {
-  background: var(--wii-primary-soft);
+  background: var(--wii-button-pressed-bg, var(--wii-primary-soft));
   color: var(--wii-primary-hover);
-  border-color: color-mix(in srgb, var(--wii-primary) 28%, transparent);
+  border-color: var(--wii-button-pressed-border, color-mix(in srgb, var(--wii-primary) 28%, transparent));
 }
 
 [data-wii] .wii-button[data-soft-disabled] {

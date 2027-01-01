@@ -124,13 +124,13 @@
   transform: scale(0.985);
 }
 [data-wii] .wii-button[data-variant="outline"] {
-  border-color: transparent;
-  background: color-mix(in srgb, var(--wii-text) 5%, transparent);
+  border-color: var(--wii-button-outline-border, transparent);
+  background: var(--wii-button-outline-bg, color-mix(in srgb, var(--wii-text) 5%, transparent));
   color: var(--wii-text);
   box-shadow: none;
 }
 [data-wii] .wii-button[data-variant="outline"]:hover:not([data-disabled]) {
-  border-color: transparent;
+  border-color: var(--wii-button-outline-border, transparent);
   background: var(--_wii-neutral-button-hover, color-mix(in srgb, var(--wii-text) 9%, transparent));
   color: var(--wii-text);
 }
@@ -222,9 +222,9 @@
   width: 100%;
 }
 [data-wii] .wii-button[data-pressed] {
-  background: var(--wii-primary-soft);
+  background: var(--wii-button-pressed-bg, var(--wii-primary-soft));
   color: var(--wii-primary-hover);
-  border-color: color-mix(in srgb, var(--wii-primary) 28%, transparent);
+  border-color: var(--wii-button-pressed-border, color-mix(in srgb, var(--wii-primary) 28%, transparent));
 }
 [data-wii] .wii-button[data-soft-disabled] {
   opacity: 0.48;
@@ -308,8 +308,8 @@
   --_wii-button-padding-inline: var(--wii-button-padding-inline);
 }
 .wii-button:where([data-pressed]) {
-  --_wii-neutral-button-hover: initial;
-  --_wii-neutral-button-active: initial;
+  --_wii-neutral-button-hover: var(--wii-button-pressed-hover);
+  --_wii-neutral-button-active: var(--wii-button-pressed-active);
 }
 .wii-button[data-size="xs"] {
   --wii-btn-h: 1.5rem;
@@ -367,13 +367,13 @@
   transform: translateY(1px);
 }
 .wii-button[data-variant="outline"] {
-  border-color: var(--wii-border-strong, #ccd7d2);
-  background: var(--wii-surface, #fff);
+  border-color: var(--wii-button-outline-border, var(--wii-border-strong, #ccd7d2));
+  background: var(--wii-button-outline-bg, var(--wii-surface, #fff));
   color: var(--wii-text, #16211d);
   box-shadow: var(--wii-shadow-control);
 }
 .wii-button[data-variant="outline"]:hover:not([data-disabled]) {
-  border-color: var(--wii-control-border, #86978f);
+  border-color: var(--wii-button-outline-border, var(--wii-control-border, #86978f));
   background: var(--_wii-neutral-button-hover, var(--wii-surface-hover, #f2f6f4));
   color: var(--wii-text, #16211d);
 }

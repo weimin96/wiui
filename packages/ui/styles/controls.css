@@ -53,8 +53,8 @@
 
 /* A persisted toggle selection is not an ordinary momentary press. */
 .wii-button:where([data-pressed]) {
-  --_wii-neutral-button-hover: initial;
-  --_wii-neutral-button-active: initial;
+  --_wii-neutral-button-hover: var(--wii-button-pressed-hover);
+  --_wii-neutral-button-active: var(--wii-button-pressed-active);
 }
 
 .wii-button[data-size="xs"] {
@@ -123,14 +123,14 @@
 }
 
 .wii-button[data-variant="outline"] {
-  border-color: var(--wii-border-strong, #ccd7d2);
-  background: var(--wii-surface, #fff);
+  border-color: var(--wii-button-outline-border, var(--wii-border-strong, #ccd7d2));
+  background: var(--wii-button-outline-bg, var(--wii-surface, #fff));
   color: var(--wii-text, #16211d);
   box-shadow: var(--wii-shadow-control);
 }
 
 .wii-button[data-variant="outline"]:hover:not([data-disabled]) {
-  border-color: var(--wii-control-border, #86978f);
+  border-color: var(--wii-button-outline-border, var(--wii-control-border, #86978f));
   background: var(--_wii-neutral-button-hover, var(--wii-surface-hover, #f2f6f4));
   color: var(--wii-text, #16211d);
 }

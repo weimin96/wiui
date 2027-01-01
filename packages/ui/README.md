@@ -42,6 +42,8 @@ import '@weimin96/wiui/styles/button.css'
 
 `Button variant="primary" tone="neutral"` 默认保持文字/表面反转的高对比强调。若宿主主题有单独的中性色主操作色板，可覆盖 `--wii-button-neutral-primary-bg`、`--wii-button-neutral-primary-fg`、`--wii-button-neutral-primary-hover` 与 `--wii-button-neutral-primary-active`；这四项不影响品牌主按钮、危险按钮或普通 neutral hover/active。
 
+需要带边框的 outline 控件可选用 `--wii-button-outline-bg` 和 `--wii-button-outline-border`，仅改变 outline 的静止表面及普通边框，保留 hover/active 和键盘焦点。持久按下的 Button/IconButton 可选用 `--wii-button-pressed-bg`、`--wii-button-pressed-border`、`--wii-button-pressed-hover`、`--wii-button-pressed-active`；例如以已填充的图标表达 pressed、将背景和边框设为 transparent，并明确用中性 hover/active 色响应指针。未配置时以上 token 均保留现有主题外观和交互，aria-pressed/disabled 保持不变。
+
 业务域样式入口包括 `@weimin96/wiui/styles/{base,forms,data,workspace,ai,motion,rtl,a11y}.css`。JS 不自动载入 CSS：使用完整样式、对应业务域入口或组件级 CSS。基础 `base.css` 包含 Button、Input、Badge、Progress、Spinner 和 ProgressRing 的必要规则及进度环动效；打包门禁验证实际导入图，消费者构建检查真实 SVG 描边和尺寸，不将工作台或 AI 样式塞入 base。
 
 ## 可选交互终端

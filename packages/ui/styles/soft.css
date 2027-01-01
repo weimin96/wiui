@@ -83,14 +83,14 @@
 }
 
 [data-wii] .wii-button[data-variant="outline"] {
-  border-color: transparent;
-  background: color-mix(in srgb, var(--wii-text) 5%, transparent);
+  border-color: var(--wii-button-outline-border, transparent);
+  background: var(--wii-button-outline-bg, color-mix(in srgb, var(--wii-text) 5%, transparent));
   color: var(--wii-text);
   box-shadow: none;
 }
 
 [data-wii] .wii-button[data-variant="outline"]:hover:not([data-disabled]) {
-  border-color: transparent;
+  border-color: var(--wii-button-outline-border, transparent);
   background: var(--_wii-neutral-button-hover, color-mix(in srgb, var(--wii-text) 9%, transparent));
   color: var(--wii-text);
 }
