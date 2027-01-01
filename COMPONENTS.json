@@ -1392,6 +1392,22 @@
       "family": "workspace",
       "status": "preview",
       "use": "面向设计器与 GIS 工作台的层级图层管理面板，支持可见性切换、锁定、搜索筛选与分组折叠"
+    },
+    {
+      "name": "Trend",
+      "zhName": "指标趋势",
+      "phase": "P5",
+      "family": "data",
+      "status": "preview",
+      "use": "KPI 指标趋势组件，展示当前值、涨跌方向、反转语义色及可选内联 Sparkline"
+    },
+    {
+      "name": "Heatmap",
+      "zhName": "热力图",
+      "phase": "P5",
+      "family": "data",
+      "status": "preview",
+      "use": "无障碍矩阵热力图，基于语义色阶呈现二维密度分布并支持单元格选中与空态"
     }
   ]
 }

@@ -9,6 +9,7 @@ import {
   FilePicker,
   FilePreview,
   FileTree,
+  Heatmap,
   Input,
   LogViewer,
   QueryBuilder,
@@ -16,6 +17,7 @@ import {
   Timeline,
   TransferList,
   Tree,
+  Trend,
   VirtualList,
   type BulkActionDef,
   type BulkActionOutcome,
@@ -1979,6 +1981,25 @@ export const dataDemos: DemoRegistry = {
     ),
     code: variant =>
       `<Sparkline data={[12, 16, 14, 21, 19, 28]} variant="${variant === 'bar' ? 'bar' : 'area'}" showDelta />`,
+  },
+  Trend: {
+    summary: 'KPI 指标趋势卡片，结合当前值、涨跌百分比、反转语义色与内联 Sparkline。',
+    variants: [{ id: 'default', label: '延迟下降（正向）' }],
+    render: () => <Trend label="P95 延迟" value="14ms" delta={-22.4} invertColors series={[22, 19, 18, 16, 14]} />,
+    code: () => `<Trend label="P95 延迟" value="14ms" delta={-22.4} invertColors series={[22, 19, 18, 16, 14]} />`,
+  },
+  Heatmap: {
+    summary: '二维矩阵热力图，基于语义色阶展示密度并支持单元格交互选中。',
+    variants: [{ id: 'default', label: '周活热力图' }],
+    render: () => (
+      <Heatmap
+        title="构建耗时分布"
+        rows={['UI', 'Tokens']}
+        columns={['Mon', 'Tue', 'Wed']}
+        values={[[12, 28, 19], [6, 11, 8]]}
+      />
+    ),
+    code: () => `<Heatmap title="构建耗时分布" rows={['UI', 'Tokens']} columns={['Mon', 'Tue', 'Wed']} values={[[12, 28, 19], [6, 11, 8]]} />`,
   },
   BulkActions: {
     summary: '为选中项提供批量操作，展示成功、跳过、失败与仅重试失败项。',

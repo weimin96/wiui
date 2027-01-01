@@ -100,6 +100,8 @@ const GROUP_MEMBERS: Array<[DemoGroup, string[]]> = [
       'DataGrid',
       'QueryBuilder',
       'Sparkline',
+      'Trend',
+      'Heatmap',
       'Tree',
       'VirtualList',
       'Timeline',

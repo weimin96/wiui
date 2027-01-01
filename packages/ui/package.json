@@ -225,6 +225,8 @@
     "./styles/conversation-tree.css": "./styles/components/conversation-tree.css",
     "./styles/history-panel.css": "./styles/components/history-panel.css",
     "./styles/layer-panel.css": "./styles/components/layer-panel.css",
+    "./styles/trend.css": "./styles/components/trend.css",
+    "./styles/heatmap.css": "./styles/components/heatmap.css",
     "./button": {
       "types": "./dist/entries/button.d.ts",
       "import": "./dist/entries/button.js"
@@ -888,6 +890,14 @@
     "./layer-panel": {
       "types": "./dist/entries/layer-panel.d.ts",
       "import": "./dist/entries/layer-panel.js"
+    },
+    "./trend": {
+      "types": "./dist/entries/trend.d.ts",
+      "import": "./dist/entries/trend.js"
+    },
+    "./heatmap": {
+      "types": "./dist/entries/heatmap.d.ts",
+      "import": "./dist/entries/heatmap.js"
     }
   },
   "scripts": {

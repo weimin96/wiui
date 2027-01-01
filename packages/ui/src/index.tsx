@@ -1035,6 +1035,16 @@ export {
   type LayerPanelItem,
   type LayerPanelProps,
 } from './components/layer-panel.js'
+export {
+  Trend,
+  type TrendDirection,
+  type TrendProps,
+} from './components/trend.js'
+export {
+  Heatmap,
+  type HeatmapCellSelection,
+  type HeatmapProps,
+} from './components/heatmap.js'
 export type {
   DockNode,
   DockTree,

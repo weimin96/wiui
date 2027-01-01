@@ -601,3 +601,119 @@
 .wii-sparkline-delta[data-tone="negative"] {
   color: var(--wii-data-negative, #b93b2f);
 }
+
+/* ---------- Trend ---------- */
+.wii-trend {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--wii-border);
+  border-radius: var(--wii-radius-container, 12px);
+  background: var(--wii-surface);
+}
+
+.wii-trend-main {
+  display: grid;
+  gap: 2px;
+}
+
+.wii-trend-label {
+  font-size: 0.75rem;
+  color: var(--wii-muted);
+}
+
+.wii-trend-value-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.wii-trend-value {
+  font-size: 1.125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.wii-trend-delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--wii-muted);
+}
+
+.wii-trend-delta[data-tone="positive"] {
+  color: var(--wii-data-positive, #14794e);
+}
+
+.wii-trend-delta[data-tone="negative"] {
+  color: var(--wii-data-negative, #b93b2f);
+}
+
+/* ---------- Heatmap ---------- */
+.wii-heatmap {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--wii-border);
+  border-radius: var(--wii-radius-container, 12px);
+  background: var(--wii-surface);
+}
+
+.wii-heatmap-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.875rem;
+}
+
+.wii-heatmap-selected {
+  font-size: 0.75rem;
+  color: var(--wii-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.wii-heatmap-grid {
+  display: grid;
+  gap: 4px;
+  align-items: center;
+}
+
+.wii-heatmap-col-label,
+.wii-heatmap-row-label {
+  font-size: 0.75rem;
+  color: var(--wii-muted);
+}
+
+.wii-heatmap-col-label {
+  text-align: center;
+}
+
+.wii-heatmap-cell {
+  height: 28px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: var(--wii-text);
+  font: inherit;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.wii-heatmap-cell[data-selected],
+.wii-heatmap-cell:focus-visible {
+  outline: none;
+  border-color: var(--wii-primary);
+  box-shadow: 0 0 0 2px var(--wii-focus-ring);
+}
+
+.wii-heatmap-empty {
+  padding: 16px;
+  text-align: center;
+  font-size: 0.8125rem;
+  color: var(--wii-muted);
+}
