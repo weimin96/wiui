@@ -21,7 +21,7 @@ Playground 分为两个明确入口。
 - `open`、`checked`、`value`、`flipped` 等受控覆盖会包装对应 `on*Change` 回调，组件通过 Escape、取消或点击改变状态时同步回参数面板，不会锁死模态弹窗；模态焦点隔离保持原实现。
 - 参数覆盖状态以 `组件 ID::变体 ID` 为作用域隔离，普通点击导航、搜索进入、浏览器前进/后退、刷新和分享链接进入共用同一 URL 解析逻辑，不会把 A 组件的参数串到 B 组件。
 
-运行 `pnpm check:examples`（已纳入 `pnpm check` 与 CI，加 `--no-render` 可跳过最后的消费端渲染用于快速检查）会对全部 364 个变体执行内部符号泄漏、TSX 语法与实时调参代码同步检查，并对全部变体执行 `strict: true`（含 `noImplicitAny`）TypeScript 语义编译：111 个可运行模块与 Registry 模板直接编译通过，其余 253 个依赖宿主作用域的 `API 片段` 由测试脚手架（`scripts/example-type-context.mjs`）基于 TypeScript AST 与 TypeChecker 推导宿主局部变量类型标注与声明（上下文推导绑定不向 `@wii/ui` 组件 props 值注入 `any`、不使用 `@ts-ignore`；宿主外部业务函数与业务子组件以显式注释的外部占位声明隔离计数），合计 364/364 个变体通过严格类型检查；默认还会把全部 111 个可运行模块/Registry 示例和 2 个实时调参示例（共 113 个）放入独立临时消费工程中经 tsc 与 Vite 打包，并逐个在全新 Chromium 文档页面中实际挂载验证零页面运行时错误（`--no-render` 跳过该渲染步骤）。
+运行 `pnpm check:examples`（已纳入 `pnpm check` 与 CI，加 `--no-render` 可跳过最后的消费端渲染用于快速检查）会对全部 366 个变体执行内部符号泄漏、TSX 语法与实时调参代码同步检查，并对全部变体执行 `strict: true`（含 `noImplicitAny`）TypeScript 语义编译：113 个可运行模块与 Registry 模板直接编译通过，其余 253 个依赖宿主作用域的 `API 片段` 由测试脚手架（`scripts/example-type-context.mjs`）基于 TypeScript AST 与 TypeChecker 推导宿主局部变量类型标注与声明（上下文推导绑定不向 `@wii/ui` 组件 props 值注入 `any`、不使用 `@ts-ignore`；宿主外部业务函数与业务子组件以显式注释的外部占位声明隔离计数），合计 366/366 个变体通过严格类型检查；默认还会把全部 113 个可运行模块/Registry 示例和 2 个实时调参示例（共 115 个）放入独立临时消费工程中经 tsc 与 Vite 打包，并逐个在全新 Chromium 文档页面中实际挂载验证零页面运行时错误（`--no-render` 跳过该渲染步骤）。
 
 预览内部使用真实组件与本地合成数据，不连接业务系统。`Toast`、`TaskNotifications` 等 Portal 反馈显示在视口边缘，移动端遵循安全区规则。组件无精选示例时只展示导入片段与 API，不伪造可操作预览。
 

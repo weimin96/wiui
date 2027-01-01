@@ -1358,7 +1358,7 @@ function callTool(name, args = {}) {
       browserTests: ['chromium', 'firefox', 'webkit'],
       supportedPresets: ['clean', 'studio', 'expressive', 'touch'],
       builtinLocales: ['zh-CN', 'en-US', 'ja-JP', 'ar-SA'],
-      maturityNote: 'All 160 catalog entries are currently at preview maturity (0.0.0).',
+      maturityNote: 'All 162 catalog entries are currently at preview maturity (0.0.0).',
     }
   }
 

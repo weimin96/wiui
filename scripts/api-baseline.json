@@ -9045,6 +9045,92 @@
       "propsType": null,
       "props": {},
       "parts": {}
+    },
+    "DataGrid": {
+      "propTargetMember": null,
+      "propsType": "DataGridProps",
+      "props": {
+        "rows": {
+          "type": "DataGridRow[]",
+          "required": true
+        },
+        "columns": {
+          "type": "DataGridColumn[]",
+          "required": true
+        },
+        "onRowsChange": {
+          "type": "(nextRows: DataGridRow[], meta: DataGridChangeMeta) => void",
+          "required": true
+        },
+        "height": {
+          "type": "number",
+          "required": false
+        },
+        "rowHeight": {
+          "type": "number",
+          "required": false
+        },
+        "overscan": {
+          "type": "number",
+          "required": false
+        },
+        "ariaLabel": {
+          "type": "string",
+          "required": false
+        },
+        "onSelectionChange": {
+          "type": "((selection: DataGridSelection | null) => void)",
+          "required": false
+        },
+        "className": {
+          "type": "string",
+          "required": false
+        }
+      },
+      "parts": {}
+    },
+    "DockLayout": {
+      "propTargetMember": null,
+      "propsType": "DockLayoutProps",
+      "props": {
+        "panels": {
+          "type": "DockPanelDef[]",
+          "required": true
+        },
+        "defaultLayout": {
+          "type": "DockNode | null",
+          "required": false
+        },
+        "defaultFloatingPanels": {
+          "type": "{ panelId: string; rect?: WindowRect; }[]",
+          "required": false
+        },
+        "onLayoutChange": {
+          "type": "((layout: DockNode | null) => void)",
+          "required": false
+        },
+        "onPanelClose": {
+          "type": "((panelId: string) => void)",
+          "required": false
+        },
+        "storageKey": {
+          "type": "string",
+          "required": false
+        },
+        "height": {
+          "type": "number",
+          "required": false
+        },
+        "className": {
+          "type": "string",
+          "required": false
+        },
+        "ref": {
+          "type": "Ref<DockLayoutHandle>",
+          "required": false
+        }
+      },
+      "parts": {}
     }
   }
 }

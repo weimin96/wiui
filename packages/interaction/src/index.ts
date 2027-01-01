@@ -1,3 +1,4 @@
+export * from './grid-engine.js'
 export * from './history.js'
 
 export type Rect = {
@@ -619,3 +620,7 @@ export function stepSpring(
   }
   return { position, velocity }
 }
+
+export * from './dock-layout.js'
+
+export * from './window-manager.js'

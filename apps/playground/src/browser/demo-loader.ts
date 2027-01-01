@@ -90,12 +90,13 @@ const GROUP_MEMBERS: Array<[DemoGroup, string[]]> = [
       'ContextMenu',
     ],
   ],
-  ['workspaceA', ['SplitPanel', 'FloatingWindow', 'Dock', 'Toolbar', 'Sidebar', 'StatusBar']],
+  ['workspaceA', ['SplitPanel', 'FloatingWindow', 'DockLayout', 'Dock', 'Toolbar', 'Sidebar', 'StatusBar']],
   ['workspaceB', ['CommandCenter', 'Sortable', 'Draggable', 'Resizable', 'Inspector', 'Workspace']],
   [
     'data',
     [
       'DataTable',
+      'DataGrid',
       'Tree',
       'VirtualList',
       'Timeline',

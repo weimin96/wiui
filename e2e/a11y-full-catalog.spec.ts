@@ -78,7 +78,7 @@ async function scanCatalog(page: Page, theme: 'light' | 'dark') {
 }
 
 test.describe('R60 full-catalog accessibility coverage (WCAG 2.2 AA)', () => {
-  test.skip(({ browserName }) => browserName !== 'chromium', 'Full 160-component axe scans run once in Chromium.')
+  test.skip(({ browserName }) => browserName !== 'chromium', 'Full 162-component axe scans run once in Chromium.')
 
   test('all component previews have zero axe violations in light theme', async ({ page }) => {
     test.setTimeout(600_000)

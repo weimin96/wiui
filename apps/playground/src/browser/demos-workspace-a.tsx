@@ -2,6 +2,7 @@ import { useRef, useState, type CSSProperties } from 'react'
 import {
   Button,
   Dock,
+  DockLayout,
   FloatingWindow,
   Input,
   Sidebar,
@@ -9,6 +10,8 @@ import {
   StatusBar,
   Toolbar,
   type AdaptiveToolbarAction,
+  type DockNode,
+  type DockPanelDef,
   type FloatingDockSide,
 } from '@wii/ui'
 import type { DemoRegistry } from './types.js'
@@ -333,6 +336,12 @@ export const workspaceADemos: DemoRegistry = {
       ? `const stageRef = useRef<HTMLDivElement>(null)\nconst [dock, setDock] = useState<FloatingDockSide | null>(null)\n\n<div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>\n  <div ref={stageRef} style={{ position: 'relative', flex: '1 1 320px', height: 360 }}>\n    {!dock && (\n      <FloatingWindow\n        id="properties"\n        title="属性"\n        boundsRef={stageRef}\n        onDock={setDock}\n        defaultRect={{ x: 36, y: 32, width: 286, height: 230 }}\n      >\n        <PropertyForm />\n      </FloatingWindow>\n    )}\n  </div>\n  {dock && (\n    <Dock title="属性" side={dock} defaultSize={dock === 'bottom' ? 180 : 240}>\n      <PropertyForm />\n      <Button size="sm" onClick={() => setDock(null)}>还原浮窗</Button>\n    </Dock>\n  )}\n</div>`
       : `const stageRef = useRef<HTMLDivElement>(null)\n\n<div ref={stageRef} style={{ position: 'relative', height: 360, overflow: 'hidden' }}>\n  <FloatingWindow\n    id="layers"\n    title="图层"\n    boundsRef={stageRef}\n    defaultRect={{ x: 20, y: 22, width: 260, height: 220 }}\n  >\n    <LayerList />\n  </FloatingWindow>\n  <FloatingWindow\n    id="preview"\n    title="预览"\n    boundsRef={stageRef}\n    defaultRect={{ x: 320, y: 88, width: 250, height: 200 }}\n    onOpenChange={setOpen}\n  >\n    <Preview />\n  </FloatingWindow>\n</div>`,
   },
+  DockLayout: {
+    summary: '通过拖拽或下拉操作在标签组、四边分栏与浮动窗口之间编排面板，并持久化布局。',
+    variants: [{ id: 'split', label: '左右分栏' }],
+    render: () => <DockLayoutSplitDemo />,
+    code: () => DOCK_LAYOUT_SPLIT_CODE,
+  },
   Dock: {
     summary: '可折叠的侧边或底部停靠区，适合检查器、日志等辅助内容。',
     variants: [{ id: 'right', label: '右侧检查器' }, { id: 'bottom', label: '底部输出' }],
@@ -366,3 +375,103 @@ export const workspaceADemos: DemoRegistry = {
       : `<div>\n  <Input value={draft} onChange={event => setDraft(event.target.value)} />\n  <Button disabled={saved === draft} onClick={save}>保存</Button>\n  <StatusBar.Root>\n    <StatusBar.Section>\n      <StatusBar.Item>{draft.length} 字符</StatusBar.Item>\n      <StatusBar.Item>{saved === draft ? '已保存' : '未保存'}</StatusBar.Item>\n    </StatusBar.Section>\n    <StatusBar.Section align="end">\n      <StatusBar.Item>UTF-8</StatusBar.Item>\n      <StatusBar.Item>第 1 行</StatusBar.Item>\n    </StatusBar.Section>\n  </StatusBar.Root>\n</div>`,
   },
 }
+
+const dockDemoSurfaceStyle: CSSProperties = {
+  height: '100%',
+  padding: 12,
+  fontSize: 13,
+  lineHeight: 1.6,
+}
+
+const DOCK_DEMO_PANELS: DockPanelDef[] = [
+  {
+    id: 'navigator',
+    title: '资源导航',
+    content: (
+      <div style={dockDemoSurfaceStyle}>
+        <div>src/components</div>
+        <div>├── Button.tsx</div>
+        <div>├── DataGrid.tsx</div>
+        <div>└── DockLayout.tsx</div>
+      </div>
+    ),
+  },
+  {
+    id: 'outline',
+    title: '大纲',
+    content: (
+      <div style={dockDemoSurfaceStyle}>
+        <div>▸ 工作台框架</div>
+        <div>▸ 停靠容器</div>
+        <div>▾ 标签面板（3）</div>
+      </div>
+    ),
+  },
+  {
+    id: 'editor',
+    title: '主编辑器',
+    content: (
+      <div style={{ ...dockDemoSurfaceStyle, fontFamily: 'ui-monospace, monospace' }}>
+        <div>export function Workspace() {'{'}</div>
+        <div>&nbsp;&nbsp;return &lt;DockLayout /&gt;</div>
+        <div>{'}'}</div>
+      </div>
+    ),
+  },
+  {
+    id: 'terminal',
+    title: '终端',
+    content: (
+      <div style={{ ...dockDemoSurfaceStyle, fontFamily: 'ui-monospace, monospace' }}>
+        <div>$ pnpm test:e2e</div>
+        <div>✓ 全部浏览器契约通过</div>
+      </div>
+    ),
+  },
+]
+
+const DOCK_DEMO_DEFAULT_LAYOUT: DockNode = {
+  type: 'split',
+  id: 'demo-split-main',
+  direction: 'row',
+  sizes: [0.32, 0.68],
+  children: [
+    { type: 'group', id: 'demo-group-left', panelIds: ['navigator', 'outline'], activePanelId: 'navigator' },
+    { type: 'group', id: 'demo-group-main', panelIds: ['editor', 'terminal'], activePanelId: 'editor' },
+  ],
+}
+
+function DockLayoutSplitDemo() {
+  return (
+    <DockLayout
+      panels={DOCK_DEMO_PANELS}
+      defaultLayout={DOCK_DEMO_DEFAULT_LAYOUT}
+      height={360}
+    />
+  )
+}
+
+const DOCK_LAYOUT_SPLIT_CODE = `import { DockLayout, type DockNode, type DockPanelDef } from '@wii/ui'
+
+const panels: DockPanelDef[] = [
+  { id: 'navigator', title: '资源导航', content: <div>src/components</div> },
+  { id: 'outline', title: '大纲', content: <div>工作台框架 / 停靠容器</div> },
+  { id: 'editor', title: '主编辑器', content: <pre>export default function App() {}</pre> },
+  { id: 'terminal', title: '终端', content: <div>pnpm dev — ready</div> },
+]
+
+const defaultLayout: DockNode = {
+  type: 'split',
+  id: 'main-split',
+  direction: 'row',
+  sizes: [0.32, 0.68],
+  children: [
+    { type: 'group', id: 'group-left', panelIds: ['navigator', 'outline'], activePanelId: 'navigator' },
+    { type: 'group', id: 'group-main', panelIds: ['editor', 'terminal'], activePanelId: 'editor' },
+  ],
+}
+
+export default function Example() {
+  return <DockLayout panels={panels} defaultLayout={defaultLayout} height={360} />
+}
+`

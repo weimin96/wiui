@@ -57,3 +57,25 @@
 - **去重、同序号冲突与压缩**：`eventId` 按会话隔离去重（事件携带 `runId` 时同时按 `runId` 区分，跨会话同名 `eventId` 不冲突），重复 `eventId` 幂等忽略。不同 `eventId` 的公开 `delta` 在同一 `seq` 给出不同文本时，按 `eventId` 字典序（再按文本字典序）小者胜出；`visibility: 'private_reasoning'` 始终不进入公开正文。`compactCompleteMessage` 兼容行为保留：当 `status === 'completed'` 且 `chunks` 恰好从 `startSeq === undefined ? 0 : startSeq + 1` 连续覆盖到 `terminalSeq - 1` 时，`chunks` 清空为 `[]`，`content` 保留完整拼接文本。
 - **`runId` 与 `runGeneration` 执行代次**：`AIEvent` 与 `AIMessage` 支持可选 `runId`；`message.start` 与 `AIMessage` 额外支持可选 `runGeneration?: number`（非负整数，由宿主在每次真实重执行时递增）。消息首见非空 `runId` 时绑定该代次；已绑定后，未携带 `runId` 或 `runId` 相同的事件在当前代次处理，携带其他非空 `runId` 的非 `message.start` 事件视为旧代次/跨代次混入而忽略负载（其去重键仍记录）。携带不同非空 `runId` 的 `message.start` 开启新代次时，会同时重置片段索引、`startSeq`、终态、正文、`toolCalls`、`approvals` 与 `citations`，旧执行的审批/工具/引用记录不会进入新消息。一旦消息绑定 `runGeneration`，`message.start` 只有携带更大代次且带唯一 `runId` 才能开启新执行；较小代次、同代次却切换 `runId`、以及绑定代次后缺少代次并试图切换 `runId` 的迟到 `start` 均被忽略并记为 `stale-run-start`。未提供 `runGeneration` 时保留不同 `runId` 开启新代次的兼容合同；已被新代次取代的 `runId` 再次发送迟到 `start`（即使 eventId 不同）也会被拒绝并记为 `stale-run-start`，但从未见过的旧代次 `start` 仍需 `runGeneration` 区分。生产接入建议同时提供唯一 `runId` 与递增 `runGeneration`；新代次的每个事件仍应携带当前 `runId`。- **纯诊断接口**：`getAIEventDiagnostics(events)`（别名 `validateAIEventSequence`）不修改输入，返回 `AIEventDiagnostic[]`（空数组表示无异常）。每条诊断含 `code`、`category`、`severity`、`sessionId`、`messageId`、`eventId`、`seq`、`detail` 与可选 `runId`，通过 `category` 区分：`stale` 为过期/无效事件（`late-delta-after-terminal`、`delta-out-of-window`、`cross-run-event`、`stale-run-start`、`stale-terminal`、`duplicate-event`），不进入有效正文或更高终态；`backfill`（`out-of-order-delta`，`severity: 'info'`）为有效窗口内的晚到/乱序片段，属于合法补发并已生效；`anomaly`（`delta-before-start`、`chunk-seq-conflict`）为可恢复协议异常。诊断只用于观测排查，reducer 对可恢复事件保持稳定收敛。
 - **性能与状态兼容**：`seenEvents` 始终是原生 `Set` 并兼容 `structuredClone`。reducer 内部用持久化索引与批内瞬态更新去重，避免单条事件整表复制 `seenEvents`；`seenEvents` 在首次读取（或 `structuredClone`、展开读取）时惰性物化并缓存为原生 Set，不做窗口淘汰，避免重复 `eventId` 再次生效。长输出建议按帧调用 `reduceAIEvents` 批处理增量事件。
+
+## AI Conversation Runtime（真实流式接入与虚拟化消息列表）
+
+基础 UI 不内置任何模型厂商 SDK，也不假设 OpenAI 等私有协议。运行时只要求宿主提供一个 `transport` 函数（或使用基于标准 `fetch` 的 `createFetchStreamTransport`），把服务端返回的字节流解析为 SSE 帧并映射为协议 `AIEvent`（`message.start`、`message.delta`、`message.done`、`message.stop`、`tool.update`、`citation.add`、`approval.update`、`connection.state`）。
+
+### 传输与 wire 约定
+
+- 默认 `mapStreamData` 约定 SSE `data:` 负载为单个 `AIEvent` JSON、`AIEvent[]` JSON 数组，或 `{ "events": AIEvent[] }`；`data: [DONE]` 作为流结束哨兵。非协议 JSON 帧或结构缺 `type`/`eventId` 的条目通过 `onDiagnostic` 报告并跳过该帧，不中断整个流。宿主对接自定义模型网关时用 `mapStreamData(data, context)` 显式转换成协议 `AIEvent`，转换在库外完成。
+- `createFetchStreamTransport` 默认发送 `POST` JSON（`Content-Type: application/json`），body 包含 `{ sessionId, messageId, runId, runGeneration, attempt, payload, resume }`；非 2xx 响应抛出 `name === 'AIStreamHTTPError'` 并带数值 `status` 的错误。自定义鉴权 header 或请求体通过 `headers` / `buildBody` 传入，跨域 SSE 由服务端设置 CORS 与 `Cache-Control: no-cache`。
+- SSE 解码器处理跨 TCP 包切开的 UTF-8 多字节字符（中文/emoji）、CRLF/LF/CR 换行、多行 `data:` 合并与 `:` 心跳注释忽略；服务端 `id:` 字段被追踪为断线游标 `lastEventId`。
+
+### 代次、批处理、重试与停止语义
+
+- **新代次隔离**：每次 `start` 为会话递增 `runGeneration`，遵循协议 R60 的代次绑定规则；重新生成同一 `messageId` 时旧代次迟到的 `start`、delta、工具调用、审批与引用被拒绝。同一会话启动新 `messageId` 的流前会先终止并结束旧的未完成流式消息，避免旧消息永久停在 `streaming`。
+- **批处理合帧**：delta 事件先入队，经可注入 `scheduler`（默认宏任务/setTimeout 0）合并成一次 `reduceAIEvents` 批量归约，N 个增量只触发一次 React 订阅通知；流结束、重试前或调用 `flush()` 时立即同步冲刷剩余批次。
+- **断线重试与游标**：网络错误、HTTP `5xx` 与 `429` 按有界指数退避重试（默认最多 `2` 次），其他 `4xx` 立即失败。第 `attempt > 1` 次调用向 `transport` 传入 `resume: { lastEventId, lastSeq }`，重放事件依赖协议 `eventId` 去重保证正文不重复；重试期间会话连接状态为 `reconnecting`，恢复后为 `connected`。
+- **停止与正常收尾**：`stop` 先同步冲刷已收到的合法片段，再派发 `message.stop` 使消息进入 `'stopped'` 终态，随后 abort 底层 fetch 与退避定时器；即使宿主 transport 忽略 `AbortSignal` 继续吐数据，也会被 token/active 守卫直接丢弃。服务端流正常 EOF 或收到 `[DONE]` 但未发终态时，运行时自动补发一次 `message.done`（若已是完成/停止终态则不重复发），保证消息不会永久停留在 `streaming`。
+- **不可恢复失败**：协议 `AIEvent` 无 `message.error` 变体，运行时对彻底失败的流先保留已收正文，记录 `errors[sessionId]`，将连接状态置为 `'disconnected'` 并发送 `message.stop` 使消息进入明确的 `'stopped'` 终态而非假完成；宿主 UI 可通过 `error` 展示失败原因与重试按钮。重试操作由宿主重新调用 `start({ messageId: 同一消息或新消息 })` 发起新代次。
+
+### React 接入与虚拟化渲染
+
+`useAIConversation` 基于 `useSyncExternalStore` 订阅运行时快照，返回 `{ state, session, messages, connection, error, activeRun, start, stop, flush }`；组件卸载自动 `dispose` 全部流、定时器与订阅。渲染层将 `messages` 映射为带稳定 `key` 的 `<ChatMessage>` 放进 `<ChatTranscript>`（子项超过 60 自动虚拟化），流式正文增量只改变最后一条消息属性而不把上千条历史消息重建出 DOM；`ChatTranscript` 的跟随底部与上滚冻结行为与本运行时的增量到达协同工作。真机跨浏览器验证覆盖本机 Node `http` SSE 服务器的多字节 TCP 分片、断线 `socket.destroy()` 后带游标重连、主动 `stop` 中止连接及停止后正文零增长。

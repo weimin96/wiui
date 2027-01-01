@@ -87,3 +87,45 @@
 ## 验证约定
 
 单元测试覆盖 AsyncButton 宽度稳定与重试、Toast 双向/阈值/叠层、Dialog 动态内容、DropdownMenu 子菜单键盘与悬停、Tabs 动态测量、MorphCard 形状状态，以及五个组合组件的停靠、恢复、焦点和持久化。浏览器验收覆盖独立组件浏览站的预览、变体切换、代码复制、窄屏布局与真实交互路径；平台未测项按 [质量规范](quality.md) 标注。
+
+## 第三阶段：旗舰深化组件与运行时
+
+本节登记 `DockLayout`、`DataGrid` 以及作为组合运行时导出的 `MultiObjectInspector` 与 AI 流式会话运行时（`createAIStreamRuntime`、`createFetchStreamTransport`、`createSSEDecoder`、`useAIConversation`）。所有组件沿用统一 Virtualizer、共享撤销事务栈与四语文案；纯布局树、浮动窗口与网格剪贴板/选区计算放在 `@wii/interaction`（无 React、无 DOM 依赖），供宿主自定义外壳时直接复用。
+
+### DockLayout（停靠分栏布局）
+
+- **任务与非目标**：面向 IDE、工作台和可编排工具面板，用户通过拖动标签或等价菜单把面板停靠到组内标签或四边、调整分栏比例、把面板转为浮动窗口再收回，并在刷新后恢复布局。`Dock` 是 macOS 式应用/工具栏或侧边尺寸栏；`FloatingWindow` 是单个独立浮动窗口外壳；`DockLayout` 组合多组停靠树与浮动层，不替代 `SplitPanel` 的简单固定分栏。
+- **结构与语义**：外层为带可访问名称的 `region`（`data-wii-dock-layout`）；分栏分隔线为可聚焦 `separator`（`aria-orientation`、`aria-valuemin/max/now`）；每个停靠组为 `.wii-dock-group`（`data-dock-group-id`），含 `tablist`/`tab`（支持 `ArrowLeft/Right`、`Home`、`End` 键盘切换）与 `tabpanel`；非激活组内面板保持挂载并以 `hidden` 隐藏以保留草稿。浮窗复用 `FloatingWindow`（含 `minimizable`、`maximizable`、`onDock` 与共享 `scope` 层级管理），不在同一时刻在停靠组和浮窗内重复渲染同一面板实例。
+- **主要属性**：
+  - `panels: Array<{ id: string; title: string; content: ReactNode; closable?: boolean }>`：受控面板清单；面板增删通过 `reconcileDockTree` 自动补入新面板并清理已移除面板，不残留死引用。
+  - `defaultLayout?: DockNode | null`：初始停靠树；`storageKey?: string` 存在时优先读取 `schemaVersion = 1` 版本化存储并通过严格校验；损坏 JSON、版本不符或非法比例回退默认布局，不抛异常。
+  - `defaultFloatingPanels`：初始浮动项；`onLayoutChange(tree)` 提交停靠树变化；`onPanelClose(panelId)` 在显式关闭面板时回调；`height` 默认 `480`。
+  - `ref` 暴露 `DockLayoutHandle`：`dockPanel`、`floatPanel`、`getTree`。
+- **操作与键盘等价路径**：标签 `draggable` 拖到目标组时按 `computeDockDropZone` 判定四边或中心并显示 `data-drop-zone` 视觉预览；键盘与读屏用户通过组内 `select.wii-dock-actions` 完成同等的左/右/上/下停靠、浮动与关闭。分隔条支持指针拖动及方向键步进、`Home`/`End` 极值调整。浮动窗口触发 `onDock` 时停靠回根边缘；浮窗关闭按钮默认把面板收回停靠区末尾组而非销毁业务面板。
+- **非目标与边界**：不做任意跨应用进程窗口管理；分栏比例最小份额有限制（防止拖没相邻面板），不承诺像素级跨显示器 DPI 记忆；移动端超窄屏下停靠组内横向滚动由内容区承担。
+
+### DataGrid（可编辑数据网格）
+
+- **任务与非目标**：面向预算表、排期与批量属性录入等“直接改单元格、框选一片、粘贴一块、一次撤销”的任务。只读浏览、分页报表、行详情展开继续选 `DataTable`；`DataGrid` 不内置服务端 SQL/CRUD、公式引擎或跨行合并单元格，数据持久化归宿主所有。
+- **结构与语义**：`role="grid"` 滚动容器带 `aria-rowcount`/`aria-colcount`/`aria-activedescendant`/`aria-multiselectable` 与 `tabIndex=0`，内部行 `role="row"` + `aria-rowindex`，列头 `role="columnheader"`，单元格 `role="gridcell"` + `aria-colindex`/`aria-selected`/`data-active`。大列表基于统一 `virtualRange` 固定行高窗口化（`rowHeight` 默认 `36`、`overscan` 默认 `5`）。
+- **主要属性**：
+  - `rows: DataGridRow[]`（`{ id: string, [columnId]: string|number|boolean|undefined }`）、`columns: DataGridColumn[]`（`id`、`header`、`width`、`editable`、`type: 'text'|'number'|'boolean'|'select'`、`options`、`defaultValue`、`validate(value, row)`）。
+  - `onRowsChange(nextRows, meta)` 每次事务只调用一次，`meta.source` 为 `'edit' | 'paste' | 'clear' | 'undo' | 'redo'`，`meta.cells` 列出 `{ rowId, columnId, before, after }`。宿主未更新 `rows` 时不擅自回退本地幽灵数据。
+  - `height`（默认 `360`）、`ariaLabel`、`onSelectionChange(rect)`。
+- **交互与原子规则**：
+  - 单击激活单元格；鼠标在单元格间拖动或 `Shift + 方向键` 扩展矩形选区；方向键/Home/End/PageUp/PageDown 移动焦点并把目标行滚入视口；`Ctrl/Cmd+A` 全选；非编辑态可打印字符直接以该字符开始输入；`Enter`/`F2` 进入编辑。
+  - 编辑器内 `Enter`（`Shift+Enter` 向上）提交并上下移动，`Tab`（`Shift+Tab`）提交并左右移动，`Escape` 取消不写数据。数字列非法数字或 `validate` 返回错误时保持编辑态并显示 `aria-invalid` 与可见错误信息，不写入半有效值。
+  - 剪贴板 TSV 往返支持双引号、内嵌换行与制表符；粘贴块超出边界的部分自动裁剪，**任一目标单元格不可编辑或校验失败则整批拒绝且不产生任何修改**；合法块一次写入、一条撤销记录。`Delete`/`Backspace` 清空选区内可编辑格也为一次事务。
+  - 撤销/重做基于 `@wii/interaction` 的 `createUndoRedoHistory`：一次批量粘贴或清空按一次 `Ctrl/Cmd+Z` 全部撤回；外部已删除的行在撤销时跳过不复活。
+- **样式与无障碍**：样式包含在 `@wii/ui/styles.css`（源文件 `tables.css`）；选中态不只靠颜色，激活格另有内描边，复制/粘贴结果经 `role="status"` live region 通告。虚拟 grid 在 Chromium/Firefox/WebKit 通过交互与 axe 门禁。
+
+### 多对象 Inspector 事务（`MultiObjectInspector`）
+
+- **任务与非目标**：选中多个画布对象或图层后统一修改属性，正确处理多值（mixed）状态，修改作为一次事务写入全部目标并可一步撤销/重做。它是 `PropertyGrid` 的受控事务组合器（导出入口为 `@wii/ui`，非独立目录条目）；单对象纯表单属性仍直接用 `PropertyGrid`。
+- **主要属性**：`targets`（含 `id` 的目标记录数组）、`fields`（`PropertyGridField` 去掉 `value`/`mixed` 的字段描述）、`onTargetsChange(nextTargets, meta)`、`title`、`searchable`、`collapsibleGroups`。
+- **mixed 与事务语义**：各目标字段值 `Object.is` 全部相等时显示该值；不一致时显示 mixed 标记、数字/文本 placeholder 或下拉“多个值”项，布尔复选框为 `indeterminate` + `aria-checked="mixed"`。修改一个字段把同一新值应用到全部 targets，但撤销栈为每个目标单独记录改前/改后值——**对原本是 mixed 的属性执行撤销会恢复每个对象各自不同的原值**。
+- **合并与外部变更边界**：文本/数字/范围/颜色连续输入在 500ms 同字段窗口内合并为一条 undo 事务；下拉与布尔离散修改各自成笔；无实际变化的写入不入栈也不清空 redo。撤销只作用于当前仍存在的目标 id，不复活外部已删除对象。键盘 `Ctrl/Cmd+Z`、`Ctrl/Cmd+Shift+Z`、`Ctrl+Y` 在 Inspector 内统一执行整批原子撤销/重做并阻止冒泡，避免退化成单个文本框的原生局部撤销。
+
+### AI Conversation Runtime（传输无关流式会话运行时）
+
+详见 [AI 工作台与媒体组件](ai-media-components.md) 的流式运行时章节。导出 `createSSEDecoder`（增量 UTF-8/CRLF/多行 `data:` 解码器）、`createFetchStreamTransport`（基于标准 `fetch` 的 SSE/字节流适配，不绑定模型厂商）、`createAIStreamRuntime`（带游标断线重试、代次隔离、AbortSignal 与 token 双重迟到丢弃、批处理调度、终止状态收敛的纯外部 store）与 `useAIConversation`（基于 `useSyncExternalStore` 的 React 绑定，返回 `messages` 可直接渲染进 `ChatTranscript`，超过 60 个子块时自动启用统一虚拟窗口）。

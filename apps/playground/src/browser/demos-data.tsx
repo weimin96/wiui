@@ -3,6 +3,7 @@ import {
   Badge,
   BulkActions,
   Button,
+  DataGrid,
   DataTable,
   FilePicker,
   FilePreview,
@@ -15,6 +16,8 @@ import {
   VirtualList,
   type BulkActionDef,
   type BulkActionOutcome,
+  type DataGridColumn,
+  type DataGridRow,
   type DataTableColumn,
   type LogEntry,
   type SelectionState,
@@ -1939,6 +1942,12 @@ export const dataDemos: DemoRegistry = {
     render: variant => (variant === 'preset' ? <TransferListPresetDemo /> : <TransferListBasicDemo />),
     code: variant => (variant === 'preset' ? TRANSFER_LIST_PRESET_CODE : TRANSFER_LIST_BASIC_CODE),
   },
+  DataGrid: {
+    summary: '直接编辑单元格、框选矩形区域并整批复制粘贴，单次粘贴可一步撤销。',
+    variants: [{ id: 'budget', label: '预算录入' }],
+    render: () => <DataGridBudgetDemo />,
+    code: () => DATA_GRID_BUDGET_CODE,
+  },
   BulkActions: {
     summary: '为选中项提供批量操作，展示成功、跳过、失败与仅重试失败项。',
     variants: [
@@ -1951,3 +1960,85 @@ export const dataDemos: DemoRegistry = {
 }
 
 export default dataDemos
+
+const DATA_GRID_INITIAL_ROWS: DataGridRow[] = [
+  { id: 'q1-rd', item: '研发基础设施扩容', team: '平台', budget: 120000, approved: true },
+  { id: 'q1-qa', item: '兼容性真机测试', team: '质量', budget: 45000, approved: false },
+  { id: 'q1-mkt', item: '春季发布会场地', team: '市场', budget: 86000, approved: true },
+  { id: 'q1-ops', item: '客服工单系统席位', team: '运营', budget: 30000, approved: false },
+]
+
+const DATA_GRID_COLUMNS: DataGridColumn[] = [
+  { id: 'item', header: '预算项目', width: 200, editable: true },
+  {
+    id: 'team',
+    header: '负责团队',
+    width: 110,
+    editable: true,
+    type: 'select',
+    options: [
+      { value: '平台', label: '平台' },
+      { value: '质量', label: '质量' },
+      { value: '市场', label: '市场' },
+      { value: '运营', label: '运营' },
+    ],
+  },
+  {
+    id: 'budget',
+    header: '预算（元）',
+    width: 130,
+    editable: true,
+    type: 'number',
+    validate: value => (typeof value === 'number' && value >= 0 ? undefined : '预算不能为负数'),
+  },
+  { id: 'approved', header: '已审批', width: 100, editable: true, type: 'boolean' },
+]
+
+function DataGridBudgetDemo() {
+  const [rows, setRows] = useState<DataGridRow[]>(DATA_GRID_INITIAL_ROWS)
+  return (
+    <div style={{ display: 'grid', gap: 8 }}>
+      <DataGrid rows={rows} columns={DATA_GRID_COLUMNS} onRowsChange={next => setRows(next)} height={260} />
+    </div>
+  )
+}
+
+const DATA_GRID_BUDGET_CODE = `import { useState } from 'react'
+import { DataGrid, type DataGridColumn, type DataGridRow } from '@wii/ui'
+
+const initialRows: DataGridRow[] = [
+  { id: 'q1-rd', item: '研发基础设施扩容', team: '平台', budget: 120000, approved: true },
+  { id: 'q1-qa', item: '兼容性真机测试', team: '质量', budget: 45000, approved: false },
+  { id: 'q1-mkt', item: '春季发布会场地', team: '市场', budget: 86000, approved: true },
+]
+
+const columns: DataGridColumn[] = [
+  { id: 'item', header: '预算项目', width: 200, editable: true },
+  {
+    id: 'team',
+    header: '负责团队',
+    width: 110,
+    editable: true,
+    type: 'select',
+    options: [
+      { value: '平台', label: '平台' },
+      { value: '质量', label: '质量' },
+      { value: '市场', label: '市场' },
+    ],
+  },
+  {
+    id: 'budget',
+    header: '预算（元）',
+    width: 130,
+    editable: true,
+    type: 'number',
+    validate: value => (typeof value === 'number' && value >= 0 ? undefined : '预算不能为负数'),
+  },
+  { id: 'approved', header: '已审批', width: 100, editable: true, type: 'boolean' },
+]
+
+export default function Example() {
+  const [rows, setRows] = useState(initialRows)
+  return <DataGrid rows={rows} columns={columns} onRowsChange={next => setRows(next)} height={260} />
+}
+`

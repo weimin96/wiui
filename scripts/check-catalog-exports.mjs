@@ -88,6 +88,11 @@ const ALLOWED_EXTRA_RUNTIME_EXPORTS = new Set([
   'useAsyncDialog',
   'usePaginatedState',
   'useScopedState',
+  'MultiObjectInspector',
+  'useAIConversation',
+  'createAIStreamRuntime',
+  'createSSEDecoder',
+  'createFetchStreamTransport',
 ])
 
 let verifiedUi = 0

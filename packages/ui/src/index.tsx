@@ -900,3 +900,57 @@ export {
   type ExecutionPlanStep,
   type ExecutionPlanProps,
 } from './components/execution-plan.js'
+
+export {
+  MultiObjectInspector,
+  type MultiObjectInspectorProps,
+  type MultiObjectTarget,
+  type MultiObjectChangeMeta,
+  type MultiObjectInspectorMeta,
+} from './components/multi-object-inspector.js'
+
+export {
+  createSSEDecoder,
+  createFetchStreamTransport,
+  createAIStreamRuntime,
+  type SSEMessage,
+  type AIStreamTransportRequest,
+  type AIStreamTransport,
+  type AIStreamRuntimeOptions,
+  type AIStreamRuntimeSnapshot,
+  type AIStreamRuntime,
+} from './components/ai-conversation-runtime.js'
+export {
+  useAIConversation,
+  type UseAIConversationOptions,
+  type UseAIConversationResult,
+} from './components/use-ai-conversation.js'
+
+export {
+  DataGrid,
+  type DataGridCellValue,
+  type DataGridRow,
+  type DataGridColumn,
+  type DataGridSelection,
+  type DataGridChangeMeta,
+  type DataGridProps,
+} from './components/data-grid.js'
+export type { GridPos, GridRect } from '@wii/interaction'
+
+export {
+  DockLayout,
+  type DockLayoutProps,
+  type DockPanelDef,
+  type DockLayoutHandle,
+} from './components/dock-layout.js'
+export type {
+  DockNode,
+  DockTree,
+  DockGroupNode,
+  DockSplitNode,
+  DockDirection,
+  DockDropSide,
+  WindowRect,
+  WindowManagerState,
+  WindowManagerItem,
+} from '@wii/interaction'

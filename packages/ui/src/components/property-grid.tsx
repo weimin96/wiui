@@ -171,6 +171,10 @@ export function PropertyGrid({
                               id={controlId}
                               type="checkbox"
                               checked={Boolean(field.value)}
+                              ref={el => {
+                                if (el) el.indeterminate = Boolean(field.mixed)
+                              }}
+                              aria-checked={field.mixed ? 'mixed' : undefined}
                               disabled={disabled}
                               required={field.required}
                               aria-invalid={field.error ? true : undefined}

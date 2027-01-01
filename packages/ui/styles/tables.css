@@ -328,3 +328,164 @@
   pointer-events: none;
   border: 0;
 }
+
+/* ---------- DataGrid (editable virtualized grid) ---------- */
+.wii-data-grid {
+  display: grid;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+.wii-data-grid-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.wii-data-grid-selected-count {
+  margin-inline-start: auto;
+  color: var(--wii-muted, #5b6b64);
+  font-size: var(--wii-type-caption, 0.75rem);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.wii-data-grid-scroll {
+  box-sizing: border-box;
+  border: 1px solid var(--wii-border, #e2e8e5);
+  border-radius: var(--wii-radius-container, 8px);
+  background: var(--wii-surface, #fff);
+  color: var(--wii-text, #16211d);
+  font-size: var(--wii-font, 0.875rem);
+  font-variant-numeric: tabular-nums;
+  overscroll-behavior: contain;
+  outline: none;
+}
+
+.wii-data-grid-scroll:focus-visible {
+  outline: 2px solid var(--wii-primary, #0c8468);
+  outline-offset: 1px;
+}
+
+.wii-data-grid-header {
+  z-index: 2;
+  box-sizing: border-box;
+  background: var(--wii-surface-hover, #f2f6f4);
+  box-shadow: 0 1px 0 var(--wii-border, #e2e8e5);
+  color: var(--wii-muted, #5b6b64);
+  font-size: var(--wii-type-caption, 0.75rem);
+  font-weight: 550;
+}
+
+.wii-data-grid-header-cell {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  padding-inline: 0.75rem;
+  border-inline-end: 1px solid var(--wii-border-subtle, #edf1ef);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.wii-data-grid-row {
+  box-sizing: border-box;
+}
+
+.wii-data-grid-cell {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  padding-inline: 0.75rem;
+  border-inline-end: 1px solid var(--wii-border-subtle, #edf1ef);
+  border-bottom: 1px solid var(--wii-border-subtle, #edf1ef);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  user-select: none;
+  cursor: cell;
+  background-color: transparent;
+}
+
+.wii-data-grid-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wii-data-grid-cell[aria-selected="true"] {
+  background-color: var(--wii-surface-selected, #e7f3ee);
+}
+
+.wii-data-grid-cell[data-active] {
+  box-shadow: inset 0 0 0 2px var(--wii-primary, #0c8468);
+  z-index: 1;
+}
+
+.wii-data-grid-cell[data-invalid] {
+  background-color: color-mix(in srgb, var(--wii-danger, #b93b2f) 10%, var(--wii-surface, #fff));
+  box-shadow: inset 0 0 0 2px var(--wii-danger, #b93b2f);
+}
+
+.wii-data-grid-editor {
+  box-sizing: border-box;
+  width: 100%;
+  height: calc(100% - 4px);
+  min-width: 0;
+  margin: 0;
+  padding-inline: 0.25rem;
+  border: 1px solid var(--wii-primary, #0c8468);
+  border-radius: 4px;
+  background: var(--wii-surface, #fff);
+  color: var(--wii-text, #16211d);
+  font: inherit;
+  outline: none;
+}
+
+.wii-data-grid-editor:focus {
+  box-shadow: 0 0 0 2px var(--wii-focus-ring, rgb(12 132 104 / 0.26));
+}
+
+.wii-data-grid-editor[aria-invalid="true"] {
+  border-color: var(--wii-danger, #b93b2f);
+}
+
+.wii-data-grid-editor[type="checkbox"] {
+  width: 1.0625rem;
+  height: 1.0625rem;
+  padding: 0;
+  margin-inline: auto;
+  accent-color: var(--wii-primary, #0c8468);
+}
+
+.wii-data-grid-empty {
+  padding: 1.25rem 1rem;
+  border: 1px dashed var(--wii-border, #e2e8e5);
+  border-radius: var(--wii-radius-container, 8px);
+  color: var(--wii-muted, #5b6b64);
+  font-size: var(--wii-type-label, 0.8125rem);
+  text-align: center;
+}
+
+.wii-data-grid-error {
+  padding: 0.25rem 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--wii-danger, #b93b2f) 32%, transparent);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--wii-danger, #b93b2f) 8%, var(--wii-surface, #fff));
+  color: var(--wii-text, #16211d);
+  font-size: var(--wii-type-caption, 0.75rem);
+}
+
+.wii-data-grid-status {
+  color: var(--wii-muted, #5b6b64);
+  font-size: var(--wii-type-caption, 0.75rem);
+  line-height: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.wii-data-grid-status:empty {
+  line-height: 0;
+}

@@ -1440,6 +1440,24 @@
       "status": "preview",
       "use": "组合 WorkspaceTabs、DiffViewer、ExecutionPlan、PropertyGrid 与 ShortcutRecorder 的专业工作台模板",
       "spec": "docs/playground.md"
+    },
+    {
+      "name": "DataGrid",
+      "zhName": "可编辑数据网格",
+      "phase": "P5",
+      "family": "data",
+      "status": "preview",
+      "use": "面向密集数据录入的可编辑网格，支持单元格编辑、矩形选区、TSV 复制粘贴与跨选区撤销重做，并基于统一 Virtualizer 承载万级行",
+      "spec": "docs/flagship.md"
+    },
+    {
+      "name": "DockLayout",
+      "zhName": "停靠布局",
+      "phase": "P5",
+      "family": "layout",
+      "status": "preview",
+      "use": "可组合的停靠分栏与标签组布局，支持拖拽与键盘/菜单等价停靠、比例分隔条、浮动窗口互转及版本化布局持久化",
+      "spec": "docs/flagship.md"
     }
   ]
 }

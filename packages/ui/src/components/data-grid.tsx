@@ -1,0 +1,1051 @@
+import {
+  type ReactNode,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ClipboardEvent as ReactClipboardEvent,
+  type JSX,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
+} from 'react'
+import {
+  buildGridPastePlan,
+  containsGridRect,
+  createUndoRedoHistory,
+  formatGridTSV,
+  nextGridPos,
+  normalizeGridRect,
+  parseGridTSV,
+  type GridPos,
+  type GridRect,
+} from '@wii/interaction'
+import { Button } from './button.js'
+import { cn } from './cn.js'
+import { isImeComposing, isPrimaryPointerDown } from './interaction-helpers.js'
+import { useText } from './locale.js'
+import { scrollOffsetToIndex, virtualRange } from './virtualizer.js'
+
+export type DataGridCellValue = string | number | boolean
+
+/** 网格数据行，使用唯一 id 作为行身份，其余键存放与列 id 对应的单元格值。 */
+export type DataGridRow = { id: string; [key: string]: DataGridCellValue | undefined }
+
+export type DataGridColumn = {
+  /** 列唯一标识，对应 DataGridRow 上的字段名。 */
+  id: string
+  /** 表头显示文案（由宿主提供或本地化）。 */
+  header: string
+  /** 列宽像素值，默认 140；同时受 minWidth 下限约束。 */
+  width?: number
+  /** 列最小宽度像素值，防止宽度小于该下限。 */
+  minWidth?: number
+  /** 是否允许编辑该列单元格，默认 false（只读）。 */
+  editable?: boolean
+  /** 编辑器与值类型：文本、数字、布尔或下拉选择，默认 text。 */
+  type?: 'text' | 'number' | 'boolean' | 'select'
+  /** type 为 select 时的可选项列表，value 为写入值、label 为显示文案。 */
+  options?: Array<{ value: string; label: string }>
+  /** 清空选区（Delete/Backspace/Clear）时写入的默认值，未设置时写入空字符串。 */
+  defaultValue?: DataGridCellValue
+  /** 提交或粘贴前校验回调，返回非空错误字符串表示拒绝写入。 */
+  validate?: (value: DataGridCellValue, row: DataGridRow) => string | undefined
+}
+
+export type DataGridSelection = {
+  rowStart: number
+  rowEnd: number
+  colStart: number
+  colEnd: number
+}
+
+export type DataGridChangeMeta = {
+  /** 变更来源：单元格编辑 edit、批量粘贴 paste、清空 clear、撤销 undo 或重做 redo。 */
+  source: 'edit' | 'paste' | 'clear' | 'undo' | 'redo'
+  /** 本次事务实际发生值变化的单元格前后值列表（不含未变化单元格）。 */
+  cells: Array<{ rowId: string; columnId: string; before: DataGridCellValue; after: DataGridCellValue }>
+}
+
+export type DataGridProps = {
+  /** 受控行数据数组；所有修改通过 onRowsChange 交由宿主提交，组件不直接改写传入对象。 */
+  rows: DataGridRow[]
+  /** 列定义数组，决定表头、编辑器类型、列宽与可编辑性。 */
+  columns: DataGridColumn[]
+  /** 单元格值提交回调，一次原子事务（编辑、粘贴、清空、撤销或重做）只调用一次。 */
+  onRowsChange: (nextRows: DataGridRow[], meta: DataGridChangeMeta) => void
+  /** 网格视口最大高度，单位 px，默认 360；固定行高虚拟化按此高度计算可见切片。 */
+  height?: number
+  /** 固定行高（同时作为表头高度），单位 px，默认 36。 */
+  rowHeight?: number
+  /** 虚拟化视口上下额外预渲染的行数，默认 5。 */
+  overscan?: number
+  /** 网格容器的无障碍名称，默认使用本地化文案 text('dataGridLabel')。 */
+  ariaLabel?: string
+  /** 选区矩形变化时的回调，参数为 0-based 闭区间行列范围；网格无行列时为 null。 */
+  onSelectionChange?: (selection: DataGridSelection | null) => void
+  /** 附加到组件根容器的自定义 CSS 类名。 */
+  className?: string
+}
+
+type GridSelectionState = {
+  active: GridPos
+  anchor: GridPos
+  focus: GridPos
+}
+
+type EditState = {
+  sessionId: number
+  row: number
+  col: number
+  draft: string
+  error: string | null
+}
+
+type GridPatchEntry = {
+  rowId: string
+  columnId: string
+  value: DataGridCellValue
+}
+
+type GridPatch = GridPatchEntry[]
+
+const DEFAULT_HEIGHT = 360
+const DEFAULT_ROW_HEIGHT = 36
+const DEFAULT_OVERSCAN = 5
+const DEFAULT_COL_WIDTH = 140
+
+function colWidthPx(col: DataGridColumn): number {
+  const w = col.width !== undefined && Number.isFinite(col.width) && col.width > 0 ? col.width : DEFAULT_COL_WIDTH
+  const minW = col.minWidth !== undefined && Number.isFinite(col.minWidth) && col.minWidth > 0 ? col.minWidth : 0
+  return Math.max(minW, w)
+}
+
+function cellDisplayValue(value: DataGridCellValue | undefined): string {
+  return value === undefined ? '' : String(value)
+}
+
+/**
+ * Pure controlled-rows transaction builder:
+ * - Only affected row objects are shallow-cloned; untouched rows keep their original reference.
+ * - Only actual changes (current ?? '' !== after) are included in meta cells and undo/redo patches.
+ */
+function buildGridTransaction(
+  rows: DataGridRow[],
+  columns: DataGridColumn[],
+  writes: Array<{ row: number; col: number; value: DataGridCellValue }>,
+): { nextRows: DataGridRow[]; cells: DataGridChangeMeta['cells']; before: GridPatch; after: GridPatch } {
+  const byRow = new Map<number, Map<string, DataGridCellValue>>()
+  for (const write of writes) {
+    if (write.row < 0 || write.row >= rows.length || write.col < 0 || write.col >= columns.length) continue
+    const col = columns[write.col]
+    if (!col) continue
+    let colMap = byRow.get(write.row)
+    if (!colMap) {
+      colMap = new Map()
+      byRow.set(write.row, colMap)
+    }
+    colMap.set(col.id, write.value)
+  }
+
+  const cells: DataGridChangeMeta['cells'] = []
+  const before: GridPatch = []
+  const after: GridPatch = []
+
+  const nextRows = rows.map((row, rowIndex) => {
+    const colMap = byRow.get(rowIndex)
+    if (!colMap || colMap.size === 0) return row
+    let nextRow: DataGridRow | null = null
+    for (const [columnId, value] of colMap) {
+      const prev = row[columnId] ?? ''
+      if (prev === value) continue
+      if (!nextRow) nextRow = { ...row }
+      nextRow[columnId] = value
+      cells.push({ rowId: row.id, columnId, before: prev, after: value })
+      before.push({ rowId: row.id, columnId, value: prev })
+      after.push({ rowId: row.id, columnId, value })
+    }
+    return nextRow ?? row
+  })
+
+  return { nextRows, cells, before, after }
+}
+
+/** Resolves a rowId/columnId patch against current rows/columns; deleted rows or missing columns are skipped. */
+function patchToWrites(
+  rows: DataGridRow[],
+  columns: DataGridColumn[],
+  patch: GridPatch,
+): Array<{ row: number; col: number; value: DataGridCellValue }> {
+  const rowIndexById = new Map<string, number>()
+  rows.forEach((row, index) => {
+    if (!rowIndexById.has(row.id)) rowIndexById.set(row.id, index)
+  })
+  const colIndexById = new Map<string, number>()
+  columns.forEach((col, index) => {
+    if (!colIndexById.has(col.id)) colIndexById.set(col.id, index)
+  })
+
+  const writes: Array<{ row: number; col: number; value: DataGridCellValue }> = []
+  for (const entry of patch) {
+    const row = rowIndexById.get(entry.rowId)
+    const col = colIndexById.get(entry.columnId)
+    if (row === undefined || col === undefined) continue
+    writes.push({ row, col, value: entry.value })
+  }
+  return writes
+}
+
+async function writeGridClipboard(value: string): Promise<void> {
+  let clipboardError: unknown = null
+  if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(value)
+      return
+    } catch (error) {
+      clipboardError = error
+    }
+  }
+  if (typeof document !== 'undefined') {
+    const textarea = document.createElement('textarea')
+    textarea.value = value
+    textarea.setAttribute('readonly', '')
+    textarea.style.position = 'fixed'
+    textarea.style.opacity = '0'
+    textarea.style.pointerEvents = 'none'
+    document.body.appendChild(textarea)
+    textarea.select()
+    let ok: boolean
+    try {
+      ok = Boolean(document.execCommand?.('copy'))
+    } catch {
+      ok = false
+    }
+    document.body.removeChild(textarea)
+    if (ok) return
+  }
+  throw clipboardError ?? new Error('Clipboard API unavailable')
+}
+
+type DataGridRowViewProps = {
+  row: DataGridRow
+  rowIndex: number
+  columns: DataGridColumn[]
+  rowHeight: number
+  gridTemplateColumns: string
+  totalColWidth: number
+  baseId: string
+  active: GridPos
+  rect: GridRect | null
+  editRow: number
+  editCol: number
+  editHasError: boolean
+  renderEditor: (col: DataGridColumn, rowIndex: number) => ReactNode
+  onCellPointerDown: (row: number, col: number, event: ReactPointerEvent<HTMLDivElement>) => void
+  onCellPointerEnter: (row: number, col: number) => void
+}
+
+function DataGridRowView({
+  row,
+  rowIndex: r,
+  columns,
+  rowHeight,
+  gridTemplateColumns,
+  totalColWidth,
+  baseId,
+  active,
+  rect,
+  editRow,
+  editCol,
+  editHasError,
+  renderEditor,
+  onCellPointerDown,
+  onCellPointerEnter,
+}: DataGridRowViewProps): JSX.Element {
+  return (
+    <div
+      role="row"
+      aria-rowindex={r + 1}
+      data-row-index={r}
+      className="wii-data-grid-row"
+      style={{
+        position: 'absolute',
+        top: r * rowHeight,
+        left: 0,
+        height: rowHeight,
+        display: 'grid',
+        gridTemplateColumns,
+        minWidth: totalColWidth,
+      }}
+    >
+      {columns.map((col, c) => {
+        const isActive = active.row === r && active.col === c
+        const inSelection = containsGridRect(rect, r, c)
+        const isEditingCell = editRow === r && editCol === c
+        const hasError = isEditingCell && editHasError
+        return (
+          <div
+            key={col.id}
+            role="gridcell"
+            id={`${baseId}-cell-${r}-${c}`}
+            aria-colindex={c + 1}
+            aria-selected={inSelection ? true : undefined}
+            data-row-index={r}
+            data-col-index={c}
+            data-active={isActive ? '' : undefined}
+            data-invalid={hasError ? '' : undefined}
+            tabIndex={-1}
+            className="wii-data-grid-cell"
+            onPointerDown={event => onCellPointerDown(r, c, event)}
+            onPointerEnter={() => onCellPointerEnter(r, c)}
+          >
+            {isEditingCell ? (
+              renderEditor(col, r)
+            ) : (
+              <span className="wii-data-grid-value">{cellDisplayValue(row[col.id])}</span>
+            )}
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+/**
+ * 可编辑数据网格（DataGrid）。
+ *
+ * 交互与键盘约定：
+ * - 固定行高窗口化虚拟渲染（复用 virtualRange），外层 `role="grid"` 容器获得焦点并通过 `aria-activedescendant` 指向激活单元格；
+ *   切换激活单元格与滚动偏移在同一事件处理器内同步更新，保证激活行始终在当前渲染切片内。
+ * - 单击定位选区；按住指针拖动、`Shift + 方向键` 扩展矩形选区；`Ctrl/Cmd + A` 全选；`Delete/Backspace` 清空选区内可编辑列（写 defaultValue ?? ''）。
+ * - `Enter` / `F2` 编辑当前单元格；不可编辑列上按 `Enter` 下移一行（夹取边界），按 `F2` 不动；布尔列非编辑态按 `Space` 直接切换 true/false。
+ * - 非修饰键单字符（排除 Ctrl/Cmd/Alt 与输入法组合态）以该字符作为初始草稿进入编辑。
+ * - 编辑器内 `Enter` 提交并下移一行（`Shift+Enter` 上移），`Tab` 提交并右移一列（`Shift+Tab` 左移），`Escape` 取消草稿且不触发 onRowsChange。
+ *   校验失败（含 number 空草稿或非有限数字、列 validate 返回错误）不写入并保持编辑态，显示 `role="alert"` 可见错误与 `aria-invalid`。
+ *   `onBlur` 尝试提交一次（由 sessionId ref 守卫只结算一次）；失焦时校验失败则回滚取消并在底部状态区显示原因。
+ * - `Ctrl/Cmd + C` 复制选区 TSV 到剪贴板（Clipboard API 失败回退隐藏 textarea + execCommand），`Ctrl/Cmd + V` 从当前选区左上角原子批量粘贴。
+ *   粘贴 number 仅接受非空有限数字，boolean 严格仅接受 `true/false/1/0`（不区分大小写），其余布尔输入整批拒绝；
+ *   只要一个目标格只读、越界后为空或校验失败即整批不写入，并在状态区显示 `dataGridPasteRejected`。
+ * - `Ctrl/Cmd + Z` 撤销、`Ctrl/Cmd + Shift + Z` 或 `Ctrl + Y` 重做，一次批量粘贴或清空对应一次撤销/重做，已删除的行在撤销时跳过不复活。
+ */
+export function DataGrid({
+  rows,
+  columns,
+  onRowsChange,
+  height = DEFAULT_HEIGHT,
+  rowHeight = DEFAULT_ROW_HEIGHT,
+  overscan = DEFAULT_OVERSCAN,
+  ariaLabel,
+  onSelectionChange,
+  className,
+}: DataGridProps): JSX.Element {
+  const text = useText()
+  const baseId = `wii-dg-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
+
+  const safeHeight = Number.isFinite(height) && height > 0 ? height : DEFAULT_HEIGHT
+  const safeRowH = Number.isFinite(rowHeight) && rowHeight > 0 ? rowHeight : DEFAULT_ROW_HEIGHT
+  const safeOverscan = Number.isFinite(overscan) && overscan >= 0 ? Math.floor(overscan) : DEFAULT_OVERSCAN
+
+  const rowCount = rows.length
+  const colCount = columns.length
+  const maxRow = Math.max(0, rowCount - 1)
+  const maxCol = Math.max(0, colCount - 1)
+
+  const [scrollTop, setScrollTop] = useState(0)
+  const [sel, setSel] = useState<GridSelectionState>({
+    active: { row: 0, col: 0 },
+    anchor: { row: 0, col: 0 },
+    focus: { row: 0, col: 0 },
+  })
+  const [edit, setEdit] = useState<EditState | null>(null)
+  const [liveStatus, setLiveStatus] = useState('')
+  const [history] = useState(() => createUndoRedoHistory<GridPatch>())
+  const [, bumpHistoryVersion] = useState(0)
+
+  const scrollRef = useRef<HTMLDivElement | null>(null)
+  const editorRef = useRef<HTMLInputElement | HTMLSelectElement | null>(null)
+  const draggingRef = useRef(false)
+  const editSeqRef = useRef(0)
+  const settledSessionRef = useRef<number | null>(null)
+  const selectAllOnFocusRef = useRef(true)
+
+  const clampPos = (p: GridPos): GridPos => ({
+    row: Math.min(maxRow, Math.max(0, Math.trunc(p.row) || 0)),
+    col: Math.min(maxCol, Math.max(0, Math.trunc(p.col) || 0)),
+  })
+
+  const active = clampPos(sel.active)
+  const anchor = clampPos(sel.anchor)
+  const focus = clampPos(sel.focus)
+  const rect: GridRect | null =
+    rowCount > 0 && colCount > 0 ? normalizeGridRect(anchor, focus) : null
+  const selectedCount = rect
+    ? (rect.rowEnd - rect.rowStart + 1) * (rect.colEnd - rect.colStart + 1)
+    : 0
+
+  const range = virtualRange(rowCount, safeRowH, safeHeight, scrollTop, safeOverscan)
+  const activeInSlice =
+    rowCount > 0 &&
+    colCount > 0 &&
+    active.row >= range.startIndex &&
+    active.row < range.endIndex &&
+    active.col >= 0 &&
+    active.col < colCount
+  const activeDescendantId = activeInSlice
+    ? `${baseId}-cell-${active.row}-${active.col}`
+    : undefined
+
+  const gridTemplateColumns = columns.map(col => `${colWidthPx(col)}px`).join(' ')
+  const totalColWidth = columns.reduce((sum, col) => sum + colWidthPx(col), 0)
+  const canUndo = history.canUndo()
+  const canRedo = history.canRedo()
+
+  useEffect(() => {
+    const handleWindowPointerUp = () => {
+      draggingRef.current = false
+    }
+    window.addEventListener('pointerup', handleWindowPointerUp)
+    return () => {
+      window.removeEventListener('pointerup', handleWindowPointerUp)
+      draggingRef.current = false
+    }
+  }, [])
+
+  const editSessionKey = edit ? edit.sessionId : 0
+  useEffect(() => {
+    if (editSessionKey === 0) return
+    const el = editorRef.current
+    if (!el) return
+    el.focus()
+    if (el instanceof HTMLInputElement && el.type !== 'checkbox' && el.type !== 'number') {
+      if (selectAllOnFocusRef.current) {
+        el.select()
+      } else {
+        const len = el.value.length
+        el.setSelectionRange(len, len)
+      }
+    }
+  }, [editSessionKey])
+
+  const focusGrid = () => {
+    scrollRef.current?.focus({ preventScroll: true })
+  }
+
+  /** Scrolls a row into the rendered virtual window below the sticky header and commits active/selection together. */
+  const moveSelection = (next: GridSelectionState, scroll: boolean) => {
+    if (rowCount === 0 || colCount === 0) {
+      onSelectionChange?.(null)
+      setSel(next)
+      return
+    }
+    if (scroll) {
+      const container = scrollRef.current
+      const currentTop = container ? container.scrollTop : scrollTop
+      const viewportH = Math.max(safeRowH, (container && container.clientHeight > 0 ? container.clientHeight : safeHeight) - safeRowH)
+      const rawTarget = scrollOffsetToIndex(next.active.row, safeRowH, viewportH, currentTop, 'auto')
+      const maxScroll = Math.max(0, rowCount * safeRowH + safeRowH - safeHeight)
+      const targetTop = Math.min(maxScroll, Math.max(0, rawTarget))
+      if (container) container.scrollTop = targetTop
+      setScrollTop(targetTop)
+    }
+    const nextRect = normalizeGridRect(next.anchor, next.focus)
+    onSelectionChange?.(nextRect)
+    setSel(next)
+  }
+
+  const commitWrites = (
+    writes: Array<{ row: number; col: number; value: DataGridCellValue }>,
+    source: DataGridChangeMeta['source'],
+  ): boolean => {
+    const tx = buildGridTransaction(rows, columns, writes)
+    if (tx.cells.length === 0) return false
+    history.push({ label: source, before: tx.before, after: tx.after })
+    bumpHistoryVersion(n => n + 1)
+    onRowsChange(tx.nextRows, { source, cells: tx.cells })
+    return true
+  }
+
+  const applyHistoryStep = (direction: 'undo' | 'redo') => {
+    const entry = direction === 'undo' ? history.undo() : history.redo()
+    bumpHistoryVersion(n => n + 1)
+    if (!entry) return
+    const tx = buildGridTransaction(rows, columns, patchToWrites(rows, columns, entry.patch))
+    if (tx.cells.length > 0) {
+      onRowsChange(tx.nextRows, { source: direction, cells: tx.cells })
+    }
+    setLiveStatus(direction === 'undo' ? text('undo') : text('redo'))
+  }
+
+  const clearSelection = () => {
+    if (!rect || edit) return
+    const writes: Array<{ row: number; col: number; value: DataGridCellValue }> = []
+    for (let r = rect.rowStart; r <= rect.rowEnd; r += 1) {
+      for (let c = rect.colStart; c <= rect.colEnd; c += 1) {
+        const col = columns[c]
+        if (!col || col.editable !== true) continue
+        writes.push({ row: r, col: c, value: col.defaultValue ?? '' })
+      }
+    }
+    if (commitWrites(writes, 'clear')) {
+      setLiveStatus(text('dataGridClear'))
+    }
+  }
+
+  const buildSelectionTSV = (): string => {
+    if (!rect) return ''
+    const matrix: Array<Array<string | number | boolean | undefined>> = []
+    for (let r = rect.rowStart; r <= rect.rowEnd; r += 1) {
+      const row = rows[r]
+      if (!row) continue
+      const line: Array<string | number | boolean | undefined> = []
+      for (let c = rect.colStart; c <= rect.colEnd; c += 1) {
+        const col = columns[c]
+        if (!col) continue
+        line.push(row[col.id])
+      }
+      matrix.push(line)
+    }
+    return formatGridTSV(matrix)
+  }
+
+  const handleCopy = async () => {
+    const tsv = buildSelectionTSV()
+    try {
+      await writeGridClipboard(tsv)
+      setLiveStatus(text('copied'))
+    } catch {
+      setLiveStatus(text('dataGridCopyFailed'))
+    }
+  }
+
+  /**
+   * Parses one clipboard raw string into a typed cell value for paste.
+   * Strict rules: number must be non-empty finite Number; boolean accepts only true/false/1/0 (case-insensitive).
+   */
+  const convertPasteRaw = (
+    col: DataGridColumn,
+    raw: string,
+  ): { ok: true; value: DataGridCellValue } | { ok: false; message: string } => {
+    if (col.type === 'number') {
+      const trimmed = raw.trim()
+      if (trimmed === '' || !Number.isFinite(Number(trimmed))) {
+        return { ok: false, message: text('dataGridInvalidNumber') }
+      }
+      return { ok: true, value: Number(trimmed) }
+    }
+    if (col.type === 'boolean') {
+      const normalized = raw.trim().toLowerCase()
+      if (normalized === 'true' || normalized === '1') return { ok: true, value: true }
+      if (normalized === 'false' || normalized === '0') return { ok: true, value: false }
+      return { ok: false, message: text('invalidInput') }
+    }
+    return { ok: true, value: raw }
+  }
+
+  const handlePasteText = (plainText: string) => {
+    const matrix = parseGridTSV(plainText)
+    const start = rect ? { row: rect.rowStart, col: rect.colStart } : active
+    const plan = buildGridPastePlan(
+      matrix,
+      start,
+      rowCount,
+      colCount,
+      (_r, c) => columns[c]?.editable === true,
+      (r, c, raw) => {
+        const col = columns[c]
+        const row = rows[r]
+        if (!col || !row || col.editable !== true) return undefined
+        const converted = convertPasteRaw(col, raw)
+        if (!converted.ok) return converted.message
+        const customError = col.validate?.(converted.value, row)
+        return customError && customError.length > 0 ? customError : undefined
+      },
+    )
+
+    if (!plan.ok) {
+      const reason =
+        plan.code === 'empty'
+          ? text('empty')
+          : plan.code === 'outside'
+            ? text('rangeFallback')
+            : plan.code === 'readonly'
+              ? text('statusDenied')
+              : plan.message && plan.message.length > 0
+                ? plan.message
+                : text('invalidInput')
+      setLiveStatus(text('dataGridPasteRejected', reason))
+      return
+    }
+
+    const writes: Array<{ row: number; col: number; value: DataGridCellValue }> = []
+    for (const cell of plan.cells) {
+      const col = columns[cell.col]
+      if (!col) continue
+      const converted = convertPasteRaw(col, cell.raw)
+      if (!converted.ok) {
+        // Already validated above; defensive skip only for unreachable type drift.
+        setLiveStatus(text('dataGridPasteRejected', converted.message))
+        return
+      }
+      writes.push({ row: cell.row, col: cell.col, value: converted.value })
+    }
+
+    commitWrites(writes, 'paste')
+    setLiveStatus(text('dataGridPasted', plan.cells.length))
+  }
+
+  const parseEditorDraft = (
+    col: DataGridColumn,
+    row: DataGridRow,
+    draft: string,
+  ): { ok: true; value: DataGridCellValue } | { ok: false; error: string } => {
+    let value: DataGridCellValue
+    if (col.type === 'number') {
+      // Empty string also fails here: jsdom number inputs sanitize non-numeric input (e.g. 'abc') to ''.
+      const trimmed = draft.trim()
+      if (trimmed === '' || !Number.isFinite(Number(trimmed))) {
+        return { ok: false, error: text('dataGridInvalidNumber') }
+      }
+      value = Number(trimmed)
+    } else if (col.type === 'boolean') {
+      value = draft === 'true'
+    } else {
+      value = draft
+    }
+    const customError = col.validate?.(value, row)
+    if (customError && customError.length > 0) {
+      return { ok: false, error: customError }
+    }
+    return { ok: true, value }
+  }
+
+  const startEdit = (pos: GridPos, initialDraft: string, selectAll: boolean) => {
+    const col = columns[pos.col]
+    if (!col || col.editable !== true) return
+    editSeqRef.current += 1
+    selectAllOnFocusRef.current = selectAll
+    settledSessionRef.current = null
+    setEdit({
+      sessionId: editSeqRef.current,
+      row: pos.row,
+      col: pos.col,
+      draft: initialDraft,
+      error: null,
+    })
+    setLiveStatus('')
+
+    // Ensure the editing row belongs to the virtual slice without resetting selection.
+    const container = scrollRef.current
+    const currentTop = container ? container.scrollTop : scrollTop
+    const viewportH = Math.max(safeRowH, (container && container.clientHeight > 0 ? container.clientHeight : safeHeight) - safeRowH)
+    const rawTarget = scrollOffsetToIndex(pos.row, safeRowH, viewportH, currentTop, 'auto')
+    const maxScroll = Math.max(0, rowCount * safeRowH + safeRowH - safeHeight)
+    const targetTop = Math.min(maxScroll, Math.max(0, rawTarget))
+    if (container) container.scrollTop = targetTop
+    setScrollTop(targetTop)
+  }
+
+  const startEditAtActive = (draftOverride?: string, selectAll = true) => {
+    const col = columns[active.col]
+    const row = rows[active.row]
+    if (!col || !row || col.editable !== true) return
+    const current = row[col.id]
+    const initialDraft =
+      draftOverride !== undefined
+        ? draftOverride
+        : col.type === 'boolean'
+          ? current === true
+            ? 'true'
+            : 'false'
+          : current !== undefined
+            ? String(current)
+            : col.defaultValue !== undefined
+              ? String(col.defaultValue)
+              : ''
+    startEdit(active, initialDraft, selectAll)
+  }
+
+  const finishEdit = (
+    move: 'none' | 'down' | 'up' | 'left' | 'right',
+    onInvalid: 'stay' | 'cancel',
+  ): boolean => {
+    if (!edit) return false
+    if (settledSessionRef.current === edit.sessionId) return false
+    const col = columns[edit.col]
+    const row = rows[edit.row]
+
+    const commitSuccess = (value: DataGridCellValue) => {
+      settledSessionRef.current = edit.sessionId
+      setEdit(null)
+      setLiveStatus('')
+      commitWrites([{ row: edit.row, col: edit.col, value }], 'edit')
+      focusGrid()
+      if (move !== 'none') {
+        const key =
+          move === 'down' ? 'ArrowDown' : move === 'up' ? 'ArrowUp' : move === 'left' ? 'ArrowLeft' : 'ArrowRight'
+        const next = nextGridPos({ row: edit.row, col: edit.col }, key, rowCount, colCount)
+        if (rowCount > 0 && colCount > 0) {
+          moveSelection({ active: next, anchor: next, focus: next }, true)
+        }
+      }
+    }
+
+    if (!col || !row || col.editable !== true) {
+      settledSessionRef.current = edit.sessionId
+      setEdit(null)
+      focusGrid()
+      return false
+    }
+
+    const parsed = parseEditorDraft(col, row, edit.draft)
+    if (!parsed.ok) {
+      if (onInvalid === 'cancel') {
+        settledSessionRef.current = edit.sessionId
+        setEdit(null)
+        setLiveStatus(parsed.error)
+        focusGrid()
+        return false
+      }
+      setEdit({ ...edit, error: parsed.error })
+      setLiveStatus('')
+      return false
+    }
+
+    commitSuccess(parsed.value)
+    return true
+  }
+
+  const handleEditorKeyDown = (event: ReactKeyboardEvent<HTMLInputElement | HTMLSelectElement>) => {
+    event.stopPropagation()
+    if (isImeComposing(event)) return
+    if (!edit) return
+
+    if (event.key === 'Enter') {
+      event.preventDefault()
+      finishEdit(event.shiftKey ? 'up' : 'down', 'stay')
+      return
+    }
+    if (event.key === 'Tab') {
+      event.preventDefault()
+      finishEdit(event.shiftKey ? 'left' : 'right', 'stay')
+      return
+    }
+    if (event.key === 'Escape') {
+      event.preventDefault()
+      settledSessionRef.current = edit.sessionId
+      setEdit(null)
+      setLiveStatus('')
+      focusGrid()
+    }
+  }
+
+  const handleEditorBlur = () => {
+    finishEdit('none', 'cancel')
+  }
+
+  const handleGridKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (edit || isImeComposing(event)) return
+    const mod = event.ctrlKey || event.metaKey
+    const lowerKey = event.key.length === 1 ? event.key.toLowerCase() : event.key
+
+    if (mod && lowerKey === 'a') {
+      event.preventDefault()
+      if (rowCount === 0 || colCount === 0) return
+      moveSelection(
+        { active, anchor: { row: 0, col: 0 }, focus: { row: maxRow, col: maxCol } },
+        false,
+      )
+      return
+    }
+
+    if (mod && lowerKey === 'z') {
+      event.preventDefault()
+      if (event.shiftKey) applyHistoryStep('redo')
+      else applyHistoryStep('undo')
+      return
+    }
+
+    if (event.ctrlKey && !event.metaKey && lowerKey === 'y') {
+      event.preventDefault()
+      applyHistoryStep('redo')
+      return
+    }
+
+    if (mod && lowerKey === 'c') {
+      event.preventDefault()
+      void handleCopy()
+      return
+    }
+
+    if (
+      event.key === 'ArrowUp' ||
+      event.key === 'ArrowDown' ||
+      event.key === 'ArrowLeft' ||
+      event.key === 'ArrowRight' ||
+      event.key === 'Home' ||
+      event.key === 'End' ||
+      event.key === 'PageUp' ||
+      event.key === 'PageDown'
+    ) {
+      event.preventDefault()
+      if (rowCount === 0 || colCount === 0) return
+      const next = nextGridPos(active, event.key, rowCount, colCount, { ctrlKey: mod })
+      const nextAnchor = event.shiftKey ? anchor : next
+      focusGrid()
+      moveSelection({ active: next, anchor: nextAnchor, focus: next }, true)
+      return
+    }
+
+    if (event.key === 'Delete' || event.key === 'Backspace') {
+      event.preventDefault()
+      clearSelection()
+      return
+    }
+
+    if (event.key === 'Enter' || event.key === 'F2') {
+      event.preventDefault()
+      if (rowCount === 0 || colCount === 0) return
+      const col = columns[active.col]
+      if (col?.editable === true) {
+        startEditAtActive(undefined, true)
+      } else if (event.key === 'Enter') {
+        const next = nextGridPos(active, 'ArrowDown', rowCount, colCount)
+        focusGrid()
+        moveSelection({ active: next, anchor: next, focus: next }, true)
+      }
+      return
+    }
+
+    if (event.key === ' ' && !mod && !event.altKey) {
+      const col = columns[active.col]
+      if (col?.editable === true && col.type === 'boolean' && rowCount > 0 && colCount > 0) {
+        event.preventDefault()
+        const current = rows[active.row]?.[col.id] === true
+        commitWrites([{ row: active.row, col: active.col, value: !current }], 'edit')
+        return
+      }
+    }
+
+    if (!mod && !event.altKey && event.key.length === 1) {
+      const col = columns[active.col]
+      if (col?.editable === true && rowCount > 0 && colCount > 0) {
+        event.preventDefault()
+        startEditAtActive(event.key, false)
+      }
+    }
+  }
+
+  const handlePasteEvent = (event: ReactClipboardEvent<HTMLDivElement>) => {
+    if (edit) return
+    const plain = event.clipboardData?.getData('text/plain')
+    if (plain !== undefined) {
+      event.preventDefault()
+      handlePasteText(plain)
+    }
+  }
+
+  const handleCellPointerDown = (r: number, c: number, event: ReactPointerEvent<HTMLDivElement>) => {
+    if (!isPrimaryPointerDown(event)) return
+    if (edit && edit.row === r && edit.col === c) return
+    draggingRef.current = true
+    const pos = { row: r, col: c }
+    focusGrid()
+    moveSelection({ active: pos, anchor: pos, focus: pos }, false)
+  }
+
+  const handleCellPointerEnter = (r: number, c: number) => {
+    if (!draggingRef.current || edit) return
+    if (rowCount === 0 || colCount === 0) return
+    const nextFocus = clampPos({ row: r, col: c })
+    moveSelection({ active: nextFocus, anchor, focus: nextFocus }, false)
+  }
+
+  const renderEditor = (col: DataGridColumn, r: number) => {
+    if (!edit) return null
+    const editorLabel = text('dataGridEditNamed', r + 1, col.header)
+    const ariaInvalid = edit.error ? true : undefined
+
+    if (col.type === 'select') {
+      const options = col.options ?? []
+      const hasDraftOption = options.some(opt => opt.value === edit.draft)
+      return (
+        <select
+          ref={node => {
+            editorRef.current = node
+          }}
+          className="wii-data-grid-editor"
+          value={edit.draft}
+          aria-label={editorLabel}
+          aria-invalid={ariaInvalid}
+          onChange={event => {
+            const nextDraft = event.currentTarget.value
+            setEdit(prev => (prev ? { ...prev, draft: nextDraft, error: null } : prev))
+          }}
+          onKeyDown={handleEditorKeyDown}
+          onBlur={handleEditorBlur}
+        >
+          {!hasDraftOption && <option value={edit.draft}>{edit.draft}</option>}
+          {options.map(opt => (
+            <option key={opt.value} value={opt.value}>
+              {opt.label}
+            </option>
+          ))}
+        </select>
+      )
+    }
+
+    if (col.type === 'boolean') {
+      return (
+        <input
+          ref={node => {
+            editorRef.current = node
+          }}
+          type="checkbox"
+          className="wii-data-grid-editor"
+          checked={edit.draft === 'true'}
+          aria-label={editorLabel}
+          aria-invalid={ariaInvalid}
+          onChange={event => {
+            const nextDraft = event.currentTarget.checked ? 'true' : 'false'
+            setEdit(prev => (prev ? { ...prev, draft: nextDraft, error: null } : prev))
+          }}
+          onKeyDown={handleEditorKeyDown}
+          onBlur={handleEditorBlur}
+        />
+      )
+    }
+
+    return (
+      <input
+        ref={node => {
+          editorRef.current = node
+        }}
+        type={col.type === 'number' ? 'number' : 'text'}
+        className="wii-data-grid-editor"
+        value={edit.draft}
+        aria-label={editorLabel}
+        aria-invalid={ariaInvalid}
+        onChange={event => {
+          const nextDraft = event.currentTarget.value
+          setEdit(prev => (prev ? { ...prev, draft: nextDraft, error: null } : prev))
+        }}
+        onKeyDown={handleEditorKeyDown}
+        onBlur={handleEditorBlur}
+      />
+    )
+  }
+
+  return (
+    <div className={cn('wii-data-grid', className)}>
+      <div className="wii-data-grid-toolbar">
+        <Button type="button" variant="ghost" size="xs" data-grid-undo="" disabled={!canUndo} onClick={() => applyHistoryStep('undo')}>
+          {text('undo')}
+        </Button>
+        <Button type="button" variant="ghost" size="xs" data-grid-redo="" disabled={!canRedo} onClick={() => applyHistoryStep('redo')}>
+          {text('redo')}
+        </Button>
+        <Button type="button" variant="ghost" size="xs" data-grid-clear="" onClick={clearSelection}>
+          {text('dataGridClear')}
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          size="xs"
+          data-grid-copy=""
+          aria-label={text('copy')}
+          title={text('copy')}
+          onClick={() => {
+            void handleCopy()
+          }}
+        >
+          {text('copy')}
+        </Button>
+        <span className="wii-data-grid-selected-count">{text('dataGridSelected', selectedCount)}</span>
+      </div>
+
+      <div
+        ref={scrollRef}
+        role="grid"
+        data-wii-data-grid=""
+        aria-label={ariaLabel ?? text('dataGridLabel')}
+        aria-rowcount={rowCount}
+        aria-colcount={colCount}
+        aria-multiselectable="true"
+        aria-activedescendant={activeDescendantId}
+        tabIndex={0}
+        className="wii-data-grid-scroll"
+        style={{ maxHeight: `${safeHeight}px`, overflow: 'auto', position: 'relative' }}
+        onScroll={event => setScrollTop(event.currentTarget.scrollTop)}
+        onKeyDown={handleGridKeyDown}
+        onPaste={handlePasteEvent}
+      >
+        <div
+          role="row"
+          className="wii-data-grid-header"
+          style={{
+            position: 'sticky',
+            top: 0,
+            display: 'grid',
+            gridTemplateColumns,
+            minWidth: totalColWidth,
+            height: safeRowH,
+          }}
+        >
+          {columns.map((col, index) => (
+            <div
+              key={col.id}
+              role="columnheader"
+              aria-colindex={index + 1}
+              className="wii-data-grid-header-cell"
+            >
+              {col.header}
+            </div>
+          ))}
+        </div>
+
+        <div
+          className="wii-data-grid-body"
+          style={{ position: 'relative', height: `${rowCount * safeRowH}px`, minWidth: totalColWidth }}
+        >
+          {Array.from(
+            { length: Math.max(0, range.endIndex - range.startIndex) },
+            (_, offset) => range.startIndex + offset,
+          ).map(r => {
+            const row = rows[r]
+            if (!row) return null
+            return (
+              <DataGridRowView
+                key={row.id}
+                row={row}
+                rowIndex={r}
+                columns={columns}
+                rowHeight={safeRowH}
+                gridTemplateColumns={gridTemplateColumns}
+                totalColWidth={totalColWidth}
+                baseId={baseId}
+                active={active}
+                rect={rect}
+                editRow={edit ? edit.row : -1}
+                editCol={edit ? edit.col : -1}
+                editHasError={Boolean(edit?.error)}
+                renderEditor={renderEditor}
+                onCellPointerDown={handleCellPointerDown}
+                onCellPointerEnter={handleCellPointerEnter}
+              />
+            )
+          })}
+        </div>
+      </div>
+
+      {rowCount === 0 && <div className="wii-data-grid-empty">{text('empty')}</div>}
+
+      {edit?.error ? (
+        <div className="wii-data-grid-error" role="alert">
+          {edit.error}
+        </div>
+      ) : null}
+      <div className="wii-data-grid-status" role="status" aria-live="polite">
+        {liveStatus}
+      </div>
+    </div>
+  )
+}
