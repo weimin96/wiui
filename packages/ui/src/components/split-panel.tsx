@@ -152,6 +152,8 @@ function useSplitContext(name: string) {
 }
 
 export type SplitPanelPaneProps = ComponentPropsWithRef<'div'> & {
+  /** Retain the inactive pane in narrow drill-down layouts. */
+  keepMounted?: boolean
   id: string
   label?: string
   /** Initial relative percentage; shares are normalized to 100 across all panes. */
@@ -165,6 +167,7 @@ export type SplitPanelPaneProps = ComponentPropsWithRef<'div'> & {
 
 function SplitPanelPane({
   id,
+  keepMounted = false,
   className,
   style,
   children,
@@ -182,23 +185,8 @@ function SplitPanelPane({
 }: SplitPanelPaneProps) {
   const { isNarrow, activeNarrowPane, layout, collapsed } = useSplitContext('SplitPanel.Pane')
 
-  if (isNarrow) {
-    if (activeNarrowPane !== id) return null
-    return (
-      <div
-        {...props}
-        id={`wii-pane-${id}`}
-        data-wii-split-pane=""
-        data-pane-id={id}
-        className={cn('wii-split-pane', className)}
-        style={{ flex: '1 1 auto', ...style }}
-      >
-        {children}
-      </div>
-    )
-  }
-
-  const isCollapsed = Boolean(collapsed[id])
+  if (isNarrow && activeNarrowPane !== id && !keepMounted) return null
+  const isCollapsed = isNarrow ? activeNarrowPane !== id : Boolean(collapsed[id])
   const sizePct = isCollapsed ? 0 : (layout[id] ?? 50)
 
   return (
@@ -208,12 +196,11 @@ function SplitPanelPane({
       data-wii-split-pane=""
       data-pane-id={id}
       data-collapsed={isCollapsed ? '' : undefined}
-      hidden={isCollapsed}
+      hidden={isCollapsed || props.hidden}
+      inert={isCollapsed || props.inert}
       className={cn('wii-split-pane', className)}
       style={{
-        flexGrow: sizePct,
-        flexShrink: 1,
-        flexBasis: '0%',
+        ...(isNarrow ? { flex: '1 1 auto' } : { flexGrow: sizePct, flexShrink: 1, flexBasis: '0%' }),
         ...style,
       }}
     >
@@ -378,6 +365,11 @@ function SplitPanelHandle({
 }
 
 export type SplitPanelGroupProps = ComponentPropsWithRef<'div'> & {
+  appearance?: 'default' | 'plain'
+  narrowPaneId?: string
+  onNarrowPaneChange?: (id: string) => void
+  /** Hide built-in pane selectors when the host provides its own navigation. */
+  showNarrowTabs?: boolean
   orientation?: 'horizontal' | 'vertical'
   storageKey?: string
   narrowBreakpoint?: number
@@ -386,6 +378,10 @@ export type SplitPanelGroupProps = ComponentPropsWithRef<'div'> & {
 }
 
 function SplitPanelGroup({
+  appearance,
+  narrowPaneId,
+  onNarrowPaneChange,
+  showNarrowTabs = true,
   orientation = 'horizontal',
   storageKey,
   narrowBreakpoint = 560,
@@ -425,7 +421,13 @@ function SplitPanelGroup({
   })
   const [isNarrow, setIsNarrow] = useState(false)
   const [measuredAvailablePx, setMeasuredAvailablePx] = useState<number>()
-  const [activeNarrowPane, setActiveNarrowPane] = useState(() => panes[0]?.id ?? '')
+  const [localPane, setLocalPane] = useState(() => panes[0]?.id ?? '')
+  const desiredPane = narrowPaneId ?? localPane
+  const activeNarrowPane = panes.some(pane => pane.id === desiredPane) ? desiredPane : panes[0]?.id ?? ''
+  const setActiveNarrowPane = (id: string) => {
+    if (narrowPaneId === undefined) setLocalPane(id)
+    onNarrowPaneChange?.(id)
+  }
 
   const containerRef = useRef<HTMLDivElement | null>(null)
   const layoutRef = useRef<SplitLayout>(layout)
@@ -575,11 +577,12 @@ function SplitPanelGroup({
         {...props}
         ref={containerRef}
         data-wii-split-group=""
+        data-appearance={appearance}
         data-orientation={orientation}
         data-narrow={isNarrow ? '' : undefined}
         className={cn('wii-split-group', className)}
       >
-        {isNarrow && panes.length > 1 && (
+        {isNarrow && showNarrowTabs && panes.length > 1 && (
           <div className="wii-split-narrow-tabs" role="tablist" aria-label={text('switchWorkspacePanel')}>
             {panes.map(pane => (
               <button

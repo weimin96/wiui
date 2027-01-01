@@ -176,3 +176,28 @@ it('keeps a finite nonnegative layout when the viewport cannot fit both pane min
   fireEvent.keyDown(handle, { key: 'End' })
   expect(onCommit).toHaveBeenLastCalledWith({ left: 50, right: 50 })
 })
+
+it('preserves controlled narrow panes and input state without forcing built-in navigation', () => {
+  const bounds = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 480, 500))
+  const layout = (pane: string) => <UIProvider>
+    <SplitPanel.Group narrowPaneId={pane} appearance="plain" narrowBreakpoint={700} showNarrowTabs={false}>
+      <SplitPanel.Pane id="list" keepMounted><input aria-label="draft" /></SplitPanel.Pane>
+      <SplitPanel.Handle before="list" after="detail" />
+      <SplitPanel.Pane id="detail" keepMounted><button>Back</button></SplitPanel.Pane>
+    </SplitPanel.Group></UIProvider>
+  try {
+    const { rerender } = render(layout('list'))
+    const draft = screen.getByRole('textbox', { name: 'draft' })
+    fireEvent.change(draft, { target: { value: 'unsaved' } })
+    expect(screen.queryByRole('tablist')).toBeNull()
+    expect(screen.queryByRole('separator')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Back' })).toBeNull()
+    rerender(layout('detail'))
+    expect(screen.getByRole('button', { name: 'Back' })).toBeVisible()
+    expect(draft.closest('[data-wii-split-pane]')).toHaveAttribute('inert')
+    expect(screen.queryByRole('textbox')).toBeNull()
+    rerender(layout('list'))
+    expect(screen.getByRole('textbox', { name: 'draft' })).toBe(draft)
+    expect(draft).toHaveValue('unsaved')
+  } finally { bounds.mockRestore() }
+})

@@ -32,6 +32,7 @@ type AccordionItemContextValue = {
 const AccordionItemContext = createContext<AccordionItemContextValue | null>(null)
 
 export type AccordionRootProps = Omit<ComponentPropsWithRef<'div'>, 'defaultValue'> & {
+  density?: 'default' | 'compact'
   type?: 'single' | 'multiple'
   /** Allow closing the last open item in `single` mode (default true). */
   collapsible?: boolean
@@ -53,6 +54,7 @@ function AccordionRoot({
   defaultValue,
   onValueChange,
   disabled = false,
+  density,
   className,
   children,
   ...props
@@ -97,6 +99,7 @@ function AccordionRoot({
         {...props}
         ref={rootRef}
         data-wii-accordion=""
+        data-density={density}
         data-type={type}
         className={cn('wii-accordion', className)}
       >
@@ -212,13 +215,15 @@ function AccordionTrigger({ className, children, onClick, onKeyDown, ...props }:
 }
 
 export type AccordionContentProps = ComponentPropsWithRef<'div'> & {
+  /** Retain children and their state while the closed region is hidden and inert. */
+  keepMounted?: boolean
   children?: ReactNode
 }
 
-function AccordionContent({ className, children, ...props }: AccordionContentProps) {
+function AccordionContent({ keepMounted = false, className, children, ...props }: AccordionContentProps) {
   const item = useContext(AccordionItemContext)
   if (!item) throw new Error('Accordion.Content must be used inside Accordion.Item')
-  if (!item.open) return null
+  if (!item.open && !keepMounted) return null
   return (
     <div
       {...props}
@@ -226,7 +231,9 @@ function AccordionContent({ className, children, ...props }: AccordionContentPro
       role="region"
       aria-labelledby={item.triggerId}
       data-wii-accordion-content=""
-      data-state="open"
+      hidden={!item.open || props.hidden}
+      inert={!item.open || props.inert}
+      data-state={item.open ? 'open' : 'closed'}
       className={cn('wii-accordion-content', className)}
     >
       {children}

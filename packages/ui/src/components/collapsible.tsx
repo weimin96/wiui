@@ -23,6 +23,7 @@ type CollapsibleContextValue = {
 const CollapsibleContext = createContext<CollapsibleContextValue | null>(null)
 
 export type CollapsibleRootProps = ComponentPropsWithRef<'div'> & {
+  density?: 'default' | 'compact'
   open?: boolean
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void
@@ -34,6 +35,7 @@ function CollapsibleRoot({
   defaultOpen = false,
   onOpenChange,
   disabled = false,
+  density,
   className,
   children,
   ...props
@@ -60,6 +62,7 @@ function CollapsibleRoot({
       <div
         {...props}
         data-wii-collapsible=""
+        data-density={density}
         data-state={open ? 'open' : 'closed'}
         data-disabled={disabled ? '' : undefined}
         className={cn('wii-collapsible', className)}
@@ -72,10 +75,13 @@ function CollapsibleRoot({
 
 export type CollapsibleTriggerProps = ComponentPropsWithRef<'button'> & {
   asChild?: boolean
+  /** Add a decorative state chevron to the default button. Slotted triggers own their markup. */
+  indicator?: boolean
 }
 
 function CollapsibleTrigger({
   asChild = false,
+  indicator = false,
   className,
   children,
   onClick,
@@ -119,24 +125,29 @@ function CollapsibleTrigger({
   return (
     <button {...props} ref={ref} type="button" disabled={ctx.disabled} {...shared} onClick={handleClick}>
       {children}
+      {indicator && <svg aria-hidden="true" className="wii-collapsible-chevron" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="m4 6 4 4 4-4" /></svg>}
     </button>
   )
 }
 
 export type CollapsibleContentProps = ComponentPropsWithRef<'div'> & {
+  /** Retain children and their state while the closed region is hidden and inert. */
+  keepMounted?: boolean
   children?: ReactNode
 }
 
-function CollapsibleContent({ className, children, ...props }: CollapsibleContentProps) {
+function CollapsibleContent({ keepMounted = false, className, children, ...props }: CollapsibleContentProps) {
   const ctx = useContext(CollapsibleContext)
   if (!ctx) throw new Error('Collapsible.Content must be used inside Collapsible.Root')
-  if (!ctx.open) return null
+  if (!ctx.open && !keepMounted) return null
   return (
     <div
       {...props}
       id={ctx.contentId}
       data-wii-collapsible-content=""
-      data-state="open"
+      hidden={!ctx.open || props.hidden}
+      inert={!ctx.open || props.inert}
+      data-state={ctx.open ? 'open' : 'closed'}
       className={cn('wii-collapsible-content', className)}
     >
       {children}

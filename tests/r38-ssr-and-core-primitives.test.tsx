@@ -230,3 +230,23 @@ describe('R38: Core Primitives & SSR Compatibility', () => {
     expect(html).toContain('const ok = true')
   })
 })
+
+it.each(['accordion', 'collapsible'])('preserves optional %s content while excluding its controls from focus and accessibility', kind => {
+  const input = <input aria-label="Draft" />
+  render(<UIProvider>{kind === 'accordion' ?
+    <Accordion.Root density="compact"><Accordion.Item value="panel"><Accordion.Trigger>Options</Accordion.Trigger><Accordion.Content keepMounted>{input}</Accordion.Content></Accordion.Item></Accordion.Root> :
+    <Collapsible.Root density="compact"><Collapsible.Trigger indicator>Options</Collapsible.Trigger><Collapsible.Content keepMounted>{input}</Collapsible.Content></Collapsible.Root>
+  }</UIProvider>)
+  const trigger = screen.getByRole('button', { name: 'Options' })
+  const panel = document.getElementById(trigger.getAttribute('aria-controls')!)!
+  expect(panel).toHaveAttribute('hidden')
+  expect(panel).toHaveAttribute('inert')
+  fireEvent.click(trigger)
+  const draft = screen.getByRole('textbox', { name: 'Draft' })
+  fireEvent.change(draft, { target: { value: 'unsaved' } })
+  fireEvent.click(trigger)
+  expect(screen.queryByRole('textbox')).toBeNull()
+  fireEvent.click(trigger)
+  expect(screen.getByRole('textbox')).toBe(draft)
+  expect(draft).toHaveValue('unsaved')
+})
