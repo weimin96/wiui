@@ -535,9 +535,36 @@
   height: var(--wii-icon, 1rem);
   flex-shrink: 0;
 }
+[data-wii] .wii-button[data-variant="primary"][data-tone="neutral"] {
+  color: var(--wii-surface);
+  border-color: transparent;
+  background: var(--wii-text);
+  box-shadow: none;
+}
+[data-wii] .wii-button[data-variant="primary"][data-tone="neutral"]:hover:not([data-disabled]) {
+  background: color-mix(in srgb, var(--wii-text) 90%, var(--wii-surface));
+}
+[data-wii] .wii-button[data-variant="primary"][data-tone="neutral"]:active:not([data-disabled]) {
+  background: color-mix(in srgb, var(--wii-text) 82%, var(--wii-surface));
+}
+[data-wii] .wii-button[data-variant="primary"][data-tone="neutral"]:focus-visible {
+  outline: 2px solid var(--wii-focus-outline);
+  outline-offset: 2px;
+}
+.wii-button[data-align="start"] { justify-content: flex-start; text-align: start; }
+.wii-button[data-align="end"] { justify-content: flex-end; text-align: end; }
+.wii-button[data-align] > .wii-button-content { justify-content: inherit; min-width: 0; max-width: 100%; }
+@media (forced-colors: active) {
+  [data-wii] .wii-button[data-variant="primary"][data-tone="neutral"] {
+    background: ButtonFace;
+    color: ButtonText;
+    border-color: ButtonText;
+  }
+}
 @media (pointer: coarse) {
   .wii-button,
   .wii-icon-button,
+  .wii-input-shell,
   .wii-input {
     --wii-touch-target: 44px;
   }
