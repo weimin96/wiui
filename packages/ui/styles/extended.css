@@ -309,7 +309,7 @@
 }
 
 .wii-simple-table th {
-  background: var(--wii-canvas, #f7f8fa);
+  background: var(--wii-table-header-bg, var(--wii-canvas, #f7f8fa));
   font-weight: 600;
 }
 

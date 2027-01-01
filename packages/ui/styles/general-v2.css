@@ -298,6 +298,12 @@
   box-shadow: inset 1px 0 0 var(--wii-border-subtle);
 }
 
+/* A pinned header may share a separate header surface; pinned body cells
+   keep their original opaque table surface. */
+[data-wii] .wii-table th:is([data-pinned="left"], [data-pinned="right"]) {
+  background: var(--wii-table-header-bg, var(--wii-surface));
+}
+
 .wii-table-expand-col {
   width: 34px;
   text-align: center;

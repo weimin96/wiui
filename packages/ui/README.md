@@ -44,6 +44,8 @@ import '@weimin96/wiui/styles/button.css'
 
 需要带边框的 outline 控件可选用 `--wii-button-outline-bg` 和 `--wii-button-outline-border`，仅改变 outline 的静止表面及普通边框，保留 hover/active 和键盘焦点。持久按下的 Button/IconButton 可选用 `--wii-button-pressed-bg`、`--wii-button-pressed-border`、`--wii-button-pressed-hover`、`--wii-button-pressed-active`；例如以已填充的图标表达 pressed、将背景和边框设为 transparent，并明确用中性 hover/active 色响应指针。未配置时以上 token 均保留现有主题外观和交互，aria-pressed/disabled 保持不变。
 
+`DataTable` 与 `Table` 可选用 `--wii-table-header-bg` 为列标题单独指定表面色，包括固定列和虚拟滚动表头；表体、滚动容器、已选择行、排序及原有悬停状态不受影响。未配置时沿用原主题。
+
 业务域样式入口包括 `@weimin96/wiui/styles/{base,forms,data,workspace,ai,motion,rtl,a11y}.css`。JS 不自动载入 CSS：使用完整样式、对应业务域入口或组件级 CSS。基础 `base.css` 包含 Button、Input、Badge、Progress、Spinner 和 ProgressRing 的必要规则及进度环动效；打包门禁验证实际导入图，消费者构建检查真实 SVG 描边和尺寸，不将工作台或 AI 样式塞入 base。
 
 ## 可选交互终端

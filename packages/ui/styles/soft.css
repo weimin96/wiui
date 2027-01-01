@@ -503,7 +503,7 @@
 }
 
 [data-wii] .wii-table th {
-  background: var(--wii-surface-raised);
+  background: var(--wii-table-header-bg, var(--wii-surface-raised));
   color: var(--wii-muted);
   font-weight: var(--wii-weight-label, 550);
   border-bottom-color: var(--wii-border);
@@ -519,7 +519,7 @@
 }
 
 [data-wii] .wii-simple-table th {
-  background: var(--wii-surface-sunken);
+  background: var(--wii-table-header-bg, var(--wii-surface-sunken));
   color: var(--wii-muted);
   font-weight: var(--wii-weight-label, 550);
 }

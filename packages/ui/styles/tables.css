@@ -61,7 +61,7 @@
 
 .wii-table th {
   height: max(2.5rem, calc(var(--wii-row, 3rem) - 0.375rem));
-  background: var(--wii-surface-hover);
+  background: var(--wii-table-header-bg, var(--wii-surface-hover));
   color: var(--wii-muted, #5b6b64);
   font-size: var(--wii-type-caption, 0.75rem);
   font-weight: var(--wii-weight-label, 550);
@@ -361,7 +361,7 @@
   position: sticky;
   top: 0;
   z-index: 3;
-  background: var(--wii-surface-hover);
+  background: var(--wii-table-header-bg, var(--wii-surface-hover));
 }
 
 [data-wii] .wii-datatable-scroll[data-virtualized] .wii-table tbody td {
