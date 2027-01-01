@@ -76,6 +76,14 @@ export type DockLayoutHandle = {
   canRedoLayout: () => boolean
 }
 
+export type DockPanelLifecyclePhase = 'activated' | 'hidden' | 'unmounted' | 'restored'
+
+export type DockPanelLifecycleEvent = {
+  panelId: string
+  phase: DockPanelLifecyclePhase
+  groupId?: string
+}
+
 export type DockLayoutProps = {
   /** 当前可停靠与可浮动的面板定义列表 */
   panels: DockPanelDef[]
@@ -87,6 +95,10 @@ export type DockLayoutProps = {
   onLayoutChange?: (layout: DockNode | null) => void
   /** 用户主动关闭可关闭面板时触发的回调（浮动窗口关闭收回停靠区不触发） */
   onPanelClose?: (panelId: string) => void
+  /** 面板生命周期回调：在面板激活、隐藏、卸载或恢复时触发 */
+  onPanelLifecycle?: (event: DockPanelLifecycleEvent) => void
+  /** 非激活标签页是否保留挂载状态，默认 true；设为 false 时隐藏标签页将卸载并在重新激活时恢复 */
+  keepAlive?: boolean
   /** 本地持久化键名，按 `{ schemaVersion: 1, data: { tree, windows } }` 保存与恢复 */
   storageKey?: string
   /** 布局容器高度（单位像素），默认 480 */
@@ -235,6 +247,8 @@ export function DockLayout({
   defaultFloatingPanels,
   onLayoutChange,
   onPanelClose,
+  onPanelLifecycle,
+  keepAlive = true,
   storageKey,
   height = 480,
   className,
@@ -292,6 +306,47 @@ export function DockLayout({
   useEffect(() => {
     panelIdsRef.current = panelIds
   }, [panelIds])
+
+  const onPanelLifecycleRef = useRef(onPanelLifecycle)
+  useEffect(() => {
+    onPanelLifecycleRef.current = onPanelLifecycle
+  }, [onPanelLifecycle])
+
+  const prevVisiblePanelsRef = useRef<Map<string, string | undefined>>(new Map())
+  const unmountedPanelsRef = useRef<Set<string>>(new Set())
+  useEffect(() => {
+    const currentVisible = new Map<string, string | undefined>()
+    for (const group of collectDockGroups(effectiveTree)) {
+      if (group.activePanelId) currentVisible.set(group.activePanelId, group.id)
+    }
+    for (const w of rawState.windows) {
+      currentVisible.set(w.panelId, undefined)
+    }
+
+    const cb = onPanelLifecycleRef.current
+    const prevVisible = prevVisiblePanelsRef.current
+    if (cb) {
+      for (const [panelId, groupId] of prevVisible.entries()) {
+        if (!currentVisible.has(panelId)) {
+          cb({ panelId, phase: 'hidden', groupId })
+          if (!keepAlive || !panelIds.includes(panelId)) {
+            unmountedPanelsRef.current.add(panelId)
+            cb({ panelId, phase: 'unmounted', groupId })
+          }
+        }
+      }
+      for (const [panelId, groupId] of currentVisible.entries()) {
+        if (!prevVisible.has(panelId)) {
+          if (unmountedPanelsRef.current.has(panelId)) {
+            unmountedPanelsRef.current.delete(panelId)
+            cb({ panelId, phase: 'restored', groupId })
+          }
+          cb({ panelId, phase: 'activated', groupId })
+        }
+      }
+    }
+    prevVisiblePanelsRef.current = currentVisible
+  }, [effectiveTree, rawState.windows, keepAlive, panelIds])
 
   const commit = useCallback(
     (
@@ -767,7 +822,7 @@ export function DockLayout({
                   tabIndex={0}
                   className="wii-dock-tabpanel"
                 >
-                  {panel.content}
+                  {keepAlive || panel.id === group.activePanelId ? panel.content : null}
                 </div>
               )
             })}

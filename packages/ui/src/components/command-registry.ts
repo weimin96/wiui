@@ -117,12 +117,26 @@ export function useCommandRegistry<C extends CommandContext = CommandContext>(
     }))
   }, [commands, registry])
 
+  const activeScopes = useMemo(
+    () => {
+      void version
+      return registry.getActiveScopes()
+    },
+    [registry, version],
+  )
+
+  const pushScope = useCallback((scope: string) => registry.pushScope(scope), [registry])
+  const popScope = useCallback((scope: string) => registry.popScope(scope), [registry])
+
   return {
     commands,
     history,
+    activeScopes,
     execute,
     cancel,
     canExecute,
+    pushScope,
+    popScope,
     toCommandCenterItems,
   }
 }
