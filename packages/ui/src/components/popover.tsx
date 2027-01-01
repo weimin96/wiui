@@ -225,7 +225,8 @@ function PopoverContent({
       if (!overlayManager.isTopOverlay(overlayId)) return
       if (closeOnFocusOutside && event.key === 'Tab' && !event.shiftKey &&
         triggerRef.current?.contains(doc.activeElement) && contentRef.current) {
-        const first = getFocusableElements(contentRef.current)[0]
+        const panel = contentRef.current
+        const first = getFocusableElements(panel)[0] ?? (panel.tabIndex >= 0 ? panel : null)
         if (first) { event.preventDefault(); first.focus(); return }
       }
       if (event.key === 'Escape' && !event.isComposing && event.keyCode !== 229) {
@@ -272,6 +273,7 @@ function PopoverContent({
           id={contentId}
           role="dialog"
           inert={!open || props.inert}
+          aria-hidden={!open || props['aria-hidden']}
           data-wii-popover=""
           data-side={pos.side}
           data-state={presence.state}
