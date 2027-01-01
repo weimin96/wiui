@@ -104,7 +104,8 @@ test.describe('Stage 3 flagship components on real Playground previews', () => {
     // 4) Float a panel: its content moves into a FloatingWindow (not duplicated in dock tabs),
     //    and closing that window docks it back into the trailing group without destroying it.
     const floatTargetGroup = groups.nth(1)
-    const activeTitle = await floatTargetGroup.locator('[role="tab"][aria-selected="true"]').innerText()
+    const activeTitle = (await floatTargetGroup.locator('[role="tab"][aria-selected="true"]').textContent())?.trim() ?? ''
+    expect(activeTitle).not.toBe('')
     await floatTargetGroup.locator('select.wii-dock-actions').selectOption('float')
     const floating = root.locator('[data-wii-floating-window]')
     await expect(floating).toHaveCount(1)

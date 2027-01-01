@@ -441,7 +441,7 @@
 
 .wii-command-item[data-active] {
   background: var(--wii-primary-soft, rgb(9 118 93 / 0.1));
-  color: var(--wii-primary, #09765d);
+  color: var(--wii-primary-hover, #096b53);
 }
 
 .wii-command-empty {

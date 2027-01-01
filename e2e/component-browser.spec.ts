@@ -494,7 +494,10 @@ test.describe('Component browser', () => {
     const playButton = page.getByRole('button', { name: '播放', exact: true })
     await expect(playButton).toBeEnabled()
     await playButton.click()
-    await expect(page.getByRole('button', { name: '暂停', exact: true })).toBeVisible()
+    const pauseButton = page.getByRole('button', { name: '暂停', exact: true })
+    await expect(pauseButton).toBeVisible()
+    await pauseButton.click()
+    await expect(playButton).toBeVisible()
     await page.getByRole('button', { name: /播放速度 1 倍/ }).click()
     await expect(page.getByRole('button', { name: /播放速度 1.25 倍/ })).toBeVisible()
     const seek = page.getByRole('slider', { name: '播放进度' })
@@ -506,8 +509,6 @@ test.describe('Component browser', () => {
       input.dispatchEvent(new Event('input', { bubbles: true }))
     })
     await expect(page.locator('.wii-audio-time')).toContainText('0:03')
-    await page.getByRole('button', { name: '暂停', exact: true }).click()
-    await expect(page.getByRole('button', { name: '播放', exact: true })).toBeVisible()
   })
 
   test('showcase layouts and motion primitives render, animate and degrade with reduced motion', async ({

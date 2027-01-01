@@ -5,6 +5,21 @@ import { expect, test, type Page, type TestInfo } from '@playwright/test'
 const BASELINE = resolve(process.cwd(), 'e2e/visual-baselines/design-system.json')
 const UPDATE = process.env.UPDATE_VISUAL === '1'
 
+// Computed font-family strings differ between macOS and Linux (for example
+// BlinkMacSystemFont vs "system-ui"). Pixel baselines still run on macOS;
+// the cross-platform JSON baseline compares the remaining style properties.
+function normalizeSnapshot(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(normalizeSnapshot)
+  if (value !== null && typeof value === 'object') {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>)
+        .filter(([key]) => key !== 'fontFamily')
+        .map(([key, item]) => [key, normalizeSnapshot(item)]),
+    )
+  }
+  return value
+}
+
 
 async function settleVisualStyles(page: Page) {
   // Theme/preset/density switches use CSS transitions; under parallel load reading styles
@@ -177,6 +192,6 @@ test.describe('Phase 3 visual regression contracts (Chromium baseline)', () => {
       writeFileSync(BASELINE, JSON.stringify(results, null, 2) + '\n')
     }
     const baseline = JSON.parse(readFileSync(BASELINE, 'utf8')) as typeof results
-    expect(results).toEqual(baseline)
+    expect(normalizeSnapshot(results)).toEqual(normalizeSnapshot(baseline))
   })
 })
