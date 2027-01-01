@@ -88,6 +88,7 @@ function ButtonDemo({ variant }: { variant: string }) {
   const [count, setCount] = useState(0)
   const [filtered, setFiltered] = useState(false)
   const [refreshes, setRefreshes] = useState(0)
+  const [refreshing, setRefreshing] = useState(false)
   const [drafts, setDrafts] = useState(3)
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
@@ -101,7 +102,10 @@ function ButtonDemo({ variant }: { variant: string }) {
         <Button variant="secondary" pressed={filtered} onClick={() => setFiltered(v => !v)}>仅近期</Button>
         <Button variant="ghost" disabled={count === 0} onClick={() => setCount(0)}>重置统计</Button>
         <Status>已导出 {count} 次{filtered ? ' · 仅近期' : ''}</Status>
-        <Button variant="outline" feedback="rotate" onClick={() => setRefreshes(n => n + 1)}>
+        <Button variant="outline" feedback="rotate" loading={refreshing} disabled={refreshing} spinnerDelay={0} onClick={() => {
+          setRefreshing(true)
+          void wait(20).then(() => { setRefreshes(n => n + 1); setRefreshing(false) })
+        }}>
           <RotateCw size={14} data-wii-feedback-icon="" />刷新记录
         </Button>
         <Status>刷新 {refreshes} 次</Status>
@@ -157,13 +161,19 @@ function Example() {
   const [count, setCount] = useState(0)
   const [filtered, setFiltered] = useState(false)
   const [refreshes, setRefreshes] = useState(0)
+  const [refreshing, setRefreshing] = useState(false)
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
       <Button variant="outline" onClick={() => setCount(c => c + 1)}>导出记录</Button>
       <Button variant="secondary" pressed={filtered} onClick={() => setFiltered(v => !v)}>仅近期</Button>
       <Button variant="ghost" disabled={count === 0} onClick={() => setCount(0)}>重置统计</Button>
       <span>已导出 {count} 次{filtered ? ' · 仅近期' : ''}</span>
-      <Button variant="outline" feedback="rotate" onClick={() => setRefreshes(n => n + 1)}>
+      <Button variant="outline" feedback="rotate" loading={refreshing} disabled={refreshing} spinnerDelay={0} onClick={async () => {
+        setRefreshing(true)
+        await new Promise(resolve => setTimeout(resolve, 20))
+        setRefreshes(n => n + 1)
+        setRefreshing(false)
+      }}>
         <RotateCw size={14} data-wii-feedback-icon="" />刷新记录
       </Button>
       <span>刷新 {refreshes} 次</span>
@@ -226,7 +236,7 @@ function IconButtonDemo({ variant }: { variant: string }) {
         <IconButton variant="outline" aria-label="刷新列表" feedback="rotate" onClick={() => setRefreshes(n => n + 1)}>
           <RotateCw size={16} data-wii-feedback-icon="" />
         </IconButton>
-        <IconButton variant="outline" aria-label="后台刷新" feedback="rotate" loading={refreshing} spinnerDelay={0} onClick={() => {
+        <IconButton variant="outline" aria-label="后台刷新" feedback="rotate" loading={refreshing} disabled={refreshing} spinnerDelay={0} onClick={() => {
           setRefreshing(true)
           void wait(900).then(() => { setRefreshing(false); setRefreshes(n => n + 1) })
         }}><RotateCw size={16} data-wii-feedback-icon="" /></IconButton>
@@ -275,7 +285,7 @@ function Example() {
       <IconButton variant="outline" aria-label="刷新列表" feedback="rotate" onClick={() => setRefreshes(n => n + 1)}>
         <RotateCw size={16} data-wii-feedback-icon="" />
       </IconButton>
-      <IconButton variant="outline" aria-label="后台刷新" feedback="rotate" loading={refreshing} spinnerDelay={0} onClick={async () => {
+      <IconButton variant="outline" aria-label="后台刷新" feedback="rotate" loading={refreshing} disabled={refreshing} spinnerDelay={0} onClick={async () => {
         setRefreshing(true)
         await new Promise(resolve => setTimeout(resolve, 900))
         setRefreshing(false)

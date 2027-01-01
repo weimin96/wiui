@@ -81,12 +81,13 @@ describe('single action icon feedback', () => {
     vi.useFakeTimers()
     function Demo() {
       const [pending, setPending] = useState(false)
-      return <Button feedback="rotate" loading={pending} spinnerDelay={150} onClick={() => setPending(true)}><Glyph />刷新</Button>
+      return <Button feedback="rotate" loading={pending} disabled={pending} spinnerDelay={150} onClick={() => setPending(true)}><Glyph />刷新</Button>
     }
     render(<UIProvider><Demo /></UIProvider>)
     const button = screen.getByRole('button', { name: '刷新' })
     fireEvent.click(button)
     expect(button).toHaveAttribute('aria-busy', 'true')
+    expect(button).toBeDisabled()
     expect(runs).toHaveLength(1)
     expect(button.querySelector('[data-wii-spinner]')).toBeNull()
     act(() => { vi.advanceTimersByTime(150) })
@@ -103,7 +104,7 @@ describe('single action icon feedback', () => {
     vi.useFakeTimers()
     function Demo() {
       const [pending, setPending] = useState(false)
-      return <Button feedback="rotate" loading={pending} spinnerDelay={0} onClick={() => {
+      return <Button feedback="rotate" loading={pending} disabled={pending} spinnerDelay={0} onClick={() => {
         setPending(true)
         setTimeout(() => setPending(false), 20)
       }}><Glyph />刷新</Button>
@@ -112,13 +113,33 @@ describe('single action icon feedback', () => {
     const button = screen.getByRole('button', { name: '刷新' })
     fireEvent.click(button)
     expect(button).toHaveAttribute('aria-busy', 'true')
+    expect(button).toBeDisabled()
     act(() => { vi.advanceTimersByTime(20) })
     expect(button).not.toHaveAttribute('aria-busy', 'true')
+    expect(button).toBeEnabled()
     expect(button.querySelector('[data-wii-spinner]')).toBeNull()
     expect(runs[0]!.animation.cancel).not.toHaveBeenCalled()
     await act(async () => { runs[0]!.animation.finish() })
     expect(button.querySelector('[data-wii-spinner]')).toBeNull()
     expect(runs[0]!.animation.cancel).not.toHaveBeenCalled()
+  })
+
+  it('an independent disablement still cancels an accepted feedback once genuine loading ends', () => {
+    const action = vi.fn()
+    const demo = (loading: boolean, disabled: boolean) => <UIProvider>
+      <Button feedback="rotate" loading={loading} disabled={disabled} onClick={action}><Glyph />刷新</Button>
+    </UIProvider>
+    const { rerender } = render(demo(false, false))
+    fireEvent.click(screen.getByRole('button', { name: '刷新' }))
+    expect(runs).toHaveLength(1)
+    rerender(demo(true, true))
+    expect(runs[0]!.animation.cancel).not.toHaveBeenCalled()
+    rerender(demo(false, true))
+    expect(runs[0]!.animation.cancel).toHaveBeenCalledOnce()
+    expect(screen.getByRole('button', { name: '刷新' })).toBeDisabled()
+    fireEvent.click(screen.getByRole('button', { name: '刷新' }))
+    expect(action).toHaveBeenCalledOnce()
+    expect(runs).toHaveLength(1)
   })
 
   it('visual animation failure never prevents the original activation', () => {

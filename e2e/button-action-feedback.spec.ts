@@ -41,6 +41,7 @@ test('real text-button activation rotates just its marked glyph without loading,
   expect(await animations(glyph)).toBe(0)
   await button.click()
   await expect(stage.getByText('刷新 1 次', { exact: true })).toBeVisible()
+  await expect(button).toBeEnabled()
   await expect(button).not.toHaveAttribute('aria-busy', 'true')
   await visibleFeedback(glyph)
   expect((await button.boundingBox())!.width).toBe(original.width)
@@ -50,6 +51,7 @@ test('real text-button activation rotates just its marked glyph without loading,
   const previous = await glyph.evaluateHandle(el => el.getAnimations()[0]!)
   await button.click()
   await expect(stage.getByText('刷新 2 次', { exact: true })).toBeVisible()
+  await expect(button).toBeEnabled()
   expect(await glyph.evaluate((el, old) => ({ fresh: el.getAnimations()[0] !== old, old: old.playState, count: el.getAnimations().length }), previous)).toEqual({ fresh: true, old: 'idle', count: 1 })
   await previous.dispose()
   // Enter performs the real native activation as well; focus itself doesn't.
@@ -104,6 +106,7 @@ test('IconButton inherits the one-shot feedback and hands off to the real pendin
   await expect(quick).not.toHaveAttribute('aria-busy', 'true')
   await pending.click()
   await expect(pending).toHaveAttribute('aria-busy', 'true')
+  await expect(pending).toBeDisabled()
   // Even a genuinely pending operation must show the full original turn
   // before the spinner takes over. The native busy state is already active.
   const turn = await pendingGlyph.evaluateHandle(el => el.getAnimations()[0]!)
@@ -116,6 +119,7 @@ test('IconButton inherits the one-shot feedback and hands off to the real pendin
   await expect(pending.locator('.wii-button-content')).toHaveCSS('visibility', 'hidden')
   await expect(stage.getByText('已刷新 2 次', { exact: true })).toBeVisible()
   await expect(pending).not.toHaveAttribute('aria-busy', 'true')
+  await expect(pending).toBeEnabled()
   await expect(pending.locator('[data-wii-spinner]')).toHaveCount(0)
   expect(await animations(pendingGlyph)).toBe(0)
   await expect(pending.locator('.wii-button-content')).toHaveCSS('visibility', 'visible')

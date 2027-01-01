@@ -160,8 +160,11 @@ export function Button({
 
   useEffect(() => feedback ? stopFeedback : undefined, [feedback, stopFeedback])
   useEffect(() => {
-    if (feedback && (disabled || softDisabled)) stopFeedback()
-  }, [feedback, disabled, softDisabled, stopFeedback])
+    // Hosts may also set native disabled while loading. An already accepted
+    // activation must still finish its turn before handing off to the spinner.
+    // Independent disablement (including after loading) cancels feedback.
+    if (feedback && ((disabled && !loading) || softDisabled)) stopFeedback()
+  }, [feedback, disabled, softDisabled, loading, stopFeedback])
 
   useEffect(() => {
     if (!loading) return
