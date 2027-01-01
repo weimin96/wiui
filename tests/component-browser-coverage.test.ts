@@ -4,6 +4,7 @@ import { featuredDemos } from '../apps/playground/src/browser/demos-featured.js'
 import { uiControlsDemos } from '../apps/playground/src/browser/demos-ui-controls.js'
 import { uiDisplayDemos } from '../apps/playground/src/browser/demos-ui-display.js'
 import { workspaceDemos } from '../apps/playground/src/browser/demos-workspace.js'
+import { terminalDemos } from '../apps/playground/src/browser/demos-terminal.js'
 import { dataDemos } from '../apps/playground/src/browser/demos-data.js'
 import { aiDemos } from '../apps/playground/src/browser/demos-ai.js'
 import { blocksMotionDemos } from '../apps/playground/src/browser/demos-blocks-motion.js'
@@ -21,6 +22,7 @@ const allDemos: DemoRegistry = {
   ...uiControlsDemos,
   ...uiDisplayDemos,
   ...workspaceDemos,
+  ...terminalDemos,
   ...dataDemos,
   ...aiDemos,
   ...blocksMotionDemos,
