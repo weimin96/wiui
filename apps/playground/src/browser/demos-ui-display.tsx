@@ -1,4 +1,4 @@
-import { useState, type CSSProperties, type ReactNode } from 'react'
+import { useId, useState, type CSSProperties, type ReactNode } from 'react'
 import {
   Alert,
   AlertDialog,
@@ -134,20 +134,32 @@ function TooltipHoverPreview() {
 
 function TooltipFocusPreview() {
   const [opened, setOpened] = useState(false)
+  const [menuAction, setMenuAction] = useState('尚未选择')
+  const explanation = useId()
 
   return (
     <div style={frameStyle}>
+      <p id={explanation} style={hintStyle}>此处仅查看操作说明，不会修改数据。</p>
       <div style={rowStyle}>
         <Tooltip.Root delayDuration={120}>
           <Tooltip.Trigger>
-            <Button variant="outline" onClick={() => setOpened(true)}>
+            <Button variant="outline" aria-describedby={explanation} onClick={() => setOpened(true)}>
               查看快捷键
             </Button>
           </Tooltip.Trigger>
           <Tooltip.Content>⌘K 打开命令面板，⌘/ 查看全部快捷键</Tooltip.Content>
         </Tooltip.Root>
+        <DropdownMenu.Root>
+          <DropdownMenu.Trigger>
+            <IconButton aria-label="更多说明" aria-describedby={explanation} tooltip="打开说明菜单">⋯</IconButton>
+          </DropdownMenu.Trigger>
+          <DropdownMenu.Content>
+            <DropdownMenu.Item onSelect={() => setMenuAction('查看列表')}>查看列表</DropdownMenu.Item>
+            <DropdownMenu.Item onSelect={() => setMenuAction('了解详情')}>了解详情</DropdownMenu.Item>
+          </DropdownMenu.Content>
+        </DropdownMenu.Root>
       </div>
-      <Status>最近操作：{opened ? '已打开快捷键列表' : '尚未打开'}</Status>
+      <Status>最近操作：{opened ? '已打开快捷键列表' : '尚未打开'} · {menuAction}</Status>
     </div>
   )
 }
@@ -175,22 +187,34 @@ function CopyLinkButton() {
 `
 
 const tooltipFocusCode = `
-import { useState } from 'react'
-import { Button, Tooltip } from '@weimin96/wiui'
+import { useId, useState } from 'react'
+import { Button, DropdownMenu, IconButton, Tooltip } from '@weimin96/wiui'
 
 function ShortcutTooltip() {
   const [opened, setOpened] = useState(false)
+  const [menuAction, setMenuAction] = useState('尚未选择')
+  const description = useId()
   return (
     <div style={{ display: 'grid', gap: 12, justifyItems: 'start' }}>
+      <p id={description}>此处仅查看操作说明，不会修改数据。</p>
       <Tooltip.Root delayDuration={120}>
         <Tooltip.Trigger>
-          <Button variant="outline" onClick={() => setOpened(true)}>
+          <Button variant="outline" aria-describedby={description} onClick={() => setOpened(true)}>
             查看快捷键
           </Button>
         </Tooltip.Trigger>
         <Tooltip.Content>⌘K 打开命令面板，⌘/ 查看全部快捷键</Tooltip.Content>
       </Tooltip.Root>
-      <p>最近操作：{opened ? '已打开快捷键列表' : '尚未打开'}</p>
+      <DropdownMenu.Root>
+        <DropdownMenu.Trigger>
+          <IconButton aria-label="更多说明" aria-describedby={description} tooltip="打开说明菜单">⋯</IconButton>
+        </DropdownMenu.Trigger>
+        <DropdownMenu.Content>
+          <DropdownMenu.Item onSelect={() => setMenuAction('查看列表')}>查看列表</DropdownMenu.Item>
+          <DropdownMenu.Item onSelect={() => setMenuAction('了解详情')}>了解详情</DropdownMenu.Item>
+        </DropdownMenu.Content>
+      </DropdownMenu.Root>
+      <p>最近操作：{opened ? '已打开快捷键列表' : '尚未打开'} · {menuAction}</p>
     </div>
   )
 }

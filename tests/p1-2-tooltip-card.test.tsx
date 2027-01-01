@@ -1,6 +1,6 @@
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { Button, Card, IconButton, OverflowTooltip, Tooltip, UIProvider } from '@weimin96/wiui'
+import { Button, Card, DropdownMenu, IconButton, OverflowTooltip, Tooltip, UIProvider, type IconButtonProps } from '@weimin96/wiui'
 
 describe('Tooltip', () => {
   it('opens after 400ms on hover, immediately on focus, and stays closed after Escape until leave', () => {
@@ -47,6 +47,84 @@ describe('Tooltip', () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+
+  it('merges and deduplicates permanent description IDs, tracks updates while open, and restores the exact caller value', () => {
+    vi.useFakeTimers()
+    try {
+      const original = 'scope-note   retention-note scope-note'
+      function Demo({ description }: { description: string }) {
+        return <UIProvider>
+          <p id="scope-note">仅授权指定目录。</p>
+          <p id="retention-note">记录保留七天。</p>
+          <p id="new-note">新权限说明。</p>
+          <Tooltip.Root delayDuration={0} skipDelayDuration={0}>
+            <Tooltip.Trigger><Button aria-describedby={description}>查看授权</Button></Tooltip.Trigger>
+            <Tooltip.Content>补充快捷提示</Tooltip.Content>
+          </Tooltip.Root>
+        </UIProvider>
+      }
+      const { rerender } = render(<Demo description={original} />)
+      const trigger = screen.getByRole('button', { name: '查看授权' })
+      expect(trigger).toHaveAttribute('aria-describedby', original)
+      fireEvent.focus(trigger)
+      const tooltipId = screen.getByRole('tooltip').id
+      expect(trigger).toHaveAttribute('aria-describedby', 'scope-note retention-note ' + tooltipId)
+      const updated = 'scope-note new-note'
+      rerender(<Demo description={updated} />)
+      expect(trigger).toHaveAttribute('aria-describedby', updated + ' ' + tooltipId)
+      fireEvent.keyDown(window, { key: 'Escape' })
+      expect(screen.queryByRole('tooltip')).toBeNull()
+      expect(trigger).toHaveAttribute('aria-describedby', updated)
+      fireEvent.blur(trigger)
+      fireEvent.pointerEnter(trigger, { pointerType: 'mouse' })
+      act(() => vi.advanceTimersByTime(0))
+      expect(trigger).toHaveAttribute('aria-describedby', updated + ' ' + tooltipId)
+      fireEvent.pointerLeave(trigger)
+      act(() => vi.advanceTimersByTime(80))
+      expect(screen.queryByRole('tooltip')).toBeNull()
+      expect(trigger).toHaveAttribute('aria-describedby', updated)
+      rerender(<Demo description={original} />)
+      expect(trigger).toHaveAttribute('aria-describedby', original)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('a prop-forwarding tooltip icon adapter remains a functional DropdownMenu trigger with permanent descriptions and restored focus', async () => {
+    const adapterRef = vi.fn()
+    const onSelect = vi.fn()
+    function TippedIconButton({ tooltip, ...props }: IconButtonProps) {
+      return <Tooltip.Root><Tooltip.Trigger><IconButton {...props} /></Tooltip.Trigger><Tooltip.Content>{tooltip}</Tooltip.Content></Tooltip.Root>
+    }
+    render(<UIProvider>
+      <p id="scope-limit">仅查看授权范围。</p>
+      <DropdownMenu.Root>
+        <DropdownMenu.Trigger>
+          <TippedIconButton ref={adapterRef} aria-label="更多说明" aria-describedby="scope-limit" tooltip="查看说明菜单">⋯</TippedIconButton>
+        </DropdownMenu.Trigger>
+        <DropdownMenu.Content>
+          <DropdownMenu.Item onSelect={onSelect}>查看列表</DropdownMenu.Item>
+        </DropdownMenu.Content>
+      </DropdownMenu.Root>
+    </UIProvider>)
+    const trigger = screen.getByRole('button', { name: '更多说明' })
+    expect(adapterRef).toHaveBeenCalledWith(trigger)
+    expect(trigger).toHaveAttribute('aria-haspopup', 'menu')
+    expect(trigger).toHaveAttribute('aria-expanded', 'false')
+    act(() => trigger.focus())
+    expect(trigger).toHaveAttribute('aria-describedby', 'scope-limit ' + screen.getByRole('tooltip').id)
+    fireEvent.keyDown(trigger, { key: 'ArrowDown' })
+    expect(trigger).toHaveAttribute('aria-expanded', 'true')
+    const menuItem = await screen.findByRole('menuitem', { name: '查看列表' })
+    await waitFor(() => expect(menuItem).toHaveFocus())
+    fireEvent.keyDown(menuItem, { key: 'Escape' })
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
+    expect(trigger).toHaveFocus()
+    expect(trigger).toHaveAttribute('aria-expanded', 'false')
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(trigger).toHaveAttribute('aria-describedby', 'scope-limit')
+    expect(onSelect).not.toHaveBeenCalled()
   })
 
   it('does not open on quick hover pass-through', () => {

@@ -188,9 +188,16 @@ function TooltipTrigger({ children }: TooltipTriggerProps) {
     assignRef(existingRef, node)
   }
 
+  const existingDescription = childProps['aria-describedby']
+  // A tooltip supplements, rather than replaces, the trigger's permanent
+  // instructions. Preserve the original attribute verbatim while closed.
+  const tooltipDescription = ctx.open
+    ? [...new Set([...(typeof existingDescription === 'string' ? existingDescription.split(/\s+/).filter(Boolean) : []), ctx.contentId])].join(' ')
+    : existingDescription
+
   return cloneElement(children, {
     ref: setRef,
-    'aria-describedby': ctx.open ? ctx.contentId : childProps['aria-describedby'],
+    'aria-describedby': tooltipDescription,
     onPointerEnter: (event: PointerEvent<HTMLElement>) => {
       if (event.pointerType !== 'touch') {
         ctx.openWithDelay()
