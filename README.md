@@ -123,6 +123,7 @@ const DataTable = lazy(() =>
 
 应用负责领域状态、授权和任务生命周期，WiUI 负责视觉、交互与无障碍语义。以下组件可复用到桌面工作台、管理后台等场景：
 
+- 受控 `Toast.Notification` 的关闭按钮可用 `dismissLabel` 区分具体通知（默认使用本地化关闭标签）；`onDismiss` 仍由宿主负责移除通知以及必要的焦点恢复。
 - `Tooltip.Trigger` 在打开时保留并去重元素已有的 `aria-describedby`，追加提示 ID；关闭后恢复原值。持久权限/安全说明不会被短暂提示替换。提示按实际尺寸进行窗口边缘翻转/偏移、长文本换行并跟随锚点；默认不拦截其他控件的指针点击。
 - 原生表单用 `NativeSelect`：直接接受原生 `<option>`、`<optgroup>`、`value`、`onChange`、`name`、`ref` 与表单重置。需要多行列表时传数字 `size` 或 `multiple`；视觉尺寸用 `sm / md / lg`。单选框的闭合态箭头遵循主题文字颜色、逻辑方向和文字留白，系统原生下拉、多选列表及强制颜色模式保持平台语义。真实占位提示使用独立且满足输入表面对比度的 `--wii-placeholder` 颜色，不影响正文与辅助说明。空输入聚焦时仅占位提示与原生光标之间预留少量逻辑方向间距（`--wii-placeholder-focus-gap` 默认 0.3125rem），实际内容及选区不移动。普通 `Input` 可显式设置 `shape="rounded"`（面板圆角）或 `shape="pill"`（胶囊圆角），前后缀外壳保持一致。
 - 审批类普通弹窗用 `Dialog.Root closeOnOutsideClick={false}`，`Dialog.Content initialFocus="[data-default-deny]:not(:disabled)"`。`onOpenChange` 携带关闭原因，繁忙时由受控状态拒绝关闭；安全授权逻辑仍属于应用。模态背景及新增非所属 portal 被隔离。

@@ -144,11 +144,13 @@ export type ToastNotificationProps = Omit<ComponentPropsWithRef<'div'>, 'title'>
   actions?: ReactNode
   /** Optional manual dismissal; the caller owns visibility and all timing. */
   onDismiss?: () => void
+  /** Accessible name of the built-in dismiss button; defaults to the localized close notification label. */
+  dismissLabel?: string
 }
 
 /** Presentational notification. Never expires, queues or dismisses itself. */
 function ToastNotification({
-  title, tooltip, description, variant = 'info', count = 1, actions, onDismiss,
+  title, tooltip, description, variant = 'info', count = 1, actions, onDismiss, dismissLabel,
   children, className, onKeyDown, ...props
 }: ToastNotificationProps) {
   const text = useText()
@@ -187,7 +189,7 @@ function ToastNotification({
         <div className="wii-toast-actions">
           {actions}
           {onDismiss && (
-            <IconButton variant="ghost" size="xs" aria-label={text('closeNotification')} onClick={onDismiss}>
+            <IconButton variant="ghost" size="xs" data-wii-toast-dismiss="" aria-label={dismissLabel?.trim() || text('closeNotification')} onClick={onDismiss}>
               <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
                 <path d="M4 4l8 8M12 4l-8 8" />
               </svg>

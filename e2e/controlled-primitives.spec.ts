@@ -37,7 +37,8 @@ test('external toast stays floating and dismisses only through the owner, includ
   for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 840 })
     await page.goto('/?c=Toast&v=controlled')
-    await page.getByRole('button', { name: '显示持久通知' }).click()
+    const opener = page.getByRole('button', { name: '显示持久通知' })
+    await opener.click()
     const toast = page.getByRole('alert').filter({ hasText: '同步失败' })
     await expect(toast).toBeVisible()
     const bounds = await toast.boundingBox()
@@ -45,8 +46,16 @@ test('external toast stays floating and dismisses only through the owner, includ
     expect(bounds!.y + bounds!.height).toBeGreaterThan(790)
     await toast.getByRole('button', { name: '详情' }).click()
     await expect(toast.getByText('网络超时，请重新连接。')).toBeVisible()
-    await toast.getByRole('button', { name: '关闭通知' }).click()
+    const close = toast.getByRole('button', { name: '关闭同步失败通知', exact: true })
+    await expect(close).toHaveAttribute('data-wii-toast-dismiss', '')
+    await close.click()
     await expect(toast).toHaveCount(0)
+    await expect(opener).toBeFocused()
+    await opener.click()
+    await close.focus()
+    await page.keyboard.press('Escape')
+    await expect(toast).toHaveCount(0)
+    await expect(opener).toBeFocused()
   }
 })
 

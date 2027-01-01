@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import { StrictMode, useState } from 'react'
+import { StrictMode, useRef, useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { Button, DataTable, Dialog, Input, Popover, Tabs, Textarea, Toast, UIProvider, type DataTableColumn } from '@weimin96/wiui'
 
@@ -164,6 +164,53 @@ describe('application-controlled primitives', () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+
+  it('names the built-in close per notification and lets the owner restore focus without changing default dismissal', () => {
+    const dismissed = vi.fn()
+    function Harness() {
+      const origin = useRef<HTMLButtonElement>(null)
+      const [visible, setVisible] = useState(['sync', 'stop', 'default'])
+      const [expanded, setExpanded] = useState(true)
+      const close = (id: string) => {
+        dismissed(id)
+        setVisible(keys => keys.filter(key => key !== id))
+        origin.current?.focus()
+      }
+      return <UIProvider>
+        <Button ref={origin}>原始操作</Button>
+        <Toast.Viewport>
+          {visible.includes('sync') && <Toast.Notification title="同步失败" variant="danger" dismissLabel="关闭同步失败通知" onDismiss={() => close('sync')} />}
+          {visible.includes('stop') && <Toast.Notification title="停止结果" dismissLabel="关闭停止结果通知"
+            onDismiss={() => close('stop')}
+            onKeyDown={event => {
+              if (expanded && event.key === 'Escape') { event.preventDefault(); setExpanded(false) }
+            }} />}
+          {visible.includes('default') && <Toast.Notification title="默认提示" dismissLabel=" " onDismiss={() => close('default')} />}
+          <Toast.Notification title="无关闭操作" dismissLabel="不可用关闭" />
+        </Toast.Viewport>
+      </UIProvider>
+    }
+    render(<Harness />)
+    const origin = screen.getByRole('button', { name: '原始操作' })
+    const sync = screen.getByRole('button', { name: '关闭同步失败通知' })
+    const stop = screen.getByRole('button', { name: '关闭停止结果通知' })
+    const fallback = screen.getByRole('button', { name: '关闭通知' })
+    for (const button of [sync, stop, fallback]) expect(button).toHaveAttribute('data-wii-toast-dismiss', '')
+    expect(screen.queryByRole('button', { name: '不可用关闭' })).toBeNull()
+    expect(sync.closest('[data-wii-toast]')).not.toHaveAttribute('dismisslabel')
+    fireEvent.click(sync)
+    expect(dismissed).toHaveBeenLastCalledWith('sync')
+    expect(screen.queryByRole('button', { name: '关闭同步失败通知' })).toBeNull()
+    expect(origin).toHaveFocus()
+    act(() => stop.focus())
+    fireEvent.keyDown(stop, { key: 'Escape' })
+    expect(dismissed).toHaveBeenCalledTimes(1)
+    expect(stop).toHaveFocus()
+    fireEvent.keyDown(stop, { key: 'Escape' })
+    expect(dismissed).toHaveBeenLastCalledWith('stop')
+    expect(origin).toHaveFocus()
+    expect(fallback).toBeInTheDocument()
   })
 
   it('preserves tab state and form drafts only when forced-mounted, with proper inactive semantics', () => {

@@ -192,13 +192,15 @@ function ToastStackProviderDemo() {
 function ControlledToastDemo() {
   const [visible, setVisible] = useState(false)
   const [expanded, setExpanded] = useState(false)
+  const triggerRef = useRef<HTMLButtonElement>(null)
   return <>
-    <Button onClick={() => { setExpanded(false); setVisible(true) }}>显示持久通知</Button>
+    <Button ref={triggerRef} onClick={() => { setExpanded(false); setVisible(true) }}>显示持久通知</Button>
     <Toast.Viewport placement="bottom-end">
       {visible && <Toast.Notification
         variant="danger"
         title="同步失败"
-        onDismiss={() => setVisible(false)}
+        dismissLabel="关闭同步失败通知"
+        onDismiss={() => { setVisible(false); triggerRef.current?.focus() }}
         actions={<Button size="xs" variant="ghost" aria-expanded={expanded} onClick={() => setExpanded(value => !value)}>详情</Button>}
       >
         {expanded ? '网络超时，请重新连接。' : null}
@@ -860,7 +862,7 @@ export const featuredDemos: DemoRegistry = {
       ),
     code: variant =>
       variant === 'controlled'
-        ? `<Toast.Viewport placement="bottom-end">\n  {visible && <Toast.Notification title="同步失败" variant="danger" onDismiss={() => setVisible(false)}>\n    {expanded && '网络超时，请重新连接。'}\n  </Toast.Notification>}\n</Toast.Viewport>`
+        ? `<Toast.Viewport placement="bottom-end">\n  {visible && <Toast.Notification title="同步失败" variant="danger" dismissLabel="关闭同步失败通知" onDismiss={() => setVisible(false)}>\n    {expanded && '网络超时，请重新连接。'}\n  </Toast.Notification>}\n</Toast.Viewport>`
         : variant === 'stack'
         ? `<Toast.Provider stacked maxVisible={4}>\n  <App />\n</Toast.Provider>\n\nconst toast = useToast()\ntoast.show({ title: '索引已更新', persistent: true })`
         : variant === 'swipe'
