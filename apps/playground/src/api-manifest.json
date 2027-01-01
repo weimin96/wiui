@@ -612,16 +612,16 @@
           "name": "delayDuration",
           "type": "number",
           "required": false,
-          "description": "悬停或触发提示前的打开延迟（毫秒）（默认：400）",
-          "defaultValue": "400",
+          "description": "首次指针悬停到打开提示的延迟（毫秒），键盘聚焦立即打开（默认：650）",
+          "defaultValue": "650",
           "unit": "ms"
         },
         {
           "name": "skipDelayDuration",
           "type": "number",
           "required": false,
-          "description": "连续移动指针时跳过打开延迟的时间窗口（毫秒）（默认：80）",
-          "defaultValue": "80",
+          "description": "上一条提示关闭后 600 毫秒内，连续指针悬停到打开下一条提示的延迟（毫秒）（默认：250）",
+          "defaultValue": "250",
           "unit": "ms"
         },
         {
@@ -649,16 +649,16 @@
               "name": "delayDuration",
               "type": "number",
               "required": false,
-              "description": "悬停或触发提示前的打开延迟（毫秒）（默认：400）",
-              "defaultValue": "400",
+              "description": "首次指针悬停到打开提示的延迟（毫秒），键盘聚焦立即打开（默认：650）",
+              "defaultValue": "650",
               "unit": "ms"
             },
             {
               "name": "skipDelayDuration",
               "type": "number",
               "required": false,
-              "description": "连续移动指针时跳过打开延迟的时间窗口（毫秒）（默认：80）",
-              "defaultValue": "80",
+              "description": "上一条提示关闭后 600 毫秒内，连续指针悬停到打开下一条提示的延迟（毫秒）（默认：250）",
+              "defaultValue": "250",
               "unit": "ms"
             },
             {

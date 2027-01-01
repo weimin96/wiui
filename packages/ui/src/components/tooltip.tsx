@@ -57,8 +57,8 @@ export type TooltipRootProps = {
 
 function TooltipRoot({
   children,
-  delayDuration = 400,
-  skipDelayDuration = 80,
+  delayDuration = 650,
+  skipDelayDuration = 250,
   disabled = false,
 }: TooltipRootProps) {
   const [open, setOpen] = useState(false)

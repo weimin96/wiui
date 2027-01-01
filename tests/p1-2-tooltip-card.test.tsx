@@ -1,9 +1,13 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { Button, Card, DropdownMenu, IconButton, OverflowTooltip, Tooltip, UIProvider, type IconButtonProps } from '@weimin96/wiui'
 
+import { resetTooltipGroupTimingForTest } from '../packages/ui/src/components/tooltip.js'
+
 describe('Tooltip', () => {
-  it('opens after 400ms on hover, immediately on focus, and stays closed after Escape until leave', () => {
+  beforeEach(resetTooltipGroupTimingForTest)
+
+  it('opens after 650ms on hover, immediately on focus, and stays closed after Escape until leave', () => {
     vi.useFakeTimers()
     try {
       render(
@@ -21,12 +25,12 @@ describe('Tooltip', () => {
 
       fireEvent.pointerEnter(trigger, { pointerType: 'mouse' })
       act(() => {
-        vi.advanceTimersByTime(300)
+        vi.advanceTimersByTime(649)
       })
       expect(screen.queryByRole('tooltip')).toBeNull()
 
       act(() => {
-        vi.advanceTimersByTime(100)
+        vi.advanceTimersByTime(1)
       })
       expect(screen.getByRole('tooltip')).toHaveTextContent('提示说明')
 
@@ -44,6 +48,62 @@ describe('Tooltip', () => {
       fireEvent.pointerLeave(trigger)
       fireEvent.focus(trigger)
       expect(screen.getByRole('tooltip')).toHaveTextContent('提示说明')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it.each([
+    { delayDuration: undefined, skipDelayDuration: undefined, firstDelay: 650, nextDelay: 250 },
+    { delayDuration: 400, skipDelayDuration: 80, firstDelay: 400, nextDelay: 80 },
+  ])('uses $firstDelay ms initially and after the warm window, $nextDelay ms during it', ({ delayDuration, skipDelayDuration, firstDelay, nextDelay }) => {
+    vi.useFakeTimers()
+    try {
+      vi.setSystemTime(new Date('2027-01-01T00:00:00Z'))
+      render(<UIProvider>
+        {['第一项', '第二项'].map(label => <Tooltip.Root key={label} delayDuration={delayDuration} skipDelayDuration={skipDelayDuration}>
+          <Tooltip.Trigger><Button>{label}</Button></Tooltip.Trigger>
+          <Tooltip.Content>{label}说明</Tooltip.Content>
+        </Tooltip.Root>)}
+      </UIProvider>)
+      const first = screen.getByRole('button', { name: '第一项' })
+      const second = screen.getByRole('button', { name: '第二项' })
+      const advance = (ms: number) => act(() => { vi.advanceTimersByTime(ms) })
+      fireEvent.pointerEnter(first, { pointerType: 'mouse' })
+      advance(firstDelay - 1)
+      expect(screen.queryByRole('tooltip')).toBeNull()
+      advance(1)
+      expect(screen.getByRole('tooltip')).toHaveTextContent('第一项说明')
+      fireEvent.pointerLeave(first)
+      advance(79)
+      expect(screen.getByRole('tooltip')).toHaveTextContent('第一项说明')
+      advance(1)
+      expect(screen.queryByRole('tooltip')).toBeNull()
+      // A hover that begins inside the 600ms warm window uses the shorter delay.
+      advance(599)
+      fireEvent.pointerEnter(second, { pointerType: 'mouse' })
+      advance(nextDelay - 1)
+      expect(screen.queryByRole('tooltip')).toBeNull()
+      advance(1)
+      expect(screen.getByRole('tooltip')).toHaveTextContent('第二项说明')
+      fireEvent.pointerLeave(second)
+      advance(80)
+      expect(screen.queryByRole('tooltip')).toBeNull()
+      // At exactly 600ms the original, longer delay applies again.
+      advance(600)
+      fireEvent.pointerEnter(first, { pointerType: 'mouse' })
+      advance(firstDelay - 1)
+      expect(screen.queryByRole('tooltip')).toBeNull()
+      advance(1)
+      expect(screen.getByRole('tooltip')).toHaveTextContent('第一项说明')
+      fireEvent.keyDown(window, { key: 'Escape' })
+      expect(screen.queryByRole('tooltip')).toBeNull()
+      // During the warm window, an almost-completed hover is still cancellable.
+      fireEvent.pointerEnter(second, { pointerType: 'mouse' })
+      advance(nextDelay - 1)
+      fireEvent.pointerLeave(second)
+      advance(firstDelay + 80)
+      expect(screen.queryByRole('tooltip')).toBeNull()
     } finally {
       vi.useRealTimers()
     }
@@ -157,11 +217,11 @@ describe('Tooltip', () => {
       const trigger = screen.getByRole('button', { name: '快划' })
       fireEvent.pointerEnter(trigger, { pointerType: 'mouse' })
       act(() => {
-        vi.advanceTimersByTime(120)
+        vi.advanceTimersByTime(649)
       })
       fireEvent.pointerLeave(trigger)
       act(() => {
-        vi.advanceTimersByTime(500)
+        vi.advanceTimersByTime(650)
       })
       expect(screen.queryByRole('tooltip')).toBeNull()
     } finally {
