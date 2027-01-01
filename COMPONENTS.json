@@ -1601,6 +1601,22 @@
       "family": "workspace",
       "status": "preview",
       "use": "支持平铺/层叠切换、窗口最小化、焦点管理与跨窗口弹出回调的多窗口管理器"
+    },
+    {
+      "name": "ChartLegend",
+      "zhName": "图表图例",
+      "phase": "P5",
+      "family": "data",
+      "status": "preview",
+      "use": "可交互图表系列图例，支持水平/垂直排布、语义色块展示与点击显隐切换"
+    },
+    {
+      "name": "ChartTooltip",
+      "zhName": "图表提示浮层",
+      "phase": "P5",
+      "family": "data",
+      "status": "preview",
+      "use": "结构化数据图表提示卡片，支持多系列等宽数值对齐与底部汇总说明"
     }
   ]
 }

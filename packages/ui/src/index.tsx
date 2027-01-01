@@ -1202,6 +1202,26 @@ export {
   type MultiWindowItem,
   type MultiWindowProps,
 } from './components/multi-window.js'
+export {
+  ChartLegend,
+  type ChartLegendItem,
+  type ChartLegendProps,
+} from './components/chart-legend.js'
+export {
+  ChartTooltip,
+  type ChartTooltipProps,
+  type ChartTooltipRow,
+} from './components/chart-tooltip.js'
+export {
+  createWiUIEChartsTheme,
+  type WiUIEChartsTheme,
+} from './components/echarts-theme.js'
+export {
+  createComponentSemanticsRegistry,
+  type ComponentSemanticAction,
+  type ComponentSemanticDescriptor,
+  type ComponentSemanticsRegistry,
+} from './components/component-semantics.js'
 export type {
   DockNode,
   DockTree,

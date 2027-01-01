@@ -251,6 +251,8 @@
     "./styles/rich-text-editor.css": "./styles/components/rich-text-editor.css",
     "./styles/code-editor.css": "./styles/components/code-editor.css",
     "./styles/multi-window.css": "./styles/components/multi-window.css",
+    "./styles/chart-legend.css": "./styles/components/chart-legend.css",
+    "./styles/chart-tooltip.css": "./styles/components/chart-tooltip.css",
     "./button": {
       "types": "./dist/entries/button.d.ts",
       "import": "./dist/entries/button.js"
@@ -1018,6 +1020,14 @@
     "./multi-window": {
       "types": "./dist/entries/multi-window.d.ts",
       "import": "./dist/entries/multi-window.js"
+    },
+    "./chart-legend": {
+      "types": "./dist/entries/chart-legend.d.ts",
+      "import": "./dist/entries/chart-legend.js"
+    },
+    "./chart-tooltip": {
+      "types": "./dist/entries/chart-tooltip.d.ts",
+      "import": "./dist/entries/chart-tooltip.js"
     }
   },
   "scripts": {

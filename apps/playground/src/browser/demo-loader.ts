@@ -103,6 +103,8 @@ const GROUP_MEMBERS: Array<[DemoGroup, string[]]> = [
       'QueryBuilder',
       'Sparkline',
       'MiniChart',
+      'ChartLegend',
+      'ChartTooltip',
       'Trend',
       'Heatmap',
       'Cascader',

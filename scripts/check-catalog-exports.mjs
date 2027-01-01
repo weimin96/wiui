@@ -101,6 +101,8 @@ const ALLOWED_EXTRA_RUNTIME_EXPORTS = new Set([
   'migrateDockLayout',
   'serializeDockLayoutVersioned',
   'createUnifiedEditController',
+  'createWiUIEChartsTheme',
+  'createComponentSemanticsRegistry',
   'reduceAIEvent',
   'reduceAIEvents',
   'getAIEventDiagnostics',

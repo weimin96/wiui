@@ -21,7 +21,7 @@ wiui 提供一套共享的界面组件、交互算法与设计变量，围绕四
 
 组件自带样式，不依赖 Tailwind，可直接接入任意 React 19 项目。
 
-当前为 `0.1.0-beta.0` 版本（npm `beta` 标签）：`COMPONENTS.json` 登记的 196 项组件与 Registry Blocks（188 个组件 + 8 个旗舰页面模板）均已实现，其中 10 项核心基础组件（`Button`、`Input`、`Dialog`、`AlertDialog`、`Drawer`、`Popover`、`Tooltip`、`Tabs`、`Select`、`Toast`）已进入 `stable` 成熟度，5 项处于 `beta` 成熟度，其余组件处于 `preview` 成熟度。
+当前为 `0.1.0-beta.0` 版本（npm `beta` 标签）：`COMPONENTS.json` 登记的 202 项组件与 Registry Blocks（194 个组件 + 8 个旗舰页面模板）均已实现，其中 10 项核心基础组件（`Button`、`Input`、`Dialog`、`AlertDialog`、`Drawer`、`Popover`、`Tooltip`、`Tabs`、`Select`、`Toast`）已进入 `stable` 成熟度，5 项处于 `beta` 成熟度，其余组件处于 `preview` 成熟度。
 
 在线体验：[weimin96.github.io/wiui](https://weimin96.github.io/wiui/)
 
