@@ -1992,6 +1992,42 @@
   padding-block: 0.3125rem;
 }
 
+/* Keep the native select popup and form semantics, but make the closed
+   single-select caret consistent across engines. The two 6px diagonal
+   strokes use currentColor and reserve enough inline-end space for text.
+   Contextual listboxes retain their platform-native presentation. */
+[data-wii] .wii-native-select:not([multiple]):not([size]:not([size="1"])) {
+  --wii-select-caret-inset: 0.625rem;
+  --wii-select-caret-half: 0.375rem;
+  --wii-select-caret-gap: 0.5rem;
+  -webkit-appearance: none;
+  appearance: none;
+  padding-inline-end: calc(var(--wii-select-caret-inset) + 2 * var(--wii-select-caret-half) + var(--wii-select-caret-gap));
+  text-overflow: ellipsis;
+  background-image:
+    linear-gradient(45deg, transparent 41%, currentColor 41%, currentColor 59%, transparent 59%),
+    linear-gradient(-45deg, transparent 41%, currentColor 41%, currentColor 59%, transparent 59%);
+  background-size: var(--wii-select-caret-half) var(--wii-select-caret-half), var(--wii-select-caret-half) var(--wii-select-caret-half);
+  background-position: right calc(var(--wii-select-caret-inset) + var(--wii-select-caret-half)) center, right var(--wii-select-caret-inset) center;
+  background-repeat: no-repeat;
+  background-origin: padding-box;
+}
+
+[data-wii] .wii-native-select:not([multiple]):not([size]:not([size="1"])):dir(rtl) {
+  background-position: left var(--wii-select-caret-inset) center, left calc(var(--wii-select-caret-inset) + var(--wii-select-caret-half)) center;
+}
+
+/* Forced colors may suppress gradients. Restore the OS indicator so it
+   remains visible with system contrast and accessibility settings. */
+@media (forced-colors: active) {
+  [data-wii] .wii-native-select:not([multiple]):not([size]:not([size="1"])) {
+    -webkit-appearance: auto;
+    appearance: auto;
+    background-image: none;
+    padding-inline-end: var(--wii-select-caret-inset);
+  }
+}
+
 /* Explicit shape wins over the preset on both standalone and affixed controls. */
 [data-wii] .wii-input:not(.wii-input-bare)[data-shape="rounded"],
 [data-wii] .wii-input-shell[data-shape="rounded"] {
