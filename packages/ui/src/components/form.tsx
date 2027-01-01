@@ -265,6 +265,10 @@ export type FormController<Values extends FormValues = FormValues> = {
   getFieldLabel: (name: string) => string
   setFieldValue: (name: string, value: unknown) => void
   setFieldError: (name: string, message?: string, action?: FormErrorAction) => void
+  setServerErrors: (
+    fieldErrors: Record<string, string | undefined>,
+    options?: { focusFirst?: boolean; formMessage?: string },
+  ) => void
   setFieldTouched: (name: string) => void
   focusField: (name: string) => boolean
   registerField: (registration: FieldRegistration) => () => void
@@ -707,6 +711,7 @@ class FormStore {
         getFieldLabel: this.getFieldLabel,
         setFieldValue: this.setFieldValue,
         setFieldError: this.setFieldError,
+        setServerErrors: this.setServerErrors,
         setFieldTouched: this.setFieldTouched,
         focusField: this.focusField,
         registerField: this.registerField,
@@ -1173,6 +1178,31 @@ class FormStore {
 
   setFieldError = (name: string, message?: string, action?: FormErrorAction) => {
     this.applyFieldError(name, message, action)
+  }
+
+  setServerErrors = (
+    fieldErrors: Record<string, string | undefined>,
+    options?: { focusFirst?: boolean; formMessage?: string },
+  ) => {
+    const entries = Object.entries(fieldErrors)
+    let firstErrorField: string | undefined
+    const nextTouched = { ...this.touched }
+    for (const [name, message] of entries) {
+      if (message) {
+        if (!firstErrorField) firstErrorField = name
+        nextTouched[name] = true
+      }
+      this.applyFieldError(name, message)
+    }
+    this.touched = nextTouched
+    if (options?.formMessage !== undefined) {
+      this.submitError = options.formMessage || null
+    }
+    this.notifyMeta()
+    this.notifyAll()
+    if (options?.focusFirst && firstErrorField) {
+      this.focusField(firstErrorField)
+    }
   }
 
   reindexArrayRemove(arrayName: string, index: number) {

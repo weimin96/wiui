@@ -1114,6 +1114,20 @@ export {
   type RunReplayProps,
 } from './components/run-replay.js'
 export {
+  applyGridBatchTransaction,
+  revertGridBatchTransaction,
+  type GridBatchAppliedCell,
+  type GridBatchCellValue,
+  type GridBatchChangeProposal,
+  type GridBatchColumnContract,
+  type GridBatchRejection,
+  type GridBatchRejectionCode,
+  type GridBatchRevertResult,
+  type GridBatchTransactionResult,
+  type GridBatchUndoEntry,
+} from '@weimin96/wiui-interaction'
+
+export {
   adaptAnthropicStreamEvent,
   adaptOpenAIResponsesEvent,
   adaptVercelAIDataChunk,

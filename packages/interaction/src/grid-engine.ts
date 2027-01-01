@@ -243,3 +243,264 @@ export function buildGridPastePlan(
 
   return { ok: true, cells }
 }
+
+export type GridBatchCellValue = string | number | boolean | null | undefined
+
+export type GridBatchColumnContract<Row extends { id: string } = { id: string; [key: string]: unknown }> = {
+  id: string
+  editable?: boolean
+  validate?: (value: GridBatchCellValue, row: Row) => string | undefined | null
+}
+
+export type GridBatchChangeProposal = {
+  id: string
+  rowId: string
+  columnId: string
+  /** Optional expected current value; if provided and different from live cell value, rejected as `conflict`. */
+  expectedBefore?: GridBatchCellValue
+  after: GridBatchCellValue
+  /** Defaults to true; set to false when a user unchecks/rejects a single proposal during diff review. */
+  approved?: boolean
+}
+
+export type GridBatchAppliedCell = {
+  id: string
+  rowId: string
+  columnId: string
+  before: GridBatchCellValue
+  after: GridBatchCellValue
+}
+
+export type GridBatchRejectionCode =
+  | 'unapproved'
+  | 'missing_row'
+  | 'missing_column'
+  | 'readonly'
+  | 'conflict'
+  | 'invalid'
+
+export type GridBatchRejection = {
+  id: string
+  rowId: string
+  columnId: string
+  code: GridBatchRejectionCode
+  message: string
+}
+
+export type GridBatchUndoEntry = {
+  rowId: string
+  columnId: string
+  expectedCurrent: GridBatchCellValue
+  restoreValue: GridBatchCellValue
+}
+
+export type GridBatchTransactionResult<Row extends { id: string }> = {
+  committed: boolean
+  nextRows: Row[]
+  applied: GridBatchAppliedCell[]
+  rejected: GridBatchRejection[]
+  undoPatch: GridBatchUndoEntry[]
+}
+
+export type GridBatchRevertResult<Row extends { id: string }> = {
+  nextRows: Row[]
+  reverted: GridBatchUndoEntry[]
+  conflicts: GridBatchRejection[]
+}
+
+/**
+ * Applies a batch of proposed cell changes (e.g. AI suggestions or bulk edits) with selective approval,
+ * row/column identity lookup, editability checks, concurrency conflict checks, and column validation.
+ * Set `options.atomic = true` to abort the entire batch if any approved change fails validation or conflicts.
+ */
+export function applyGridBatchTransaction<
+  Row extends { id: string } & Record<string, unknown>,
+>(
+  rows: ReadonlyArray<Row>,
+  columns: ReadonlyArray<GridBatchColumnContract<Row>>,
+  proposals: ReadonlyArray<GridBatchChangeProposal>,
+  options?: { atomic?: boolean },
+): GridBatchTransactionResult<Row> {
+  const atomic = options?.atomic ?? false
+  const rowIndexById = new Map<string, number>()
+  rows.forEach((row, idx) => rowIndexById.set(row.id, idx))
+  const colById = new Map<string, GridBatchColumnContract<Row>>()
+  columns.forEach(col => colById.set(col.id, col))
+
+  const applied: GridBatchAppliedCell[] = []
+  const rejected: GridBatchRejection[] = []
+  const undoPatch: GridBatchUndoEntry[] = []
+  const workingRows = rows.map(row => ({ ...row }))
+
+  for (const proposal of proposals) {
+    if (proposal.approved === false) {
+      rejected.push({
+        id: proposal.id,
+        rowId: proposal.rowId,
+        columnId: proposal.columnId,
+        code: 'unapproved',
+        message: 'Change was not approved',
+      })
+      continue
+    }
+
+    const rowIdx = rowIndexById.get(proposal.rowId)
+    if (rowIdx === undefined) {
+      rejected.push({
+        id: proposal.id,
+        rowId: proposal.rowId,
+        columnId: proposal.columnId,
+        code: 'missing_row',
+        message: `Row "${proposal.rowId}" no longer exists`,
+      })
+      continue
+    }
+
+    const col = colById.get(proposal.columnId)
+    if (!col) {
+      rejected.push({
+        id: proposal.id,
+        rowId: proposal.rowId,
+        columnId: proposal.columnId,
+        code: 'missing_column',
+        message: `Column "${proposal.columnId}" does not exist`,
+      })
+      continue
+    }
+
+    if (col.editable === false) {
+      rejected.push({
+        id: proposal.id,
+        rowId: proposal.rowId,
+        columnId: proposal.columnId,
+        code: 'readonly',
+        message: `Column "${proposal.columnId}" is read-only`,
+      })
+      continue
+    }
+
+    const row = workingRows[rowIdx]!
+    const currentValue = row[proposal.columnId] as GridBatchCellValue
+    if (proposal.expectedBefore !== undefined && !Object.is(currentValue, proposal.expectedBefore)) {
+      rejected.push({
+        id: proposal.id,
+        rowId: proposal.rowId,
+        columnId: proposal.columnId,
+        code: 'conflict',
+        message: `Cell (${proposal.rowId}, ${proposal.columnId}) changed externally`,
+      })
+      continue
+    }
+
+    if (col.validate) {
+      const err = col.validate(proposal.after, row)
+      if (err) {
+        rejected.push({
+          id: proposal.id,
+          rowId: proposal.rowId,
+          columnId: proposal.columnId,
+          code: 'invalid',
+          message: err,
+        })
+        continue
+      }
+    }
+
+    ;(row as Record<string, unknown>)[proposal.columnId] = proposal.after
+    applied.push({
+      id: proposal.id,
+      rowId: proposal.rowId,
+      columnId: proposal.columnId,
+      before: currentValue,
+      after: proposal.after,
+    })
+    undoPatch.push({
+      rowId: proposal.rowId,
+      columnId: proposal.columnId,
+      expectedCurrent: proposal.after,
+      restoreValue: currentValue,
+    })
+  }
+
+  const hasApprovedFailure = rejected.some(r => r.code !== 'unapproved')
+  if ((atomic && hasApprovedFailure) || applied.length === 0) {
+    return {
+      committed: false,
+      nextRows: rows.slice(),
+      applied: [],
+      rejected,
+      undoPatch: [],
+    }
+  }
+
+  return {
+    committed: true,
+    nextRows: workingRows,
+    applied,
+    rejected,
+    undoPatch,
+  }
+}
+
+/**
+ * Reverts a previously committed batch transaction only for cells that still exist,
+ * remain editable, and have not been modified externally since commit.
+ */
+export function revertGridBatchTransaction<
+  Row extends { id: string } & Record<string, unknown>,
+>(
+  rows: ReadonlyArray<Row>,
+  columns: ReadonlyArray<GridBatchColumnContract<Row>>,
+  undoPatch: ReadonlyArray<GridBatchUndoEntry>,
+): GridBatchRevertResult<Row> {
+  const rowIndexById = new Map<string, number>()
+  rows.forEach((row, idx) => rowIndexById.set(row.id, idx))
+  const colById = new Map<string, GridBatchColumnContract<Row>>()
+  columns.forEach(col => colById.set(col.id, col))
+
+  const workingRows = rows.map(row => ({ ...row }))
+  const reverted: GridBatchUndoEntry[] = []
+  const conflicts: GridBatchRejection[] = []
+
+  for (let i = undoPatch.length - 1; i >= 0; i -= 1) {
+    const entry = undoPatch[i]!
+    const rowIdx = rowIndexById.get(entry.rowId)
+    if (rowIdx === undefined) {
+      conflicts.push({
+        id: `undo-${i}`,
+        rowId: entry.rowId,
+        columnId: entry.columnId,
+        code: 'missing_row',
+        message: `Row "${entry.rowId}" no longer exists`,
+      })
+      continue
+    }
+    const col = colById.get(entry.columnId)
+    if (!col || col.editable === false) {
+      conflicts.push({
+        id: `undo-${i}`,
+        rowId: entry.rowId,
+        columnId: entry.columnId,
+        code: col ? 'readonly' : 'missing_column',
+        message: `Column "${entry.columnId}" is not editable`,
+      })
+      continue
+    }
+    const row = workingRows[rowIdx]!
+    const liveVal = row[entry.columnId] as GridBatchCellValue
+    if (!Object.is(liveVal, entry.expectedCurrent)) {
+      conflicts.push({
+        id: `undo-${i}`,
+        rowId: entry.rowId,
+        columnId: entry.columnId,
+        code: 'conflict',
+        message: `Cell (${entry.rowId}, ${entry.columnId}) changed externally before undo`,
+      })
+      continue
+    }
+    ;(row as Record<string, unknown>)[entry.columnId] = entry.restoreValue
+    reverted.push(entry)
+  }
+
+  return { nextRows: reverted.length > 0 ? workingRows : rows.slice(), reverted, conflicts }
+}
