@@ -259,3 +259,25 @@ describe('R25 Collect UI inspired components', () => {
     expect(busy).toHaveTextContent('AI')
   })
 })
+
+it('can navigate pages without imposing tabpanel semantics or activating on arrow focus', async () => {
+  const user = userEvent.setup()
+  const change = vi.fn()
+  render(<UIProvider><WorkspaceTabs mode="navigation" label="Pages" tabs={[
+    { id: 'a', label: 'Overview' }, { id: 'b', label: 'Files' }, { id: 'c', label: 'Tasks' }, { id: 'd', label: 'Network' },
+  ]} activeId="a" onActiveChange={change} trailing={<button>Tools</button>} /></UIProvider>)
+  const nav = screen.getByRole('navigation', { name: 'Pages' })
+  const overview = screen.getByRole('button', { name: 'Overview' })
+  const files = screen.getByRole('button', { name: 'Files' })
+  expect(overview).toHaveAttribute('aria-current', 'page')
+  expect(files.tabIndex).toBe(0)
+  expect(nav).not.toContainElement(screen.getByRole('button', { name: 'Tools' }))
+  expect(screen.queryByRole('tablist')).toBeNull()
+  expect(screen.queryByRole('button', { name: '全部标签' })).toBeNull()
+  overview.focus()
+  await user.keyboard('{ArrowRight}')
+  expect(files).toHaveFocus()
+  expect(change).not.toHaveBeenCalled()
+  await user.keyboard('{Enter}')
+  expect(change).toHaveBeenCalledWith('b')
+})

@@ -1,5 +1,6 @@
 import {
-  useEffect,
+  useId,
+  useLayoutEffect,
   useRef,
   useState,
   type ComponentPropsWithRef,
@@ -31,6 +32,10 @@ export type WorkspaceTabsProps = Omit<ComponentPropsWithRef<'div'>, 'onChange' |
   addLabel?: string
   label?: string
   menuThreshold?: number
+  /** Navigation uses ordinary page buttons. Arrow keys move focus without changing the page. */
+  mode?: 'tabs' | 'navigation'
+  /** Persistent controls outside the scrolling rail. */
+  trailing?: ReactNode
 }
 
 function ChevronIcon({ direction }: { direction: 'left' | 'right' | 'down' }) {
@@ -51,6 +56,15 @@ function CloseIcon() {
   )
 }
 
+/** Scroll this rail only; activating a page must never move the outer workspace. */
+function revealPage(rail: HTMLElement | null, target?: HTMLElement) {
+  if (!rail || !target) return
+  const box = target.getBoundingClientRect()
+  const viewport = rail.getBoundingClientRect()
+  if (box.left < viewport.left) rail.scrollLeft += box.left - viewport.left
+  else if (box.right > viewport.right) rail.scrollLeft += box.right - viewport.right
+}
+
 export function WorkspaceTabs({
   tabs,
   activeId,
@@ -59,7 +73,9 @@ export function WorkspaceTabs({
   onAdd,
   addLabel,
   label,
-  menuThreshold = 3,
+  mode = 'tabs',
+  trailing,
+  menuThreshold = mode === 'navigation' ? Infinity : 3,
   className,
   ...props
 }: WorkspaceTabsProps) {
@@ -68,7 +84,10 @@ export function WorkspaceTabs({
   const resolvedAddLabel = addLabel ?? text('newTab')
   const resolvedLabel = label ?? text('workspaceTabs')
   const { motion } = useUIOptions()
-  const scrollRef = useRef<HTMLDivElement | null>(null)
+  const railId = useId()
+  const navigation = mode === 'navigation'
+  const Rail = navigation ? 'nav' : 'div'
+  const scrollRef = useRef<HTMLElement | null>(null)
   const tabRefs = useRef<Map<string, HTMLButtonElement>>(new Map())
   const [scrollState, setScrollState] = useState({ left: false, right: false })
   const reduced =
@@ -77,33 +96,51 @@ export function WorkspaceTabs({
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches)
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = scrollRef.current
-    if (!el) return
+    const bar = el?.parentElement
+    if (!el || !bar) return
     const measure = () => {
-      const left = el.scrollLeft > 1
-      const right = el.scrollLeft + el.clientWidth < el.scrollWidth - 1
+      const first = el.firstElementChild?.getBoundingClientRect()
+      const last = el.lastElementChild?.getBoundingClientRect()
+      const port = el.getBoundingClientRect()
+      let left = !!first && !!last && Math.min(first.left, last.left) < port.left - 1
+      let right = !!first && !!last && Math.max(first.right, last.right) > port.right + 1
+      if (navigation && (left || right)) {
+        // The arrows themselves consume space. Compare against the rail's
+        // capacity without either arrow, so both disappear once all pages fit.
+        const arrows = bar.querySelectorAll<HTMLElement>('[data-wii-workspace-scroll]')
+        const gap = parseFloat(getComputedStyle(bar).columnGap) || 0
+        const reclaimed = Array.from(arrows).reduce((w, arrow) => w + arrow.getBoundingClientRect().width + gap, 0)
+        if (el.scrollWidth <= el.clientWidth + reclaimed + 1) left = right = false
+      }
       setScrollState(prev => (prev.left === left && prev.right === right ? prev : { left, right }))
     }
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure)
+    observer?.observe(el)
+    observer?.observe(bar)
+    for (const item of el.children) observer?.observe(item)
     measure()
     el.addEventListener('scroll', measure, { passive: true })
-    let observer: ResizeObserver | null = null
-    if (typeof ResizeObserver !== 'undefined') {
-      observer = new ResizeObserver(measure)
-      observer.observe(el)
-    }
     window.addEventListener('resize', measure)
     return () => {
       el.removeEventListener('scroll', measure)
       window.removeEventListener('resize', measure)
       observer?.disconnect()
     }
-  }, [tabs.length])
+  }, [tabs, navigation])
 
-  useEffect(() => {
+  const overflow = scrollState.left || scrollState.right
+  useLayoutEffect(() => {
     const active = tabRefs.current.get(activeId)
-    active?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
-  }, [activeId])
+    if (!navigation) active?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
+    else revealPage(scrollRef.current, active)
+  }, [activeId, navigation, overflow])
+
+  const beforeDirection = navigation && dir === 'rtl' ? 1 : -1
+  const afterDirection = beforeDirection === 1 ? -1 : 1
+  const canScrollBefore = beforeDirection === 1 ? scrollState.right : scrollState.left
+  const canScrollAfter = afterDirection === 1 ? scrollState.right : scrollState.left
 
   const scrollBy = (direction: -1 | 1) => {
     const el = scrollRef.current
@@ -115,7 +152,7 @@ export function WorkspaceTabs({
   }
 
   const closeTab = (tab: WorkspaceTab) => {
-    if (!onClose || tab.closable === false) return
+    if (navigation || !onClose || tab.closable === false) return
     onClose(tab.id)
   }
 
@@ -125,12 +162,12 @@ export function WorkspaceTabs({
   ) => {
     const index = tabs.findIndex(entry => entry.id === tab.id)
     if (index === -1) return
-    if (event.key === 'Delete' && onClose && tab.closable !== false) {
+    if (event.key === 'Delete' && !navigation && onClose && tab.closable !== false) {
       event.preventDefault()
       closeTab(tab)
       return
     }
-    if (event.key === 'Backspace' && onClose && tab.closable !== false) {
+    if (event.key === 'Backspace' && !navigation && onClose && tab.closable !== false) {
       event.preventDefault()
       closeTab(tab)
       return
@@ -144,6 +181,12 @@ export function WorkspaceTabs({
     else if (event.key === 'End') next = tabs[tabs.length - 1]
     if (!next) return
     event.preventDefault()
+    if (navigation) {
+      const target = tabRefs.current.get(next.id)
+      target?.focus({ preventScroll: true })
+      revealPage(scrollRef.current, target)
+      return
+    }
     onActiveChange(next.id)
     requestAnimationFrame(() => tabRefs.current.get(next.id)?.focus())
   }
@@ -152,29 +195,34 @@ export function WorkspaceTabs({
     <div
       {...props}
       data-wii-workspace-tabs=""
+      data-mode={mode}
       className={cn('wii-workspace-tabs', className)}
     >
       <div className="wii-workspace-tabs-bar">
-        {scrollState.left && (
+        {(navigation ? overflow : canScrollBefore) && (
           <IconButton
             className="wii-workspace-tabs-scroll-btn"
             size="xs"
             variant="ghost"
-            aria-label={text('scrollTabsLeft')}
-            onClick={() => scrollBy(-1)}
+            data-wii-workspace-scroll=""
+            aria-controls={railId}
+            softDisabled={!canScrollBefore}
+            aria-label={text(beforeDirection === 1 ? 'scrollTabsRight' : 'scrollTabsLeft')}
+            onClick={() => { if (canScrollBefore) scrollBy(beforeDirection) }}
           >
-            <ChevronIcon direction="left" />
+            <ChevronIcon direction={beforeDirection === 1 ? 'right' : 'left'} />
           </IconButton>
         )}
-        <div
-          ref={scrollRef}
-          role="tablist"
+        <Rail
+          ref={node => { scrollRef.current = node }}
+          id={railId}
+          role={navigation ? undefined : 'tablist'}
           aria-label={resolvedLabel}
           className="wii-workspace-tabs-scroll"
         >
           {tabs.map(tab => {
             const active = tab.id === activeId
-            const closable = Boolean(onClose) && tab.closable !== false
+            const closable = !navigation && Boolean(onClose) && tab.closable !== false
             return (
               <div
                 key={tab.id}
@@ -189,11 +237,12 @@ export function WorkspaceTabs({
                     else tabRefs.current.delete(tab.id)
                   }}
                   type="button"
-                  role="tab"
-                  aria-selected={active}
+                  role={navigation ? undefined : 'tab'}
+                  aria-current={navigation && active ? 'page' : undefined}
+                  aria-selected={navigation ? undefined : active}
                   aria-controls={tab.controls}
                   aria-label={tab.dirty ? text('unsavedSuffix', tab.label) : undefined}
-                  tabIndex={active ? 0 : -1}
+                  tabIndex={navigation ? undefined : active ? 0 : -1}
                   data-wii-workspace-tab=""
                   className="wii-workspace-tab-main"
                   onClick={() => onActiveChange(tab.id)}
@@ -226,16 +275,19 @@ export function WorkspaceTabs({
               </div>
             )
           })}
-        </div>
-        {scrollState.right && (
+        </Rail>
+        {(navigation ? overflow : canScrollAfter) && (
           <IconButton
             className="wii-workspace-tabs-scroll-btn"
             size="xs"
             variant="ghost"
-            aria-label={text('scrollTabsRight')}
-            onClick={() => scrollBy(1)}
+            data-wii-workspace-scroll=""
+            aria-controls={railId}
+            softDisabled={!canScrollAfter}
+            aria-label={text(afterDirection === 1 ? 'scrollTabsRight' : 'scrollTabsLeft')}
+            onClick={() => { if (canScrollAfter) scrollBy(afterDirection) }}
           >
-            <ChevronIcon direction="right" />
+            <ChevronIcon direction={afterDirection === 1 ? 'right' : 'left'} />
           </IconButton>
         )}
         {tabs.length > menuThreshold && (
@@ -260,7 +312,7 @@ export function WorkspaceTabs({
             </DropdownMenu.Content>
           </DropdownMenu.Root>
         )}
-        {onAdd && (
+        {!navigation && onAdd && (
           <Button
             className="wii-workspace-tabs-add"
             size="xs"
@@ -273,6 +325,7 @@ export function WorkspaceTabs({
             </svg>
           </Button>
         )}
+        {trailing != null && <div data-wii-workspace-tabs-trailing="" className="wii-workspace-tabs-trailing">{trailing}</div>}
       </div>
     </div>
   )

@@ -175,6 +175,22 @@
   background: var(--wii-surface-sunken, #eff1f4);
 }
 
+.wii-workspace-tabs-trailing { display: flex; align-items: center; gap: 4px; flex: none; }
+.wii-workspace-tabs[data-mode="navigation"] .wii-workspace-tabs-bar {
+  padding: 0;
+  border: 0;
+  border-block-end: 1px solid var(--wii-border-subtle);
+  border-radius: 0;
+  background: transparent;
+}
+.wii-workspace-tabs[data-mode="navigation"] .wii-workspace-tab[data-active] {
+  border-radius: 0;
+  color: var(--wii-primary);
+  background: transparent;
+  box-shadow: inset 0 -2px currentColor;
+}
+.wii-workspace-tabs[data-mode="navigation"] .wii-workspace-tab-main { height: 2.25rem; }
+
 .wii-workspace-tabs-scroll {
   display: flex;
   flex: 1 1 auto;
