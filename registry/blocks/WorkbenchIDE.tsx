@@ -26,7 +26,7 @@ const INITIAL_TABS: WorkspaceTab[] = [
 const INITIAL_STEPS: ExecutionPlanStep[] = [
   { id: '1', title: '静态类型与导出合同检查', status: 'completed', durationMs: 92 },
   { id: '2', title: 'WCAG 2.2 AA 对比度校验', status: 'completed', durationMs: 41 },
-  { id: '3', title: 'Chromium 交互与 ARIA 回归', status: 'running', detail: '验证 160 项组件与模板' },
+  { id: '3', title: 'Chromium 交互与 ARIA 回归', status: 'pending', detail: '待运行（覆盖 205 项组件与模板）' },
 ]
 
 export function WorkbenchIDE({
@@ -38,7 +38,48 @@ export function WorkbenchIDE({
   const [inspectorOpen, setInspectorOpen] = useState(false)
   const [tabs, setTabs] = useState<WorkspaceTab[]>(INITIAL_TABS)
   const [activeTab, setActiveTab] = useState('diff')
+  const [steps, setSteps] = useState<ExecutionPlanStep[]>(INITIAL_STEPS)
   const [shortcut, setShortcut] = useState('Meta+K')
+
+  const activeStep = steps[steps.length - 1]
+  const runNextStep = () => {
+    setSteps(prev =>
+      prev.map(step =>
+        step.id === '3'
+          ? {
+              ...step,
+              status: step.status === 'running' ? 'completed' : 'running',
+              durationMs: step.status === 'running' ? 128 : undefined,
+              detail:
+                step.status === 'running'
+                  ? '已通过（205 项组件与模板）'
+                  : '执行中：验证 205 项组件与模板',
+            }
+          : step,
+      ),
+    )
+  }
+  const failActiveStep = () => {
+    setSteps(prev =>
+      prev.map(step =>
+        step.id === '3'
+          ? { ...step, status: 'failed', durationMs: undefined, detail: '检测到 1 项回归失败，可重试恢复' }
+          : step,
+      ),
+    )
+  }
+  const cancelActiveStep = () => {
+    setSteps(prev =>
+      prev.map(step =>
+        step.id === '3'
+          ? { ...step, status: 'skipped', durationMs: undefined, detail: '用户已取消当前回归任务' }
+          : step,
+      ),
+    )
+  }
+  const resetSteps = () => {
+    setSteps(INITIAL_STEPS)
+  }
   const [fields, setFields] = useState<PropertyGridField[]>([
     {
       id: 'preset',
@@ -160,7 +201,23 @@ export function WorkbenchIDE({
         {(!compact || !inspectorOpen) && (
           <div data-workbench-primary="" style={{ minWidth: 0, padding: 12 }}>
             {activeTab === 'plan' ? (
-              <ExecutionPlan title="工作台自动化任务" steps={INITIAL_STEPS} />
+              <div style={{ display: 'grid', gap: 10 }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                  <Button type="button" size="xs" variant="primary" onClick={runNextStep}>
+                    {activeStep?.status === 'running' ? '标记完成' : '开始执行'}
+                  </Button>
+                  <Button type="button" size="xs" variant="outline" onClick={failActiveStep}>
+                    模拟失败
+                  </Button>
+                  <Button type="button" size="xs" variant="ghost" onClick={cancelActiveStep}>
+                    取消任务
+                  </Button>
+                  <Button type="button" size="xs" variant="ghost" onClick={resetSteps}>
+                    重试重置
+                  </Button>
+                </div>
+                <ExecutionPlan title="工作台自动化任务" steps={steps} />
+              </div>
             ) : (
               <DiffViewer
                 fileName="packages/ui/src/components/overlay-stack.ts"
