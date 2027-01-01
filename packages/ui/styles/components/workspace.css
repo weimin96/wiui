@@ -30,7 +30,8 @@
 }
 [data-wii] {
   color: var(--wii-text);
-  font-size: var(--wii-font);
+  font-size: var(--wii-type-body, var(--wii-font, 0.875rem));
+  font-weight: var(--wii-weight-body, inherit);
   font-family: var(--wii-font-sans, ui-sans-serif, system-ui, sans-serif);
   font-variant-numeric: var(--wii-font-numeric, normal);
   line-height: var(--wii-leading-normal, 1.5);
@@ -191,11 +192,11 @@
   align-items: flex-start;
   gap: 4px;
   color: var(--wii-danger);
-  font-size: 0.75rem;
-  line-height: 1.5;
+  font-size: var(--wii-type-caption, 0.75rem);
+  line-height: var(--wii-leading-label, 1.5);
 }
 .wii-form-error {
   margin: 0;
-  font-size: 0.75rem;
+  font-size: var(--wii-type-caption, 0.75rem);
   color: var(--wii-danger, #b91c1c);
 }

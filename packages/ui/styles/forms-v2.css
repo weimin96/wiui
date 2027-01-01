@@ -9,9 +9,9 @@
 }
 
 [data-wii] .wii-form-label {
-  font-weight: 550;
+  font-weight: var(--wii-weight-label, 550);
   font-size: var(--wii-type-label, 0.8125rem);
-  line-height: 1.4;
+  line-height: var(--wii-leading-label, 1.4);
 }
 
 [data-wii] .wii-form-error {
@@ -19,8 +19,8 @@
   align-items: flex-start;
   gap: 4px;
   color: var(--wii-danger);
-  font-size: 0.75rem;
-  line-height: 1.5;
+  font-size: var(--wii-type-caption, 0.75rem);
+  line-height: var(--wii-leading-label, 1.5);
 }
 
 [data-wii] .wii-form-error-summary {

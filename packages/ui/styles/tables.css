@@ -45,7 +45,7 @@
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
-  font-size: var(--wii-font, 0.875rem);
+  font-size: var(--wii-type-body, var(--wii-font, 0.875rem));
   font-variant-numeric: tabular-nums;
 }
 
@@ -64,7 +64,8 @@
   background: var(--wii-surface-hover);
   color: var(--wii-muted, #5b6b64);
   font-size: var(--wii-type-caption, 0.75rem);
-  font-weight: 550;
+  font-weight: var(--wii-weight-label, 550);
+  line-height: var(--wii-leading-label, inherit);
   letter-spacing: 0.01em;
   border-bottom-color: var(--wii-border, #e2e8e5);
 }

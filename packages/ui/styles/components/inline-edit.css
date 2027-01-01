@@ -39,7 +39,8 @@
 }
 [data-wii] {
   color: var(--wii-text);
-  font-size: var(--wii-font);
+  font-size: var(--wii-type-body, var(--wii-font, 0.875rem));
+  font-weight: var(--wii-weight-body, inherit);
   font-family: var(--wii-font-sans, ui-sans-serif, system-ui, sans-serif);
   font-variant-numeric: var(--wii-font-numeric, normal);
   line-height: var(--wii-leading-normal, 1.5);
@@ -243,7 +244,7 @@
   border-color: transparent;
   border-radius: var(--wii-radius-pill, 9999px);
   background-image: none;
-  font-weight: 550;
+  font-weight: var(--wii-weight-control, 550);
   letter-spacing: -0.005em;
   box-shadow: none;
   transition:
@@ -426,8 +427,8 @@
   align-items: flex-start;
   gap: 4px;
   color: var(--wii-danger);
-  font-size: 0.75rem;
-  line-height: 1.5;
+  font-size: var(--wii-type-caption, 0.75rem);
+  line-height: var(--wii-leading-label, 1.5);
 }
 [data-wii] .wii-input-shell {
   display: flex;
@@ -768,9 +769,9 @@
   border-radius: var(--wii-radius-control, 8px);
   font-family: inherit;
   font-size: var(--wii-font, 0.875rem);
-  font-weight: 500;
+  font-weight: var(--wii-weight-control, 500);
   letter-spacing: -0.005em;
-  line-height: 1.25;
+  line-height: var(--wii-leading-control, 1.25);
   white-space: nowrap;
   cursor: pointer;
   user-select: none;
@@ -975,7 +976,8 @@
   color: var(--wii-text, #16211d);
   font-family: inherit;
   font-size: var(--wii-font, 0.875rem);
-  line-height: 1.25;
+  font-weight: var(--wii-weight-body, normal);
+  line-height: var(--wii-leading-control, 1.25);
   box-shadow: var(--wii-shadow-xs);
   transition:
     border-color var(--wii-duration-fast, 140ms) var(--wii-ease-standard, cubic-bezier(0.2, 0, 0, 1)),
@@ -1052,7 +1054,7 @@
 }
 .wii-form-error {
   margin: 0;
-  font-size: 0.75rem;
+  font-size: var(--wii-type-caption, 0.75rem);
   color: var(--wii-danger, #b91c1c);
 }
 @media (forced-colors: active) {

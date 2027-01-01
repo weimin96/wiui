@@ -11,7 +11,8 @@
   color: var(--wii-text, #16211d);
   font-family: inherit;
   font-size: var(--wii-font, 0.875rem);
-  line-height: 1.55;
+  font-weight: var(--wii-weight-body, normal);
+  line-height: var(--wii-leading-prose, 1.55);
   box-shadow: var(--wii-shadow-xs);
   resize: vertical;
   transition:
@@ -55,8 +56,8 @@
   gap: 0.5rem;
   min-height: max(var(--wii-control, 2.25rem), var(--wii-touch-target, 0px));
   color: var(--wii-text, #16211d);
-  font-size: var(--wii-font, 0.875rem);
-  line-height: 1.4;
+  font-size: var(--wii-type-body, var(--wii-font, 0.875rem));
+  line-height: var(--wii-leading-label, 1.4);
   cursor: pointer;
   user-select: none;
 }
@@ -218,7 +219,7 @@
   border-color: var(--wii-primary);
   box-shadow: 0 0 0 1px var(--wii-primary);
   color: var(--wii-primary);
-  font-weight: 600;
+  font-weight: var(--wii-weight-strong, 600);
 }
 
 .wii-radio-group[data-variant="card"] > .wii-radio-label:has(> input:focus-visible) {
@@ -310,7 +311,8 @@
 
 .wii-switch-label {
   color: var(--wii-text, #16211d);
-  font-size: var(--wii-font, 0.875rem);
+  font-size: var(--wii-type-body, var(--wii-font, 0.875rem));
+  line-height: var(--wii-leading-label, inherit);
   cursor: pointer;
   user-select: none;
 }
@@ -331,6 +333,7 @@
   color: var(--wii-text, #16211d);
   font: inherit;
   font-size: var(--wii-font, 0.875rem);
+  line-height: var(--wii-leading-control, inherit);
   box-shadow: var(--wii-shadow-xs);
   cursor: pointer;
   text-align: start;
@@ -420,7 +423,7 @@
 
 .wii-select-option[data-selected] {
   color: var(--wii-primary, #0c8468);
-  font-weight: 550;
+  font-weight: var(--wii-weight-label, 550);
 }
 
 .wii-select-option[aria-disabled="true"] {

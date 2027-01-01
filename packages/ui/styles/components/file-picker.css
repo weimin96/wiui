@@ -35,7 +35,8 @@
 }
 [data-wii] {
   color: var(--wii-text);
-  font-size: var(--wii-font);
+  font-size: var(--wii-type-body, var(--wii-font, 0.875rem));
+  font-weight: var(--wii-weight-body, inherit);
   font-family: var(--wii-font-sans, ui-sans-serif, system-ui, sans-serif);
   font-variant-numeric: var(--wii-font-numeric, normal);
   line-height: var(--wii-leading-normal, 1.5);
@@ -67,8 +68,8 @@
   background: var(--wii-surface-sunken, #eef2f0);
   color: var(--wii-muted, #5b6b64);
   font-size: var(--wii-type-caption, 0.75rem);
-  font-weight: 550;
-  line-height: 1.4;
+  font-weight: var(--wii-weight-label, 550);
+  line-height: var(--wii-leading-label, 1.4);
   white-space: nowrap;
 }
 .wii-tag {
@@ -420,7 +421,7 @@
   border-color: transparent;
   border-radius: var(--wii-radius-pill, 9999px);
   background-image: none;
-  font-weight: 550;
+  font-weight: var(--wii-weight-control, 550);
   letter-spacing: -0.005em;
   box-shadow: none;
   transition:
@@ -589,7 +590,7 @@
 [data-wii] .wii-table th {
   background: var(--wii-surface-raised);
   color: var(--wii-muted);
-  font-weight: 550;
+  font-weight: var(--wii-weight-label, 550);
   border-bottom-color: var(--wii-border);
 }
 [data-wii] .wii-table th,
@@ -602,7 +603,7 @@
 [data-wii] .wii-simple-table th {
   background: var(--wii-surface-sunken);
   color: var(--wii-muted);
-  font-weight: 550;
+  font-weight: var(--wii-weight-label, 550);
 }
 [data-wii] .wii-simple-table th,
 [data-wii] .wii-simple-table td {
@@ -812,9 +813,9 @@
   border-radius: var(--wii-radius-control, 8px);
   font-family: inherit;
   font-size: var(--wii-font, 0.875rem);
-  font-weight: 500;
+  font-weight: var(--wii-weight-control, 500);
   letter-spacing: -0.005em;
-  line-height: 1.25;
+  line-height: var(--wii-leading-control, 1.25);
   white-space: nowrap;
   cursor: pointer;
   user-select: none;
@@ -1006,7 +1007,8 @@
   color: var(--wii-text, #16211d);
   font-family: inherit;
   font-size: var(--wii-font, 0.875rem);
-  line-height: 1.25;
+  font-weight: var(--wii-weight-body, normal);
+  line-height: var(--wii-leading-control, 1.25);
   box-shadow: var(--wii-shadow-xs);
   transition:
     border-color var(--wii-duration-fast, 140ms) var(--wii-ease-standard, cubic-bezier(0.2, 0, 0, 1)),
@@ -1062,7 +1064,7 @@
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
-  font-size: var(--wii-font, 0.875rem);
+  font-size: var(--wii-type-body, var(--wii-font, 0.875rem));
   font-variant-numeric: tabular-nums;
 }
 .wii-table th,
@@ -1079,7 +1081,8 @@
   background: var(--wii-surface-hover);
   color: var(--wii-muted, #5b6b64);
   font-size: var(--wii-type-caption, 0.75rem);
-  font-weight: 550;
+  font-weight: var(--wii-weight-label, 550);
+  line-height: var(--wii-leading-label, inherit);
   letter-spacing: 0.01em;
   border-bottom-color: var(--wii-border, #e2e8e5);
 }

@@ -266,7 +266,8 @@
   color: var(--wii-muted, #5b6b64);
   font: inherit;
   font-size: var(--wii-font, 0.875rem);
-  font-weight: 500;
+  font-weight: var(--wii-weight-medium, 500);
+  line-height: var(--wii-leading-control, inherit);
   text-align: start;
   cursor: pointer;
   transition:
@@ -287,7 +288,7 @@
 .wii-sidebar-item[data-active] {
   color: var(--wii-primary-hover, #096b53);
   background: var(--wii-primary-soft, rgb(9 118 93 / 0.1));
-  font-weight: 600;
+  font-weight: var(--wii-weight-strong, 600);
 }
 
 .wii-sidebar-item:focus-visible {

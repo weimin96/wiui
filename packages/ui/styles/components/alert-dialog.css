@@ -30,7 +30,8 @@
 }
 [data-wii] {
   color: var(--wii-text);
-  font-size: var(--wii-font);
+  font-size: var(--wii-type-body, var(--wii-font, 0.875rem));
+  font-weight: var(--wii-weight-body, inherit);
   font-family: var(--wii-font-sans, ui-sans-serif, system-ui, sans-serif);
   font-variant-numeric: var(--wii-font-numeric, normal);
   line-height: var(--wii-leading-normal, 1.5);
@@ -112,14 +113,14 @@
   padding: 1.75rem 1.75rem 0.25rem;
 }
 [data-wii] .wii-dialog-title {
-  font-size: 1.1875rem;
+  font-size: var(--wii-type-title-lg, 1.1875rem);
   font-family: var(--wii-font-heading, inherit);
   font-weight: var(--wii-weight-heading, 600);
   letter-spacing: -0.02em;
 }
 [data-wii] .wii-dialog-description {
   padding: 0.5rem 1.75rem 0;
-  line-height: 1.6;
+  line-height: var(--wii-leading-prose, 1.6);
 }
 [data-wii] .wii-dialog-body {
   padding: 1.25rem 1.75rem;
@@ -206,18 +207,18 @@
 .wii-dialog-title {
   margin: 0;
   padding-top: 0.125rem;
-  font-size: 1.125rem;
+  font-size: var(--wii-type-title, 1.125rem);
   font-family: var(--wii-font-heading, inherit);
   font-weight: var(--wii-weight-heading, 600);
-  line-height: 1.4;
+  line-height: var(--wii-leading-heading, 1.4);
   letter-spacing: -0.012em;
 }
 .wii-dialog-description {
   margin: 0;
   padding: 0.5rem 1.5rem 0;
   color: var(--wii-muted, #5b6b64);
-  font-size: 0.875rem;
-  line-height: 1.55;
+  font-size: var(--wii-type-body, 0.875rem);
+  line-height: var(--wii-leading-prose, 1.55);
 }
 .wii-dialog-body {
   padding: 1.25rem 1.5rem;

@@ -10,6 +10,17 @@
      into their display family without changing control or monospace fonts. */
   --wii-font-heading: var(--wii-font-sans);
   --wii-weight-heading: 600;
+  --wii-weight-control: 550;
+  --wii-weight-label: 550;
+  --wii-weight-medium: 500;
+  --wii-weight-strong: 600;
+  /* Optional role overrides preserve each component's original inherited
+     weight/line height until a consuming theme explicitly sets them. */
+  --wii-weight-body: initial;
+  --wii-leading-control: initial;
+  --wii-leading-label: initial;
+  --wii-leading-heading: initial;
+  --wii-leading-prose: initial;
   --wii-font-display: "Space Grotesk", "Inter", "Noto Sans SC", "Noto Sans JP", "Noto Sans Arabic", var(--wii-font-sans);
   --wii-font-mono: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Consolas, "Noto Sans Mono", monospace;
   --wii-font-numeric: normal;
@@ -115,7 +126,9 @@
 
   /* Typography scale */
   --wii-type-display: 1.875rem;
+  --wii-type-title-sm: 1rem;
   --wii-type-title: 1.125rem;
+  --wii-type-title-lg: 1.1875rem;
   --wii-type-body: var(--wii-font, 0.875rem);
   --wii-type-label: 0.8125rem;
   --wii-type-caption: 0.75rem;

@@ -22,6 +22,36 @@ npm install @weimin96/wiui-tokens@beta
 
 通常由 `@weimin96/wiui` 自动作为依赖安装。
 
+### 统一排版角色
+
+在主题样式导入后设置 UIProvider 的 `[data-wii]` 作用域，包含其弹出的 Portal 根。独立设置正文与控件字号，标题、表单标签和状态徽标不需要逐组件改字体。平台字体或经合法许可打包的自定义字体均由应用自己提供。
+
+```css
+[data-wii][data-wii-density] {
+  --wii-font-sans: system-ui, sans-serif;
+  --wii-font-heading: var(--wii-font-sans);
+  --wii-font-mono: ui-monospace, monospace;
+  --wii-font: 0.8125rem;       /* 密度下的标准控件字号 */
+  --wii-type-body: 0.875rem;   /* 正文、表格内容、常规复选/单选标签 */
+  --wii-type-label: 0.8125rem;
+  --wii-type-caption: 0.75rem;
+  --wii-type-title-sm: 1rem;   /* Card / BottomSheet 标题 */
+  --wii-type-title-lg: 1.125rem; /* 带框对话框标题 */
+  --wii-weight-control: 500;
+  --wii-weight-label: 500;
+  --wii-weight-medium: 500;
+  --wii-weight-strong: 600;
+  --wii-weight-heading: 600;
+  --wii-weight-body: 400;
+  --wii-leading-control: 1.4;
+  --wii-leading-label: 1.5;
+  --wii-leading-heading: 1.35;
+  --wii-leading-prose: 1.55;
+}
+```
+
+未配置时，`--wii-font` 继续由既有密度决定，`--wii-type-body` 默认引用它；显式的小/大控件仍有独立字号。可选的正文 weight / 各 leading 角色未配置时沿用原控件值或继承值，因此不会为不同形态（单行、段落、标题）强制同一个行高。控制字重、语义标签、较强状态和标题的默认字重分别为 550、550、600、600，常规导航为 500。
+
 源码与文档：[github.com/weimin96/wiui](https://github.com/weimin96/wiui)
 
 基于 [Apache License 2.0](./LICENSE) 开源。

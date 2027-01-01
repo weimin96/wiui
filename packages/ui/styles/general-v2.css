@@ -702,9 +702,10 @@
 
 .wii-bottom-sheet-title {
   margin: 0;
-  font-size: 1rem;
+  font-size: var(--wii-type-title-sm, 1rem);
   font-family: var(--wii-font-heading, inherit);
   font-weight: var(--wii-weight-heading, 600);
+  line-height: var(--wii-leading-heading, inherit);
 }
 
 .wii-bottom-sheet-desc {
@@ -866,7 +867,7 @@
 
 .wii-key-value-label {
   color: var(--wii-muted);
-  font-size: 0.8125rem;
+  font-size: var(--wii-type-label, 0.8125rem);
 }
 
 .wii-key-value-val {
@@ -875,8 +876,8 @@
   gap: 6px;
   margin: 0;
   color: var(--wii-text);
-  font-size: 0.875rem;
-  font-weight: 500;
+  font-size: var(--wii-type-body, 0.875rem);
+  font-weight: var(--wii-weight-medium, 500);
   font-variant-numeric: tabular-nums;
 }
 

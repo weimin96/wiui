@@ -12,7 +12,7 @@
   border-color: transparent;
   border-radius: var(--wii-radius-pill, 9999px);
   background-image: none;
-  font-weight: 550;
+  font-weight: var(--wii-weight-control, 550);
   letter-spacing: -0.005em;
   box-shadow: none;
   transition:
@@ -215,7 +215,7 @@
   background: var(--wii-surface);
   box-shadow: none;
   padding: 0.75rem 0.875rem;
-  line-height: 1.6;
+  line-height: var(--wii-leading-prose, 1.6);
 }
 
 [data-wii] .wii-textarea:hover:not([data-disabled]):not(:focus-visible) {
@@ -359,7 +359,7 @@
 }
 
 [data-wii] .wii-dialog-title {
-  font-size: 1.1875rem;
+  font-size: var(--wii-type-title-lg, 1.1875rem);
   font-family: var(--wii-font-heading, inherit);
   font-weight: var(--wii-weight-heading, 600);
   letter-spacing: -0.02em;
@@ -367,7 +367,7 @@
 
 [data-wii] .wii-dialog-description {
   padding: 0.5rem 1.75rem 0;
-  line-height: 1.6;
+  line-height: var(--wii-leading-prose, 1.6);
 }
 
 [data-wii] .wii-dialog-body {
@@ -466,7 +466,7 @@
   padding-inline: 0.875rem;
   border-radius: var(--wii-radius-pill, 9999px);
   color: color-mix(in srgb, var(--wii-text) 62%, transparent);
-  font-weight: 550;
+  font-weight: var(--wii-weight-control, 550);
   cursor: default;
 }
 
@@ -505,7 +505,7 @@
 [data-wii] .wii-table th {
   background: var(--wii-surface-raised);
   color: var(--wii-muted);
-  font-weight: 550;
+  font-weight: var(--wii-weight-label, 550);
   border-bottom-color: var(--wii-border);
 }
 
@@ -521,7 +521,7 @@
 [data-wii] .wii-simple-table th {
   background: var(--wii-surface-sunken);
   color: var(--wii-muted);
-  font-weight: 550;
+  font-weight: var(--wii-weight-label, 550);
 }
 
 [data-wii] .wii-simple-table th,

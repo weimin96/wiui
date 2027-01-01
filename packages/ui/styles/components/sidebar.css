@@ -30,7 +30,8 @@
 }
 [data-wii] {
   color: var(--wii-text);
-  font-size: var(--wii-font);
+  font-size: var(--wii-type-body, var(--wii-font, 0.875rem));
+  font-weight: var(--wii-weight-body, inherit);
   font-family: var(--wii-font-sans, ui-sans-serif, system-ui, sans-serif);
   font-variant-numeric: var(--wii-font-numeric, normal);
   line-height: var(--wii-leading-normal, 1.5);
@@ -64,7 +65,7 @@
   border-color: transparent;
   border-radius: var(--wii-radius-pill, 9999px);
   background-image: none;
-  font-weight: 550;
+  font-weight: var(--wii-weight-control, 550);
   letter-spacing: -0.005em;
   box-shadow: none;
   transition:
@@ -291,9 +292,9 @@
   border-radius: var(--wii-radius-control, 8px);
   font-family: inherit;
   font-size: var(--wii-font, 0.875rem);
-  font-weight: 500;
+  font-weight: var(--wii-weight-control, 500);
   letter-spacing: -0.005em;
-  line-height: 1.25;
+  line-height: var(--wii-leading-control, 1.25);
   white-space: nowrap;
   cursor: pointer;
   user-select: none;
@@ -481,7 +482,8 @@
   color: var(--wii-muted, #5b6b64);
   font: inherit;
   font-size: var(--wii-font, 0.875rem);
-  font-weight: 500;
+  font-weight: var(--wii-weight-medium, 500);
+  line-height: var(--wii-leading-control, inherit);
   text-align: start;
   cursor: pointer;
   transition:
@@ -499,7 +501,7 @@
 .wii-sidebar-item[data-active] {
   color: var(--wii-primary-hover, #096b53);
   background: var(--wii-primary-soft, rgb(9 118 93 / 0.1));
-  font-weight: 600;
+  font-weight: var(--wii-weight-strong, 600);
 }
 .wii-sidebar-item:focus-visible {
   outline: 2px solid var(--wii-focus-outline, var(--wii-primary, #09765d));

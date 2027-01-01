@@ -85,6 +85,17 @@
       "cssVar": "--wii-type-display"
     },
     {
+      "name": "dimension/type-title-sm",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 16,
+        "Dark": 16,
+        "High Contrast Light": 16,
+        "High Contrast Dark": 16
+      },
+      "cssVar": "--wii-type-title-sm"
+    },
+    {
       "name": "dimension/type-title",
       "type": "FLOAT",
       "valuesByMode": {
@@ -94,6 +105,17 @@
         "High Contrast Dark": 18
       },
       "cssVar": "--wii-type-title"
+    },
+    {
+      "name": "dimension/type-title-lg",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 19,
+        "Dark": 19,
+        "High Contrast Light": 19,
+        "High Contrast Dark": 19
+      },
+      "cssVar": "--wii-type-title-lg"
     },
     {
       "name": "dimension/type-label",

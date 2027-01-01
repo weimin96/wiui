@@ -968,10 +968,24 @@
         "unit": "rem"
       }
     },
+    "type-title-sm": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1,
+        "unit": "rem"
+      }
+    },
     "type-title": {
       "$type": "dimension",
       "$value": {
         "value": 1.125,
+        "unit": "rem"
+      }
+    },
+    "type-title-lg": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1.1875,
         "unit": "rem"
       }
     },

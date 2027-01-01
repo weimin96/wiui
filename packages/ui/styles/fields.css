@@ -23,7 +23,7 @@
 }
 
 .wii-form-label {
-  font-weight: 500;
+  font-weight: var(--wii-weight-label, 500);
   font-size: var(--wii-font, 0.875rem);
 }
 
@@ -33,13 +33,14 @@
 
 .wii-form-hint {
   margin: 0;
-  font-size: 0.75rem;
+  font-size: var(--wii-type-caption, 0.75rem);
+  line-height: var(--wii-leading-label, inherit);
   color: var(--wii-muted, #52525b);
 }
 
 .wii-form-error {
   margin: 0;
-  font-size: 0.75rem;
+  font-size: var(--wii-type-caption, 0.75rem);
   color: var(--wii-danger, #b91c1c);
 }
 

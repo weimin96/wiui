@@ -10,8 +10,8 @@
   background: var(--wii-surface-sunken, #eef2f0);
   color: var(--wii-muted, #5b6b64);
   font-size: var(--wii-type-caption, 0.75rem);
-  font-weight: 550;
-  line-height: 1.4;
+  font-weight: var(--wii-weight-label, 550);
+  line-height: var(--wii-leading-label, 1.4);
   white-space: nowrap;
 }
 
