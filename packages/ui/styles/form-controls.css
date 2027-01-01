@@ -62,6 +62,16 @@
   user-select: none;
 }
 
+.wii-checkbox-label[data-block] { display: flex; inline-size: 100%; min-inline-size: 0; box-sizing: border-box; }
+.wii-checkbox-label[data-block] > .wii-checkbox-text {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--wii-checkbox-content-gap, 0.375rem);
+  min-inline-size: 0;
+}
+.wii-checkbox-label[data-block] > .wii-checkbox-text > svg { flex: none; }
+
 .wii-checkbox-label[data-disabled],
 .wii-radio-label[data-disabled] {
   opacity: 0.5;

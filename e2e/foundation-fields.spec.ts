@@ -3,17 +3,23 @@ import { createElement as h } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, test } from '@playwright/test'
 import { Button } from '@weimin96/wiui/button'
+import { Avatar } from '@weimin96/wiui/avatar'
+import { Card } from '@weimin96/wiui/card'
+import { Checkbox } from '@weimin96/wiui/checkbox'
+import { CopyButton } from '@weimin96/wiui/copy-button'
+import { Progress } from '@weimin96/wiui/progress'
 import { Input } from '@weimin96/wiui/input'
 import { NativeSelect } from '@weimin96/wiui/native-select'
 
 // Load exactly the public, on-demand CSS an external host consumes.
-const css = readFileSync('packages/tokens/theme.css', 'utf8') + ['input', 'native-select', 'button']
+const css = readFileSync('packages/tokens/theme.css', 'utf8') + ['input', 'native-select', 'button', 'card', 'avatar', 'checkbox', 'copy-button', 'progress']
   .map(name => readFileSync(`packages/ui/styles/components/${name}.css`, 'utf8').replace(/^@import[^;]+;/gm, '')).join('\n')
 const sizes = ['sm', 'md', 'lg'] as const
 const densities = ['compact', 'default', 'comfortable'] as const
 test('plain, decorated and select fields share desktop metrics, logical shape and density without host DOM selectors', async ({ page }) => {
   await page.setViewportSize({ width: 960, height: 680 })
-  for (const density of densities) {
+  for (const width of [960, 520]) for (const density of densities) {
+    await page.setViewportSize({ width, height: 680 })
     const body = sizes.flatMap(size => [
       h(Input, { id: size+'-plain', size, shape: 'rounded' }),
       h(Input, { id: size+'-extra', size, shape: 'rounded', suffix: h('button', { type:'button' }, '…') }),
@@ -63,4 +69,58 @@ test('neutral primary is independently legible in light/dark themes, with logica
     await controls.first().hover()
     await expect.poll(()=>controls.first().evaluate(el=>getComputedStyle(el).backgroundColor)).not.toBe(background[0])
   }
+})
+
+test('compact surfaces compose without descendant overrides; RTL native checkbox and responsive copy name remain usable', async ({ page }) => {
+  await page.setContent('<style>'+css+' .host{container-type:inline-size} @container(max-width:250px){.row{--wii-copy-label-display:none}}</style>'+renderToStaticMarkup(
+    h('main',{'data-wii':'','data-wii-theme':'dark',dir:'rtl',className:'host',style:{width:380}},
+      h(Card.Root,{className:'row',variant:'plain',padding:'none',gap:'none'},
+        h(Checkbox,{size:'sm',block:true,label:'Quarterly report'}),
+        h(Avatar,{alt:'Laptop',sizePx:34}),h(Progress,{value:50,thickness:5,radius:9,label:'Upload'}),
+        h(CopyButton,{value:'report',label:'Copy report'})))))
+  const card=page.getByRole('article')
+  expect(await card.evaluate(el=>{const s=getComputedStyle(el); return [s.rowGap,s.padding,s.backgroundColor]})).toEqual(['0px','0px','rgba(0, 0, 0, 0)'])
+  const choice=page.getByRole('checkbox',{name:'Quarterly report'})
+  const label=page.locator('label').first()
+  expect(Math.abs((await label.boundingBox())!.width-(await card.boundingBox())!.width)).toBeLessThanOrEqual(2)
+  await label.click({position:{x:5,y:8}})
+  await expect(choice).toBeChecked()
+  await choice.focus()
+  await page.keyboard.press('Space')
+  await expect(choice).not.toBeChecked()
+  const avatar=await page.getByRole('img',{name:'Laptop'}).boundingBox()
+  expect([avatar!.width,avatar!.height]).toEqual([34,34])
+  const track=page.getByRole('progressbar')
+  expect(await track.evaluate(el=>[el.getBoundingClientRect().height,getComputedStyle(el).borderRadius])).toEqual([5,'9px'])
+  const copy=page.getByRole('button',{name:'Copy report'})
+  await expect(copy.getByText('Copy report')).toBeVisible()
+  await page.locator('main').evaluate(el=>el.style.width='200px')
+  await expect(copy.getByText('Copy report')).toBeHidden()
+  await expect(copy).toBeVisible()
+})
+
+test('touch-size targets and error/disabled frames stay consistent across decorated and native controls', async ({ browser }) => {
+  const context = await browser.newContext({ hasTouch:true, viewport:{width:390,height:680}, reducedMotion:'reduce' })
+  try {
+    const page=await context.newPage()
+    await page.setContent('<style>'+css+'</style>'+renderToStaticMarkup(h('main',{'data-wii':'','data-wii-density':'compact'},
+      h(Input,{id:'plain',size:'sm',invalid:true}), h(Input,{id:'decorated',size:'sm',prefix:'@',invalid:true}),
+      h(NativeSelect,{id:'choice',size:'sm',invalid:true},h('option',null,'One')),
+      h(Input,{id:'plain-disabled',disabled:true}),h(Input,{id:'decorated-disabled',prefix:'@',disabled:true}))))
+    const measured=await page.evaluate(()=>['plain','decorated','choice'].map(id=>{
+      const input=document.getElementById(id)!, frame=id==='decorated'?input.parentElement!:input
+      return {height:frame.getBoundingClientRect().height,font:getComputedStyle(input).fontSize,border:getComputedStyle(frame).borderColor}
+    }))
+    expect(measured[1]).toEqual(measured[0])
+    expect(measured[2]).toEqual(measured[0])
+    if(await page.evaluate(()=>matchMedia('(pointer:coarse)').matches)){
+      expect(measured[0]!.height).toBeGreaterThanOrEqual(44)
+      expect(measured[0]!.font).toBe('16px')
+    }
+    const disabled=await page.evaluate(()=>['plain-disabled','decorated-disabled'].map(id=>{
+      const node=document.getElementById(id)!,frame=id.startsWith('decorated')?node.parentElement!:node
+      return [getComputedStyle(frame).backgroundColor,getComputedStyle(frame).opacity]
+    }))
+    expect(disabled[0]).toEqual(disabled[1])
+  } finally { await context.close() }
 })

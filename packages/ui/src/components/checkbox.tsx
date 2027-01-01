@@ -10,6 +10,8 @@ import { assignRef, cn } from './cn.js'
 export type CheckboxProps = Omit<ComponentPropsWithRef<'input'>, 'type' | 'size'> & {
   /** Glyph size; numeric native input sizes are retained for compatibility. */
   size?: 'sm' | 'md' | 'lg' | number
+  /** Stretch the native label across a row; its content can shrink or truncate. */
+  block?: boolean
   label?: ReactNode
   indeterminate?: boolean
   invalid?: boolean
@@ -19,6 +21,7 @@ export type CheckboxProps = Omit<ComponentPropsWithRef<'input'>, 'type' | 'size'
 export function Checkbox({
   id: providedId,
   label,
+  block,
   size = 'md',
   indeterminate = false,
   invalid = false,
@@ -45,6 +48,7 @@ export function Checkbox({
     <label
       htmlFor={id}
       data-wii-checkbox=""
+      data-block={block || undefined}
       data-size={typeof size === 'number' ? 'md' : size}
       data-disabled={disabled ? '' : undefined}
       data-invalid={invalid ? '' : undefined}

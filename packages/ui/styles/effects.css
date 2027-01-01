@@ -51,7 +51,7 @@
 }
 
 .wii-copy-label-stack {
-  display: inline-grid;
+  display: var(--wii-copy-label-display, inline-grid);
   justify-items: start;
   align-items: center;
 }

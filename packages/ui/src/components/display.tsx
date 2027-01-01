@@ -127,6 +127,8 @@ export type AvatarProps = {
   decorative?: boolean
   fallback?: ReactNode
   size?: 'sm' | 'md' | 'lg'
+  /** Optional exact outer size in CSS pixels. The named size remains the fallback. */
+  sizePx?: number
   shape?: 'circle' | 'rounded'
   status?: AvatarStatus
   className?: string
@@ -138,6 +140,7 @@ export function Avatar({
   decorative = false,
   fallback,
   size = 'md',
+  sizePx,
   shape = 'circle',
   status,
   className,
@@ -161,6 +164,7 @@ export function Avatar({
       aria-hidden={decorative || undefined}
       data-wii-avatar=""
       data-size={size}
+      style={sizePx !== undefined && Number.isFinite(sizePx) && sizePx > 0 ? { boxSizing: 'border-box', width: sizePx, height: sizePx } : undefined}
       data-shape={shape}
       className={cn('wii-avatar', className)}
     >

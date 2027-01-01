@@ -4,13 +4,22 @@ import {
 } from 'react'
 import { cn } from './cn.js'
 
+type CardSpacing = 'none' | 'sm' | 'md' | 'lg'
+
 export type CardRootProps = ComponentPropsWithRef<'article'> & {
+  /** Plain removes the resting surface; selection and error states remain visible. */
+  variant?: 'default' | 'plain'
+  padding?: CardSpacing
+  gap?: CardSpacing
   interactive?: boolean
   selected?: boolean
   status?: 'default' | 'loading' | 'error'
 }
 
 function CardRoot({
+  variant,
+  padding,
+  gap,
   interactive = false,
   selected = false,
   status = 'default',
@@ -21,6 +30,9 @@ function CardRoot({
     <article
       {...props}
       data-wii-card=""
+      data-variant={variant}
+      data-padding={padding}
+      data-gap={gap}
       data-interactive={interactive ? '' : undefined}
       data-selected={selected ? '' : undefined}
       data-status={status}

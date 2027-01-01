@@ -559,7 +559,7 @@
 
 [data-wii] .wii-progress-track {
   height: 6px;
-  background: color-mix(in srgb, var(--wii-text) 8%, transparent);
+  background: var(--wii-progress-track-color, color-mix(in srgb, var(--wii-text) 8%, transparent));
 }
 
 [data-wii] .wii-skeleton {

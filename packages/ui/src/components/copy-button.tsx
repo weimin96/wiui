@@ -17,6 +17,7 @@ export type CopyButtonProps = Omit<ButtonProps, 'children' | 'onClick' | 'loadin
   copiedLabel?: string
   errorLabel?: string
   resetAfterMs?: number
+  /** Set false for permanent icon mode, or change --wii-copy-label-display in a host container query. */
   showLabel?: boolean
   onCopy?: (value: string) => void
   onError?: (error: unknown) => void
@@ -84,7 +85,7 @@ export function CopyButton({
       variant={state === 'error' ? 'danger' : variant}
       size={size}
       loading={pending}
-      aria-label={showLabel && !pending ? props['aria-label'] : (props['aria-label'] ?? resolvedLabel)}
+      aria-label={props['aria-label'] ?? (showLabel && !pending ? tooltipLabel : resolvedLabel)}
       data-wii-copy-button=""
       data-state={state}
       data-pending={pending ? '' : undefined}

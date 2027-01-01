@@ -166,7 +166,7 @@
   flex: 1 1 auto;
   height: 8px;
   border-radius: 9999px;
-  background: var(--wii-surface-sunken, #eef2f0);
+  background: var(--wii-progress-track-color, var(--wii-surface-sunken, #eef2f0));
   border: 0;
   overflow: hidden;
 }
@@ -246,6 +246,8 @@
   border-radius: 10px;
   background: var(--wii-surface, #fff);
 }
+
+.wii-empty-icon { display: inline-flex; align-items: center; justify-content: center; color: var(--wii-muted); }
 
 .wii-empty-description {
   margin: 0;

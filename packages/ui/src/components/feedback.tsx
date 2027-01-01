@@ -111,6 +111,9 @@ export type ProgressProps = {
   value?: number
   max?: number
   tone?: ProgressTone
+  /** Track thickness and radius in CSS pixels; invalid values use the preset. */
+  thickness?: number
+  radius?: number
   striped?: boolean
   segments?: ProgressSegment[]
   label?: string
@@ -122,6 +125,8 @@ export function Progress({
   value,
   max = 100,
   tone = 'primary',
+  thickness,
+  radius,
   striped = false,
   segments,
   label,
@@ -130,6 +135,8 @@ export function Progress({
 }: ProgressProps) {
   const text = useText()
   const resolvedLabel = label ?? text('progressLabel')
+  const height = thickness !== undefined && Number.isFinite(thickness) && thickness > 0 ? thickness : undefined
+  const borderRadius = radius !== undefined && Number.isFinite(radius) && radius >= 0 ? radius : undefined
   const safeMax = Math.max(1, max)
   const hasSegments = Boolean(segments && segments.length > 0)
   const segmentTotal = hasSegments
@@ -155,6 +162,7 @@ export function Progress({
         aria-valuemax={safeMax}
         aria-valuenow={indeterminate ? undefined : clamped}
         className="wii-progress-track"
+        style={{ height, borderRadius }}
         data-indeterminate={indeterminate ? '' : undefined}
       >
         {hasSegments ? (
@@ -174,7 +182,7 @@ export function Progress({
           <div
             className="wii-progress-fill"
             data-tone={tone}
-            style={indeterminate ? undefined : { width: `${pct}%` }}
+            style={{ width: indeterminate ? undefined : `${pct}%`, borderRadius }}
           />
         )}
       </div>
@@ -262,6 +270,8 @@ export function Skeleton({
 }
 
 export type EmptyProps = {
+  /** Optional decorative illustration. Do not put controls inside this slot. */
+  icon?: ReactNode
   title: string
   description?: string
   variant?: 'initial' | 'filtered' | 'error'
@@ -270,6 +280,7 @@ export type EmptyProps = {
 }
 
 export function Empty({
+  icon,
   title,
   description,
   variant = 'initial',
@@ -283,6 +294,7 @@ export function Empty({
       data-variant={variant}
       className={cn('wii-empty', className)}
     >
+      {icon != null && typeof icon !== 'boolean' && <span aria-hidden="true" className="wii-empty-icon">{icon}</span>}
       <strong className="wii-empty-title">{title}</strong>
       {description && <p className="wii-empty-description">{description}</p>}
       {action && <div className="wii-empty-action">{action}</div>}
