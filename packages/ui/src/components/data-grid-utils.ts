@@ -14,6 +14,185 @@ export function computeColumnAggregation(rows: DataGridRow[], columnId: string, 
   return Math.max(...nums)
 }
 
+export interface GridRowGroup {
+  key: string
+  field: string
+  value: string
+  count: number
+  aggregates: Record<string, number>
+  rows: DataGridRow[]
+  children: GridRowGroup[]
+}
+
+/**
+ * Groups DataGrid rows recursively by one or more fields and computes per-group numeric aggregations.
+ */
+export function groupGridRows(
+  rows: DataGridRow[],
+  groupBy: string[],
+  aggregations: Record<string, GridAggregationOp> = {},
+  depth = 0,
+): GridRowGroup[] {
+  const field = groupBy[depth]
+  if (!field) return []
+  const buckets = new Map<string, DataGridRow[]>()
+  for (const row of rows) {
+    const val = String(row[field] ?? '')
+    const list = buckets.get(val) ?? []
+    list.push(row)
+    buckets.set(val, list)
+  }
+  const groups: GridRowGroup[] = []
+  for (const [value, groupRows] of buckets.entries()) {
+    const aggregates: Record<string, number> = {}
+    for (const [colId, op] of Object.entries(aggregations)) {
+      aggregates[colId] = computeColumnAggregation(groupRows, colId, op)
+    }
+    groups.push({
+      key: `${field}:${value}`,
+      field,
+      value,
+      count: groupRows.length,
+      aggregates,
+      rows: groupRows,
+      children: depth + 1 < groupBy.length ? groupGridRows(groupRows, groupBy, aggregations, depth + 1) : [],
+    })
+  }
+  return groups
+}
+
+export interface GridPivotConfig {
+  rowKey: string
+  colKey: string
+  valueKey: string
+  agg?: GridAggregationOp
+}
+
+export interface GridPivotResult {
+  columns: string[]
+  rows: Array<Record<string, string | number>>
+}
+
+/**
+ * Transforms flat DataGrid rows into a pivot matrix keyed by rowKey x colKey.
+ */
+export function pivotGridRows(rows: DataGridRow[], config: GridPivotConfig): GridPivotResult {
+  const agg = config.agg ?? 'sum'
+  const colValues = Array.from(new Set(rows.map(r => String(r[config.colKey] ?? ''))))
+  const rowBuckets = new Map<string, DataGridRow[]>()
+  for (const row of rows) {
+    const rk = String(row[config.rowKey] ?? '')
+    const list = rowBuckets.get(rk) ?? []
+    list.push(row)
+    rowBuckets.set(rk, list)
+  }
+  const outRows: Array<Record<string, string | number>> = []
+  for (const [rk, bucket] of rowBuckets.entries()) {
+    const record: Record<string, string | number> = { [config.rowKey]: rk }
+    for (const cv of colValues) {
+      const matching = bucket.filter(r => String(r[config.colKey] ?? '') === cv)
+      record[cv] = matching.length === 0 ? 0 : computeColumnAggregation(matching, config.valueKey, agg)
+    }
+    outRows.push(record)
+  }
+  return { columns: [config.rowKey, ...colValues], rows: outRows }
+}
+
+/**
+ * Evaluates declarative column formulas on each row (e.g. `=SUM(a,b)`, `=AVG(a,b)`, `=a*b+c`)
+ * with dependency ordering and cycle protection.
+ */
+export function evaluateGridFormulas(rows: DataGridRow[], formulas: Record<string, string>): DataGridRow[] {
+  const targets = Object.keys(formulas)
+  return rows.map(row => {
+    const next: DataGridRow = { ...row }
+    const visiting = new Set<string>()
+    const resolved = new Set<string>()
+
+    const evalTarget = (colId: string): number => {
+      if (resolved.has(colId)) return Number(next[colId] ?? 0)
+      if (visiting.has(colId)) return 0 // cycle guard
+      visiting.add(colId)
+      const expr = (formulas[colId] ?? '').trim()
+      let result = 0
+      if (expr.startsWith('=')) {
+        const body = expr.slice(1).trim()
+        const fnMatch = body.match(/^(SUM|AVG|MIN|MAX)\(([^)]+)\)$/i)
+        if (fnMatch) {
+          const op = (fnMatch[1] ?? 'SUM').toUpperCase()
+          const args = (fnMatch[2] ?? '')
+            .split(',')
+            .map(s => s.trim())
+            .filter(Boolean)
+            .map(token => {
+              if (token in formulas) return evalTarget(token)
+              const n = Number(token)
+              return Number.isFinite(n) ? n : Number(next[token] ?? 0)
+            })
+            .filter(n => Number.isFinite(n))
+          if (args.length > 0) {
+            if (op === 'SUM') result = args.reduce((a, b) => a + b, 0)
+            else if (op === 'AVG') result = args.reduce((a, b) => a + b, 0) / args.length
+            else if (op === 'MIN') result = Math.min(...args)
+            else if (op === 'MAX') result = Math.max(...args)
+          }
+        } else {
+          // Simple safe binary/linear arithmetic: replace identifiers with numbers
+          const substituted = body.replace(/\b([a-zA-Z_][\w]*)\b/g, (_, ident: string) => {
+            const val = ident in formulas ? evalTarget(ident) : Number(next[ident] ?? 0)
+            return Number.isFinite(val) ? String(val) : '0'
+          })
+          if (/^[\d.\s+\-*/()]+$/.test(substituted)) {
+            result = evalSafeArithmetic(substituted)
+          }
+        }
+      }
+      next[colId] = Number.isFinite(result) ? Math.round(result * 1e6) / 1e6 : 0
+      visiting.delete(colId)
+      resolved.add(colId)
+      return Number(next[colId])
+    }
+
+    for (const colId of targets) {
+      evalTarget(colId)
+    }
+    return next
+  })
+}
+
+function evalSafeArithmetic(expr: string): number {
+  const tokens = expr.match(/\d+(?:\.\d+)?|[+\-*/()]/g) ?? []
+  let pos = 0
+  const parseExpr = (): number => {
+    let val = parseTerm()
+    while (tokens[pos] === '+' || tokens[pos] === '-') {
+      const op = tokens[pos++]
+      const rhs = parseTerm()
+      val = op === '+' ? val + rhs : val - rhs
+    }
+    return val
+  }
+  const parseTerm = (): number => {
+    let val = parseFactor()
+    while (tokens[pos] === '*' || tokens[pos] === '/') {
+      const op = tokens[pos++]
+      const rhs = parseFactor()
+      val = op === '*' ? val * rhs : rhs === 0 ? 0 : val / rhs
+    }
+    return val
+  }
+  const parseFactor = (): number => {
+    if (tokens[pos] === '(') {
+      pos++
+      const val = parseExpr()
+      if (tokens[pos] === ')') pos++
+      return val
+    }
+    return Number(tokens[pos++] ?? 0)
+  }
+  return parseExpr()
+}
+
 function escapeCsvCell(val: unknown): string {
   const s = val === null || val === undefined ? '' : String(val)
   if (s.includes(',') || s.includes('"') || s.includes('\n')) {

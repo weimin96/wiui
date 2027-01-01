@@ -1158,10 +1158,30 @@ export {
 } from './components/mini-chart.js'
 export {
   computeColumnAggregation,
+  evaluateGridFormulas,
   exportGridToCsv,
+  groupGridRows,
   parseGridCsv,
+  pivotGridRows,
   type GridAggregationOp,
+  type GridPivotConfig,
+  type GridPivotResult,
+  type GridRowGroup,
 } from './components/data-grid-utils.js'
+export {
+  createWorkspaceLayoutStore,
+  migrateDockLayout,
+  serializeDockLayoutVersioned,
+  type DockLayoutMigrator,
+  type VersionedDockLayout,
+  type WorkspaceLayoutStore,
+} from './components/dock-layout-utils.js'
+export {
+  createUnifiedEditController,
+  type PendingChangeProposal,
+  type UnifiedEditController,
+  type UnifiedEditDomain,
+} from './components/unified-transaction.js'
 export type {
   DockNode,
   DockTree,
