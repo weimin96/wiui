@@ -22,7 +22,7 @@ type DemoGroup =
   | 'terminal'
   | 'listSettings'
 
-// First matching group wins; effects overrides AnimatedNumber/TextEffect from blocksMotion.
+// Each catalog component has exactly one assignment to its lazy demo group.
 const GROUP_MEMBERS: Array<[DemoGroup, string[]]> = [
   ['listSettings', ['List', 'SettingsGroup', 'SettingsRow']],
   [
@@ -179,9 +179,12 @@ const GROUP_MEMBERS: Array<[DemoGroup, string[]]> = [
   ],
 ]
 
-export const demoGroupByComponent: Record<string, DemoGroup> = Object.fromEntries(
-  GROUP_MEMBERS.flatMap(([group, names]) => names.map(name => [name, group])),
-)
+// The raw assignments also let coverage tests detect duplicates before
+// Object.fromEntries would silently discard a competing group.
+export const demoGroupAssignments: ReadonlyArray<readonly [string, DemoGroup]> =
+  GROUP_MEMBERS.flatMap(([group, names]) => names.map(name => [name, group] as const))
+
+export const demoGroupByComponent: Record<string, DemoGroup> = Object.fromEntries(demoGroupAssignments)
 
 const loaders: Record<DemoGroup, () => Promise<DemoRegistry>> = {
   listSettings: () => import('./demos-list-settings.js').then(module => module.listSettingsDemos),
