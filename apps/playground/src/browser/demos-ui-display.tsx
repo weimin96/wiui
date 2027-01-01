@@ -1,4 +1,5 @@
 import { useId, useState, type CSSProperties, type ReactNode } from 'react'
+import { Wifi } from 'lucide-react'
 import {
   Alert,
   AlertDialog,
@@ -409,12 +410,13 @@ function BadgeStatusPreview() {
       <Badge tone="success">运行中</Badge>
       <Badge tone="warning">待同步</Badge>
       <Badge tone="danger">已停用</Badge>
-      <Badge variant="plain" tone="success" dot>协作中</Badge>
+      <Badge variant="plain" tone="success" dot pulse>协作中</Badge>
       <Badge variant="plain" tone="warning" dot>待处理</Badge>
       <Badge variant="plain" tone="danger" dot>异常</Badge>
       <Badge variant="plain" tone="neutral" dot>离线</Badge>
       <Badge variant="plain" tone="primary" dot>已就绪</Badge>
       <Badge variant="plain" tone="primary" dot={false}>已配置</Badge>
+      <Badge variant="plain" tone="success" indicator={<Wifi size={14} />} pulse>在线</Badge>
     </div>
   )
 }
@@ -431,6 +433,7 @@ function BadgeMetaPreview() {
 
 const badgeStatusCode = `
 import { Badge } from '@weimin96/wiui'
+import { Wifi } from 'lucide-react'
 
 export function ServiceBadges() {
   return (
@@ -438,12 +441,13 @@ export function ServiceBadges() {
       <Badge tone="success">运行中</Badge>
       <Badge tone="warning">待同步</Badge>
       <Badge tone="danger">已停用</Badge>
-      <Badge variant="plain" tone="success" dot>协作中</Badge>
+      <Badge variant="plain" tone="success" dot pulse>协作中</Badge>
       <Badge variant="plain" tone="warning" dot>待处理</Badge>
       <Badge variant="plain" tone="danger" dot>异常</Badge>
       <Badge variant="plain" tone="neutral" dot>离线</Badge>
       <Badge variant="plain" tone="primary" dot>已就绪</Badge>
       <Badge variant="plain" tone="primary" dot={false}>已配置</Badge>
+      <Badge variant="plain" tone="success" indicator={<Wifi size={14} />} pulse>在线</Badge>
     </div>
   )
 }

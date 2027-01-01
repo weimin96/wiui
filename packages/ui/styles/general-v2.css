@@ -351,6 +351,53 @@
   background: currentColor;
 }
 
+/* Only explicit decorative indicators animate. Existing static tone badges and
+   ordinary children keep their original visuals and layout. */
+.wii-badge-indicator {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  line-height: 1;
+}
+
+[data-wii] .wii-badge[data-variant="plain"] .wii-badge-indicator {
+  color: var(--_wii-badge-dot-color);
+}
+
+/* A supplied icon (or explicit pulsing dot) replaces the legacy implicit dot. */
+[data-wii] .wii-badge:is([data-custom-indicator], [data-pulse])::before {
+  content: none;
+}
+
+[data-wii] .wii-badge[data-pulse] > .wii-badge-dot {
+  animation: wii-badge-dot-pulse calc(2.8s * var(--wii-motion-scale, 1)) ease-in-out infinite;
+}
+
+[data-wii] .wii-badge[data-pulse] > .wii-badge-indicator {
+  animation: wii-badge-indicator-pulse calc(2.8s * var(--wii-motion-scale, 1)) ease-in-out infinite;
+}
+
+@keyframes wii-badge-dot-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.1); opacity: 0.78; }
+}
+
+@keyframes wii-badge-indicator-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.78; }
+}
+
+[data-wii][data-wii-motion="reduced"] .wii-badge[data-pulse] > :is(.wii-badge-dot, .wii-badge-indicator) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  [data-wii] .wii-badge[data-pulse] > :is(.wii-badge-dot, .wii-badge-indicator) {
+    animation: none;
+  }
+}
+
 [data-wii] .wii-badge[data-variant="solid"][data-tone="primary"] { background: var(--wii-primary); color: var(--wii-on-primary); }
 [data-wii] .wii-badge[data-variant="solid"][data-tone="success"] { background: var(--wii-success); color: #fff; }
 [data-wii] .wii-badge[data-variant="solid"][data-tone="warning"] { background: var(--wii-warning); color: #fff; }

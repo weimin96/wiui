@@ -1,6 +1,6 @@
 import { expect, test, type Locator } from '@playwright/test'
 
-test.use({ deviceScaleFactor: 2, viewport: { width: 960, height: 680 } })
+test.use({ deviceScaleFactor: 2, viewport: { width: 960, height: 680 }, reducedMotion: 'reduce' })
 
 async function visualStatus(badge: Locator) {
   return badge.evaluate(el => {
@@ -56,7 +56,7 @@ test('plain status uses neutral readable text, transparent background and one op
   await page.goto('/?c=Badge&v=status')
   const stage = page.locator('[data-preview-stage]').first()
   const plain = stage.locator('[data-wii-badge][data-variant="plain"]')
-  await expect(plain).toHaveCount(6)
+  await expect(plain).toHaveCount(7)
   for (const [theme, contrast] of [['light', 'normal'], ['dark', 'normal'], ['light', 'more'], ['dark', 'more']] as const) {
     await plain.first().evaluate((el, settings) => {
       const provider = el.closest('[data-wii]')!
@@ -92,5 +92,81 @@ test('plain status uses neutral readable text, transparent background and one op
     const firstDot = plain.first().locator('.wii-badge-dot')
     await expect(firstDot).toHaveCSS('forced-color-adjust', 'none')
     expect(await dotIsPainted(plain.first())).toBe(true)
+  }
+})
+
+async function animationFrame(indicator: Locator, middle: boolean) {
+  return indicator.evaluate((el, halfway) => {
+    const animation = el.getAnimations().find(a => a instanceof CSSAnimation) as CSSAnimation | undefined
+    if (!animation) throw new Error('Expected an opted-in CSS status animation')
+    animation.pause()
+    const duration = Number(animation.effect!.getTiming().duration)
+    animation.currentTime = halfway ? duration / 2 : 0
+    const style = getComputedStyle(el)
+    const bounds = el.getBoundingClientRect()
+    const parent = el.parentElement!.getBoundingClientRect()
+    return { name: animation.animationName, duration, opacity: style.opacity, transform: style.transform, width: bounds.width, parentWidth: parent.width, parentHeight: parent.height }
+  }, middle)
+}
+
+test('opt-in status pulse animates only its dot or replacement icon, without layout shifts, and respects motion preferences', async ({ page, browserName }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/?c=Badge&v=status')
+  const stage = page.locator('[data-preview-stage]').first()
+  const dotBadge = stage.getByText('协作中', { exact: true })
+  const iconBadge = stage.getByText('在线', { exact: true })
+  const dot = dotBadge.locator('.wii-badge-dot')
+  const icon = iconBadge.locator('.wii-badge-indicator')
+  await expect(dot).toHaveCount(1)
+  await expect(icon).toHaveCount(1)
+  await expect(iconBadge.locator('.wii-badge-dot')).toHaveCount(0)
+  await expect(icon).toHaveAttribute('aria-hidden', 'true')
+  expect(await iconBadge.evaluate(el => getComputedStyle(el, '::before').content)).toBe('none')
+  await expect(stage.getByText('离线', { exact: true }).locator('.wii-badge-dot')).toHaveCSS('animation-name', 'none')
+  await expect(dotBadge).toHaveCSS('animation-name', 'none')
+  await expect(iconBadge).toHaveCSS('animation-name', 'none')
+  const d0 = await animationFrame(dot, false)
+  const d1 = await animationFrame(dot, true)
+  const i0 = await animationFrame(icon, false)
+  const i1 = await animationFrame(icon, true)
+  expect(d0).toMatchObject({ name: 'wii-badge-dot-pulse', duration: 2800, opacity: '1' })
+  expect(d1.opacity).toBe('0.78')
+  expect(d1.width).toBeGreaterThan(d0.width)
+  expect(d1.width).toBeLessThanOrEqual(6.7)
+  expect(d1.parentWidth).toBe(d0.parentWidth)
+  expect(d1.parentHeight).toBe(d0.parentHeight)
+  expect(i0).toMatchObject({ name: 'wii-badge-indicator-pulse', duration: 2800, opacity: '1', transform: 'none' })
+  expect(i1).toMatchObject({ opacity: '0.78', transform: 'none', width: i0.width, parentWidth: i0.parentWidth, parentHeight: i0.parentHeight })
+  // The custom icon retains the same semantic tone as a standard status dot.
+  expect(await icon.evaluate(el => getComputedStyle(el).color)).toBe(await dot.evaluate(el => getComputedStyle(el).backgroundColor))
+  const provider = async (motion?: 'full' | 'reduced', scale?: string) => dotBadge.evaluate((el, settings) => {
+    const scope = el.closest<HTMLElement>('[data-wii]')!
+    if (settings.motion) scope.setAttribute('data-wii-motion', settings.motion)
+    if (settings.scale === undefined) scope.style.removeProperty('--wii-motion-scale')
+    else scope.style.setProperty('--wii-motion-scale', settings.scale)
+  }, { motion, scale })
+  await provider('full', '0.5')
+  await expect(dot).toHaveCSS('animation-duration', '1.4s')
+  await expect(icon).toHaveCSS('animation-duration', '1.4s')
+  await provider('full', '0')
+  await expect(dot).toHaveCSS('animation-duration', '0s')
+  await expect(icon).toHaveCSS('animation-duration', '0s')
+  await provider('reduced')
+  for (const mark of [dot, icon]) {
+    await expect(mark).toHaveCSS('animation-name', 'none')
+    await expect(mark).toHaveCSS('opacity', '1')
+    await expect(mark).toHaveCSS('transform', 'none')
+  }
+  await provider('full')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  for (const mark of [dot, icon]) {
+    await expect(mark).toHaveCSS('animation-name', 'none')
+    await expect(mark).toHaveCSS('opacity', '1')
+    await expect(mark).toHaveCSS('transform', 'none')
+  }
+  if (browserName === 'chromium') {
+    await page.emulateMedia({ reducedMotion: 'no-preference', forcedColors: 'active' })
+    await expect(dot).toHaveCSS('animation-name', 'none')
+    await expect(icon).toHaveCSS('animation-name', 'none')
   }
 })

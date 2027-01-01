@@ -35,6 +35,25 @@ describe('R3 Feedback & Display Controls', () => {
     expect(screen.getByText('原轮廓样式')).toHaveAttribute('data-variant', 'outline')
   })
 
+  it('only explicit pulsing indicators animate and a custom decorative indicator replaces the dot', () => {
+    render(<UIProvider>
+      <Badge variant="plain" tone="success" dot pulse>协作中</Badge>
+      <Badge variant="plain" tone="success" dot pulse indicator={<svg data-testid="wifi" />}>在线</Badge>
+      <Badge tone="success" indicator={<span>图标</span>}>静态图标</Badge>
+      <Badge tone="success" pulse>仍然静态</Badge>
+      <Badge variant="plain" tone="neutral" dot>离线</Badge>
+    </UIProvider>)
+    expect(screen.getByText('协作中')).toHaveAttribute('data-pulse', '')
+    const icon = screen.getByText('在线')
+    expect(icon).toHaveAttribute('data-pulse', '')
+    expect(icon).toHaveAttribute('data-custom-indicator', '')
+    expect(icon.querySelector('.wii-badge-dot')).toBeNull()
+    expect(screen.getByTestId('wifi').parentElement).toHaveAttribute('aria-hidden', 'true')
+    expect(screen.getByText('静态图标')).not.toHaveAttribute('data-pulse')
+    expect(screen.getByText('仍然静态')).not.toHaveAttribute('data-pulse')
+    expect(screen.getByText('离线')).not.toHaveAttribute('data-pulse')
+  })
+
   it('renders Badge, removable Tag, and Avatar fallback when image fails', () => {
     const onRemove = vi.fn()
     render(

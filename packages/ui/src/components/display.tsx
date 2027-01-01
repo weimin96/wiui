@@ -9,6 +9,10 @@ export type BadgeProps = ComponentPropsWithRef<'span'> & {
   variant?: 'subtle' | 'solid' | 'outline' | 'plain'
   size?: 'sm' | 'md'
   dot?: boolean
+  /** Decorative status icon; replaces the dot. Do not pass interactive content. */
+  indicator?: ReactNode
+  /** Opt into the gentle pulse of an explicit dot or indicator. */
+  pulse?: boolean
 }
 
 export function Badge({
@@ -16,10 +20,14 @@ export function Badge({
   variant = 'subtle',
   size = 'md',
   dot = false,
+  indicator,
+  pulse = false,
   className,
   children,
   ...props
 }: BadgeProps) {
+  const hasIndicator = indicator !== undefined && indicator !== null && typeof indicator !== 'boolean'
+  const shouldPulse = pulse && (dot || hasIndicator)
   return (
     <span
       {...props}
@@ -27,9 +35,12 @@ export function Badge({
       data-tone={tone}
       data-variant={variant}
       data-size={size}
+      data-custom-indicator={hasIndicator ? '' : undefined}
+      data-pulse={shouldPulse ? '' : undefined}
       className={cn('wii-badge', className)}
     >
-      {dot && <span className="wii-badge-dot" aria-hidden="true" />}
+      {hasIndicator ? <span className="wii-badge-indicator" aria-hidden="true">{indicator}</span>
+        : dot ? <span className="wii-badge-dot" aria-hidden="true" /> : null}
       {children}
     </span>
   )
