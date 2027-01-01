@@ -109,7 +109,7 @@
   flex: 1 1 auto;
   height: 8px;
   border-radius: 9999px;
-  background: var(--wii-surface-sunken, #eef2f0);
+  background: var(--wii-progress-track-color, var(--wii-surface-sunken, #eef2f0));
   border: 0;
   overflow: hidden;
 }
@@ -169,6 +169,7 @@
   border-radius: 10px;
   background: var(--wii-surface, #fff);
 }
+.wii-empty-icon { display: inline-flex; align-items: center; justify-content: center; color: var(--wii-muted); }
 .wii-empty-description {
   margin: 0;
   color: var(--wii-muted, #52525b);
@@ -486,7 +487,7 @@
 }
 [data-wii] .wii-progress-track {
   height: 6px;
-  background: color-mix(in srgb, var(--wii-text) 8%, transparent);
+  background: var(--wii-progress-track-color, color-mix(in srgb, var(--wii-text) 8%, transparent));
 }
 [data-wii] .wii-skeleton {
   border: 0;

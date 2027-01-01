@@ -148,7 +148,7 @@
   flex: 1 1 auto;
   height: 8px;
   border-radius: 9999px;
-  background: var(--wii-surface-sunken, #eef2f0);
+  background: var(--wii-progress-track-color, var(--wii-surface-sunken, #eef2f0));
   border: 0;
   overflow: hidden;
 }
@@ -555,7 +555,7 @@
 }
 [data-wii] .wii-progress-track {
   height: 6px;
-  background: color-mix(in srgb, var(--wii-text) 8%, transparent);
+  background: var(--wii-progress-track-color, color-mix(in srgb, var(--wii-text) 8%, transparent));
 }
 @media (prefers-reduced-motion: reduce) {
   [data-wii] .wii-button,

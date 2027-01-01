@@ -90,8 +90,10 @@
   box-shadow: var(--wii-shadow-menu);
 }
 .wii-popover {
-  min-width: 200px;
-  max-width: min(340px, calc(100vw - 16px));
+  box-sizing: border-box;
+  width: max-content;
+  min-width: min(200px, var(--wii-popover-available-width, calc(100vw - 16px)));
+  max-width: min(340px, var(--wii-popover-available-width, calc(100vw - 16px)));
   padding: 0.75rem;
   border-radius: var(--wii-radius-overlay, 16px);
   border: 1px solid var(--wii-border, #e2e8e5);

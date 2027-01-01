@@ -87,3 +87,20 @@
   font-size: 0.875rem;
   line-height: 1.55;
 }
+[data-wii] .wii-collapsible[data-density="compact"] > .wii-collapsible-trigger {
+  width: 100%;
+  justify-content: space-between;
+  min-block-size: 2rem;
+  padding: 4px 8px;
+  border: 0;
+  background: transparent;
+  text-align: start;
+}
+.wii-collapsible[data-density="compact"] > .wii-collapsible-content {
+  padding: 4px 8px 8px;
+  border: 0;
+  background: transparent;
+}
+.wii-collapsible-chevron { flex: none; color: var(--wii-muted); }
+.wii-collapsible-trigger[data-state="open"] .wii-collapsible-chevron { transform: rotate(180deg); }
+.wii-collapsible-content[hidden], .wii-accordion-content[hidden] { display: none; }

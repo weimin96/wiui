@@ -107,6 +107,19 @@
     box-shadow var(--wii-duration-fast, 140ms) var(--wii-ease-standard, ease),
     transform var(--wii-motion-press, 100ms) var(--wii-ease-standard, ease);
 }
+[data-wii] .wii-card[data-variant="plain"]:where(:not([data-selected]):not([data-status="error"])) {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+.wii-card[data-padding="none"] { padding: 0; }
+.wii-card[data-padding="sm"] { padding: calc(var(--wii-card-pad, 1.25rem) * 0.5); }
+.wii-card[data-padding="md"] { padding: var(--wii-card-pad, 1.25rem); }
+.wii-card[data-padding="lg"] { padding: calc(var(--wii-card-pad, 1.25rem) * 1.5); }
+.wii-card[data-gap="none"] { gap: 0; }
+.wii-card[data-gap="sm"] { gap: calc(var(--wii-gap, 1rem) * 0.375); }
+.wii-card[data-gap="md"] { gap: calc(var(--wii-gap, 1rem) * 0.625); }
+.wii-card[data-gap="lg"] { gap: var(--wii-gap, 1rem); }
 .wii-card[data-interactive] {
   cursor: pointer;
 }

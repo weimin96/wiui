@@ -180,16 +180,9 @@
 [data-wii][data-wii-preset="studio"] .wii-prompt-composer {
   border-radius: var(--wii-radius-control, 8px);
 }
-@media (max-width: 640px) {
-  [data-wii] .wii-input,
-  [data-wii] .wii-input-shell .wii-input-bare,
-  [data-wii] .wii-textarea,
-  [data-wii] .wii-select-trigger,
-  [data-wii] .wii-number-input-field,
-  [data-wii] .wii-multi-select-search input,
-  [data-wii] .wii-multi-select-placeholder,
-  [data-wii] .wii-date-range-trigger {
-    font-size: 1rem;
+@media (max-width: 640px) and (pointer: coarse) {
+  [data-wii] .wii-input[data-size] {
+    font-size: max(1rem, 16px);
   }
 }
 @media (forced-colors: active) {

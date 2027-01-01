@@ -152,8 +152,6 @@
   border-radius: var(--wii-radius-control, 8px);
 }
 @media (max-width: 640px) {
-  [data-wii] .wii-input,
-  [data-wii] .wii-input-shell .wii-input-bare,
   [data-wii] .wii-textarea,
   [data-wii] .wii-select-trigger,
   [data-wii] .wii-number-input-field,

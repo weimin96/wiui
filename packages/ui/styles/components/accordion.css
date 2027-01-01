@@ -108,3 +108,6 @@
   font-size: 0.875rem;
   line-height: 1.6;
 }
+[data-wii] .wii-accordion[data-density="compact"] .wii-accordion-trigger { padding: 6px 10px; }
+.wii-accordion[data-density="compact"] .wii-accordion-content { padding: 0 10px 8px; }
+.wii-collapsible-content[hidden], .wii-accordion-content[hidden] { display: none; }
