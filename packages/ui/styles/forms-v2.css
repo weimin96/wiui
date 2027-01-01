@@ -131,7 +131,7 @@
     background-color var(--wii-duration-fast, 140ms) var(--wii-ease-standard, ease);
 }
 
-[data-wii] .wii-input-shell:focus-within {
+[data-wii] .wii-input-shell:has(> .wii-input-bare:focus) {
   border-color: var(--wii-primary);
   background: var(--wii-surface-raised);
   box-shadow: 0 0 0 3px var(--wii-focus-ring);
@@ -146,7 +146,8 @@
   border-color: var(--wii-danger);
 }
 
-[data-wii] .wii-input-shell[data-invalid]:focus-within {
+[data-wii] .wii-input-shell:where([data-invalid]):has(> .wii-input-bare:focus) {
+  border-color: var(--wii-danger);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--wii-danger) 20%, transparent);
 }
 
@@ -1841,8 +1842,8 @@
   border-color: var(--wii-control-border-hover);
 }
 
-.wii-search-input:focus-within,
-.wii-password-input:focus-within {
+.wii-search-input:has(> .wii-search-input-field:focus),
+.wii-password-input:has(> .wii-password-input-field:focus) {
   border-color: var(--wii-primary);
   box-shadow: 0 0 0 3px var(--wii-focus-ring);
 }
@@ -1850,6 +1851,20 @@
 .wii-search-input[data-invalid],
 .wii-password-input[data-invalid] {
   border-color: var(--wii-danger);
+}
+
+.wii-search-input[data-invalid]:has(> .wii-search-input-field:focus),
+.wii-password-input[data-invalid]:has(> .wii-password-input-field:focus) {
+  border-color: var(--wii-danger);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--wii-danger) 20%, transparent);
+}
+
+/* Composite fields draw the text-entry focus ring on their visible outer frame.
+   Host-wide :focus-visible and contrast styles must not create a second outline
+   around the internal borderless input. Action buttons retain their own ring. */
+[data-wii] :is(.wii-input-shell, .wii-search-input, .wii-password-input) >
+:is(.wii-input-bare, .wii-search-input-field, .wii-password-input-field):focus {
+  outline: none;
 }
 
 .wii-search-input[data-disabled],
@@ -2073,4 +2088,31 @@
 }
 [data-wii] .wii-input-shell[data-shape] .wii-input-bare {
   border-radius: 0;
+}
+
+/* A shadow alone disappears in forced-colors mode. Keep the replacement
+   focus outline here with the field styles, including forms-only consumers. */
+[data-wii]:where([data-wii-contrast="more"]) :is(.wii-input-shell, .wii-search-input, .wii-password-input):has(>
+  :is(.wii-input-bare, .wii-search-input-field, .wii-password-input-field):focus) {
+  outline: 3px solid var(--wii-focus-outline, var(--wii-primary));
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+@media (prefers-contrast: more) {
+  [data-wii] :is(.wii-input-shell, .wii-search-input, .wii-password-input):has(>
+    :is(.wii-input-bare, .wii-search-input-field, .wii-password-input-field):focus) {
+    outline: 3px solid var(--wii-focus-outline, var(--wii-primary));
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+}
+
+@media (forced-colors: active) {
+  [data-wii] :is(.wii-input-shell, .wii-search-input, .wii-password-input):has(>
+    :is(.wii-input-bare, .wii-search-input-field, .wii-password-input-field):focus) {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+    box-shadow: none;
+  }
 }
