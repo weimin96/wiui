@@ -5,8 +5,10 @@ wiui 的零 React 依赖交互算法包：几何计算、吸附、缩放、浮�
 ## 安装
 
 ```sh
-npm install @weimin96/wiui-interaction
+npm install @weimin96/wiui-interaction@beta
 ```
+
+当前预览版本为 `0.1.0-beta.0`，稳定版发布后可省略 `@beta`。
 
 ## 使用
 

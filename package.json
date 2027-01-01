@@ -44,11 +44,12 @@
     "mcp": "node scripts/wii-mcp-server.mjs",
     "changeset": "changeset",
     "version-packages": "changeset version",
-    "release": "pnpm build:ui && pnpm -r --filter './packages/*' publish --access public --no-git-checks",
+    "release": "node scripts/release.mjs",
     "build": "pnpm typecheck && pnpm --filter @weimin96/wiui-playground build && pnpm --filter @weimin96/wiui-demo build",
     "check": "pnpm check:i18n && pnpm check:entries && pnpm lint && pnpm build && pnpm check:catalog && pnpm check:api && pnpm check:publish && pnpm check:examples && pnpm check:bundles && pnpm check:performance && pnpm check:next && pnpm check:tokens && pnpm check:contrast && pnpm check:ssr && pnpm check:registry && pnpm test && pnpm build:storybook && pnpm test:e2e && pnpm check:consumer && pnpm check:release",
     "check:i18n": "node scripts/check-i18n.mjs",
-    "test:visual": "playwright test e2e/visual-regression.spec.ts --project=chromium"
+    "test:visual": "playwright test e2e/visual-regression.spec.ts --project=chromium",
+    "release:dry": "node scripts/release.mjs --dry-run"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

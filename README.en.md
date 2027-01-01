@@ -29,6 +29,16 @@ Live demo: [weimin96.github.io/wiui](https://weimin96.github.io/wiui/)
 - pnpm 11.22.0
 - React and React DOM 19 (`peerDependencies`)
 
+## Install
+
+The current preview is distributed under the npm `beta` tag:
+
+```sh
+npm install @weimin96/wiui@beta
+# or pin the preview version
+npm install @weimin96/wiui@0.1.0-beta.0
+```
+
 ## Getting Started
 
 ```sh
@@ -113,7 +123,7 @@ import { enUS } from '@weimin96/wiui/locale/en-US'
 </UIProvider>
 ```
 
-Available bundles: `locale/zh-CN`, `locale/en-US`, `locale/ja-JP`, `locale/ar-SA`. The `locale` string still drives `Intl` formatting and text direction; `messages` supplies the catalog.
+Available bundles: `locale/zh-CN`, `locale/en-US`, `locale/ja-JP`, `locale/ar-SA`. The `locale` string only drives `Intl` formatting and text direction; `messages` supplies the catalog. When upgrading from 0.0.0, code that only set `locale="en-US"` must now also pass `messages={enUS}` (and switch `messages` together with `locale`); development builds warn when a non-Chinese locale has no catalog.
 
 ## Repository Layout
 

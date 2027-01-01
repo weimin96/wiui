@@ -50,6 +50,7 @@ const domainStyles = [
 ]
 const componentStyleSamples = [
   './styles/button.css',
+  './styles/async-button.css',
   './styles/input.css',
   './styles/dialog.css',
   './styles/data-table.css',

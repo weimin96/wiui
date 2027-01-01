@@ -50,16 +50,57 @@ for (const component of components) {
   )
 }
 
-// Collect class names used by each component module. Several related
-// components may share a module, in which case they share the extracted rules.
-const moduleSource = new Map()
-for (const component of components) {
-  if (moduleSource.has(component.module)) continue
-  let file = resolve(uiDir, `src/components/${component.module}.tsx`)
-  if (!existsSync(file)) file = resolve(uiDir, `src/components/${component.module}.ts`)
-  assert(existsSync(file), `Missing source file for module ${component.module}`)
+// Collect class names and relative component-module dependencies from source.
+// CSS entries must follow the real import graph (for example AsyncButton and
+// ChatComposer render Button/Slot), not just classes named in their own file.
+const moduleFiles = new Map()
+const moduleClasses = new Map()
+const moduleDeps = new Map()
+
+function sourceFileFor(moduleName) {
+  if (moduleFiles.has(moduleName)) return moduleFiles.get(moduleName)
+  let file = resolve(uiDir, `src/components/${moduleName}.tsx`)
+  if (!existsSync(file)) file = resolve(uiDir, `src/components/${moduleName}.ts`)
+  const found = existsSync(file) ? file : null
+  moduleFiles.set(moduleName, found)
+  return found
+}
+
+function classesForModule(moduleName) {
+  if (!moduleClasses.has(moduleName)) {
+    const file = sourceFileFor(moduleName)
+    assert(file, `Missing source file for module ${moduleName}`)
+    moduleClasses.set(moduleName, new Set(readFileSync(file, 'utf8').match(/wii-[a-z0-9-]+/g) ?? []))
+  }
+  return moduleClasses.get(moduleName)
+}
+
+function dependenciesOf(moduleName) {
+  if (moduleDeps.has(moduleName)) return moduleDeps.get(moduleName)
+  const file = sourceFileFor(moduleName)
+  if (!file) return []
   const source = readFileSync(file, 'utf8')
-  moduleSource.set(component.module, new Set(source.match(/wii-[a-z0-9-]+/g) ?? []))
+  const deps = new Set()
+  for (const match of source.matchAll(/(?:from\s+|import\s*(?:\(\s*)?)['"]\.\/([a-z0-9-]+)\.js['"]/g)) {
+    const dep = match[1]
+    if (sourceFileFor(dep)) deps.add(dep)
+  }
+  const result = [...deps]
+  moduleDeps.set(moduleName, result)
+  return result
+}
+
+function moduleClosure(rootModule) {
+  const ordered = []
+  const seen = new Set()
+  const visit = moduleName => {
+    if (seen.has(moduleName)) return
+    seen.add(moduleName)
+    for (const dep of dependenciesOf(moduleName)) visit(dep)
+    ordered.push(moduleName)
+  }
+  visit(rootModule)
+  return ordered
 }
 
 // 2) Per-component CSS. Reuse the authored partials (single source of truth),
@@ -126,7 +167,10 @@ function collectRules(classes) {
 }
 
 for (const component of components) {
-  const classes = moduleSource.get(component.module)
+  const classes = new Set()
+  for (const moduleName of moduleClosure(component.module)) {
+    for (const className of classesForModule(moduleName)) classes.add(className)
+  }
   outputs.set(resolve(uiDir, `styles/components/${component.id}.css`), collectRules(classes))
 }
 

@@ -1,9 +1,10 @@
 /* global document, getComputedStyle */
 import assert from 'node:assert/strict'
 import { execFileSync, spawn } from 'node:child_process'
-import { mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { createServer } from 'node:http'
+import { mkdtempSync, mkdirSync, readdirSync, readFile, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { extname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { gzipSync } from 'node:zlib'
 import { chromium } from '@playwright/test'
@@ -396,6 +397,160 @@ createRoot(document.getElementById('root')!).render(
   const subpathCss = readFileSync(join(appDir, 'dist/assets', subpathCssFile), 'utf8')
   assert(subpathCss.includes('.wii-button'), 'Component CSS is missing Button rules')
   assert(!subpathCss.includes('.wii-datatable'), 'Component CSS unexpectedly includes DataTable rules')
+
+  // Step 8: Compare computed styles of representative components using the
+  // full stylesheet versus only their own component-level CSS entry.
+  const styleScenarios = [
+    {
+      id: 'button',
+      name: 'Button',
+      jsx: '<Button variant="primary">Save</Button>',
+      checks: [
+        { selector: '#sc-button .wii-button', props: ['display', 'backgroundColor', 'color', 'height', 'borderRadius', 'fontSize', 'paddingLeft'] },
+      ],
+    },
+    {
+      id: 'async-button',
+      name: 'AsyncButton',
+      jsx: '<AsyncButton variant="primary" action={async () => {}}>Save</AsyncButton>',
+      checks: [
+        { selector: '#sc-async-button .wii-async-button', props: ['display', 'backgroundColor', 'color', 'height', 'borderRadius', 'fontSize', 'paddingLeft'] },
+      ],
+    },
+    {
+      id: 'chat-composer',
+      name: 'ChatComposer',
+      jsx: '<ChatComposer onSend={() => {}} />',
+      checks: [
+        { selector: '#sc-chat-composer .wii-chat-composer', props: ['display', 'backgroundColor', 'borderRadius', 'borderTopColor'] },
+        { selector: '#sc-chat-composer .wii-chat-composer-actions .wii-button', props: ['display', 'backgroundColor', 'color', 'height', 'borderRadius', 'fontSize'] },
+      ],
+    },
+    {
+      id: 'dialog',
+      name: 'Dialog',
+      jsx: '<Dialog.Root open onOpenChange={() => {}}><Dialog.Content><Dialog.Header><Dialog.Title>Title</Dialog.Title></Dialog.Header><Dialog.Body>Dialog body</Dialog.Body></Dialog.Content></Dialog.Root>',
+      checks: [
+        { selector: '.wii-dialog', props: ['display', 'backgroundColor', 'color', 'borderRadius', 'boxShadow', 'padding'] },
+      ],
+    },
+    {
+      id: 'select',
+      name: 'Select',
+      jsx: `<Select aria-label="Fruit" defaultValue="apple" options={[{ value: 'apple', label: 'Apple' }, { value: 'banana', label: 'Banana' }]} />`,
+      checks: [
+        { selector: '#sc-select .wii-select-trigger', props: ['display', 'backgroundColor', 'color', 'height', 'borderRadius', 'borderTopColor', 'fontSize', 'paddingLeft'] },
+      ],
+    },
+    {
+      id: 'data-table',
+      name: 'DataTable',
+      jsx: `<DataTable rows={[{ id: '1', name: 'Alpha' }, { id: '2', name: 'Beta' }]} columns={[{ id: 'name', header: 'Name', cell: (row: { name: string }) => row.name }]} getRowKey={row => row.id} />`,
+      checks: [
+        { selector: '#sc-data-table .wii-datatable', props: ['display', 'backgroundColor', 'borderRadius', 'borderTopColor', 'fontSize'] },
+        { selector: '#sc-data-table .wii-datatable-scroll', props: ['overflowX', 'borderBottomWidth', 'borderBottomColor'] },
+      ],
+    },
+    {
+      id: 'workspace',
+      name: 'Workspace',
+      jsx: '<Workspace header={<div>Header</div>} sidebar={<div>Sidebar</div>} inspector={<div>Inspector</div>} statusBar={<div>Ready</div>}><div>Main</div></Workspace>',
+      checks: [
+        { selector: '#sc-workspace .wii-workspace', props: ['display', 'backgroundColor', 'color', 'borderRadius', 'borderTopColor', 'fontSize'] },
+      ],
+    },
+  ]
+
+  const styleMime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json' }
+  const styleServer = createServer((req, res) => {
+    const pathname = decodeURIComponent(new URL(req.url ?? '/', 'http://127.0.0.1').pathname)
+    const file = join(appDir, 'dist', pathname === '/' ? 'index.html' : pathname.slice(1))
+    readFile(file, (error, data) => {
+      if (error) {
+        res.writeHead(404)
+        res.end('Not found')
+        return
+      }
+      res.writeHead(200, { 'content-type': styleMime[extname(file)] ?? 'application/octet-stream' })
+      res.end(data)
+    })
+  })
+  await new Promise(resolveServer => styleServer.listen(4180, '127.0.0.1', resolveServer))
+
+  const styleBrowser = await chromium.launch({ args: ['--use-mock-keychain'] })
+  async function measureStyles(scenarios, source) {
+    writeFileSync(main, source)
+    run('pnpm', ['build'], appDir)
+    const page = await styleBrowser.newPage({ viewport: { width: 900, height: 800 } })
+    try {
+      await page.goto('http://127.0.0.1:4180/', { waitUntil: 'networkidle' })
+      const result = {}
+      for (const scenario of scenarios) {
+        for (const check of scenario.checks) {
+          const locator = page.locator(check.selector).first()
+          await locator.waitFor({ state: 'attached' })
+          result[`${scenario.id}|${check.selector}`] = await locator.evaluate((element, props) => {
+            const computed = getComputedStyle(element)
+            return Object.fromEntries(props.map(prop => [prop, computed[prop]]))
+          }, check.props)
+        }
+      }
+      return result
+    } finally {
+      await page.close()
+    }
+  }
+
+  const fullStyleSource = `
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import { AsyncButton, Button, ChatComposer, DataTable, Dialog, Select, UIProvider, Workspace } from '@weimin96/wiui'
+import '@weimin96/wiui/styles.css'
+
+function App() {
+  return (
+    <UIProvider theme="light" density="default">
+      ${styleScenarios.map(scenario => `<div id="sc-${scenario.id}" style={{ width: '520px', padding: '8px' }}>${scenario.jsx}</div>`).join('\n      ')}
+    </UIProvider>
+  )
+}
+
+createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>)
+`
+  let fullStyles
+  try {
+    fullStyles = await measureStyles(styleScenarios, fullStyleSource)
+    for (const scenario of styleScenarios) {
+      const individualSource = `
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import { UIProvider } from '@weimin96/wiui'
+import { ${scenario.name} } from '@weimin96/wiui/${scenario.id}'
+import '@weimin96/wiui/styles/${scenario.id}.css'
+
+function App() {
+  return (
+    <UIProvider theme="light" density="default">
+      <div id="sc-${scenario.id}" style={{ width: '520px', padding: '8px' }}>${scenario.jsx}</div>
+    </UIProvider>
+  )
+}
+
+createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>)
+`
+      const individualStyles = await measureStyles([scenario], individualSource)
+      for (const [key, expected] of Object.entries(individualStyles)) {
+        assert.deepEqual(
+          fullStyles[key],
+          expected,
+          `${scenario.name} component CSS mismatch for ${key}: expected ${JSON.stringify(expected)} from its own CSS entry, full stylesheet gives ${JSON.stringify(fullStyles[key])}`,
+        )
+      }
+    }
+  } finally {
+    await styleBrowser.close()
+    styleServer.close()
+  }
 
   console.log('Consumer tarball verification PASSED:')
   console.log(

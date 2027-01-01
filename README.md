@@ -29,6 +29,16 @@ wiui 提供一套共享的界面组件、交互算法与设计变量，重点解
 - pnpm 11.22.0
 - React 与 React DOM 19（作为 `peerDependencies`）
 
+## 安装
+
+当前预览版本通过 npm `beta` 标签安装：
+
+```sh
+npm install @weimin96/wiui@beta
+# 或固定版本
+npm install @weimin96/wiui@0.1.0-beta.0
+```
+
 ## 快速开始
 
 ```sh
@@ -113,7 +123,7 @@ import { enUS } from '@weimin96/wiui/locale/en-US'
 </UIProvider>
 ```
 
-可选语言包：`locale/zh-CN`、`locale/en-US`、`locale/ja-JP`、`locale/ar-SA`。`locale` 仍负责数字、日期等 `Intl` 格式与文本方向，`messages` 提供对应文案。
+可选语言包：`locale/zh-CN`、`locale/en-US`、`locale/ja-JP`、`locale/ar-SA`。`locale` 只负责数字、日期等 `Intl` 格式与文本方向，`messages` 提供对应文案；升级自 0.0.0 时，原来仅写 `locale="en-US"` 的代码需要同时传入 `messages={enUS}`（切换语言时同步切换 `messages`），开发环境缺少语言包会输出提示。
 
 ## 仓库结构
 

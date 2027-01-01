@@ -76,6 +76,11 @@ const buttonStyle = readFileSync(resolve(uiDir, uiPkg.exports['./styles/button.c
 assert(buttonStyle.includes('.wii-button'), 'Button CSS must contain Button rules')
 const buttonCssGzip = gzipSync(buttonStyle).length
 assert(buttonCssGzip <= 6000, `Button CSS gzip budget exceeded: ${buttonCssGzip}`)
+for (const id of ['async-button', 'chat-composer']) {
+  const componentStyle = readFileSync(resolve(uiDir, uiPkg.exports[`./styles/${id}.css`]), 'utf8')
+  assert(componentStyle.includes('.wii-button'), `${id} CSS must include its Button dependency`)
+  assert(componentStyle.includes(`.wii-${id}`), `${id} CSS must include its own rules`)
+}
 
 console.log(
   `Publish manifest OK: v${version}, ${entryCount} component entries, ${styleCount} component CSS entries, Button CSS ${buttonCssGzip} B gzip`,

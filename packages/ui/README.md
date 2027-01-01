@@ -4,11 +4,15 @@
 
 ## 安装
 
+当前预览阶段使用 npm `beta` 标签安装：
+
 ```sh
-npm install @weimin96/wiui
+npm install @weimin96/wiui@beta
+# 或指定预览版本
+npm install @weimin96/wiui@0.1.0-beta.0
 ```
 
-React 与 React DOM 19 作为 peer dependencies 由宿主提供。
+稳定版发布后可直接使用 `npm install @weimin96/wiui`。React 与 React DOM 19 作为 peer dependencies 由宿主提供。
 
 ## 快速使用
 
@@ -38,7 +42,7 @@ import '@weimin96/wiui/styles/button.css'
 
 ## 多语言
 
-默认内置 `zh-CN`。其他语言包按需从子路径引入：
+默认内置 `zh-CN`。`locale` 仅负责 `Intl` 格式与文字方向；切换语言时必须同时传入对应 `messages` 语言包：
 
 ```tsx
 import { UIProvider } from '@weimin96/wiui'
@@ -47,7 +51,7 @@ import { enUS } from '@weimin96/wiui/locale/en-US'
 <UIProvider locale="en-US" messages={enUS}>...</UIProvider>
 ```
 
-可用的语言包为 `locale/zh-CN`、`locale/en-US`、`locale/ja-JP`、`locale/ar-SA`。
+可用的语言包为 `locale/zh-CN`、`locale/en-US`、`locale/ja-JP`、`locale/ar-SA`。与 0.0.0 不同，单独设置 `locale="en-US"` 不再自动加载英文文案；开发环境缺少语言包时会给出提示。
 
 ## 仓库
 

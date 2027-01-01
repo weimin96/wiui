@@ -1,6 +1,7 @@
+import assert from 'node:assert/strict'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { buildBaselineSnapshot, compareApiSnapshots } from './api-compat-lib.mjs'
 
 const rootDir = fileURLToPath(new URL('../', import.meta.url))
@@ -58,3 +59,14 @@ if (report.breaking.length > 0) {
   console.error('若这是有意的不兼容变更，请提供迁移说明并在确认后执行 node scripts/check-api-compat.mjs --update-baseline 更新基线。')
   process.exit(1)
 }
+
+// i18n behavior contract: only zh-CN is bundled by default; other catalogs
+// must be passed explicitly and stay key-complete.
+const { resolveLocaleMessages, zhCNMessages } = await import(
+  pathToFileURL(resolve(rootDir, 'packages/ui/dist/components/locale.js')).href
+)
+const { enUS } = await import(pathToFileURL(resolve(rootDir, 'packages/ui/dist/locales/en-US.js')).href)
+assert.deepEqual(Object.keys(enUS).sort(), Object.keys(zhCNMessages).sort())
+assert.equal(resolveLocaleMessages('en-US').close, '关闭')
+assert.equal(resolveLocaleMessages('en-US', enUS).close, 'Close')
+console.log('i18n behavior contract: default zh-CN fallback and explicit en-US bundle verified.')

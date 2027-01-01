@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: Run pnpm publish with --dry-run
+        description: Run the full release gates and pnpm publish --dry-run without publishing
         type: boolean
-        default: false
+        default: true
 
 permissions:
   contents: read
@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   publish:
-    name: Publish packages to npm
+    name: Verify, build and publish packages to npm
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -34,41 +34,8 @@ jobs:
           registry-url: https://registry.npmjs.org
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-      - name: Verify release tag matches package versions
-        if: github.event_name == 'release'
-        run: |
-          node --input-type=module -e '
-            import { readFileSync } from "node:fs";
-            const tag = process.env.GITHUB_REF_NAME.replace(/^v/, "");
-            const dirs = ["packages/tokens", "packages/interaction", "packages/ui"];
-            let ok = true;
-            for (const dir of dirs) {
-              const { name, version } = JSON.parse(readFileSync(`${dir}/package.json`, "utf8"));
-              if (version !== tag) {
-                console.error(`${name}@${version} does not match release tag ${tag}`);
-                ok = false;
-              }
-            }
-            if (!ok) process.exit(1);
-          '
-      - name: Build packages
-        run: pnpm build:ui
-      - name: Verify catalog before publishing
-        run: pnpm check:catalog
-      - name: Publish to npm
+      - name: Run unified release flow
+        run: pnpm release
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           DRY_RUN: ${{ inputs.dry_run }}
-        run: |
-          version=$(node -p "require('./packages/ui/package.json').version")
-          tag=latest
-          case "$version" in
-            *-*) pre="${version#*-}"; tag="${pre%%.*}" ;;
-          esac
-          args=(--access public --no-git-checks --tag "$tag")
-          if [ "${DRY_RUN}" = "true" ]; then
-            args+=(--dry-run)
-          fi
-          pnpm --filter @weimin96/wiui-tokens publish "${args[@]}"
-          pnpm --filter @weimin96/wiui-interaction publish "${args[@]}"
-          pnpm --filter @weimin96/wiui publish "${args[@]}"

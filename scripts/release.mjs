@@ -1,0 +1,53 @@
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const root = fileURLToPath(new URL('../', import.meta.url))
+const dryRun =
+  process.argv.includes('--dry-run') ||
+  process.env.DRY_RUN === 'true' ||
+  process.env.npm_config_dry_run === 'true' ||
+  process.env.npm_config_dry_run === ''
+
+function run(command, args) {
+  execFileSync(command, args, { cwd: root, stdio: 'inherit' })
+}
+
+const packages = [
+  { dir: 'packages/tokens', name: '@weimin96/wiui-tokens' },
+  { dir: 'packages/interaction', name: '@weimin96/wiui-interaction' },
+  { dir: 'packages/ui', name: '@weimin96/wiui' },
+]
+const manifests = packages.map(pkg => ({
+  ...pkg,
+  ...JSON.parse(readFileSync(resolve(root, pkg.dir, 'package.json'), 'utf8')),
+}))
+const version = manifests[0].version
+for (const pkg of manifests) {
+  assert.equal(pkg.version, version, `${pkg.name}@${pkg.version} diverged from fixed release version ${version}`)
+  assert.equal(pkg.private, undefined, `${pkg.name} must be publishable`)
+  assert.equal(pkg.publishConfig?.registry, 'https://registry.npmjs.org', `${pkg.name} must publish to the public npm registry`)
+}
+
+const npmTag = version.includes('-') ? version.split('-')[1].split('.')[0] : 'latest'
+const releaseTag = process.env.GITHUB_EVENT_NAME === 'release' ? process.env.GITHUB_REF_NAME : null
+if (releaseTag) assert.equal(releaseTag, `v${version}`, `Release tag ${releaseTag} does not match package version v${version}`)
+console.log(`Release plan: ${manifests.map(pkg => `${pkg.name}@${version}`).join(', ')} -> npm tag "${npmTag}"${dryRun ? ' (dry run)' : ''}`)
+
+// Build and run the same publish gates locally and in GitHub Actions.
+run('pnpm', ['build:ui'])
+run('node', ['scripts/generate-public-entries.mjs', '--check'])
+run('node', ['scripts/check-i18n.mjs'])
+run('node', ['scripts/check-publish-manifest.mjs'])
+run('pnpm', ['check:catalog'])
+run('pnpm', ['check:consumer'])
+run('pnpm', ['check:release'])
+
+const publishArgs = ['--access', 'public', '--no-git-checks', '--tag', npmTag]
+if (dryRun) publishArgs.push('--dry-run')
+for (const pkg of packages) {
+  run('pnpm', ['--filter', pkg.name, 'publish', ...publishArgs])
+}
+console.log(dryRun ? 'Release dry run PASSED (nothing was published).' : `Published ${manifests.length} package(s) with npm tag "${npmTag}".`)

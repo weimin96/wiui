@@ -22,9 +22,13 @@ export function getDefaultDirection(locale: string): 'ltr' | 'rtl' {
  * `@weimin96/wiui/locale/<tag>` for other languages.
  */
 export function resolveLocaleMessages(
-  _locale: string,
+  locale: string,
   overrides?: Partial<UIMessages>,
 ): UIMessages {
+  const language = localeLanguage(locale)
+  if (language !== 'zh' && !overrides && typeof process !== 'undefined' && process.env.NODE_ENV !== 'production') {
+    console.warn(`[wiui] Missing messages for "${locale}"; falling back to zh-CN.`)
+  }
   return overrides ? { ...zhCNMessages, ...overrides } : zhCNMessages
 }
 
