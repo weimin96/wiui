@@ -111,7 +111,7 @@ describe('Stage 40 — CommandRegistry scopes, DockLayout lifecycle, and AIStrea
       }),
     )
 
-    const runtimeA = createAIStreamRuntime({ transport, batchIntervalMs: 0 })
+    const runtimeA = createAIStreamRuntime({ transport })
     runtimeA.start({ sessionId: 's1', messageId: 'm1', runId: 'run-1' })
     await new Promise(r => setTimeout(r, 40))
     runtimeA.flush()
@@ -121,7 +121,7 @@ describe('Stage 40 — CommandRegistry scopes, DockLayout lifecycle, and AIStrea
     expect(exported.state.sessions.s1?.messages[0]?.content).toBe('Restored answer')
 
     // Hydrate into a brand-new runtime instance
-    const runtimeB = createAIStreamRuntime({ transport, batchIntervalMs: 0 })
+    const runtimeB = createAIStreamRuntime({ transport })
     const listener = vi.fn()
     runtimeB.subscribe(listener)
     runtimeB.restoreHistory(exported)

@@ -35,6 +35,11 @@ export type ChatWorkspaceProps = {
   onRejectChange?: (changeId: string) => void
   /** Optional token usage meter displayed alongside the composer. */
   tokenUsage?: { promptTokens: number; completionTokens: number; limit?: number }
+  /** Optional artifact output preview rendered in the workspace. */
+  artifact?: { title: string; language?: string; content: string }
+  /** Optional callbacks to export or restore AIStreamRuntime execution history snapshots. */
+  onExportHistory?: () => void
+  onRestoreHistory?: () => void
 }
 
 export function ChatWorkspace({
@@ -47,14 +52,33 @@ export function ChatWorkspace({
   onAcceptChange,
   onRejectChange,
   tokenUsage,
+  artifact,
+  onExportHistory,
+  onRestoreHistory,
 }: ChatWorkspaceProps) {
   return (
     <div style={{ display: 'grid', gap: '12px' }}>
-      <AgentTimeline
-        steps={[
-          { id: 'session', title: `消息数：${messages.length}`, status: 'completed' },
-        ]}
-      />
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
+        <AgentTimeline
+          steps={[
+            { id: 'session', title: `消息数：${messages.length}`, status: 'completed' },
+          ]}
+        />
+        {(onExportHistory || onRestoreHistory) && (
+          <div style={{ display: 'flex', gap: '6px' }}>
+            {onExportHistory && (
+              <Button type="button" size="xs" variant="outline" onClick={onExportHistory}>
+                保存会话快照
+              </Button>
+            )}
+            {onRestoreHistory && (
+              <Button type="button" size="xs" variant="ghost" onClick={onRestoreHistory}>
+                恢复会话快照
+              </Button>
+            )}
+          </div>
+        )}
+      </div>
       {planSteps && planSteps.length > 0 && (
         <ExecutionPlan title="Agent 执行计划" steps={planSteps} />
       )}
@@ -116,6 +140,27 @@ export function ChatWorkspace({
               )}
             </div>
           )}
+        </section>
+      )}
+      {artifact && (
+        <section
+          aria-label={`产物预览: ${artifact.title}`}
+          style={{
+            display: 'grid',
+            gap: '6px',
+            padding: '10px',
+            border: '1px solid var(--wii-border)',
+            borderRadius: 'var(--wii-radius-container, 12px)',
+            background: 'var(--wii-layer-panel, var(--wii-surface))',
+          }}
+        >
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12 }}>
+            <strong>{artifact.title}</strong>
+            {artifact.language && <span style={{ color: 'var(--wii-muted)' }}>{artifact.language}</span>}
+          </div>
+          <pre style={{ margin: 0, fontSize: 12, overflowX: 'auto' }}>
+            <code>{artifact.content}</code>
+          </pre>
         </section>
       )}
       {tokenUsage && (

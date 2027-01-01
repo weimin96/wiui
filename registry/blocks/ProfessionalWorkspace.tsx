@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   Button,
   CommandCenter,
@@ -6,10 +6,12 @@ import {
   createTransactionBus,
   DockLayout,
   PropertyGrid,
+  serializeDockLayoutVersioned,
   StatusBar,
   useCommandRegistry,
   type DockLayoutHandle,
   type DockPanelDef,
+  type DockPanelLifecycleEvent,
   type PropertyGridField,
 } from '@weimin96/wiui'
 
@@ -41,9 +43,23 @@ export function ProfessionalWorkspace({ workspaceName = 'WiUI Professional Works
   const [, setTxTick] = useState(0)
   const [cmdOpen, setCmdOpen] = useState(false)
   const [fields, setFields] = useState<PropertyGridField[]>(INITIAL_FIELDS)
+  const [lifecycleLog, setLifecycleLog] = useState<string[]>([])
+  const [savedLayoutJson, setSavedLayoutJson] = useState<string | null>(null)
 
   const [registry] = useState(() => createCommandRegistry())
-  const { toCommandCenterItems } = useCommandRegistry(registry, undefined, { bindShortcuts: false })
+  const { activeScopes, pushScope, toCommandCenterItems } = useCommandRegistry(registry, undefined, {
+    bindShortcuts: false,
+  })
+
+  const handleSaveLayout = () => {
+    const tree = dockRef.current?.getTree() ?? null
+    if (!tree) return
+    setSavedLayoutJson(JSON.stringify(serializeDockLayoutVersioned(tree)))
+  }
+
+  const handlePanelLifecycle = (event: DockPanelLifecycleEvent) => {
+    setLifecycleLog(prev => [...prev.slice(-4), `${event.panelId}:${event.phase}`])
+  }
 
   const applyFieldMutation = (
     id: string,
@@ -75,6 +91,45 @@ export function ProfessionalWorkspace({ workspaceName = 'WiUI Professional Works
   const handleRedo = () => {
     if (bus.redo()) setTxTick(n => n + 1)
   }
+
+  const actionsRef = useRef({ applyAiSuggestion, handleUndo, handleSaveLayout })
+  useEffect(() => {
+    actionsRef.current = { applyAiSuggestion, handleUndo, handleSaveLayout }
+  })
+
+  useEffect(() => {
+    const popScope = pushScope('workspace')
+    const unregs = [
+      registry.register({
+        id: 'workspace.applyAi',
+        title: '应用 AI 网格建议 (16px)',
+        group: 'AI',
+        shortcut: 'Mod+Shift+A',
+        scope: 'workspace',
+        run: () => actionsRef.current.applyAiSuggestion(),
+      }),
+      registry.register({
+        id: 'workspace.undo',
+        title: '撤销上一次工作区事务',
+        group: '编辑',
+        shortcut: 'Mod+Z',
+        scope: 'workspace',
+        when: () => bus.canUndo(),
+        run: () => actionsRef.current.handleUndo(),
+      }),
+      registry.register({
+        id: 'workspace.saveLayout',
+        title: '保存版本化布局快照',
+        group: '布局',
+        scope: 'workspace',
+        run: () => actionsRef.current.handleSaveLayout(),
+      }),
+    ]
+    return () => {
+      unregs.forEach(fn => fn())
+      popScope()
+    }
+  }, [registry, bus, pushScope])
 
   const panels: DockPanelDef[] = useMemo(
     () => [
@@ -139,22 +194,29 @@ export function ProfessionalWorkspace({ workspaceName = 'WiUI Professional Works
         <Button type="button" size="xs" variant="secondary" onClick={applyAiSuggestion}>
           应用 AI 建议
         </Button>
+        <Button type="button" size="xs" variant="outline" onClick={handleSaveLayout}>
+          保存布局快照
+        </Button>
         <Button type="button" size="xs" variant="ghost" onClick={() => setCmdOpen(true)}>
           命令面板
         </Button>
       </div>
 
-      <DockLayout ref={dockRef} panels={panels} height={320} />
+      <DockLayout ref={dockRef} panels={panels} onPanelLifecycle={handlePanelLifecycle} height={320} />
 
       <CommandCenter open={cmdOpen} onOpenChange={setCmdOpen} items={toCommandCenterItems()} />
 
       <StatusBar.Root>
         <StatusBar.Section>
           <StatusBar.Item>{workspaceName}</StatusBar.Item>
+          <StatusBar.Item>作用域: {activeScopes.join(' > ') || 'global'}</StatusBar.Item>
           <StatusBar.Item>事务历史: {bus.getEntries().length}</StatusBar.Item>
         </StatusBar.Section>
         <StatusBar.Section align="end">
-          <StatusBar.Item>统一撤销总线就绪</StatusBar.Item>
+          {savedLayoutJson && <StatusBar.Item>已保存布局快照 (v1)</StatusBar.Item>}
+          <StatusBar.Item>
+            {lifecycleLog.length > 0 ? `面板事件: ${lifecycleLog[lifecycleLog.length - 1]}` : '统一撤销总线就绪'}
+          </StatusBar.Item>
         </StatusBar.Section>
       </StatusBar.Root>
     </section>

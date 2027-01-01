@@ -1,12 +1,14 @@
 import { useMemo, useState } from 'react'
-import { formatGridTSV } from '@weimin96/wiui-interaction'
+import { formatGridTSV, parseGridTSV } from '@weimin96/wiui-interaction'
 import {
+  applyGridBatchTransaction,
   Button,
   CopyButton,
   createFilterGroup,
   DataGrid,
   filterRowsByGroup,
   Input,
+  revertGridBatchTransaction,
   Select,
   StatusBar,
   type DataGridChangeMeta,
@@ -15,6 +17,8 @@ import {
   type FilterCombinator,
   type FilterOperator,
   type FilterRule,
+  type GridBatchChangeProposal,
+  type GridBatchUndoEntry,
 } from '@weimin96/wiui'
 
 export type DataStudioProps = {
@@ -75,6 +79,11 @@ export function DataStudio({
   const [rules, setRules] = useState<FilterRule[]>([])
   const [ruleSeq, setRuleSeq] = useState(1)
   const [editCount, setEditCount] = useState(0)
+  const [importOpen, setImportOpen] = useState(false)
+  const [importText, setImportText] = useState('')
+  const [proposals, setProposals] = useState<GridBatchChangeProposal[]>([])
+  const [lastBatchUndo, setLastBatchUndo] = useState<GridBatchUndoEntry[]>([])
+  const [batchMessage, setBatchMessage] = useState<string>('')
 
   const filteredRows = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -86,6 +95,82 @@ export function DataStudio({
     if (rules.length === 0) return baseFiltered
     return filterRowsByGroup(baseFiltered, createFilterGroup(combinator, rules))
   }, [rows, query, categoryFilter, columns, combinator, rules])
+
+  const handleImportTsv = () => {
+    const matrix = parseGridTSV(importText)
+    if (matrix.length === 0) return
+    const imported: DataGridRow[] = matrix.map((cells, idx) => {
+      const row: DataGridRow = { id: `imp-${Date.now()}-${idx}` }
+      columns.forEach((col, colIdx) => {
+        const raw = cells[colIdx] ?? ''
+        if (col.type === 'number') row[col.id] = Number(raw) || 0
+        else if (col.type === 'boolean') row[col.id] = raw.toLowerCase() === 'true' || raw === '1'
+        else row[col.id] = raw
+      })
+      return row
+    })
+    setRows(prev => [...prev, ...imported])
+    setImportText('')
+    setImportOpen(false)
+    setBatchMessage(`已导入 ${imported.length} 行数据`)
+  }
+
+  const handleGenerateAiProposals = () => {
+    const targetCol = columns.find(c => c.editable !== false && c.type === 'number') ?? columns.find(c => c.editable !== false)
+    if (!targetCol || filteredRows.length === 0) return
+    const nextProposals: GridBatchChangeProposal[] = filteredRows.slice(0, 3).map((row, idx) => {
+      const cur = row[targetCol.id]
+      const after =
+        targetCol.type === 'number'
+          ? Math.max(1, Number(cur ?? 10) - 2)
+          : `${String(cur ?? '')} (优化)`
+      return {
+        id: `ai-prop-${idx + 1}`,
+        rowId: row.id,
+        columnId: targetCol.id,
+        expectedBefore: cur,
+        after,
+        approved: true,
+      }
+    })
+    setProposals(nextProposals)
+    setBatchMessage(`已生成 ${nextProposals.length} 条 AI 变更建议`)
+  }
+
+  const batchColumns = useMemo(
+    () =>
+      columns.map(col => ({
+        id: col.id,
+        editable: col.editable,
+        validate: col.validate ? (v: string | number | boolean | null | undefined, r: DataGridRow) => col.validate?.(v ?? '', r) : undefined,
+      })),
+    [columns],
+  )
+
+  const handleCommitProposals = () => {
+    const result = applyGridBatchTransaction(rows, batchColumns, proposals)
+    if (result.committed) {
+      setRows(result.nextRows)
+      setEditCount(prev => prev + result.applied.length)
+      setLastBatchUndo(result.undoPatch)
+      setProposals([])
+      setBatchMessage(`已提交 ${result.applied.length} 项审批变更，跳过 ${result.rejected.length} 项`)
+    } else {
+      setBatchMessage(`未提交变更（${result.rejected.length} 项未通过审批或校验）`)
+    }
+  }
+
+  const handleUndoBatch = () => {
+    if (lastBatchUndo.length === 0) return
+    const res = revertGridBatchTransaction(rows, batchColumns, lastBatchUndo)
+    setRows(res.nextRows)
+    setLastBatchUndo([])
+    setBatchMessage(
+      res.conflicts.length > 0
+        ? `已撤销 ${res.reverted.length} 项，${res.conflicts.length} 项因外部并发修改跳过`
+        : `已统一撤销 ${res.reverted.length} 项批量变更`,
+    )
+  }
 
   const handleGridChange = (nextFiltered: DataGridRow[], meta: DataGridChangeMeta) => {
     const byId = new Map(nextFiltered.map(r => [r.id, r]))
@@ -177,8 +262,99 @@ export function DataStudio({
             重置筛选
           </Button>
         )}
+        <Button type="button" variant="outline" size="sm" onClick={() => setImportOpen(prev => !prev)}>
+          导入 TSV
+        </Button>
+        <Button type="button" variant="secondary" size="sm" onClick={handleGenerateAiProposals}>
+          AI 批量建议
+        </Button>
+        {lastBatchUndo.length > 0 && (
+          <Button type="button" variant="outline" size="sm" onClick={handleUndoBatch}>
+            撤销批量变更
+          </Button>
+        )}
         <CopyButton value={exportTsv} label="复制 TSV" copiedLabel="已复制 TSV" size="sm" variant="outline" />
       </div>
+
+      {importOpen && (
+        <div
+          data-data-studio-import=""
+          style={{
+            display: 'grid',
+            gap: 8,
+            padding: '10px 12px',
+            borderBottom: '1px solid var(--wii-border)',
+            background: 'var(--wii-layer-surface, var(--wii-surface))',
+          }}
+        >
+          <textarea
+            aria-label="粘贴 TSV 数据"
+            rows={3}
+            value={importText}
+            onChange={e => setImportText(e.target.value)}
+            placeholder="按列顺序粘贴 Tab 分隔的行数据…"
+            style={{
+              width: '100%',
+              fontFamily: 'monospace',
+              fontSize: 12,
+              padding: 8,
+              borderRadius: 6,
+              border: '1px solid var(--wii-border)',
+              background: 'var(--wii-surface)',
+              color: 'var(--wii-fg)',
+            }}
+          />
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 6 }}>
+            <Button type="button" size="xs" variant="ghost" onClick={() => setImportOpen(false)}>
+              取消
+            </Button>
+            <Button type="button" size="xs" variant="primary" onClick={handleImportTsv}>
+              确认导入
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {proposals.length > 0 && (
+        <div
+          data-data-studio-proposals=""
+          style={{
+            display: 'grid',
+            gap: 8,
+            padding: '10px 12px',
+            borderBottom: '1px solid var(--wii-border)',
+            background: 'var(--wii-layer-panel, var(--wii-surface-subtle))',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+            <strong style={{ fontSize: 12 }}>AI 批量变更审批（勾选要提交的项）</strong>
+            <div style={{ display: 'flex', gap: 6 }}>
+              <Button type="button" size="xs" variant="ghost" onClick={() => setProposals([])}>
+                放弃
+              </Button>
+              <Button type="button" size="xs" variant="primary" onClick={handleCommitProposals}>
+                提交已审批变更
+              </Button>
+            </div>
+          </div>
+          {proposals.map(p => (
+            <label key={p.id} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12 }}>
+              <input
+                type="checkbox"
+                checked={p.approved !== false}
+                onChange={e =>
+                  setProposals(prev =>
+                    prev.map(item => (item.id === p.id ? { ...item, approved: e.target.checked } : item)),
+                  )
+                }
+              />
+              <span>
+                行 {p.rowId} · {p.columnId}: {String(p.expectedBefore ?? '')} → {String(p.after ?? '')}
+              </span>
+            </label>
+          ))}
+        </div>
+      )}
 
       {rules.length > 0 && (
         <div
@@ -267,6 +443,7 @@ export function DataStudio({
           </StatusBar.Item>
         </StatusBar.Section>
         <StatusBar.Section align="end">
+          {batchMessage && <StatusBar.Item>{batchMessage}</StatusBar.Item>}
           <StatusBar.Item>已修改单元格: {editCount}</StatusBar.Item>
         </StatusBar.Section>
       </StatusBar.Root>
