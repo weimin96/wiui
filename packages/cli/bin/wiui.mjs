@@ -131,6 +131,8 @@ if (cmd === '--version' || cmd === '-v' || cmd === 'version') {
   cmdDoctor(flags)
 } else if (cmd === 'add') {
   cmdAdd(positional, flags)
+} else if (cmd === 'mcp') {
+  await import('./wiui-mcp.mjs')
 } else {
   console.log(
     [
@@ -140,6 +142,7 @@ if (cmd === '--version' || cmd === '-v' || cmd === 'version') {
       '  wiui init [--dir <path>] [--preset clean|studio|expressive|touch] [--json]',
       '  wiui add <BlockName> [--dir <path>] [--json]',
       '  wiui doctor [--dir <path>] [--json]',
+      '  wiui mcp                          Start standalone read-only MCP server (stdio)',
       '',
       `Available flagship blocks: ${BLOCKS.join(', ')}`,
     ].join('\n'),

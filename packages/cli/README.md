@@ -8,6 +8,9 @@ Standalone CLI for initializing WiUI, running project diagnostics, and installin
 npx @weimin96/wiui-cli init --preset studio
 npx @weimin96/wiui-cli add DataStudio
 npx @weimin96/wiui-cli doctor
+npx @weimin96/wiui-cli mcp
+# or directly via the dedicated MCP binary:
+npx -p @weimin96/wiui-cli wiui-mcp
 ```
 
 ## Available Flagship Blocks

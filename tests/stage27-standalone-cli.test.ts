@@ -62,6 +62,37 @@ describe('Stage 27/30: Standalone @weimin96/wiui-cli tarball (npx-ready)', () =>
       expect(addOut.block).toBe('DataStudio')
       expect(existsSync(addOut.file)).toBe(true)
       expect(readFileSync(addOut.file, 'utf8')).toContain('DataStudio')
+
+      // Verify standalone MCP server directly from unpacked tarball outside the repo
+      const unpackedMcpBin = join(unpackedDir, 'package/bin/wiui-mcp.mjs')
+      expect(existsSync(unpackedMcpBin)).toBe(true)
+      const mcpInput = [
+        JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: {} }),
+        JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} }),
+        JSON.stringify({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'search_components', arguments: { query: 'DataGrid' } } }),
+        JSON.stringify({ jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'get_component', arguments: { name: 'Button' } } }),
+        JSON.stringify({ jsonrpc: '2.0', id: 5, method: 'tools/call', params: { name: 'get_design_tokens', arguments: { query: '--wii-layer' } } }),
+      ].join('\n') + '\n'
+      const mcpLines = execFileSync(process.execPath, [unpackedMcpBin], {
+        cwd: consumerDir,
+        input: mcpInput,
+        encoding: 'utf8',
+      })
+        .trim()
+        .split('\n')
+        .map(line => JSON.parse(line) as { id: number; result: Record<string, unknown> })
+
+      expect(mcpLines).toHaveLength(5)
+      expect((mcpLines[1]!.result.tools as unknown[]).length).toBeGreaterThanOrEqual(4)
+      const searchPayload = JSON.parse((mcpLines[2]!.result.content as Array<{ text: string }>)[0]!.text) as { total: number }
+      expect(searchPayload.total).toBeGreaterThanOrEqual(1)
+      const btnPayload = JSON.parse((mcpLines[3]!.result.content as Array<{ text: string }>)[0]!.text) as {
+        component: { name: string; status: string }
+      }
+      expect(btnPayload.component.name).toBe('Button')
+      expect(btnPayload.component.status).toBe('stable')
+      const tokenPayload = JSON.parse((mcpLines[4]!.result.content as Array<{ text: string }>)[0]!.text) as { total: number }
+      expect(tokenPayload.total).toBeGreaterThanOrEqual(6)
     } finally {
       rmSync(workDir, { recursive: true, force: true })
     }

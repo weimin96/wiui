@@ -13,11 +13,13 @@
   ],
   "type": "module",
   "bin": {
-    "wiui": "./bin/wiui.mjs"
+    "wiui": "./bin/wiui.mjs",
+    "wiui-mcp": "./bin/wiui-mcp.mjs"
   },
   "files": [
     "bin/",
     "templates/",
+    "data/",
     "README.md",
     "LICENSE",
     "NOTICE"

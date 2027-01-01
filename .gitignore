@@ -11,3 +11,4 @@ test-results/
 
 /tests/next-host/.next/
 packages/cli/templates/
+packages/cli/data/
