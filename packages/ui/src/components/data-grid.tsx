@@ -2,6 +2,7 @@ import {
   type ReactNode,
   useEffect,
   useId,
+  useMemo,
   useRef,
   useState,
   type ClipboardEvent as ReactClipboardEvent,
@@ -95,6 +96,8 @@ export type DataGridProps = {
   height?: number
   /** 固定行高（同时作为表头高度），单位 px，默认 36。 */
   rowHeight?: number
+  /** 可选动态行高回调；提供后启用前缀和 + 二分查找的可变行高虚拟化。 */
+  getRowHeight?: (row: DataGridRow, rowIndex: number) => number
   /** 虚拟化视口上下额外预渲染的行数，默认 5。 */
   overscan?: number
   /** 列虚拟化时视口左右额外预渲染的列数，默认 3；列数大于 12 时自动启用横向虚拟化。 */
@@ -283,6 +286,7 @@ type DataGridRowViewProps = {
   pinnedRightOffsets: Map<number, number>
   scrollLeft: number
   viewportWidth: number
+  rowTop: number
   rowHeight: number
   gridTemplateColumns: string
   totalColWidth: number
@@ -308,6 +312,7 @@ function DataGridRowView({
   pinnedRightOffsets,
   scrollLeft,
   viewportWidth,
+  rowTop,
   rowHeight,
   gridTemplateColumns,
   totalColWidth,
@@ -384,6 +389,7 @@ function DataGridRowView({
         data-row-index={r}
         data-col-index={c}
         data-pinned={pinSide}
+        data-pinned-zone={pinSide ?? 'center'}
         data-active={isActive ? '' : undefined}
         data-invalid={hasError ? '' : undefined}
         tabIndex={-1}
@@ -411,7 +417,7 @@ function DataGridRowView({
         virtualCols
           ? {
               position: 'absolute',
-              top: r * rowHeight,
+              top: rowTop,
               insetInlineStart: 0,
               height: rowHeight,
               width: totalColWidth,
@@ -419,7 +425,7 @@ function DataGridRowView({
             }
           : {
               position: 'absolute',
-              top: r * rowHeight,
+              top: rowTop,
               left: 0,
               height: rowHeight,
               display: 'grid',
@@ -461,6 +467,7 @@ export function DataGrid({
   onRowsChange,
   height = DEFAULT_HEIGHT,
   rowHeight = DEFAULT_ROW_HEIGHT,
+  getRowHeight,
   overscan = DEFAULT_OVERSCAN,
   columnOverscan = DEFAULT_COL_OVERSCAN,
   ariaLabel,
@@ -517,7 +524,49 @@ export function DataGrid({
     ? (rect.rowEnd - rect.rowStart + 1) * (rect.colEnd - rect.colStart + 1)
     : 0
 
-  const range = virtualRange(rowCount, safeRowH, safeHeight, scrollTop, safeOverscan)
+  const rowOffsets = useMemo(() => {
+    if (!getRowHeight) return null
+    const offsets = new Array<number>(rowCount + 1)
+    offsets[0] = 0
+    for (let i = 0; i < rowCount; i += 1) {
+      const h = getRowHeight(rows[i]!, i)
+      offsets[i + 1] = offsets[i]! + (Number.isFinite(h) && h > 0 ? h : safeRowH)
+    }
+    return offsets
+  }, [getRowHeight, rows, rowCount, safeRowH])
+
+  const totalBodyHeight = rowOffsets ? (rowOffsets[rowCount] ?? 0) : rowCount * safeRowH
+  const getRowTopAt = (idx: number): number => (rowOffsets ? (rowOffsets[idx] ?? 0) : idx * safeRowH)
+  const getRowHeightAt = (idx: number): number =>
+    rowOffsets ? Math.max(1, (rowOffsets[idx + 1] ?? 0) - (rowOffsets[idx] ?? 0)) : safeRowH
+
+  const range = useMemo(() => {
+    if (!rowOffsets) {
+      return virtualRange(rowCount, safeRowH, safeHeight, scrollTop, safeOverscan)
+    }
+    if (rowCount === 0) return { startIndex: 0, endIndex: 0 }
+    let lo = 0
+    let hi = rowCount
+    while (lo < hi) {
+      const mid = (lo + hi) >>> 1
+      if ((rowOffsets[mid + 1] ?? 0) <= scrollTop) lo = mid + 1
+      else hi = mid
+    }
+    const rawStart = lo
+    const viewBottom = scrollTop + safeHeight
+    lo = rawStart
+    hi = rowCount
+    while (lo < hi) {
+      const mid = (lo + hi) >>> 1
+      if ((rowOffsets[mid] ?? 0) < viewBottom) lo = mid + 1
+      else hi = mid
+    }
+    const rawEnd = lo
+    return {
+      startIndex: Math.max(0, rawStart - safeOverscan),
+      endIndex: Math.min(rowCount, rawEnd + safeOverscan),
+    }
+  }, [rowOffsets, rowCount, safeRowH, safeHeight, scrollTop, safeOverscan])
   const activeInSlice =
     rowCount > 0 &&
     colCount > 0 &&
@@ -651,8 +700,17 @@ export function DataGrid({
       const container = scrollRef.current
       const currentTop = container ? container.scrollTop : scrollTop
       const viewportH = Math.max(safeRowH, (container && container.clientHeight > 0 ? container.clientHeight : safeHeight) - safeRowH)
-      const rawTarget = scrollOffsetToIndex(next.active.row, safeRowH, viewportH, currentTop, 'auto')
-      const maxScroll = Math.max(0, rowCount * safeRowH + safeRowH - safeHeight)
+      let rawTarget: number
+      if (rowOffsets) {
+        const rTop = getRowTopAt(next.active.row)
+        const rBottom = rTop + getRowHeightAt(next.active.row)
+        if (rTop < currentTop) rawTarget = rTop
+        else if (rBottom > currentTop + viewportH) rawTarget = rBottom - viewportH
+        else rawTarget = currentTop
+      } else {
+        rawTarget = scrollOffsetToIndex(next.active.row, safeRowH, viewportH, currentTop, 'auto')
+      }
+      const maxScroll = Math.max(0, totalBodyHeight + safeRowH - safeHeight)
       const targetTop = Math.min(maxScroll, Math.max(0, rawTarget))
       if (container) container.scrollTop = targetTop
       setScrollTop(targetTop)
@@ -1358,6 +1416,7 @@ export function DataGrid({
                     role="columnheader"
                     aria-colindex={index + 1}
                     data-pinned={col.pinned}
+                    data-pinned-zone={col.pinned ?? 'center'}
                     className="wii-data-grid-header-cell"
                     style={hdrStyle}
                   >
@@ -1380,6 +1439,7 @@ export function DataGrid({
                     role="columnheader"
                     aria-colindex={index + 1}
                     data-pinned={col.pinned}
+                    data-pinned-zone={col.pinned ?? 'center'}
                     className="wii-data-grid-header-cell"
                     style={hdrStyle}
                   >
@@ -1391,7 +1451,7 @@ export function DataGrid({
 
         <div
           className="wii-data-grid-body"
-          style={{ position: 'relative', height: `${rowCount * safeRowH}px`, minWidth: totalColWidth }}
+          style={{ position: 'relative', height: `${totalBodyHeight}px`, minWidth: totalColWidth }}
         >
           {Array.from(
             { length: Math.max(0, range.endIndex - range.startIndex) },
@@ -1412,7 +1472,8 @@ export function DataGrid({
                 pinnedRightOffsets={pinnedRightOffsets}
                 scrollLeft={scrollLeft}
                 viewportWidth={viewportWidth}
-                rowHeight={safeRowH}
+                rowTop={getRowTopAt(r)}
+                rowHeight={getRowHeightAt(r)}
                 gridTemplateColumns={gridTemplateColumns}
                 totalColWidth={totalColWidth}
                 baseId={baseId}

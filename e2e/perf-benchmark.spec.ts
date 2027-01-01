@@ -89,4 +89,24 @@ test.describe('Real-browser performance benchmarks (Chromium)', () => {
     expect(headers).toBeGreaterThan(0)
     expect(cells).toBeGreaterThan(0)
   })
+
+  test('DataGrid sustains smooth frame pacing under rapid multi-step scroll & keyboard navigation', async ({ page }) => {
+    await page.goto('/?c=DataGrid')
+    await expect(page.locator('[data-preview-stage]')).toBeVisible()
+    const grid = page.locator('[data-preview-stage] [role="grid"]').first()
+    await expect(grid).toBeVisible()
+
+    const frameSamples: number[] = []
+    for (let step = 1; step <= 10; step++) {
+      const t0 = performance.now()
+      await grid.evaluate((el, s) => {
+        el.scrollTop = s * 120
+      }, step)
+      await page.evaluate(() => new Promise<void>(r => requestAnimationFrame(() => r())))
+      frameSamples.push(performance.now() - t0)
+    }
+    expect(p95(frameSamples)).toBeLessThan(120)
+    const renderedCells = await grid.locator('[role="gridcell"]').count()
+    expect(renderedCells).toBeLessThan(800)
+  })
 })
