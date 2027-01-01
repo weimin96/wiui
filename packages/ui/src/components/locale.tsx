@@ -76,8 +76,17 @@ export type LocaleContextValue = {
   messages: UIMessages
   text: TextFunction
   formatNumber: (value: number | bigint, options?: Intl.NumberFormatOptions) => string
+  formatCompactNumber: (value: number | bigint, options?: Intl.NumberFormatOptions) => string
   formatCurrency: (value: number | bigint, currency: string, options?: Intl.NumberFormatOptions) => string
   formatDate: (value: Date | number | string, options?: Intl.DateTimeFormatOptions) => string
+  /** Format a pure calendar date (YYYY-MM-DD) without local timezone off-by-one shifts. */
+  formatPlainDate: (isoDate: string, options?: Intl.DateTimeFormatOptions) => string
+  /** Format a timestamp in an explicit IANA timeZone (and optional calendar). */
+  formatDateInTimeZone: (
+    value: Date | number | string,
+    timeZone: string,
+    options?: Intl.DateTimeFormatOptions,
+  ) => string
   formatRelativeTime: (value: number, unit: Intl.RelativeTimeFormatUnit, options?: Intl.RelativeTimeFormatOptions) => string
   formatList: (values: ReadonlyArray<string>, options?: Intl.ListFormatOptions) => string
 }
@@ -94,10 +103,24 @@ export function createLocaleValue(
     messages,
     text,
     formatNumber: (value, options) => new Intl.NumberFormat(locale, options).format(value),
+    formatCompactNumber: (value, options) =>
+      new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: 1, ...options }).format(value),
     formatCurrency: (value, currency, options) =>
       new Intl.NumberFormat(locale, { style: 'currency', currency, ...options }).format(value),
     formatDate: (value, options) =>
       new Intl.DateTimeFormat(locale, options).format(value instanceof Date ? value : new Date(value)),
+    formatPlainDate: (isoDate, options) => {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate.trim())
+      if (!m) {
+        return new Intl.DateTimeFormat(locale, options).format(new Date(isoDate))
+      }
+      const utcDate = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])))
+      return new Intl.DateTimeFormat(locale, { timeZone: 'UTC', ...options }).format(utcDate)
+    },
+    formatDateInTimeZone: (value, timeZone, options) =>
+      new Intl.DateTimeFormat(locale, { timeZone, ...options }).format(
+        value instanceof Date ? value : new Date(value),
+      ),
     formatRelativeTime: (value, unit, options) =>
       new Intl.RelativeTimeFormat(locale, options).format(value, unit),
     formatList: (values, options) => new Intl.ListFormat(locale, options).format(values),
