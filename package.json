@@ -51,7 +51,7 @@
     "check:i18n": "node scripts/check-i18n.mjs",
     "test:visual": "playwright test e2e/visual-regression.spec.ts --project=chromium",
     "check:perf:browser": "playwright test e2e/perf-benchmark.spec.ts --project=chromium",
-    "test:e2e:core": "playwright test e2e/perf-benchmark.spec.ts e2e/visual-regression.spec.ts --project=chromium",
+    "test:e2e:core": "playwright test e2e/perf-benchmark.spec.ts e2e/visual-regression.spec.ts e2e/p3-data-dense.spec.ts e2e/ai-stream-runtime.spec.ts e2e/form-conformance.spec.ts e2e/p1-dialog.spec.ts --project=chromium",
     "release:dry": "node scripts/release.mjs --dry-run"
   },
   "devDependencies": {

@@ -10,7 +10,7 @@ function p95(samples: number[]): number {
 test.describe('Real-browser performance benchmarks (Chromium)', () => {
   test.skip(({ browserName }) => browserName !== 'chromium', 'Performance budgets are calibrated on Chromium.')
 
-  test('DataGrid keeps bounded DOM nodes and sub-100ms P95 interaction latency', async ({ page }) => {
+  test('DataGrid keeps bounded DOM nodes and sub-150ms P95 interaction latency', async ({ page }) => {
     await page.goto('/?c=DataGrid')
     await expect(page.locator('[data-preview-stage]')).toBeVisible()
     const grid = page.locator('[data-preview-stage] [role="grid"]').first()
@@ -69,11 +69,24 @@ test.describe('Real-browser performance benchmarks (Chromium)', () => {
     expect(p95(latencies)).toBeLessThan(350)
   })
 
-  test('WorkbenchIDE adapts cleanly at 390px narrow viewport without horizontal overflow', async ({ page }) => {
+  test('WorkbenchIDE adapts cleanly at 390px narrow viewport with usable primary area and no horizontal overflow', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto('/?c=WorkbenchIDE')
     await expect(page.locator('[data-preview-stage]')).toBeVisible()
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
     expect(overflow).toBeLessThanOrEqual(2)
+    const primaryBox = await page.locator('[data-workbench-primary]').first().boundingBox()
+    expect(primaryBox?.width ?? 0).toBeGreaterThanOrEqual(240)
+  })
+
+  test('DataGrid renders visible headers and cells in RTL mode', async ({ page }) => {
+    await page.goto('/?c=DataGrid&dir=rtl')
+    await expect(page.locator('[data-preview-stage]')).toBeVisible()
+    const grid = page.locator('[data-preview-stage] [role="grid"]').first()
+    await expect(grid).toBeVisible()
+    const headers = await grid.locator('[role="columnheader"]').count()
+    const cells = await grid.locator('[role="gridcell"]').count()
+    expect(headers).toBeGreaterThan(0)
+    expect(cells).toBeGreaterThan(0)
   })
 })
