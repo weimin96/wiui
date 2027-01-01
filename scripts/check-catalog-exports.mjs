@@ -8,9 +8,10 @@ const root = fileURLToPath(new URL('../', import.meta.url))
 const catalog = JSON.parse(readFileSync(resolve(root, 'COMPONENTS.json'), 'utf8'))
 const registry = JSON.parse(readFileSync(resolve(root, 'registry/registry.json'), 'utf8'))
 const dtsPath = resolve(root, 'packages/ui/dist/index.d.ts')
+const standaloneDeclarations = catalog.components.filter(c => c.standaloneEntry).map(c => ({ entry: c, path: resolve(root, `packages/ui/dist/entries/${c.standaloneEntry}.d.ts`) }))
 
 // Use the TypeScript Compiler API to inspect the true public contract of @weimin96/wiui
-const program = ts.createProgram([dtsPath], {
+const program = ts.createProgram([dtsPath, ...standaloneDeclarations.map(item => item.path)], {
   target: ts.ScriptTarget.ES2022,
   module: ts.ModuleKind.NodeNext,
   moduleResolution: ts.ModuleResolutionKind.NodeNext,
@@ -26,12 +27,22 @@ assert(moduleSymbol, `Failed to resolve module symbol for ${dtsPath}`)
 const exportedRuntime = new Map()
 const exportedTypes = new Set()
 
-for (const sym of checker.getExportsOfModule(moduleSymbol)) {
+const rootRuntime = new Set(checker.getExportsOfModule(moduleSymbol).filter(sym => {
+  const resolved = sym.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(sym) : sym
+  return Boolean(resolved.flags & ts.SymbolFlags.Value)
+}).map(sym => sym.getName()))
+for (const { path, entry } of [{ path: dtsPath, entry: null }, ...standaloneDeclarations]) {
+  const file = program.getSourceFile(path)
+  assert(file, `Failed to load standalone declaration: ${path}`)
+  const symbol = checker.getSymbolAtLocation(file)
+  assert(symbol, `Failed to resolve standalone module: ${path}`)
+  if (entry) assert(!rootRuntime.has(entry.name), `Optional component must not be loaded from core root: ${entry.name}`)
+  for (const sym of checker.getExportsOfModule(symbol)) {
   const resolved = sym.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(sym) : sym
   const name = sym.getName()
   const isValue = Boolean(resolved.flags & ts.SymbolFlags.Value)
   if (isValue) {
-    const type = checker.getTypeOfSymbolAtLocation(resolved, sourceFile)
+    const type = checker.getTypeOfSymbolAtLocation(resolved, file)
     const subMembers = checker
       .getPropertiesOfType(type)
       .map(p => p.getName())
@@ -40,6 +51,7 @@ for (const sym of checker.getExportsOfModule(moduleSymbol)) {
   } else {
     exportedTypes.add(name)
   }
+}
 }
 
 const registryBlocks = new Set(registry.items.map(i => i.componentName))

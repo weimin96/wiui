@@ -141,6 +141,36 @@ const DataTable = lazy(() =>
 
 本地开发可先在 WiUI 工作树运行 `pnpm install --frozen-lockfile` 与 `pnpm build:ui`，再由消费项目的**仅本机**开发配置链接 package 目录或临时 `pnpm pack` 产物。Vite 跨工作树链接时将 `react` / `react-dom` 配置为 dedupe，避免重复 React 实例。不要提交机器绝对路径或临时 tarball；可复现的 CI 必须锁定已发布版本或可访问的精确源码。
 
+## 独立交互终端（可选）
+
+`Terminal` 是真实 VT 终端组件，采用 [xterm.js 6.0.0](https://github.com/xtermjs/xterm.js/releases) 与 Fit 0.11.0（MIT）。仅该独立入口才加载终端引擎和样式；核心 `@weimin96/wiui` 与 `styles.css` 不包含终端。需要终端的消费方显式安装两个 optional peer：
+
+```sh
+pnpm add @xterm/xterm@6.0.0 @xterm/addon-fit@0.11.0
+```
+
+```tsx
+import { Terminal, type TerminalHandle } from '@weimin96/wiui/terminal'
+import '@weimin96/wiui/styles/terminal.css'
+import { useRef } from 'react'
+
+function WorkbenchTerminal() {
+  const terminal = useRef<TerminalHandle>(null)
+  return (
+    <div style={{ height: 320, minHeight: 0, minWidth: 0 }}>
+      <Terminal ref={terminal} aria-label="交互终端"
+        onReady={handle => { void handle.write('Terminal ready\r\n$ ').catch(() => undefined) }}
+        onData={data => { /* 仅将真实本地输入交给已授权的 PTY */ }}
+        onResize={({ cols, rows }) => { /* 同步已授权 PTY 的有效行列 */ }} />
+    </div>
+  )
+}
+```
+
+- `write(string | Uint8Array)` 返回实际解析完成 Promise；宿主逐块 await 可获得背压（单块最多 64 Ki、待写有界）。`reset()`、`clear()` 与输出严格串行；前者还清除流式 VT / UTF-8 状态，后者只清显示。卸载会取消未完成的操作。组件不连接网络、不创建 shell、不执行命令、不做本地回显。
+- 有明确高度的容器内自动适配，`getSize()` 在获得有效测量前为 `null`；`fit()` / `resize()` 返回有效行列。默认暗色终端，可设 `theme="light"` / `"system"`，并覆盖 `--wii-terminal-background`、`--wii-terminal-foreground`、`--wii-terminal-font-family` 与 `--wii-terminal-font-size`。默认历史 1000 行，有界至 10000；尊重减少动效、可设置 `screenReaderMode`。Tab 保留终端补全，Ctrl+Shift+Tab 可离开终端。
+- 安全边界：默认严格流式 VT **显示**白名单（ANSI 颜色、光标、擦除、滚动、受限模式），不支持 OSC 标题/剪贴板/外链、DCS、终端查询回复、鼠标/焦点上报或窗口操作。只允许用户明确触发的安全单行粘贴（UTF-8 8 KiB 含括号粘贴包装，拒绝换行、控制/bidi 字符及拖放）。`readOnly` / `disabled` 禁止输入但保留选区和主动复制；真实授权、远端输入校验、会话生存期和审计始终由宿主负责。
+
 ## 多语言
 
 默认内置 `zh-CN`。其他语言按需引入并传给 `UIProvider`：

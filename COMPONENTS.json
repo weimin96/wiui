@@ -1528,6 +1528,15 @@
       "family": "workspace",
       "status": "preview",
       "use": "跨视图统一多选上下文与工具栏，支持单选、追加、Shift 范围连选、全选与清空"
+    },
+    {
+      "name": "Terminal",
+      "zhName": "交互终端",
+      "phase": "P5",
+      "family": "workspace",
+      "status": "preview",
+      "standaloneEntry": "terminal",
+      "use": "独立可选入口：真实 VT 终端显示、原始键盘输入、适配尺寸与受控输出，输入由宿主授权和转发"
     }
   ]
 }

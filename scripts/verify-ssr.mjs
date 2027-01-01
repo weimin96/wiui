@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import React from 'react'
 import { renderToString } from 'react-dom/server'
 import * as UI from '../packages/ui/dist/index.js'
+import { Terminal } from '../packages/ui/dist/entries/terminal.js'
 
 // Guarantee a genuine browser-free Node.js SSR environment
 assert.equal(typeof globalThis.window, 'undefined', 'SSR check must run without window global')
@@ -117,3 +118,11 @@ assert(html.includes('data-wii-copy-button=""'), 'Expected lazy CopyButton marku
 assert(!html.includes('raw-runtime'), 'Raw KeyValue copy text must not enter SSR markup')
 
 console.log(`OK: Pure-Node SSR rendered 31 core components cleanly (${html.length} bytes HTML, zero window/document globals).`)
+
+// Terminal is optional: no xterm constructor or browser globals are touched
+// by the root import, or during SSR of the standalone shell.
+assert(!Object.hasOwn(UI, 'Terminal'), 'Terminal must not load through the core root')
+const terminalHtml = renderToString(h(Terminal, { 'aria-label': 'Terminal SSR', onReady: () => { throw new Error('Terminal opened during SSR') } }))
+assert(terminalHtml.includes('data-terminal-state="loading"'))
+assert(!terminalHtml.includes('xterm-helper-textarea'))
+console.log('OK: optional Terminal SSR renders a host only; core remains xterm-free.')

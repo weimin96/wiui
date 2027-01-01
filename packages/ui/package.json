@@ -242,6 +242,7 @@
     "./styles/calendar.css": "./styles/components/calendar.css",
     "./styles/file-explorer.css": "./styles/components/file-explorer.css",
     "./styles/selection-manager.css": "./styles/components/selection-manager.css",
+    "./styles/terminal.css": "./styles/terminal.css",
     "./button": {
       "types": "./dist/entries/button.d.ts",
       "import": "./dist/entries/button.js"
@@ -977,8 +978,7 @@
     "./terminal": {
       "types": "./dist/entries/terminal.d.ts",
       "import": "./dist/entries/terminal.js"
-    },
-    "./styles/terminal.css": "./styles/terminal.css"
+    }
   },
   "scripts": {
     "build": "tsc -p tsconfig.json"

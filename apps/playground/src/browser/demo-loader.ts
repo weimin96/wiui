@@ -19,6 +19,7 @@ type DemoGroup =
   | 'ai'
   | 'blocksMotion'
   | 'featured'
+  | 'terminal'
 
 // First matching group wins; effects overrides AnimatedNumber/TextEffect from blocksMotion.
 const GROUP_MEMBERS: Array<[DemoGroup, string[]]> = [
@@ -92,6 +93,7 @@ const GROUP_MEMBERS: Array<[DemoGroup, string[]]> = [
     ],
   ],
   ['workspaceA', ['SplitPanel', 'FloatingWindow', 'DockLayout', 'Dock', 'Toolbar', 'Sidebar', 'StatusBar']],
+  ['terminal', ['Terminal']],
   ['workspaceB', ['CommandCenter', 'Sortable', 'Draggable', 'Resizable', 'Inspector', 'Workspace', 'HistoryPanel', 'LayerPanel', 'MiniMap', 'SelectionManager']],
   [
     'data',
@@ -186,6 +188,7 @@ const loaders: Record<DemoGroup, () => Promise<DemoRegistry>> = {
   uiDisplay: () => import('./demos-ui-display.js').then(module => module.uiDisplayDemos),
   workspaceA: () => import('./demos-workspace-a.js').then(module => module.workspaceADemos),
   workspaceB: () => import('./demos-workspace-b.js').then(module => module.workspaceBDemos),
+  terminal: () => import('./demos-terminal.js').then(module => module.terminalDemos),
   data: () => import('./demos-data.js').then(module => module.dataDemos),
   ai: () => import('./demos-ai.js').then(module => module.aiDemos),
   blocksMotion: () => import('./demos-blocks-motion.js').then(module => module.blocksMotionDemos),

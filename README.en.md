@@ -69,6 +69,10 @@ import { Button } from '@weimin96/wiui/button'
 import '@weimin96/wiui/styles/button.css'
 ```
 
+### Optional VT terminal
+
+Install the optional MIT peers `@xterm/xterm@6.0.0` and `@xterm/addon-fit@0.11.0` only for terminal consumers. Use `import { Terminal } from '@weimin96/wiui/terminal'` and `import '@weimin96/wiui/styles/terminal.css'`; neither is loaded by the core entry. `onData` and `onResize` connect to a host-authorized PTY, and `await handle.write(chunk)` provides parser backpressure. The component owns display and input, not command execution or remote authorization. The default streaming VT filter blocks host-side effects and queries, and explicit paste is restricted to safe single-line text. [Official xterm.js API](https://xtermjs.org/docs/api/terminal/classes/terminal/).
+
 ## Design System & Visual Presets
 
 WiUI ships 6 explicit elevation/surface layers (`--wii-layer-{canvas,surface,panel,control,overlay,focus}`), light/dark/system/high-contrast themes, 3 densities (`compact`, `default`, `comfortable`), and 4 visual presets:

@@ -8,8 +8,9 @@ const root = fileURLToPath(new URL('../', import.meta.url))
 const catalog = JSON.parse(readFileSync(resolve(root, 'COMPONENTS.json'), 'utf8'))
 const dtsPath = resolve(root, 'packages/ui/dist/index.d.ts')
 const outPath = resolve(root, 'apps/playground/src/api-manifest.json')
+const standaloneDeclarations = catalog.components.filter(c => c.standaloneEntry).map(c => resolve(root, `packages/ui/dist/entries/${c.standaloneEntry}.d.ts`))
 
-const program = ts.createProgram([dtsPath], {
+const program = ts.createProgram([dtsPath, ...standaloneDeclarations], {
   target: ts.ScriptTarget.ES2022,
   module: ts.ModuleKind.NodeNext,
   moduleResolution: ts.ModuleResolutionKind.NodeNext,
@@ -27,11 +28,18 @@ const runtimeMap = new Map()
 const runtimeSymMap = new Map()
 const typeMap = new Map()
 
-for (const sym of checker.getExportsOfModule(moduleSymbol)) {
+for (const moduleFile of [sourceFile, ...standaloneDeclarations.map(path => {
+  const file = program.getSourceFile(path)
+  assert(file, `Missing standalone declaration: ${path}`)
+  return file
+})]) {
+  const symbol = checker.getSymbolAtLocation(moduleFile)
+  assert(symbol, `Missing module symbol: ${moduleFile.fileName}`)
+  for (const sym of checker.getExportsOfModule(symbol)) {
   const resolved = sym.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(sym) : sym
   const name = sym.getName()
   if (resolved.flags & ts.SymbolFlags.Value) {
-    const t = checker.getTypeOfSymbolAtLocation(resolved, sourceFile)
+    const t = checker.getTypeOfSymbolAtLocation(resolved, moduleFile)
     const members = checker
       .getPropertiesOfType(t)
       .map(p => p.getName())
@@ -41,6 +49,7 @@ for (const sym of checker.getExportsOfModule(moduleSymbol)) {
   } else {
     typeMap.set(name, resolved)
   }
+}
 }
 
 const MAX_TYPE_LEN = 120
@@ -272,6 +281,15 @@ const PROP_DESCRIPTIONS = {
   pulse: '显式让状态圆点或装饰图标缓慢呼吸，遵循减少动效设置',
   pulsePattern: '状态图标动效形式：整体呼吸或逐段点亮显式标记的 SVG 图形',
   feedback: '真实激活后对唯一显式标记 data-wii-feedback-icon 的图标短暂旋转，不代表操作已完成',
+  onData: '真实本地键盘、输入法或安全粘贴产生的终端输入，不执行命令',
+  onReady: '终端初始化完成并提供受控写入与适配接口',
+  onInputRejected: '不安全或超出大小限制的终端输入被拒时的回调',
+  autoFit: '根据容器有效尺寸自动适配终端行列',
+  cursorStyle: '终端光标形状（方块、下划线或竖线）',
+  scrollback: '终端可回看的历史行数（有界）',
+  fontFamily: '终端单宽字体族，默认采用主题的等宽字体',
+  fontSize: '终端字体大小（像素）',
+  screenReaderMode: '启用终端屏幕阅读器辅助模式',
   draft: '表单草稿本地或异步持久化与挂载恢复配置',
   dynamicHeight: '是否启用列表项动态高度测量（以 itemHeight 或估算函数作为初始值）',
   edges: '允许用户调整尺寸的边缘或方向列表',
@@ -797,6 +815,13 @@ const VERIFIED_DEFAULTS = {
   'Badge.variant': 'subtle',
   'Badge.pulse': 'false',
   'Badge.pulsePattern': 'pulse',
+  'Terminal.theme': 'dark',
+  'Terminal.autoFit': 'true',
+  'Terminal.scrollback': '1000',
+  'Terminal.cursorStyle': 'block',
+  'Terminal.readOnly': 'false',
+  'Terminal.disabled': 'false',
+  'Terminal.screenReaderMode': 'false',
   'Alert.variant': 'info',
   'Popover.sideOffset': '6',
   'DropdownMenu.sideOffset': '6',
@@ -1274,7 +1299,7 @@ const entries = catalog.components.map(c => {
     family: c.family,
     phase: c.phase,
     status: c.status,
-    importSnippet: `import { ${c.name} } from '@weimin96/wiui'`,
+    importSnippet: `import { ${c.name} } from '@weimin96/wiui${c.standaloneEntry ? '/' + c.standaloneEntry : ''}'`,
     compoundMembers,
     propTargetMember,
     propsType,

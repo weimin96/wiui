@@ -40,6 +40,26 @@ import '@weimin96/wiui/styles/button.css'
 
 业务域样式入口包括 `@weimin96/wiui/styles/{base,forms,data,workspace,ai,motion,rtl,a11y}.css`。
 
+## 可选交互终端
+
+终端独立入口（核心组件不加载 xterm）。使用前显式安装精确的 MIT optional peer：
+
+```sh
+npm install @xterm/xterm@6.0.0 @xterm/addon-fit@0.11.0
+```
+
+```tsx
+import { Terminal } from '@weimin96/wiui/terminal'
+import '@weimin96/wiui/styles/terminal.css'
+
+<div style={{ height: 320 }}>
+  <Terminal aria-label="交互终端"
+    onReady={handle => { void handle.write('Terminal ready\r\n$ ').catch(() => undefined) }} />
+</div>
+```
+
+通过 `onData` 接受真实用户输入，通过 `onResize` 获取有效行列，宿主把已授权 PTY 的输出逐块 `await handle.write(...)`。`reset()` 与 `clear()` 同样可等待；终端不执行命令。默认严格 VT 显示白名单，不执行 OSC/DCS、剪贴板/标题/外链/窗口或设备查询回复。粘贴仅接受用户明确触发的安全单行（含包装最多 8 KiB）；`readOnly` / `disabled` 阻断输入但保留选择与主动复制。详见 [xterm.js 官方 API](https://xtermjs.org/docs/api/terminal/classes/terminal/) 与仓库说明。
+
 ## 多语言
 
 默认内置 `zh-CN`。`locale` 仅负责 `Intl` 格式与文字方向；切换语言时必须同时传入对应 `messages` 语言包：

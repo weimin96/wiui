@@ -33,9 +33,16 @@ for (const match of indexSource.matchAll(/export\s*\{([\s\S]*?)\}\s*from\s*['"](
 const components = catalog.components
   .filter(entry => !blockNames.has(entry.name))
   .map(entry => {
-    const moduleName = moduleByExport.get(entry.name)
+    const id = kebab(entry.name)
+    const standalone = entry.standaloneEntry !== undefined
+    if (standalone) {
+      assert.equal(entry.standaloneEntry, id, `Standalone entry must match component ID: ${entry.name}`)
+      assert(!moduleByExport.has(entry.name), `Standalone entry must not load from the core root: ${entry.name}`)
+      assert(existsSync(resolve(uiDir, `styles/${id}.css`)), `Missing standalone component CSS: ${id}`)
+    }
+    const moduleName = standalone ? entry.standaloneEntry : moduleByExport.get(entry.name)
     assert(moduleName, `No source module for catalog component ${entry.name}`)
-    return { name: entry.name, id: kebab(entry.name), module: moduleName }
+    return { name: entry.name, id, module: moduleName, standalone }
   })
 assert.equal(new Set(components.map(c => c.id)).size, components.length, 'Component entry ids must be unique')
 
@@ -167,6 +174,9 @@ function collectRules(classes) {
 }
 
 for (const component of components) {
+  // Optional dependency styles are authored as their own entry and must never
+  // be extracted from or introduced into the global core stylesheet.
+  if (component.standalone) continue
   const classes = new Set()
   for (const moduleName of moduleClosure(component.module)) {
     for (const className of classesForModule(moduleName)) classes.add(className)
@@ -199,7 +209,7 @@ const exportsMap = {
 for (const style of existingStyles) exportsMap[`./${style}`] = `./${style}`
 for (const component of components) {
   const key = `./styles/${component.id}.css`
-  const target = `./styles/components/${component.id}.css`
+  const target = component.standalone ? `./styles/${component.id}.css` : `./styles/components/${component.id}.css`
   // Existing domain entries (for example styles/workspace.css) keep their
   // public path; colliding component-scoped files stay importable by path.
   exportsMap[exportsMap[key] ? `./styles/components/${component.id}.css` : key] = target

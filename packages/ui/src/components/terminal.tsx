@@ -81,7 +81,7 @@ const LIGHT: ITheme = {
 /** Defensive fallback for automatic reply forms, independent of the display
  * allowlist. A real keyboard event may use a coincidentally identical key. */
 function possibleHostReply(data: string) {
-  return /^\x1b(?:[\]P_^X]|\[(?:[?>=])?[0-9;:]*[\x20-\x2f]?[cRntyIO])/u.test(data)
+  return data.startsWith('\x1b') && /^(?:[\]P_^X]|\[(?:[?>=])?[0-9;:]*[\x20-\x2f]?[cRntyIO])/u.test(data.slice(1))
 }
 
 function createController(
@@ -211,7 +211,9 @@ function createController(
     if (!event.data) return
     const reason = validateTerminalPaste(event.data)
     if (reason) {
-      preventDrop(event)
+      // Let xterm finalize its IME lifecycle, but remove the rejected text
+      // before its compositionend handler reads the helper textarea.
+      event.preventDefault()
       if (term.textarea) term.textarea.value = ''
       if (!blocked(current())) reject(reason)
     }

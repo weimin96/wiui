@@ -148,16 +148,16 @@ describe('r53 example host-context strict type inference', () => {
     expect(inputResult.metadata.inferredVariables.some(v => v.name === 'setValue')).toBe(true)
   })
 
-  it('passes all 410 variants through verify-demo-examples.mjs --no-render and cleans temporary directories', () => {
+  it('passes all 411 variants through verify-demo-examples.mjs --no-render and cleans temporary directories', () => {
     const output = execFileSync(process.execPath, [resolve(root, 'scripts/verify-demo-examples.mjs'), '--no-render'], {
       cwd: root,
       encoding: 'utf8',
       timeout: 60000,
       stdio: ['ignore', 'pipe', 'pipe'],
     })
-    expect(output).toContain('Standalone module examples (可运行示例 / Registry 模板) typechecked with tsc: 114 (errors: 0)')
+    expect(output).toContain('Standalone module examples (可运行示例 / Registry 模板) typechecked with tsc: 115 (errors: 0)')
     expect(output).toMatch(/API snippets context-inferred strict tsc: 296\/296 passed \(context-inferred bindings \d+, external function placeholders \d+, external component placeholders \d+\)/)
-    expect(output).toContain('Total variants passing strict tsc semantic check: 410/410')
+    expect(output).toContain('Total variants passing strict tsc semantic check: 411/411')
     expect(existsSync(resolve(root, 'apps/playground/node_modules/.cache/wii-example-check'))).toBe(false)
     expect(existsSync(resolve(root, 'node_modules/.cache/wii-consumer-check'))).toBe(false)
   }, 60000)
