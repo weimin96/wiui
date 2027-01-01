@@ -1114,7 +1114,10 @@ export {
   adaptAnthropicStreamEvent,
   adaptOpenAIResponsesEvent,
   adaptVercelAIDataChunk,
+  createOpenAIResponsesAdapter,
   type NormalizedAIStreamChunk,
+  type OpenAIResponsesAdapter,
+  type OpenAIResponsesToolCallState,
 } from './components/ai-sdk-adapters.js'
 export {
   EditableTable,

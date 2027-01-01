@@ -87,6 +87,7 @@ const ALLOWED_EXTRA_RUNTIME_EXPORTS = new Set([
   'clampValidPage',
   'resolveEffectiveSelection',
   'createAIStore',
+  'createOpenAIResponsesAdapter',
   'adaptOpenAIResponsesEvent',
   'adaptVercelAIDataChunk',
   'adaptAnthropicStreamEvent',
