@@ -894,3 +894,120 @@
   font-family: var(--wii-font-mono);
   font-size: 0.75rem;
 }
+
+/* ---------- SchemaForm ---------- */
+.wii-schema-form {
+  display: grid;
+  gap: 12px;
+}
+
+.wii-schema-form-field {
+  display: grid;
+  gap: 4px;
+}
+
+.wii-schema-form-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.wii-schema-form-req {
+  color: var(--wii-danger);
+}
+
+.wii-schema-form-check {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--wii-primary);
+}
+
+.wii-schema-form-desc {
+  font-size: 0.75rem;
+  color: var(--wii-muted);
+}
+
+.wii-schema-form-error {
+  font-size: 0.75rem;
+  color: var(--wii-danger);
+}
+
+.wii-schema-form-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* ---------- TreeGrid ---------- */
+.wii-tree-grid {
+  display: grid;
+  border: 1px solid var(--wii-border);
+  border-radius: var(--wii-radius-container, 12px);
+  background: var(--wii-surface);
+  overflow: hidden;
+}
+
+.wii-tree-grid-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--wii-border);
+  background: var(--wii-layer-panel, var(--wii-surface-subtle));
+}
+
+.wii-tree-grid-controls {
+  display: flex;
+  gap: 4px;
+}
+
+.wii-tree-grid-scroll {
+  overflow-x: auto;
+}
+
+.wii-tree-grid-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+}
+
+.wii-tree-grid-table th,
+.wii-tree-grid-table td {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--wii-border-subtle);
+  text-align: start;
+}
+
+.wii-tree-grid-table th {
+  font-size: 0.75rem;
+  color: var(--wii-muted);
+  background: var(--wii-surface-hover);
+}
+
+.wii-tree-grid-table tr[data-selected] {
+  background: var(--wii-surface-selected);
+}
+
+.wii-tree-grid-first-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.wii-tree-grid-toggle {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--wii-muted);
+  cursor: pointer;
+}
+
+.wii-tree-grid-spacer {
+  width: 20px;
+  display: inline-block;
+}

@@ -15,10 +15,12 @@ import {
   JSONEditor,
   LogViewer,
   QueryBuilder,
+  SchemaForm,
   Sparkline,
   Timeline,
   TransferList,
   Tree,
+  TreeGrid,
   Trend,
   VirtualList,
   type BulkActionDef,
@@ -2021,6 +2023,42 @@ export const dataDemos: DemoRegistry = {
     variants: [{ id: 'default', label: '配置编辑' }],
     render: () => <JSONEditor title="wiui.config.json" defaultValue={'{\n  "preset": "studio",\n  "density": "compact"\n}'} />,
     code: () => `<JSONEditor title="wiui.config.json" value={jsonText} onChange={setJsonText} />`,
+  },
+  SchemaForm: {
+    summary: '声明式配置表单，支持条件显隐与必填校验。',
+    variants: [{ id: 'default', label: '工作区配置' }],
+    render: () => (
+      <SchemaForm
+        fields={[
+          { name: 'name', label: '项目名称', type: 'text', required: true, defaultValue: 'WiUI Studio' },
+          { name: 'strict', label: '启用严格校验', type: 'boolean', defaultValue: true },
+        ]}
+      />
+    ),
+    code: () => `<SchemaForm fields={schemaFields} onSubmit={handleSubmit} />`,
+  },
+  TreeGrid: {
+    summary: '层级可展开树形表格，支持节点懒加载与批量展开收起。',
+    variants: [{ id: 'default', label: '模块指标树' }],
+    render: () => (
+      <TreeGrid
+        title="包体积树"
+        defaultExpandedIds={['ui']}
+        columns={[
+          { id: 'name', header: '模块', cell: r => String(r.name ?? '') },
+          { id: 'size', header: 'Gzip', cell: r => String(r.size ?? '') },
+        ]}
+        rows={[
+          {
+            id: 'ui',
+            name: '@weimin96/wiui',
+            size: '47 KiB',
+            children: [{ id: 'btn', name: 'Button', size: '1.3 KiB' }],
+          },
+        ]}
+      />
+    ),
+    code: () => `<TreeGrid title="包体积树" columns={columns} rows={treeRows} />`,
   },
   BulkActions: {
     summary: '为选中项提供批量操作，展示成功、跳过、失败与仅重试失败项。',
