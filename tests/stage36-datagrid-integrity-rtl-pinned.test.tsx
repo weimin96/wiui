@@ -67,7 +67,9 @@ describe('Stage 36: DataGrid R1–R5 Integrity, Validation, RTL & Pinned Column 
         <DataGrid
           rows={effectiveRows}
           columns={[{ id: 'name', header: 'Name', editable }]}
-          onEditConflict={c => conflicts.push(c)}
+          onEditConflict={c => {
+            conflicts.push(c)
+          }}
           onRowsChange={(next, meta) => {
             setRows(next)
             changes.push({ source: meta.source, cells: meta.cells })
