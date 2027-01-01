@@ -17326,9 +17326,10 @@
             },
             {
               "name": "itemRef",
-              "type": "(Ref<HTMLDivElement> & string)",
+              "type": "Ref<HTMLDivElement>",
               "required": false,
-              "description": "用于配置该组件对应能力的参数"
+              "description": "用于配置该组件对应能力的参数",
+              "nullable": true
             },
             {
               "name": "onClick",

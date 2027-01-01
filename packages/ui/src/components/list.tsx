@@ -29,12 +29,12 @@ type ListItemShared = {
 }
 
 export type ListInteractiveItemProps = ListItemShared &
-  Omit<ComponentPropsWithRef<'button'>, 'children' | 'type' | 'className' | 'disabled' | 'onClick'> & {
+  Omit<ComponentPropsWithRef<'button'>, 'children' | 'type' | 'className' | 'disabled' | 'onClick' | 'itemRef'> & {
     onClick: MouseEventHandler<HTMLButtonElement>
   }
 
 export type ListStaticItemProps = ListItemShared &
-  Omit<ComponentPropsWithRef<'div'>, 'children' | 'className' | 'onClick'> & {
+  Omit<ComponentPropsWithRef<'div'>, 'children' | 'className' | 'onClick' | 'itemRef'> & {
     onClick?: undefined
   }
 
