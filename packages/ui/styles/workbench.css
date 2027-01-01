@@ -1113,3 +1113,51 @@
   font-size: 0.8125rem;
   color: var(--wii-muted);
 }
+
+/* ---------- MiniMap ---------- */
+.wii-minimap {
+  display: inline-flex;
+  padding: 6px;
+  border: 1px solid var(--wii-border);
+  border-radius: var(--wii-radius-container, 10px);
+  background: var(--wii-layer-panel, var(--wii-surface-subtle));
+}
+
+.wii-minimap-svg {
+  display: block;
+  border-radius: var(--wii-radius-xs, 6px);
+  background: var(--wii-surface-sunken);
+  cursor: crosshair;
+}
+
+.wii-minimap-node {
+  fill: var(--wii-border-strong, #cbd5d1);
+  stroke: var(--wii-border);
+  stroke-width: 1;
+}
+
+.wii-minimap-node[data-tone="primary"] {
+  fill: var(--wii-primary-soft);
+  stroke: var(--wii-primary);
+}
+
+.wii-minimap-node[data-tone="warning"] {
+  fill: color-mix(in srgb, var(--wii-warning) 22%, var(--wii-surface));
+  stroke: var(--wii-warning);
+}
+
+.wii-minimap-node[data-tone="danger"] {
+  fill: color-mix(in srgb, var(--wii-danger) 22%, var(--wii-surface));
+  stroke: var(--wii-danger);
+}
+
+.wii-minimap-node[data-selected] {
+  stroke: var(--wii-primary);
+  stroke-width: 2;
+}
+
+.wii-minimap-viewport {
+  fill: color-mix(in srgb, var(--wii-primary) 12%, transparent);
+  stroke: var(--wii-primary);
+  stroke-width: 2;
+}

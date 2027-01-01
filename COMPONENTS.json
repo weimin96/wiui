@@ -1440,6 +1440,30 @@
       "family": "data",
       "status": "preview",
       "use": "层级可展开树形数据表格，支持节点展开收起、全部展开与懒加载子节点"
+    },
+    {
+      "name": "ContextInspector",
+      "zhName": "上下文检查器",
+      "phase": "P5",
+      "family": "ai",
+      "status": "preview",
+      "use": "AI 会话上下文与引用来源检查面板，支持按类型筛选、Token 配额统计与增删勾选"
+    },
+    {
+      "name": "CostBreakdown",
+      "zhName": "成本分解",
+      "phase": "P5",
+      "family": "ai",
+      "status": "preview",
+      "use": "AI 任务 Token、缓存命中率、耗时与费用按步骤/模型分解视图"
+    },
+    {
+      "name": "MiniMap",
+      "zhName": "工作区缩略图",
+      "phase": "P5",
+      "family": "workspace",
+      "status": "preview",
+      "use": "画布与多面板工作区交互式缩略图，实时映射节点布局与视口框并支持点击定位"
     }
   ]
 }

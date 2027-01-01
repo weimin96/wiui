@@ -1067,6 +1067,23 @@ export {
   type TreeGridProps,
   type TreeGridRow,
 } from './components/tree-grid.js'
+export {
+  ContextInspector,
+  type ContextInspectorItem,
+  type ContextInspectorKind,
+  type ContextInspectorProps,
+} from './components/context-inspector.js'
+export {
+  CostBreakdown,
+  type CostBreakdownItem,
+  type CostBreakdownProps,
+} from './components/cost-breakdown.js'
+export {
+  MiniMap,
+  type MiniMapNode,
+  type MiniMapProps,
+  type MiniMapRect,
+} from './components/minimap.js'
 export type {
   DockNode,
   DockTree,

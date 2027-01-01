@@ -1,6 +1,6 @@
 import { useRef, useState, type CSSProperties } from 'react'
 import {
-  Button, CommandCenter, Draggable, HistoryPanel, Input, Inspector, LayerPanel, Resizable, Sortable,
+  Button, CommandCenter, Draggable, HistoryPanel, Input, Inspector, LayerPanel, MiniMap, Resizable, Sortable,
   StatusBar, Switch, Workspace, type CommandItem, type DraggablePosition,
   type ResizableSize, type SortableItemBase,
 } from '@weimin96/wiui'
@@ -495,6 +495,22 @@ const demos: Record<string, DemoDefinition> = {
       />
     ),
     code: () => `<LayerPanel title="场景图层" layers={layers} selectedId={selectedId} onSelect={setSelectedId} />`,
+  },
+  MiniMap: {
+    summary: '工作区与画布交互式缩略图，实时呈现节点位置与当前视口框。',
+    variants: [{ id: 'default', label: '画布导航' }],
+    render: () => (
+      <MiniMap
+        bounds={{ x: 0, y: 0, width: 1000, height: 600 }}
+        viewport={{ x: 140, y: 80, width: 320, height: 220 }}
+        nodes={[
+          { id: 'n1', x: 80, y: 90, width: 220, height: 140, tone: 'primary', selected: true },
+          { id: 'n2', x: 420, y: 120, width: 260, height: 160 },
+          { id: 'n3', x: 240, y: 340, width: 300, height: 150, tone: 'warning' },
+        ]}
+      />
+    ),
+    code: () => `<MiniMap nodes={nodes} viewport={viewport} onViewportChange={setViewport} />`,
   },
 }
 

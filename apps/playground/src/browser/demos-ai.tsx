@@ -10,8 +10,10 @@ import {
   ChatMessage,
   Citation,
   CodeBlock,
+  ContextInspector,
   ConversationList,
   ConversationTree,
+  CostBreakdown,
   FileAttachment,
   ReasoningPanel,
   RunInspector,
@@ -761,6 +763,34 @@ export const aiDemos: DemoRegistry = {
       />
     ),
     code: () => `<ConversationTree nodes={branchNodes} activeNodeId={activeId} onSelectNode={setActiveId} />`,
+  },
+  ContextInspector: {
+    summary: 'AI 会话上下文与引用来源检查面板，支持按类型筛选、Token 预算统计与勾选控制。',
+    variants: [{ id: 'default', label: '上下文配额' }],
+    render: () => (
+      <ContextInspector
+        tokenLimit={16000}
+        items={[
+          { id: '1', label: 'data-grid.tsx', kind: 'file', tokens: 4200, source: 'packages/ui' },
+          { id: '2', label: 'WiUI 设计规范', kind: 'memory', tokens: 1850, pinned: true },
+          { id: '3', label: 'search_components', kind: 'tool', tokens: 640 },
+        ]}
+      />
+    ),
+    code: () => `<ContextInspector items={contextItems} tokenLimit={16000} onToggleInclude={toggleInclude} />`,
+  },
+  CostBreakdown: {
+    summary: 'AI 执行步骤的 Token、缓存命中率、耗时与费用分解卡片。',
+    variants: [{ id: 'default', label: '费用明细' }],
+    render: () => (
+      <CostBreakdown
+        items={[
+          { id: 'c1', label: '代码检索与规划', model: 'wii-pro', promptTokens: 4800, completionTokens: 920, cachedTokens: 2400, latencyMs: 410, costUsd: 0.024 },
+          { id: 'c2', label: '补丁生成与校验', model: 'wii-flash', promptTokens: 2100, completionTokens: 640, cachedTokens: 1200, latencyMs: 190, costUsd: 0.006 },
+        ]}
+      />
+    ),
+    code: () => `<CostBreakdown items={costItems} currency="USD" />`,
   },
 }
 

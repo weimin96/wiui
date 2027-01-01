@@ -231,6 +231,9 @@
     "./styles/json-editor.css": "./styles/components/json-editor.css",
     "./styles/schema-form.css": "./styles/components/schema-form.css",
     "./styles/tree-grid.css": "./styles/components/tree-grid.css",
+    "./styles/context-inspector.css": "./styles/components/context-inspector.css",
+    "./styles/cost-breakdown.css": "./styles/components/cost-breakdown.css",
+    "./styles/mini-map.css": "./styles/components/mini-map.css",
     "./button": {
       "types": "./dist/entries/button.d.ts",
       "import": "./dist/entries/button.js"
@@ -918,6 +921,18 @@
     "./tree-grid": {
       "types": "./dist/entries/tree-grid.d.ts",
       "import": "./dist/entries/tree-grid.js"
+    },
+    "./context-inspector": {
+      "types": "./dist/entries/context-inspector.d.ts",
+      "import": "./dist/entries/context-inspector.js"
+    },
+    "./cost-breakdown": {
+      "types": "./dist/entries/cost-breakdown.d.ts",
+      "import": "./dist/entries/cost-breakdown.js"
+    },
+    "./mini-map": {
+      "types": "./dist/entries/mini-map.d.ts",
+      "import": "./dist/entries/mini-map.js"
     }
   },
   "scripts": {

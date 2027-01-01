@@ -58,6 +58,13 @@
   }
 }
 .wii-minimap {
+  display: inline-flex;
+  padding: 6px;
+  border: 1px solid var(--wii-border);
+  border-radius: var(--wii-radius-container, 10px);
+  background: var(--wii-layer-panel, var(--wii-surface-subtle));
+}
+.wii-minimap {
   position: relative;
   flex: 0 0 auto;
   width: 18px;

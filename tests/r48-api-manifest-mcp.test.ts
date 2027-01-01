@@ -92,8 +92,8 @@ function validatePropsMany(argumentList: Array<Record<string, unknown>>): Valida
 
 describe('R48: API manifest quality, enumOptions, compound parts and MCP validation', () => {
   it('generates non-empty Chinese descriptions without placeholders on top-level and part props', () => {
-    expect(manifest.count).toBe(180)
-    expect(manifest.components).toHaveLength(180)
+    expect(manifest.count).toBe(183)
+    expect(manifest.components).toHaveLength(183)
 
     let topPropCount = 0
     for (const entry of manifest.components) {
