@@ -12,14 +12,17 @@ describe('Stage 49 — DockLayout popout windows, Form multi-step flow & version
   it('pops out a DockLayout panel into a separate browser window and reclaims it on close', () => {
     const popDoc = document.implementation.createHTMLDocument('Popout')
     const listeners: Record<string, Array<() => void>> = {}
+    let isClosed = false
     const fakeWin = {
       document: popDoc,
-      closed: false,
+      get closed() {
+        return isClosed
+      },
       addEventListener: (ev: string, fn: () => void) => {
         listeners[ev] = [...(listeners[ev] ?? []), fn]
       },
       close: vi.fn(() => {
-        fakeWin.closed = true
+        isClosed = true
       }),
     } as unknown as Window
 
@@ -64,7 +67,7 @@ describe('Stage 49 — DockLayout popout windows, Form multi-step flow & version
         { id: 'enterprise', title: 'Enterprise', when: v => v.isEnterprise },
         { id: 'review', title: 'Review' },
       ],
-      validateStep: (step, v) => {
+      validateStep: (step, v): Record<string, string> | boolean => {
         if (step === 'account' && !v.email.includes('@')) return { email: 'Invalid email' }
         if (step === 'enterprise' && v.seats < 5) return { seats: 'Min 5 seats' }
         return true
