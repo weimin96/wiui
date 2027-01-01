@@ -394,7 +394,6 @@
 [data-wii] .wii-button[data-shape="square"] { border-radius: 4px; }
 [data-wii] .wii-button[data-full-width] {
   width: 100%;
-  justify-content: center;
 }
 [data-wii] .wii-button[data-pressed] {
   background: var(--wii-primary-soft);
@@ -686,6 +685,7 @@
   outline-offset: 2px;
 }
 .wii-button[data-align="start"] { justify-content: flex-start; text-align: start; }
+.wii-button[data-align="center"] { justify-content: center; text-align: center; }
 .wii-button[data-align="end"] { justify-content: flex-end; text-align: end; }
 .wii-button[data-align] > .wii-button-content { justify-content: inherit; min-width: 0; max-width: 100%; }
 @media (forced-colors: active) {

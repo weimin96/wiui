@@ -20,9 +20,9 @@
 [data-wii] .wii-button[data-shape="rounded"] { border-radius: var(--wii-radius-control, 8px); }
 [data-wii] .wii-button[data-shape="square"] { border-radius: 4px; }
 
+/* Stretch the control, never override its independent content alignment. */
 [data-wii] .wii-button[data-full-width] {
   width: 100%;
-  justify-content: center;
 }
 
 [data-wii] .wii-button[data-pressed] {

@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
 import { createElement as h } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, test } from '@playwright/test'
@@ -123,4 +124,61 @@ test('touch-size targets and error/disabled frames stay consistent across decora
     }))
     expect(disabled[0]).toEqual(disabled[1])
   } finally { await context.close() }
+})
+
+
+function expandStyle(file: string, visited = new Set<string>()): string {
+  const path = resolve(file)
+  if (visited.has(path)) return ''
+  visited.add(path)
+  return readFileSync(path, 'utf8').replace(/@import\s+["']([^"']+)["'];/g, (_rule, target: string) =>
+    target === '@weimin96/wiui-tokens/theme.css'
+      ? expandStyle('packages/tokens/theme.css', visited)
+      : expandStyle(resolve(dirname(path), target), visited))
+}
+
+test('fullWidth changes only width, preserving start/end/center in real base, full and independent CSS', async ({ page }) => {
+  await page.setViewportSize({ width: 640, height: 900 })
+  const stylesheetEntries = [
+    'packages/ui/styles/base.css',
+    'packages/ui/styles.css',
+    'packages/ui/styles/components/button.css',
+  ]
+  for (const entry of stylesheetEntries) for (const density of ['compact', 'default']) for (const dir of ['ltr', 'rtl']) {
+    const buttons = (['xs', 'sm', 'md', 'lg'] as const).flatMap(size =>
+      ([undefined, 'start', 'center', 'end'] as const).map(align =>
+        h(Button, { key: size+'-'+align, id: size+'-'+(align ?? 'default'), size, align, fullWidth: true, variant: 'ghost' },
+          h('svg', { viewBox: '0 0 16 16', 'aria-hidden': true }), 'Open folder')))
+    await page.setContent('<style>'+expandStyle(entry)+'</style>'+renderToStaticMarkup(h('main', {
+      'data-wii':'', 'data-wii-density':density, 'data-wii-preset':'clean', dir,
+      style:{width:'320px'},
+    }, ...buttons)))
+    const results = await page.locator('main button').evaluateAll(elements => elements.map(el => {
+      const box = el.getBoundingClientRect()
+      const child = el.querySelector('.wii-button-content')!
+      const content = child.getBoundingClientRect()
+      const style = getComputedStyle(el)
+      return { align: el.getAttribute('data-align') ?? 'default', width: box.width,
+        outer: style.justifyContent, inner: getComputedStyle(child).justifyContent,
+        start: (style.direction === 'rtl' ? box.right-content.right : content.left-box.left) - parseFloat(style.paddingInlineStart) - parseFloat(style.borderInlineStartWidth),
+        end: (style.direction === 'rtl' ? content.left-box.left : box.right-content.right) - parseFloat(style.paddingInlineEnd) - parseFloat(style.borderInlineEndWidth) }
+    }))
+    expect(results).toHaveLength(16)
+    for (const result of results) {
+      expect(result.width).toBe(320)
+      if (result.align === 'start' || result.align === 'end') {
+        // Engines may serialize logical flex alignment as flex-, flow-, or
+        // bare start/end. Geometry verifies the corresponding logical inset.
+        const expected = [result.align, 'flex-'+result.align, 'flow-'+result.align]
+        expect(expected, entry+' '+density+' '+dir+' '+result.align).toContain(result.outer)
+        expect(expected).toContain(result.inner)
+        expect(Math.abs(result[result.align])).toBeLessThan(2)
+        expect(result[result.align === 'start' ? 'end' : 'start']).toBeGreaterThan(150)
+      } else {
+        expect(result.outer).toBe('center')
+        expect(result.inner).toBe('center')
+        expect(Math.abs(result.start-result.end)).toBeLessThan(2)
+      }
+    }
+  }
 })

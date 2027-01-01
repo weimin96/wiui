@@ -284,6 +284,7 @@
   outline-offset: 2px;
 }
 .wii-button[data-align="start"] { justify-content: flex-start; text-align: start; }
+.wii-button[data-align="center"] { justify-content: center; text-align: center; }
 .wii-button[data-align="end"] { justify-content: flex-end; text-align: end; }
 .wii-button[data-align] > .wii-button-content { justify-content: inherit; min-width: 0; max-width: 100%; }
 
