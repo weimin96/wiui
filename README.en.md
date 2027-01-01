@@ -84,6 +84,8 @@ WiUI ships 6 explicit elevation/surface layers (`--wii-layer-{canvas,surface,pan
 | `expressive` | AI products, creative workspaces |
 | `touch` | Tablets, kiosks, touch-first layouts |
 
+> **Non-Goal — No Figma Component Library**: WiUI is strictly code-first. While design tokens are exported as W3C DTCG and Figma Variables JSON, WiUI **explicitly does not provide or maintain a `.fig` Figma component library**; code and the live Playground Calibration Matrix are the single source of truth.
+
 ## Internationalization & RTL
 
 `zh-CN` is bundled by default. Load additional locales on demand (`en-US`, `ja-JP`, `ar-SA` with automatic RTL direction, locale-aware `DatePicker` week start, compact number formatting, plain dates, and time zone formatting):

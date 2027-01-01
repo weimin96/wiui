@@ -33,6 +33,7 @@ wiui 提供一套共享的界面组件、交互算法与设计变量，围绕四
 - **主题与密度**：`clean` / `studio` / `expressive` / `touch` 视觉预设，浅色、深色与系统主题，紧凑、标准、宽松三档密度。
 - **无需 Tailwind**：支持全量 `styles.css`、业务域 `styles/{base,forms,data,workspace,ai,motion,rtl,a11y}.css` 与组件级 `styles/<component>.css`；同时提供 `@weimin96/wiui/<component>` 组件独立入口。
 - **工具链**：机器可读目录 `COMPONENTS.json`、W3C DTCG 与 Figma Variables 设计变量导出、只读 MCP Server 与命令行工具。
+- **范围边界（明确不做）**：WiUI 坚持代码优先（Code-first），**明确不提供、不维护独立 Figma 组件库（`.fig` 设计稿资产）**；设计变量通过 JSON 导出，组件视觉规范以代码和在线 Playground 校准矩阵为唯一事实源。
 
 ## 环境要求
 
