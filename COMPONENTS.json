@@ -1537,6 +1537,38 @@
       "status": "preview",
       "standaloneEntry": "terminal",
       "use": "独立可选入口：真实 VT 终端显示、原始键盘输入、适配尺寸与受控输出，输入由宿主授权和转发"
+    },
+    {
+      "name": "NodeEditor",
+      "zhName": "节点编辑器",
+      "phase": "P5",
+      "family": "workspace",
+      "status": "preview",
+      "use": "可视化节点连线流图编辑器，支持输入输出端口、键盘微调位移与节点选中"
+    },
+    {
+      "name": "CanvasToolbar",
+      "zhName": "画布工具栏",
+      "phase": "P5",
+      "family": "workspace",
+      "status": "preview",
+      "use": "专业画布浮动工具栏，集成工具切换、缩放比例、适配视口与网格吸附开关"
+    },
+    {
+      "name": "Ruler",
+      "zhName": "画布标尺",
+      "phase": "P5",
+      "family": "workspace",
+      "status": "preview",
+      "use": "水平/垂直高精度画布标尺，支持缩放比例、主次刻度与实时光标位置指示"
+    },
+    {
+      "name": "MiniChart",
+      "zhName": "迷你图表",
+      "phase": "P5",
+      "family": "data",
+      "status": "preview",
+      "use": "轻量级柱状/折线数据图表，带坐标轴标签与悬停数值提示"
     }
   ]
 }

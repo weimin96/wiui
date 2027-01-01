@@ -243,6 +243,10 @@
     "./styles/file-explorer.css": "./styles/components/file-explorer.css",
     "./styles/selection-manager.css": "./styles/components/selection-manager.css",
     "./styles/terminal.css": "./styles/terminal.css",
+    "./styles/node-editor.css": "./styles/components/node-editor.css",
+    "./styles/canvas-toolbar.css": "./styles/components/canvas-toolbar.css",
+    "./styles/ruler.css": "./styles/components/ruler.css",
+    "./styles/mini-chart.css": "./styles/components/mini-chart.css",
     "./button": {
       "types": "./dist/entries/button.d.ts",
       "import": "./dist/entries/button.js"
@@ -978,6 +982,22 @@
     "./terminal": {
       "types": "./dist/entries/terminal.d.ts",
       "import": "./dist/entries/terminal.js"
+    },
+    "./node-editor": {
+      "types": "./dist/entries/node-editor.d.ts",
+      "import": "./dist/entries/node-editor.js"
+    },
+    "./canvas-toolbar": {
+      "types": "./dist/entries/canvas-toolbar.d.ts",
+      "import": "./dist/entries/canvas-toolbar.js"
+    },
+    "./ruler": {
+      "types": "./dist/entries/ruler.d.ts",
+      "import": "./dist/entries/ruler.js"
+    },
+    "./mini-chart": {
+      "types": "./dist/entries/mini-chart.d.ts",
+      "import": "./dist/entries/mini-chart.js"
     }
   },
   "scripts": {

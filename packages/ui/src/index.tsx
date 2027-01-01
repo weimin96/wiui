@@ -1136,6 +1136,32 @@ export {
   type SelectionManagerProps,
   type SelectionManagerValue,
 } from './components/selection-manager.js'
+export {
+  NodeEditor,
+  type NodeEditorEdge,
+  type NodeEditorNode,
+  type NodeEditorProps,
+} from './components/node-editor.js'
+export {
+  CanvasToolbar,
+  type CanvasToolItem,
+  type CanvasToolbarProps,
+} from './components/canvas-toolbar.js'
+export {
+  Ruler,
+  type RulerProps,
+} from './components/ruler.js'
+export {
+  MiniChart,
+  type MiniChartDatum,
+  type MiniChartProps,
+} from './components/mini-chart.js'
+export {
+  computeColumnAggregation,
+  exportGridToCsv,
+  parseGridCsv,
+  type GridAggregationOp,
+} from './components/data-grid-utils.js'
 export type {
   DockNode,
   DockTree,

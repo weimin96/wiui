@@ -13,6 +13,8 @@ export type StreamingMarkdownProps = ComponentPropsWithRef<'div'> & {
   streaming?: boolean
   /** Custom renderer for fenced code blocks (syntax highlighting, copy button, etc.). */
   renderCodeBlock?: (block: StreamingMarkdownCodeBlock) => ReactNode
+  /** Optional pluggable renderer override for any parsed Markdown block; return undefined to use the default renderer. */
+  renderBlock?: (block: MdBlock, index: number) => ReactNode | undefined
 }
 
 function isSafeHref(href: string): boolean {
@@ -518,6 +520,7 @@ export function StreamingMarkdown({
   content,
   streaming = false,
   renderCodeBlock,
+  renderBlock,
   className,
   ...props
 }: StreamingMarkdownProps) {
@@ -530,14 +533,20 @@ export function StreamingMarkdown({
       data-streaming={streaming ? '' : undefined}
       className={cn('wii-streaming-markdown', className)}
     >
-      {blocks.map((block, idx) => (
-        <MarkdownBlockView
-          key={`${idx}-${block.type}`}
-          block={block}
-          index={idx}
-          renderCodeBlock={renderCodeBlock}
-        />
-      ))}
+      {blocks.map((block, idx) => {
+        const custom = renderBlock?.(block, idx)
+        if (custom !== undefined) {
+          return <Fragment key={`${idx}-${block.type}`}>{custom}</Fragment>
+        }
+        return (
+          <MarkdownBlockView
+            key={`${idx}-${block.type}`}
+            block={block}
+            index={idx}
+            renderCodeBlock={renderCodeBlock}
+          />
+        )
+      })}
       {streaming && <span className="wii-md-cursor" aria-hidden="true" />}
     </div>
   )

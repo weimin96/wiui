@@ -1,6 +1,6 @@
 import { useRef, useState, type CSSProperties } from 'react'
 import {
-  Button, CommandCenter, Draggable, HistoryPanel, Input, Inspector, LayerPanel, MiniMap, Resizable, SelectionManager, Sortable,
+  Button, CanvasToolbar, CommandCenter, Draggable, HistoryPanel, Input, Inspector, LayerPanel, MiniMap, NodeEditor, Resizable, Ruler, SelectionManager, Sortable,
   StatusBar, Switch, Workspace, type CommandItem, type DraggablePosition,
   type ResizableSize, type SortableItemBase,
 } from '@weimin96/wiui'
@@ -521,6 +521,48 @@ const demos: Record<string, DemoDefinition> = {
       </SelectionManager>
     ),
     code: () => `<SelectionManager orderedIds={ids} onSelectedIdsChange={setSelected}>{children}</SelectionManager>`,
+  },
+  NodeEditor: {
+    summary: '可视化节点连线流图编辑器，支持端口连接与键盘微调位移。',
+    variants: [{ id: 'default', label: '流程拓扑' }],
+    render: () => (
+      <NodeEditor
+        selectedNodeId="n2"
+        nodes={[
+          { id: 'n1', title: 'DataSource', subtitle: 'CSV / API', x: 24, y: 40 },
+          { id: 'n2', title: 'FilterEngine', subtitle: 'AND / OR', x: 230, y: 40 },
+          { id: 'n3', title: 'DataGrid', subtitle: '2D Virtual', x: 436, y: 40 },
+        ]}
+        edges={[
+          { id: 'e1', fromNode: 'n1', toNode: 'n2' },
+          { id: 'e2', fromNode: 'n2', toNode: 'n3' },
+        ]}
+      />
+    ),
+    code: () => `<NodeEditor nodes={nodes} edges={edges} selectedNodeId={selectedId} onSelectNode={setSelectedId} />`,
+  },
+  CanvasToolbar: {
+    summary: '画布浮动工具栏，集成工具切换、缩放控制、适配视口与网格吸附。',
+    variants: [{ id: 'default', label: '编辑器工具栏' }],
+    render: () => (
+      <CanvasToolbar
+        activeToolId="select"
+        zoomPercent={100}
+        snapToGrid
+        tools={[
+          { id: 'select', label: '选择', shortcut: 'V' },
+          { id: 'pan', label: '抓手', shortcut: 'H' },
+          { id: 'connect', label: '连线', shortcut: 'C' },
+        ]}
+      />
+    ),
+    code: () => `<CanvasToolbar tools={tools} activeToolId={tool} zoomPercent={zoom} onSelectTool={setTool} />`,
+  },
+  Ruler: {
+    summary: '高精度画布标尺，支持缩放比例、主次刻度与实时光标位置指示。',
+    variants: [{ id: 'default', label: '水平标尺' }],
+    render: () => <Ruler orientation="horizontal" length={360} step={50} cursorPosition={140} />,
+    code: () => `<Ruler orientation="horizontal" length={360} step={50} cursorPosition={cursorX} />`,
   },
 }
 

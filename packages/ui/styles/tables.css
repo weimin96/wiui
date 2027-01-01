@@ -1329,3 +1329,66 @@
   color: var(--wii-muted);
   font-size: 0.8125rem;
 }
+
+/* ---------- MiniChart ---------- */
+.wii-mini-chart {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--wii-border);
+  border-radius: var(--wii-radius-container, 12px);
+  background: var(--wii-surface);
+}
+
+.wii-mini-chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.wii-mini-chart-title {
+  font-size: 0.8125rem;
+}
+
+.wii-mini-chart-tooltip {
+  font-size: 0.75rem;
+  color: var(--wii-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.wii-mini-chart-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.wii-mini-chart-bar {
+  fill: var(--wii-primary);
+  opacity: 0.85;
+}
+
+.wii-mini-chart-bar[data-active] {
+  opacity: 1;
+}
+
+.wii-mini-chart-line {
+  stroke: var(--wii-primary);
+  stroke-width: 2;
+}
+
+.wii-mini-chart-dot {
+  fill: var(--wii-primary);
+}
+
+.wii-mini-chart-axis {
+  fill: var(--wii-muted);
+  font-size: 10px;
+}
+
+.wii-mini-chart-empty {
+  padding: 14px;
+  text-align: center;
+  color: var(--wii-muted);
+  font-size: 0.8125rem;
+}

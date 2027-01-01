@@ -17,6 +17,7 @@ import {
   Input,
   JSONEditor,
   LogViewer,
+  MiniChart,
   QueryBuilder,
   SchemaForm,
   Sparkline,
@@ -2112,6 +2113,23 @@ export const dataDemos: DemoRegistry = {
       />
     ),
     code: () => `<FileExplorer entries={entries} onOpenEntry={openFile} />`,
+  },
+  MiniChart: {
+    summary: '轻量级柱状/折线数据图表，带坐标轴标签与交互式数值提示。',
+    variants: [{ id: 'default', label: '柱状图' }],
+    render: () => (
+      <MiniChart
+        title="每日活跃构建"
+        unit=" 次"
+        data={[
+          { label: 'Mon', value: 48 },
+          { label: 'Tue', value: 64 },
+          { label: 'Wed', value: 52 },
+          { label: 'Thu', value: 78 },
+        ]}
+      />
+    ),
+    code: () => `<MiniChart title="每日活跃构建" data={chartData} unit=" 次" />`,
   },
   BulkActions: {
     summary: '为选中项提供批量操作，展示成功、跳过、失败与仅重试失败项。',

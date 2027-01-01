@@ -1200,3 +1200,126 @@
   font-size: 0.75rem;
   cursor: pointer;
 }
+
+/* ---------- NodeEditor ---------- */
+.wii-node-editor {
+  border: 1px solid var(--wii-border);
+  border-radius: var(--wii-radius-container, 12px);
+  background: var(--wii-surface-sunken);
+  overflow: auto;
+}
+
+.wii-node-editor-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.wii-node-editor-edge {
+  stroke: var(--wii-border-strong, #9ca3af);
+  stroke-width: 2;
+}
+
+.wii-node-editor-node {
+  cursor: pointer;
+}
+
+.wii-node-editor-node rect {
+  fill: var(--wii-surface);
+  stroke: var(--wii-border);
+  stroke-width: 1.5;
+}
+
+.wii-node-editor-node[data-selected] rect {
+  stroke: var(--wii-primary);
+  stroke-width: 2.5;
+}
+
+.wii-node-editor-title {
+  fill: var(--wii-text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.wii-node-editor-sub {
+  fill: var(--wii-muted);
+  font-size: 11px;
+}
+
+.wii-node-editor-port {
+  fill: var(--wii-primary);
+}
+
+/* ---------- CanvasToolbar ---------- */
+.wii-canvas-toolbar {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--wii-border);
+  border-radius: var(--wii-radius-container, 10px);
+  background: var(--wii-layer-overlay, var(--wii-surface));
+  box-shadow: var(--wii-shadow-sm);
+}
+
+.wii-canvas-toolbar-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.wii-canvas-toolbar-sep {
+  width: 1px;
+  height: 18px;
+  background: var(--wii-border);
+}
+
+.wii-canvas-toolbar-btn {
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--wii-radius-xs, 6px);
+  background: transparent;
+  color: var(--wii-text);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.wii-canvas-toolbar-btn[data-active] {
+  border-color: var(--wii-primary);
+  background: var(--wii-primary-soft);
+  color: var(--wii-primary);
+}
+
+.wii-canvas-toolbar-zoom {
+  min-width: 42px;
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--wii-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Ruler ---------- */
+.wii-ruler {
+  display: inline-block;
+  border: 1px solid var(--wii-border);
+  background: var(--wii-layer-panel, var(--wii-surface-subtle));
+  line-height: 0;
+}
+
+.wii-ruler-tick {
+  stroke: var(--wii-border-strong, #9ca3af);
+  stroke-width: 1;
+}
+
+.wii-ruler-label {
+  fill: var(--wii-muted);
+  font-size: 9px;
+  font-variant-numeric: tabular-nums;
+}
+
+.wii-ruler-cursor {
+  stroke: var(--wii-primary);
+  stroke-width: 1.5;
+}
