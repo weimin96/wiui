@@ -146,13 +146,15 @@ function PopoverContent({
     const update = () => {
       setLayerIndex(overlayManager.getOverlayIndex(overlayId))
       const anchorRect = triggerRef.current?.getBoundingClientRect()
-      const floatingRect = contentRef.current?.getBoundingClientRect()
+      const floating = contentRef.current
+      // Position the final, untransformed border box. Entrance scaling changes
+      // getBoundingClientRect without triggering ResizeObserver when it settles.
       if (!anchorRect) return
       const next = computeFloatingPosition(
         anchorRect,
         {
-          width: floatingRect?.width || 240,
-          height: floatingRect?.height || 120,
+          width: floating?.offsetWidth || 240,
+          height: floating?.offsetHeight || 120,
         },
         { width: window.innerWidth, height: window.innerHeight },
         { preferredSide: 'bottom', align: 'start', sideOffset, padding: 8, direction: dir },
