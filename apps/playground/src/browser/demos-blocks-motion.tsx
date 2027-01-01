@@ -18,6 +18,7 @@ import {
 } from '../../../../registry/blocks/Dashboard.js'
 import { ApprovalCenter } from '../../../../registry/blocks/ApprovalCenter.js'
 import { WorkbenchIDE } from '../../../../registry/blocks/WorkbenchIDE.js'
+import { DataStudio } from '../../../../registry/blocks/DataStudio.js'
 import type { DemoRegistry } from './types.js'
 
 /* ---------- 共享布局 ---------- */
@@ -1034,6 +1035,16 @@ export const blocksMotionDemos: DemoRegistry = {
       </div>
     ),
     code: () => `<WorkbenchIDE workspaceName="Wii Studio" />`,
+  },
+  DataStudio: {
+    summary: '数据工作台模板：结合搜索筛选、双向虚拟化可编辑 DataGrid、变更统计状态栏与 TSV 导出。',
+    variants: [{ id: 'default', label: '标准数据工作台' }],
+    render: () => (
+      <div style={{ maxWidth: 760 }}>
+        <DataStudio title="WiUI Data Studio" />
+      </div>
+    ),
+    code: () => `<DataStudio title="WiUI Data Studio" />`,
   },
   MorphCard: {
     summary: '单张卡片内切换摘要与详情，支持受控展开与 Esc 收起。',

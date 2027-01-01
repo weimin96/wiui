@@ -118,6 +118,25 @@
           "target": "src/blocks/WorkbenchIDE.tsx"
         }
       ]
+    },
+    {
+      "name": "data-studio",
+      "componentName": "DataStudio",
+      "type": "registry:block",
+      "version": "0.1.0-beta.0",
+      "description": "数据工作台模板：组合多条件搜索筛选、双向虚拟化可编辑 DataGrid、变更统计状态栏与 TSV 导出。",
+      "dependencies": ["@weimin96/wiui"],
+      "styleImports": ["@weimin96/wiui/styles.css"],
+      "aliases": {
+        "ui": "@weimin96/wiui"
+      },
+      "migration": "数据源与变更提交通过 initialRows / onRowsChange 回调由宿主接管。",
+      "files": [
+        {
+          "source": "registry/blocks/DataStudio.tsx",
+          "target": "src/blocks/DataStudio.tsx"
+        }
+      ]
     }
   ]
 }

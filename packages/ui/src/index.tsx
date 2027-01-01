@@ -400,6 +400,17 @@ export {
   type CommandCenterProps,
   type CommandItem,
 } from './components/command-center.js'
+export {
+  createCommandRegistry,
+  normalizeShortcutString,
+  useCommandRegistry,
+  type CommandContext,
+  type CommandDefinition,
+  type CommandExecutionRecord,
+  type CommandRegistry,
+  type ShortcutEventLike,
+  type UseCommandRegistryOptions,
+} from './components/command-registry.js'
 
 export {
   ContextMenu,

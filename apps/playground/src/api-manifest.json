@@ -1,6 +1,6 @@
 {
   "generatedFrom": "packages/ui/dist/index.d.ts",
-  "count": 162,
+  "count": 163,
   "components": [
     {
       "name": "Button",
@@ -13958,6 +13958,18 @@
           "nullable": true
         }
       ],
+      "parts": []
+    },
+    {
+      "name": "DataStudio",
+      "family": "blocks",
+      "phase": "P5",
+      "status": "preview",
+      "importSnippet": "registry/blocks/DataStudio.tsx",
+      "compoundMembers": [],
+      "propTargetMember": null,
+      "propsType": null,
+      "props": [],
       "parts": []
     }
   ],

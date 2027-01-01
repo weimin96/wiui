@@ -1296,6 +1296,14 @@
       "family": "layout",
       "status": "preview",
       "use": "可组合的停靠分栏与标签组布局，支持拖拽与键盘/菜单等价停靠、比例分隔条、浮动窗口互转及版本化布局持久化"
+    },
+    {
+      "name": "DataStudio",
+      "zhName": "数据工作台",
+      "phase": "P5",
+      "family": "blocks",
+      "status": "preview",
+      "use": "数据密集型应用模板：结合搜索筛选、双向虚拟化可编辑 DataGrid、变更计数状态栏与 TSV 导出"
     }
   ]
 }

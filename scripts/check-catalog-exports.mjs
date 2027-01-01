@@ -97,6 +97,9 @@ const ALLOWED_EXTRA_RUNTIME_EXPORTS = new Set([
   'createAIStreamRuntime',
   'createSSEDecoder',
   'createFetchStreamTransport',
+  'createCommandRegistry',
+  'normalizeShortcutString',
+  'useCommandRegistry',
 ])
 
 let verifiedUi = 0
