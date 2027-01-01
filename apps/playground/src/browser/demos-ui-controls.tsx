@@ -572,6 +572,7 @@ function CheckboxDemo({ variant }: { variant: string }) {
         <div role="group" aria-label="导出内容" style={{ ...stackStyle, gap: 4, maxWidth: 240 }}>
           <Checkbox
             label="全选"
+            size="sm"
             checked={allChecked}
             indeterminate={selected.length > 0 && !allChecked}
             onChange={e =>
@@ -581,6 +582,7 @@ function CheckboxDemo({ variant }: { variant: string }) {
           {CHECKBOX_OPTIONS.map(option => (
             <Checkbox
               key={option.id}
+              size="sm"
               label={option.label}
               checked={selected.includes(option.id)}
               onChange={e =>
@@ -600,7 +602,7 @@ function CheckboxDemo({ variant }: { variant: string }) {
   if (variant === 'disabled') {
     return (
       <div style={rowStyle}>
-        <Checkbox label="保留历史版本" defaultChecked disabled />
+        <Checkbox label="保留历史版本" size="sm" defaultChecked disabled />
         <Status>当前不可修改</Status>
       </div>
     )
@@ -632,6 +634,7 @@ function checkboxCode(variant: string): string {
       <div role="group" aria-label="导出内容" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
         <Checkbox
           label="全选"
+          size="sm"
           checked={allChecked}
           indeterminate={selected.length > 0 && !allChecked}
           onChange={e => setSelected(e.target.checked ? options.map(o => o.id) : [])}
@@ -639,6 +642,7 @@ function checkboxCode(variant: string): string {
         {options.map(option => (
           <Checkbox
             key={option.id}
+            size="sm"
             label={option.label}
             checked={selected.includes(option.id)}
             onChange={e =>
@@ -656,7 +660,7 @@ function checkboxCode(variant: string): string {
   }
   if (variant === 'disabled') {
     return `function Example() {
-  return <Checkbox label="保留历史版本" defaultChecked disabled />
+  return <Checkbox label="保留历史版本" size="sm" defaultChecked disabled />
 }`
   }
   return `function Example() {

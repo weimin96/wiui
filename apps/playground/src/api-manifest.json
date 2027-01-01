@@ -4502,6 +4502,12 @@
       "propsType": "CheckboxProps",
       "props": [
         {
+          "name": "size",
+          "type": "number | \"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "description": "控件尺寸规格或大小参数"
+        },
+        {
           "name": "label",
           "type": "ReactNode",
           "required": false,

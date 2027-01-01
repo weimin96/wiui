@@ -126,6 +126,7 @@ const DataTable = lazy(() =>
 - 受控 `Toast.Notification` 的关闭按钮可用 `dismissLabel` 区分具体通知（默认使用本地化关闭标签）；`onDismiss` 仍由宿主负责移除通知以及必要的焦点恢复。
 - `Tooltip.Trigger` 在打开时保留并去重元素已有的 `aria-describedby`，追加提示 ID；关闭后恢复原值。持久权限/安全说明不会被短暂提示替换。提示按实际尺寸进行窗口边缘翻转/偏移、长文本换行并跟随锚点；默认不拦截其他控件的指针点击。 鼠标首次悬停延迟默认 650ms；提示关闭后的 600ms 内继续悬停其他提示，延迟默认 250ms；键盘聚焦立即打开。需要更快的应用可通过 `delayDuration`、`skipDelayDuration` 显式覆盖（例如保留旧值 `400`、`80`）。
 - 原生表单用 `NativeSelect`：直接接受原生 `<option>`、`<optgroup>`、`value`、`onChange`、`name`、`ref` 与表单重置。需要多行列表时传数字 `size` 或 `multiple`；视觉尺寸用 `sm / md / lg`。单选框的闭合态箭头遵循主题文字颜色、逻辑方向和文字留白，系统原生下拉、多选列表及强制颜色模式保持平台语义。真实占位提示使用独立且满足输入表面对比度的 `--wii-placeholder` 颜色，不影响正文与辅助说明。可编辑的空输入框占位提示始终预留少量逻辑方向间距（`--wii-placeholder-gap` 默认 0.3125rem，兼容旧变量），焦点切换不会跳动，实际内容及选区不移动。普通 `Input` 可显式设置 `shape="rounded"`（面板圆角）或 `shape="pill"`（胶囊圆角），前后缀外壳保持一致。
+- 高密度列表可用 `Checkbox size="sm"`（14px）；默认 `md` 为 18px，`lg` 为 22px，仅调整图形，保留原生输入、标签、键盘焦点与点击热区。旧数字 `size` 仍按原生属性传递，视觉维持默认尺寸。
 - 审批类普通弹窗用 `Dialog.Root closeOnOutsideClick={false}`，`Dialog.Content initialFocus="[data-default-deny]:not(:disabled)"`。`onOpenChange` 携带关闭原因，繁忙时由受控状态拒绝关闭；安全授权逻辑仍属于应用。模态背景及新增非所属 portal 被隔离。
 - 排版可在消费方UIProvider作用域覆盖 --wii-font-sans、--wii-font-display、--wii-font-mono；组件Card/Dialog/BottomSheet标题使用 --wii-font-heading（默认sans）与 --wii-weight-heading（默认600），不内置业务字体。列表图标用 Avatar fallback/icon/shape="rounded"/decorative，避免邻近文字被重复朗读。
 - 复制用 CopyButton value（原始文本或按需异步加载），只在点击后解析，单飞与实际写入回执控制反馈，可用 writer 提供宿主剪贴板接口（拒绝须抛错）。KeyValue 使用相同复制时序，不再把不支持剪贴板误报为成功。业务凭据仍由宿主显式授权/读取，不能用Alt自动显露。

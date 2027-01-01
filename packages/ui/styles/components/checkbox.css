@@ -70,13 +70,34 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+.wii-checkbox-label[data-size="sm"] {
+  --_wii-choice-glyph: 0.875rem;
+  --_wii-checkbox-radius: 4px;
+  --_wii-check-offset: calc((var(--_wii-choice-glyph) - var(--_wii-check-width)) / 2);
+  --_wii-check-width: 0.233rem;
+  --_wii-check-height: 0.436rem;
+  --_wii-check-stroke: 1.5px;
+  --_wii-mixed-offset: 0.21875rem;
+  --_wii-mixed-width: 0.4375rem;
+  min-inline-size: max(1.125rem, var(--wii-touch-target, 0px));
+}
+.wii-checkbox-label[data-size="lg"] {
+  --_wii-choice-glyph: 1.375rem;
+  --_wii-checkbox-radius: 6.5px;
+  --_wii-check-offset: calc((var(--_wii-choice-glyph) - var(--_wii-check-width)) / 2);
+  --_wii-check-width: 0.367rem;
+  --_wii-check-height: 0.684rem;
+  --_wii-check-stroke: 2.5px;
+  --_wii-mixed-offset: 0.344rem;
+  --_wii-mixed-width: 0.6875rem;
+}
 .wii-checkbox-input,
 .wii-radio-input {
   position: absolute;
   inset-inline-start: 0;
   top: 50%;
-  width: 1.125rem;
-  height: 1.125rem;
+  width: max(1.125rem, var(--_wii-choice-glyph, 1.125rem));
+  height: max(1.125rem, var(--_wii-choice-glyph, 1.125rem));
   margin: 0;
   padding: 0;
   z-index: 1;
@@ -89,8 +110,8 @@
   content: "";
   flex: 0 0 auto;
   box-sizing: border-box;
-  width: 1.125rem;
-  height: 1.125rem;
+  width: var(--_wii-choice-glyph, 1.125rem);
+  height: var(--_wii-choice-glyph, 1.125rem);
   border: 1.5px solid var(--wii-control-border, #86978f);
   background: var(--wii-surface, #fff);
   box-shadow: var(--wii-shadow-xs);
@@ -100,18 +121,18 @@
     box-shadow var(--wii-motion-micro, 120ms) var(--wii-ease-standard, ease);
 }
 .wii-checkbox-label::before {
-  border-radius: 5.5px;
+  border-radius: var(--_wii-checkbox-radius, 5.5px);
 }
 .wii-checkbox-label::after {
   content: "";
   position: absolute;
-  inset-inline-start: 0.34rem;
+  inset-inline-start: var(--_wii-check-offset, 0.34rem);
   top: 50%;
   box-sizing: border-box;
-  width: 0.3rem;
-  height: 0.56rem;
+  width: var(--_wii-check-width, 0.3rem);
+  height: var(--_wii-check-height, 0.56rem);
   border: solid var(--wii-on-primary, #fff);
-  border-width: 0 2px 2px 0;
+  border-width: 0 var(--_wii-check-stroke, 2px) var(--_wii-check-stroke, 2px) 0;
   border-radius: 1px;
   opacity: 0;
   pointer-events: none;
@@ -135,11 +156,11 @@
   transform: translateY(-62%) rotate(45deg) scale(1);
 }
 .wii-checkbox-label:has(.wii-checkbox-input:indeterminate)::after {
-  inset-inline-start: 0.28rem;
+  inset-inline-start: var(--_wii-mixed-offset, 0.28rem);
   top: 50%;
-  width: 0.56rem;
+  width: var(--_wii-mixed-width, 0.56rem);
   height: 0;
-  border-width: 0 0 2px 0;
+  border-width: 0 0 var(--_wii-check-stroke, 2px) 0;
   opacity: 1;
   transform: translateY(-50%);
 }
@@ -151,6 +172,9 @@
 .wii-checkbox-label[data-disabled]::before,
 .wii-radio-label[data-disabled]::before {
   background: var(--wii-surface-sunken, #eef2f0);
+}
+.wii-checkbox-label:is([data-size="sm"], [data-size="lg"])[data-disabled]::after {
+  border-color: var(--wii-muted, #5b6b64);
 }
 @media (pointer: coarse) {
   .wii-checkbox-label,
@@ -165,6 +189,8 @@
   .wii-checkbox-input,
   .wii-radio-input {
     position: static;
+    width: var(--_wii-choice-glyph, 1.125rem);
+    height: var(--_wii-choice-glyph, 1.125rem);
     opacity: 1;
     transform: none;
     pointer-events: auto;

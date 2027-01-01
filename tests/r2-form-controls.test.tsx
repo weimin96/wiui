@@ -40,6 +40,34 @@ describe('R2 Form Controls (Textarea, Checkbox, Radio, Switch, Select)', () => {
     expect(onChecked).toHaveBeenCalledWith(true)
   })
 
+  it('Checkbox size changes only its visual size and preserves native input semantics and numeric sizes', () => {
+    const ref = vi.fn()
+    const changed = vi.fn()
+    render(<UIProvider>
+      <Checkbox size="sm" label="紧凑选择" name="compact" value="1" ref={ref} onCheckedChange={changed} indeterminate />
+      <Checkbox label="标准选择" />
+      <Checkbox size="lg" aria-label="大图标" disabled defaultChecked />
+      <Checkbox size={5} label="旧原生尺寸" />
+    </UIProvider>)
+    const compact = screen.getByRole<HTMLInputElement>('checkbox', { name: '紧凑选择' })
+    expect(compact.closest('label')).toHaveAttribute('data-size', 'sm')
+    expect(compact).not.toHaveAttribute('size')
+    expect(compact).toHaveAttribute('name', 'compact')
+    expect(ref).toHaveBeenCalledWith(compact)
+    expect(compact.indeterminate).toBe(true)
+    fireEvent.click(screen.getByText('紧凑选择'))
+    expect(compact).toBeChecked()
+    expect(changed).toHaveBeenCalledWith(true)
+    expect(screen.getByRole('checkbox', { name: '标准选择' }).closest('label')).toHaveAttribute('data-size', 'md')
+    const large = screen.getByRole('checkbox', { name: '大图标' })
+    expect(large.closest('label')).toHaveAttribute('data-size', 'lg')
+    expect(large).toBeDisabled()
+    expect(large).toBeChecked()
+    const legacy = screen.getByRole('checkbox', { name: '旧原生尺寸' })
+    expect(legacy).toHaveAttribute('size', '5')
+    expect(legacy.closest('label')).toHaveAttribute('data-size', 'md')
+  })
+
   it('Radio.Group selects values and Select supports keyboard navigation and Escape focus restore', () => {
     const onRadio = vi.fn()
     const onSelect = vi.fn()
