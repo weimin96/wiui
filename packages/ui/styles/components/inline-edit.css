@@ -329,13 +329,13 @@
   border-color: transparent;
   background-color: color-mix(in srgb, var(--wii-danger) 11%, var(--wii-surface));
   background-image: none;
-  color: var(--wii-danger);
+  color: var(--wii-button-danger-fg, var(--wii-danger));
   box-shadow: none;
 }
 [data-wii] .wii-button[data-variant="danger"]:hover:not([data-disabled]) {
   border-color: transparent;
   background-color: color-mix(in srgb, var(--wii-danger) 17%, var(--wii-surface));
-  color: var(--wii-danger-hover);
+  color: var(--wii-button-danger-fg, var(--wii-danger-hover));
 }
 [data-wii] .wii-button[data-variant="danger"]:active:not([data-disabled]) {
   background-color: color-mix(in srgb, var(--wii-danger) 23%, var(--wii-surface));

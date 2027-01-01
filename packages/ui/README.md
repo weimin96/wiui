@@ -40,7 +40,7 @@ import '@weimin96/wiui/styles/button.css'
 
 普通 Button 的水平内边距可通过单一 CSS 长度 `--wii-button-padding-inline` 定制（例如 `0px` 对齐全宽列表内容）。该 token 优先于各尺寸与前后图标的原默认值，不改变 IconButton 的独立方形几何。 普通中号 Button（含 CopyButton）另可通过 CSS 长度 `--wii-button-height-md` 与表单及紧凑工具栏独立定高；未配置时仍沿用 `--wii-control`，不会改变其他 size、IconButton、字段或粗指针最小点击区。
 
-`Button variant="primary" tone="neutral"` 默认保持文字/表面反转的高对比强调。若宿主主题有单独的中性色主操作色板，可覆盖 `--wii-button-neutral-primary-bg`、`--wii-button-neutral-primary-fg`、`--wii-button-neutral-primary-hover` 与 `--wii-button-neutral-primary-active`；这四项不影响品牌主按钮、危险按钮或普通 neutral hover/active。
+`Button variant="primary" tone="neutral"` 默认保持文字/表面反转的高对比强调。若宿主主题有单独的中性色主操作色板，可覆盖 `--wii-button-neutral-primary-bg`、`--wii-button-neutral-primary-fg`、`--wii-button-neutral-primary-hover` 与 `--wii-button-neutral-primary-active`；这四项不影响品牌主按钮、危险按钮或普通 neutral hover/active。 软表面危险按钮可另外通过 `--wii-button-danger-fg` 指定常驻、悬停及按压时的文字/图标前景色；危险底色、实体危险按钮、告警和徽章不受影响，未配置时原主题各状态颜色不变。
 
 需要带边框的 outline 控件可选用 `--wii-button-outline-bg` 和 `--wii-button-outline-border`，仅改变 outline 的静止表面及普通边框，保留 hover/active 和键盘焦点。持久按下的 Button/IconButton 可选用 `--wii-button-pressed-bg`、`--wii-button-pressed-border`、`--wii-button-pressed-hover`、`--wii-button-pressed-active`；例如以已填充的图标表达 pressed、将背景和边框设为 transparent，并明确用中性 hover/active 色响应指针。未配置时以上 token 均保留现有主题外观和交互，aria-pressed/disabled 保持不变。
 
