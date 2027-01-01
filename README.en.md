@@ -19,7 +19,7 @@ WiUI (`@weimin96/wiui`) pairs a self-contained React 19 component library with f
 
 No Tailwind CSS dependency is required. Styles can be loaded globally, by domain, or per component.
 
-**Maturity Tiers** (`COMPONENTS.json`, 183 total entries: 175 components + 8 flagship Registry Blocks): 10 core primitives (`Button`, `Input`, `Dialog`, `AlertDialog`, `Drawer`, `Popover`, `Tooltip`, `Tabs`, `Select`, `Toast`) are `stable`, 5 are `beta`, and the remaining specialized components are `preview`.
+**Maturity Tiers** (`COMPONENTS.json`, 196 total entries: 188 components + 8 flagship Registry Blocks): 10 core primitives (`Button`, `Input`, `Dialog`, `AlertDialog`, `Drawer`, `Popover`, `Tooltip`, `Tabs`, `Select`, `Toast`) are `stable`, 5 are `beta`, and the remaining specialized components are `preview`.
 
 Live Playground: [weimin96.github.io/wiui](https://weimin96.github.io/wiui/)
 
@@ -111,7 +111,8 @@ import { enUS } from '@weimin96/wiui/locale/en-US'
 | `packages/ui` | `@weimin96/wiui` React 19 components, CSS, and per-component entries |
 | `packages/interaction` | `@weimin96/wiui-interaction` React-free grid, dock, window, filter, command & transaction engines |
 | `packages/tokens` | `@weimin96/wiui-tokens` CSS variables, DTCG, and Figma Variables |
-| `apps/playground` | Interactive component browser, Theme Calibration Matrix & engineering lab |
+| `packages/cli` | `@weimin96/wiui-cli` standalone CLI (`wiui init`, `wiui add <Block>`, `wiui doctor`) |
+| `apps/playground` | Interactive component browser, Docs Hub (`?view=docs`), Theme Calibration Matrix & engineering lab |
 | `registry` | Copyable flagship Registry Blocks (`DataStudio`, `ProfessionalWorkspace`, `WorkbenchIDE`, `ChatWorkspace`, etc.) |
 
 ## Quality Gates

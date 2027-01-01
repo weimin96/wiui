@@ -21,7 +21,7 @@ wiui 提供一套共享的界面组件、交互算法与设计变量，围绕四
 
 组件自带样式，不依赖 Tailwind，可直接接入任意 React 19 项目。
 
-当前为 `0.1.0-beta.0` 版本（npm `beta` 标签）：`COMPONENTS.json` 登记的 183 项组件与 Registry Blocks（175 个组件 + 8 个旗舰页面模板）均已实现，其中 10 项核心基础组件（`Button`、`Input`、`Dialog`、`AlertDialog`、`Drawer`、`Popover`、`Tooltip`、`Tabs`、`Select`、`Toast`）已进入 `stable` 成熟度，5 项处于 `beta` 成熟度，其余组件处于 `preview` 成熟度。
+当前为 `0.1.0-beta.0` 版本（npm `beta` 标签）：`COMPONENTS.json` 登记的 196 项组件与 Registry Blocks（188 个组件 + 8 个旗舰页面模板）均已实现，其中 10 项核心基础组件（`Button`、`Input`、`Dialog`、`AlertDialog`、`Drawer`、`Popover`、`Tooltip`、`Tabs`、`Select`、`Toast`）已进入 `stable` 成熟度，5 项处于 `beta` 成熟度，其余组件处于 `preview` 成熟度。
 
 在线体验：[weimin96.github.io/wiui](https://weimin96.github.io/wiui/)
 
@@ -193,7 +193,8 @@ import { enUS } from '@weimin96/wiui/locale/en-US'
 | `packages/ui` | `@weimin96/wiui`：组件、样式与公共类型 |
 | `packages/interaction` | `@weimin96/wiui-interaction`：零 React 依赖的几何吸附、缩放、浮层定位与持久化算法 |
 | `packages/tokens` | `@weimin96/wiui-tokens`：语义颜色、密度与动效变量 |
-| `apps/playground` | 组件浏览站与工程验证区 |
+| `packages/cli` | `@weimin96/wiui-cli`：独立项目初始化（`init`）、诊断（`doctor`）与模板安装（`add`）CLI |
+| `apps/playground` | 组件浏览站、文档中心（`?view=docs`）与工程验证区（`?view=lab`） |
 | `demo` | 不依赖 Tailwind 的独立接入示例 |
 | `registry` | 自建 shadcn Registry Blocks |
 | `stories` / `tests` / `e2e` | Storybook 故事、Vitest 单元测试、Playwright 浏览器测试 |
