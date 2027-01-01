@@ -155,8 +155,8 @@ describe('r53 example host-context strict type inference', () => {
       timeout: 60000,
       stdio: ['ignore', 'pipe', 'pipe'],
     })
-    expect(output).toContain('Standalone module examples (可运行示例 / Registry 模板) typechecked with tsc: 113 (errors: 0)')
-    expect(output).toMatch(/API snippets context-inferred strict tsc: 289\/289 passed \(context-inferred bindings \d+, external function placeholders \d+, external component placeholders \d+\)/)
+    expect(output).toContain('Standalone module examples (可运行示例 / Registry 模板) typechecked with tsc: 114 (errors: 0)')
+    expect(output).toMatch(/API snippets context-inferred strict tsc: 288\/288 passed \(context-inferred bindings \d+, external function placeholders \d+, external component placeholders \d+\)/)
     expect(output).toContain('Total variants passing strict tsc semantic check: 402/402')
     expect(existsSync(resolve(root, 'apps/playground/node_modules/.cache/wii-example-check'))).toBe(false)
     expect(existsSync(resolve(root, 'node_modules/.cache/wii-consumer-check'))).toBe(false)
