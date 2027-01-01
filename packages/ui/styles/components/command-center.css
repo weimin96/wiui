@@ -166,7 +166,7 @@
     box-shadow var(--wii-duration-fast, 140ms) var(--wii-ease-standard, ease),
     background-color var(--wii-duration-fast, 140ms) var(--wii-ease-standard, ease);
 }
-[data-wii] .wii-input-shell:focus-within {
+[data-wii] .wii-input-shell:has(> .wii-input-bare:focus) {
   border-color: var(--wii-primary);
   background: var(--wii-surface-raised);
   box-shadow: 0 0 0 3px var(--wii-focus-ring);
@@ -178,7 +178,8 @@
 [data-wii] .wii-input-shell[data-invalid] {
   border-color: var(--wii-danger);
 }
-[data-wii] .wii-input-shell[data-invalid]:focus-within {
+[data-wii] .wii-input-shell:where([data-invalid]):has(> .wii-input-bare:focus) {
+  border-color: var(--wii-danger);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--wii-danger) 20%, transparent);
 }
 [data-wii] .wii-input-shell[data-disabled] {
@@ -307,6 +308,10 @@
     outline: 2px solid Mark;
   }
 }
+[data-wii] :is(.wii-input-shell, .wii-search-input, .wii-password-input) >
+:is(.wii-input-bare, .wii-search-input-field, .wii-password-input-field):focus {
+  outline: none;
+}
 [data-wii] :is(
   .wii-input, .wii-textarea, .wii-number-input-field, .wii-multi-select-search input,
   .wii-picker-input, .wii-tags-input-field, .wii-search-input-field, .wii-password-input-field, .wii-prompt-textarea
@@ -343,6 +348,28 @@
 }
 [data-wii] .wii-input-shell[data-shape] .wii-input-bare {
   border-radius: 0;
+}
+[data-wii]:where([data-wii-contrast="more"]) :is(.wii-input-shell, .wii-search-input, .wii-password-input):has(>
+  :is(.wii-input-bare, .wii-search-input-field, .wii-password-input-field):focus) {
+  outline: 3px solid var(--wii-focus-outline, var(--wii-primary));
+  outline-offset: 2px;
+  box-shadow: none;
+}
+@media (prefers-contrast: more) {
+  [data-wii] :is(.wii-input-shell, .wii-search-input, .wii-password-input):has(>
+    :is(.wii-input-bare, .wii-search-input-field, .wii-password-input-field):focus) {
+    outline: 3px solid var(--wii-focus-outline, var(--wii-primary));
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+}
+@media (forced-colors: active) {
+  [data-wii] :is(.wii-input-shell, .wii-search-input, .wii-password-input):has(>
+    :is(.wii-input-bare, .wii-search-input-field, .wii-password-input-field):focus) {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+    box-shadow: none;
+  }
 }
 .wii-input {
   --wii-input-h: var(--wii-field-height-md, var(--wii-control, 2.25rem));

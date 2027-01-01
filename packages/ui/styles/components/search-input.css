@@ -82,14 +82,23 @@
 .wii-password-input:hover:not([data-disabled]) {
   border-color: var(--wii-control-border-hover);
 }
-.wii-search-input:focus-within,
-.wii-password-input:focus-within {
+.wii-search-input:has(> .wii-search-input-field:focus),
+.wii-password-input:has(> .wii-password-input-field:focus) {
   border-color: var(--wii-primary);
   box-shadow: 0 0 0 3px var(--wii-focus-ring);
 }
 .wii-search-input[data-invalid],
 .wii-password-input[data-invalid] {
   border-color: var(--wii-danger);
+}
+.wii-search-input[data-invalid]:has(> .wii-search-input-field:focus),
+.wii-password-input[data-invalid]:has(> .wii-password-input-field:focus) {
+  border-color: var(--wii-danger);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--wii-danger) 20%, transparent);
+}
+[data-wii] :is(.wii-input-shell, .wii-search-input, .wii-password-input) >
+:is(.wii-input-bare, .wii-search-input-field, .wii-password-input-field):focus {
+  outline: none;
 }
 .wii-search-input[data-disabled],
 .wii-password-input[data-disabled] {
@@ -172,4 +181,26 @@
 [data-wii] .wii-password-input-toggle:focus-visible {
   outline: 2px solid var(--wii-focus-outline);
   outline-offset: 1px;
+}
+[data-wii]:where([data-wii-contrast="more"]) :is(.wii-input-shell, .wii-search-input, .wii-password-input):has(>
+  :is(.wii-input-bare, .wii-search-input-field, .wii-password-input-field):focus) {
+  outline: 3px solid var(--wii-focus-outline, var(--wii-primary));
+  outline-offset: 2px;
+  box-shadow: none;
+}
+@media (prefers-contrast: more) {
+  [data-wii] :is(.wii-input-shell, .wii-search-input, .wii-password-input):has(>
+    :is(.wii-input-bare, .wii-search-input-field, .wii-password-input-field):focus) {
+    outline: 3px solid var(--wii-focus-outline, var(--wii-primary));
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+}
+@media (forced-colors: active) {
+  [data-wii] :is(.wii-input-shell, .wii-search-input, .wii-password-input):has(>
+    :is(.wii-input-bare, .wii-search-input-field, .wii-password-input-field):focus) {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+    box-shadow: none;
+  }
 }
