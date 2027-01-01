@@ -1424,6 +1424,22 @@
       "family": "data",
       "status": "preview",
       "use": "结构化 JSON 编辑器，提供实时语法校验、一键格式化/压缩及有效对象回调"
+    },
+    {
+      "name": "SchemaForm",
+      "zhName": "配置式表单",
+      "phase": "P5",
+      "family": "form",
+      "status": "preview",
+      "use": "基于字段配置自动生成表单，支持条件显隐、必填校验与结构化提交"
+    },
+    {
+      "name": "TreeGrid",
+      "zhName": "树形表格",
+      "phase": "P5",
+      "family": "data",
+      "status": "preview",
+      "use": "层级可展开树形数据表格，支持节点展开收起、全部展开与懒加载子节点"
     }
   ]
 }

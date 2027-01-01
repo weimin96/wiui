@@ -104,6 +104,8 @@ const GROUP_MEMBERS: Array<[DemoGroup, string[]]> = [
       'Heatmap',
       'Cascader',
       'JSONEditor',
+      'SchemaForm',
+      'TreeGrid',
       'Tree',
       'VirtualList',
       'Timeline',

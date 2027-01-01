@@ -229,6 +229,8 @@
     "./styles/heatmap.css": "./styles/components/heatmap.css",
     "./styles/cascader.css": "./styles/components/cascader.css",
     "./styles/json-editor.css": "./styles/components/json-editor.css",
+    "./styles/schema-form.css": "./styles/components/schema-form.css",
+    "./styles/tree-grid.css": "./styles/components/tree-grid.css",
     "./button": {
       "types": "./dist/entries/button.d.ts",
       "import": "./dist/entries/button.js"
@@ -908,6 +910,14 @@
     "./json-editor": {
       "types": "./dist/entries/json-editor.d.ts",
       "import": "./dist/entries/json-editor.js"
+    },
+    "./schema-form": {
+      "types": "./dist/entries/schema-form.d.ts",
+      "import": "./dist/entries/schema-form.js"
+    },
+    "./tree-grid": {
+      "types": "./dist/entries/tree-grid.d.ts",
+      "import": "./dist/entries/tree-grid.js"
     }
   },
   "scripts": {

@@ -1054,6 +1054,19 @@ export {
   JSONEditor,
   type JSONEditorProps,
 } from './components/json-editor.js'
+export {
+  SchemaForm,
+  type SchemaFormField,
+  type SchemaFormFieldType,
+  type SchemaFormProps,
+  type SchemaFormValues,
+} from './components/schema-form.js'
+export {
+  TreeGrid,
+  type TreeGridColumn,
+  type TreeGridProps,
+  type TreeGridRow,
+} from './components/tree-grid.js'
 export type {
   DockNode,
   DockTree,
