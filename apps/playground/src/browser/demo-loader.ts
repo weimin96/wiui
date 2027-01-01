@@ -20,9 +20,11 @@ type DemoGroup =
   | 'blocksMotion'
   | 'featured'
   | 'terminal'
+  | 'listSettings'
 
 // First matching group wins; effects overrides AnimatedNumber/TextEffect from blocksMotion.
 const GROUP_MEMBERS: Array<[DemoGroup, string[]]> = [
+  ['listSettings', ['List', 'SettingsGroup', 'SettingsRow']],
   [
     'collect',
     ['WorkspaceTabs', 'DynamicIsland', 'OTPInput', 'InlineEdit', 'SetupChecklist', 'ProgressRing'],
@@ -182,6 +184,7 @@ export const demoGroupByComponent: Record<string, DemoGroup> = Object.fromEntrie
 )
 
 const loaders: Record<DemoGroup, () => Promise<DemoRegistry>> = {
+  listSettings: () => import('./demos-list-settings.js').then(module => module.listSettingsDemos),
   collect: () => import('./demos-collect.js').then(module => module.collectDemos),
   detail: () => import('./demos-detail.js').then(module => module.detailDemos),
   reactbits: () => import('./demos-reactbits.js').then(module => module.reactbitsDemos),

@@ -196,7 +196,6 @@
     opacity: 1;
   }
 }
-[data-wii-motion="reduced"] .wii-progress-ring-value,
 [data-wii-motion="reduced"] .wii-checklist-collapse,
 [data-wii-motion="reduced"] .wii-checklist-marker,
 [data-wii-motion="reduced"] .wii-workspace-tab,
@@ -209,13 +208,11 @@
 [data-wii-motion="reduced"] .wii-inline-edit-pencil {
   transition-duration: 0ms;
 }
-[data-wii-motion="reduced"] .wii-progress-ring[data-indeterminate] .wii-progress-ring-value,
 [data-wii-motion="reduced"] .wii-island-spinner,
 [data-wii-motion="reduced"] .wii-inline-edit-saved {
   animation: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .wii-progress-ring-value,
   .wii-checklist-collapse,
   .wii-checklist-marker,
   .wii-workspace-tab,
@@ -231,7 +228,6 @@
 }
 @media (prefers-reduced-motion: reduce) {
 
-  .wii-progress-ring[data-indeterminate] .wii-progress-ring-value,
   .wii-island-spinner,
   .wii-inline-edit-saved {
     animation: none;

@@ -1234,3 +1234,6 @@ export type {
   WindowManagerState,
   WindowManagerItem,
 } from '@weimin96/wiui-interaction'
+
+export { List, type ListRootProps, type ListItemProps, type ListInteractiveItemProps, type ListStaticItemProps, type ListTextProps } from './components/list.js'
+export { SettingsGroup, SettingsRow, type SettingsGroupProps, type SettingsRowProps } from './components/settings-group.js'

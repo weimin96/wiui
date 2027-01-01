@@ -1,0 +1,71 @@
+/* ProgressRing */
+.wii-progress-ring {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: var(--wii-ring-size, 56px);
+  height: var(--wii-ring-size, 56px);
+}
+
+.wii-progress-ring-svg {
+  display: block;
+}
+
+.wii-progress-ring-track {
+  stroke: var(--wii-surface-sunken, #eff1f4);
+}
+
+.wii-progress-ring-value {
+  stroke: var(--wii-primary, #09765d);
+  transition: stroke-dasharray var(--wii-duration-smooth, 240ms)
+    var(--wii-ease-enter, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.wii-progress-ring[data-tone="success"] .wii-progress-ring-value {
+  stroke: var(--wii-success, #157a4c);
+}
+
+.wii-progress-ring[data-tone="warning"] .wii-progress-ring-value {
+  stroke: var(--wii-warning, #9a5d08);
+}
+
+.wii-progress-ring[data-tone="danger"] .wii-progress-ring-value {
+  stroke: var(--wii-danger, #bb3a2f);
+}
+
+.wii-progress-ring[data-indeterminate] .wii-progress-ring-value {
+  transform-origin: 24px 24px;
+  animation: wii-ring-spin 1s linear infinite;
+}
+
+@keyframes wii-ring-spin {
+  from { transform: rotate(-90deg); }
+  to { transform: rotate(270deg); }
+}
+
+.wii-progress-ring-center {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--wii-text, #191d24);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  font-size: clamp(10px, calc(var(--wii-ring-size, 56px) * 0.23), 18px);
+}
+
+/* ProgressRing is a basic feedback primitive, shared by the full, base and
+   individual component styles; no dependency on workspace/collect styles. */
+[data-wii-motion="reduced"] .wii-progress-ring-value { transition-duration: 0ms; }
+[data-wii-motion="reduced"] .wii-progress-ring[data-indeterminate] .wii-progress-ring-value { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .wii-progress-ring-value { transition-duration: 0ms; }
+  .wii-progress-ring[data-indeterminate] .wii-progress-ring-value { animation: none; }
+}
+@media (forced-colors: active) {
+  .wii-progress-ring-track { stroke: GrayText; forced-color-adjust: none; }
+  .wii-progress-ring-value,
+  .wii-progress-ring[data-tone] .wii-progress-ring-value { stroke: Highlight; forced-color-adjust: none; }
+}

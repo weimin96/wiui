@@ -99,44 +99,18 @@
   line-height: 1;
   font-size: clamp(10px, calc(var(--wii-ring-size, 56px) * 0.23), 18px);
 }
-[data-wii-motion="reduced"] .wii-progress-ring-value,
-[data-wii-motion="reduced"] .wii-checklist-collapse,
-[data-wii-motion="reduced"] .wii-checklist-marker,
-[data-wii-motion="reduced"] .wii-workspace-tab,
-[data-wii-motion="reduced"] .wii-dynamic-island,
-[data-wii-motion="reduced"] .wii-dynamic-island-expand,
-[data-wii-motion="reduced"] .wii-island-progress-track span,
-[data-wii-motion="reduced"] .wii-island-chevron,
-[data-wii-motion="reduced"] .wii-otp-input,
-[data-wii-motion="reduced"] .wii-inline-edit-trigger,
-[data-wii-motion="reduced"] .wii-inline-edit-pencil {
-  transition-duration: 0ms;
-}
-[data-wii-motion="reduced"] .wii-progress-ring[data-indeterminate] .wii-progress-ring-value,
-[data-wii-motion="reduced"] .wii-island-spinner,
-[data-wii-motion="reduced"] .wii-inline-edit-saved {
-  animation: none;
+[data-wii-motion="reduced"] .wii-progress-ring-value { transition-duration: 0ms; }
+[data-wii-motion="reduced"] .wii-progress-ring[data-indeterminate] .wii-progress-ring-value { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .wii-progress-ring-value { transition-duration: 0ms; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .wii-progress-ring[data-indeterminate] .wii-progress-ring-value { animation: none; }
+}
+@media (forced-colors: active) {
+  .wii-progress-ring-track { stroke: GrayText; forced-color-adjust: none; }
+}
+@media (forced-colors: active) {
   .wii-progress-ring-value,
-  .wii-checklist-collapse,
-  .wii-checklist-marker,
-  .wii-workspace-tab,
-  .wii-dynamic-island,
-  .wii-dynamic-island-expand,
-  .wii-island-progress-track span,
-  .wii-island-chevron,
-  .wii-otp-input,
-  .wii-inline-edit-trigger,
-  .wii-inline-edit-pencil {
-    transition-duration: 0ms;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-
-  .wii-progress-ring[data-indeterminate] .wii-progress-ring-value,
-  .wii-island-spinner,
-  .wii-inline-edit-saved {
-    animation: none;
-  }
+  .wii-progress-ring[data-tone] .wii-progress-ring-value { stroke: Highlight; forced-color-adjust: none; }
 }

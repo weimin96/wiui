@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { gzipSync } from 'node:zlib'
 
@@ -68,6 +68,35 @@ for (const tag of ['zh-CN', 'en-US', 'ja-JP', 'ar-SA']) {
   assert(uiPkg.exports[key], `Missing locale export ${key}`)
   assert(existsSync(resolve(uiDir, `dist/locales/${tag}.js`)), `Missing built locale ${tag}.js`)
   assert(existsSync(resolve(uiDir, `dist/locales/${tag}.d.ts`)), `Missing built locale ${tag}.d.ts`)
+}
+
+// Base is an explicitly documented foundation entry, not a synonym for the
+// full stylesheet. Check its real local @import graph against the foundational
+// control/feedback contract so extracted primitives cannot silently disappear.
+function localStyleGraph(entry, seen = new Set()) {
+  if (seen.has(entry)) return ''
+  seen.add(entry)
+  const source = readFileSync(entry, 'utf8')
+  const imports = [...source.matchAll(/@import\s+["'](\.[^"']+)["']/g)]
+  return [source, ...imports.map(([, target]) => localStyleGraph(resolve(dirname(entry), target), seen))].join('\n')
+}
+const baseStyle = localStyleGraph(resolve(uiDir, uiPkg.exports['./styles/base.css']))
+const fullStyle = localStyleGraph(resolve(uiDir, uiPkg.exports['./styles.css']))
+const foundationalStyles = {
+  button: ['.wii-button'],
+  input: ['.wii-input'],
+  badge: ['.wii-badge'],
+  progress: ['.wii-progress-track', '.wii-progress-fill'],
+  spinner: ['.wii-spinner'],
+  'progress-ring': ['.wii-progress-ring-track', '.wii-progress-ring-value', '@keyframes wii-ring-spin'],
+}
+for (const [id, markers] of Object.entries(foundationalStyles)) {
+  const componentCss = readFileSync(resolve(uiDir, uiPkg.exports[`./styles/${id}.css`]), 'utf8')
+  for (const marker of markers) {
+    assert(baseStyle.includes(marker), `Base style is missing foundational ${id} rule: ${marker}`)
+    assert(fullStyle.includes(marker), `Full style is missing ${id} rule: ${marker}`)
+    assert(componentCss.includes(marker), `Independent ${id} style is missing rule: ${marker}`)
+  }
 }
 
 // The component entry must stay a thin re-export, and the per-component CSS

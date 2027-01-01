@@ -402,6 +402,17 @@ createRoot(document.getElementById('root')!).render(
   // full stylesheet versus only their own component-level CSS entry.
   const styleScenarios = [
     {
+      id: 'progress-ring',
+      name: 'ProgressRing',
+      base: true,
+      jsx: '<><ProgressRing value={45} size={24} thickness={2.5} label="Download" showValue={false} /><ProgressRing indeterminate size={24} thickness={2.5} label="Pending" showValue={false} /></>',
+      checks: [
+        { selector: '#sc-progress-ring [aria-label="Download"] .wii-progress-ring-track', props: ['stroke', 'strokeWidth'] },
+        { selector: '#sc-progress-ring [aria-label="Download"] .wii-progress-ring-value', props: ['stroke', 'strokeWidth', 'strokeDasharray'] },
+        { selector: '#sc-progress-ring [aria-label="Pending"] .wii-progress-ring-value', props: ['stroke', 'animationName'] },
+      ],
+    },
+    {
       id: 'button',
       name: 'Button',
       jsx: '<Button variant="primary">Save</Button>',
@@ -512,7 +523,7 @@ createRoot(document.getElementById('root')!).render(
   const fullStyleSource = `
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { AsyncButton, Button, ChatComposer, DataTable, Dialog, NativeSelect, Select, UIProvider, Workspace } from '@weimin96/wiui'
+import { AsyncButton, Button, ChatComposer, DataTable, Dialog, NativeSelect, ProgressRing, Select, UIProvider, Workspace } from '@weimin96/wiui'
 import '@weimin96/wiui/styles.css'
 
 function App() {
@@ -553,6 +564,18 @@ createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictM
           expected,
           `${scenario.name} component CSS mismatch for ${key}: expected ${JSON.stringify(expected)} from its own CSS entry, full stylesheet gives ${JSON.stringify(fullStyles[key])}`,
         )
+      }
+      if (scenario.base) {
+        const baseSource = individualSource.replace(`styles/${scenario.id}.css`, 'styles/base.css')
+        const baseStyles = await measureStyles([scenario], baseSource)
+        assert.deepEqual(baseStyles, individualStyles, `${scenario.name} base/component stylesheet geometry or color mismatch`)
+        for (const [key, computed] of Object.entries(baseStyles)) {
+          if ('stroke' in computed) assert.notEqual(computed.stroke, 'none', `Invisible SVG stroke: ${key}`)
+          if ('strokeWidth' in computed) assert(parseFloat(computed.strokeWidth) > 0, `Invisible SVG stroke width: ${key}`)
+          if ('animationName' in computed) assert.equal(computed.animationName, 'wii-ring-spin')
+        }
+        const ringStyles = Object.values(baseStyles).filter(value => 'stroke' in value)
+        assert.notEqual(ringStyles[0]?.stroke, ringStyles[1]?.stroke, 'ProgressRing value and track are indistinguishable')
       }
     }
   } finally {

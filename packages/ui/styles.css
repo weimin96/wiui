@@ -6,6 +6,7 @@
 @import "./styles/extended.css";
 @import "./styles/flagship.css";
 @import "./styles/effects.css";
+@import "./styles/progress-ring-core.css";
 @import "./styles/collect.css";
 @import "./styles/detail.css";
 @import "./styles/reactbits.css";
@@ -16,6 +17,7 @@
 @import "./styles/general-v2.css";
 @import "./styles/controls.css";
 @import "./styles/panels.css";
+@import "./styles/list-settings.css";
 @import "./styles/tables.css";
 @import "./styles/fields.css";
 @import "./styles/chat.css";

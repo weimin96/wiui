@@ -253,6 +253,9 @@
     "./styles/multi-window.css": "./styles/components/multi-window.css",
     "./styles/chart-legend.css": "./styles/components/chart-legend.css",
     "./styles/chart-tooltip.css": "./styles/components/chart-tooltip.css",
+    "./styles/list.css": "./styles/components/list.css",
+    "./styles/settings-group.css": "./styles/components/settings-group.css",
+    "./styles/settings-row.css": "./styles/components/settings-row.css",
     "./button": {
       "types": "./dist/entries/button.d.ts",
       "import": "./dist/entries/button.js"
@@ -1028,6 +1031,18 @@
     "./chart-tooltip": {
       "types": "./dist/entries/chart-tooltip.d.ts",
       "import": "./dist/entries/chart-tooltip.js"
+    },
+    "./list": {
+      "types": "./dist/entries/list.d.ts",
+      "import": "./dist/entries/list.js"
+    },
+    "./settings-group": {
+      "types": "./dist/entries/settings-group.d.ts",
+      "import": "./dist/entries/settings-group.js"
+    },
+    "./settings-row": {
+      "types": "./dist/entries/settings-row.d.ts",
+      "import": "./dist/entries/settings-row.js"
     }
   },
   "scripts": {

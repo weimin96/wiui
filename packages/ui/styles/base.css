@@ -1,5 +1,6 @@
 @import "@weimin96/wiui-tokens/theme.css";
 @import "./feedback-display.css";
+@import "./progress-ring-core.css";
 @import "./layout-actions.css";
 @import "./soft.css";
 @import "./general-v2.css";

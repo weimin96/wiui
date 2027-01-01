@@ -38,7 +38,7 @@ import { Button } from '@weimin96/wiui/button'
 import '@weimin96/wiui/styles/button.css'
 ```
 
-业务域样式入口包括 `@weimin96/wiui/styles/{base,forms,data,workspace,ai,motion,rtl,a11y}.css`。
+业务域样式入口包括 `@weimin96/wiui/styles/{base,forms,data,workspace,ai,motion,rtl,a11y}.css`。JS 不自动载入 CSS：使用完整样式、对应业务域入口或组件级 CSS。基础 `base.css` 包含 Button、Input、Badge、Progress、Spinner 和 ProgressRing 的必要规则及进度环动效；打包门禁验证实际导入图，消费者构建检查真实 SVG 描边和尺寸，不将工作台或 AI 样式塞入 base。
 
 ## 可选交互终端
 
@@ -79,6 +79,33 @@ import '@weimin96/wiui/styles/terminal.css'
 默认宽度 68px、点击目标高度至少 44px，短容器内导航独立滚动。可以在宿主覆盖 `--wii-sidebar-rail-width`、`--wii-sidebar-rail-item-height`、`--wii-sidebar-rail-icon-size`、`--wii-sidebar-rail-font-size`、`--wii-sidebar-rail-surface`、`--wii-sidebar-rail-active-color` 和 `--wii-sidebar-rail-active-bg`。选中颜色定位在图标底和逻辑边缘，hover 复用中性按钮 token；暗色、RTL、高对比度与减少动效保持一致。没有默认折叠按钮。
 
 选择 `railAppearance="plain"` 可获得更轻的 60px 窄栏、20px 线性图标及常规字重标签，选中仅强调文字和图标（普通状态不绘制色块和边线）。`railAlign="center"` 将导航项在 header 与 footer 之间居中，空间不足时自然从首项滚动。默认 gap 在窄高容器自动压缩；`--wii-sidebar-rail-gap`、`--wii-sidebar-rail-font-weight`、`--wii-sidebar-rail-active-weight`、`--wii-sidebar-rail-border` 可覆盖该表现。两项均可独立选择，不修改普通列表或原 rail 默认样式。
+
+## 可交互列表与设置行
+
+`List.Root` 提供视觉列表（默认垂直，`orientation="horizontal"` 横向滚动）。`List.Item` 有 `onClick` 时是真实原生按钮，其 ref、ARIA、键盘事件都作用于主按钮；没有回调时仅为展示行。将独立操作放进 `actions`，不要把按钮放入可点击主行。选中由宿主控制；显式 selected 用 `aria-pressed`，可通过 `aria-current` 表达当前页面或对象。Title 是按钮名称，Meta 与 Trailing 构成附属描述，并保留宿主显式的无障碍属性。虚拟列表的 listbox/option 内使用展示槽，不额外嵌套主按钮。
+
+```tsx
+<List.Root density="compact" dividers>
+  <List.Item selected onClick={selectTask}
+    actions={<List.Actions><Button size="xs" onClick={copyTask}>复制</Button></List.Actions>}>
+    <List.Content><List.Title>项目构建</List.Title><List.Meta>工作区 A</List.Meta></List.Content>
+    <List.Trailing><Badge tone="success" variant="plain">完成</Badge></List.Trailing>
+  </List.Item>
+</List.Root>
+```
+
+`SettingsGroup` 与 `SettingsRow` 提供分组、行分隔及控件列，按每行容器宽度自适应上下排列。通过 `htmlFor` 将 label 与控件真实关联；用 `labelAdornment` 独立放置帮助按钮。业务表单仍自行管理验证和提交；`disabled` 是原生 fieldset 禁用，嵌套控件可通过显式 `descriptionId` / `errorId` 关联提示，并保留已有 aria-describedby。
+
+```tsx
+<SettingsGroup title="连接" density="compact">
+  <SettingsRow label="连接模式" htmlFor="connection-mode" controlWidth={240}>
+    <NativeSelect id="connection-mode"><option>自动</option><option>手动</option></NativeSelect>
+  </SettingsRow>
+  <SettingsRow label="自动连接" htmlFor="automatic">
+    <Switch id="automatic" />
+  </SettingsRow>
+</SettingsGroup>
+```
 
 ## 多语言
 

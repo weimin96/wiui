@@ -113,7 +113,6 @@
     font-size: 1.125rem;
   }
 }
-[data-wii-motion="reduced"] .wii-progress-ring-value,
 [data-wii-motion="reduced"] .wii-checklist-collapse,
 [data-wii-motion="reduced"] .wii-checklist-marker,
 [data-wii-motion="reduced"] .wii-workspace-tab,
@@ -127,7 +126,6 @@
   transition-duration: 0ms;
 }
 @media (prefers-reduced-motion: reduce) {
-  .wii-progress-ring-value,
   .wii-checklist-collapse,
   .wii-checklist-marker,
   .wii-workspace-tab,

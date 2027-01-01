@@ -145,6 +145,21 @@
   line-height: 1;
   font-size: clamp(10px, calc(var(--wii-ring-size, 56px) * 0.23), 18px);
 }
+[data-wii-motion="reduced"] .wii-progress-ring-value { transition-duration: 0ms; }
+[data-wii-motion="reduced"] .wii-progress-ring[data-indeterminate] .wii-progress-ring-value { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .wii-progress-ring-value { transition-duration: 0ms; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wii-progress-ring[data-indeterminate] .wii-progress-ring-value { animation: none; }
+}
+@media (forced-colors: active) {
+  .wii-progress-ring-track { stroke: GrayText; forced-color-adjust: none; }
+}
+@media (forced-colors: active) {
+  .wii-progress-ring-value,
+  .wii-progress-ring[data-tone] .wii-progress-ring-value { stroke: Highlight; forced-color-adjust: none; }
+}
 .wii-checklist {
   min-width: 0;
   border: 1px solid var(--wii-border-subtle, #eef0f3);
@@ -282,7 +297,6 @@
     padding-inline-start: 34px;
   }
 }
-[data-wii-motion="reduced"] .wii-progress-ring-value,
 [data-wii-motion="reduced"] .wii-checklist-collapse,
 [data-wii-motion="reduced"] .wii-checklist-marker,
 [data-wii-motion="reduced"] .wii-workspace-tab,
@@ -295,13 +309,7 @@
 [data-wii-motion="reduced"] .wii-inline-edit-pencil {
   transition-duration: 0ms;
 }
-[data-wii-motion="reduced"] .wii-progress-ring[data-indeterminate] .wii-progress-ring-value,
-[data-wii-motion="reduced"] .wii-island-spinner,
-[data-wii-motion="reduced"] .wii-inline-edit-saved {
-  animation: none;
-}
 @media (prefers-reduced-motion: reduce) {
-  .wii-progress-ring-value,
   .wii-checklist-collapse,
   .wii-checklist-marker,
   .wii-workspace-tab,
@@ -313,14 +321,6 @@
   .wii-inline-edit-trigger,
   .wii-inline-edit-pencil {
     transition-duration: 0ms;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-
-  .wii-progress-ring[data-indeterminate] .wii-progress-ring-value,
-  .wii-island-spinner,
-  .wii-inline-edit-saved {
-    animation: none;
   }
 }
 .wii-hold-button .wii-button-content {

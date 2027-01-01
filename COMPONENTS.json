@@ -1617,6 +1617,30 @@
       "family": "data",
       "status": "preview",
       "use": "结构化数据图表提示卡片，支持多系列等宽数值对齐与底部汇总说明"
+    },
+    {
+      "name": "List",
+      "zhName": "交互列表",
+      "phase": "P2",
+      "family": "data",
+      "status": "preview",
+      "use": "轻量单行或多行列表项，原生主操作与独立尾部操作分离，支持标题、副信息、选中和禁用"
+    },
+    {
+      "name": "SettingsGroup",
+      "zhName": "设置分组",
+      "phase": "P2",
+      "family": "form",
+      "status": "preview",
+      "use": "设置项容器，可选标题与分隔线，按容器尺寸调整布局"
+    },
+    {
+      "name": "SettingsRow",
+      "zhName": "设置行",
+      "phase": "P2",
+      "family": "form",
+      "status": "preview",
+      "use": "响应式标签与控件列，支持独立帮助、原生禁用及可访问说明"
     }
   ]
 }
