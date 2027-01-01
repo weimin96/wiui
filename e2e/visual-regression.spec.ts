@@ -86,11 +86,12 @@ async function attachPreview(page: Page, testInfo: TestInfo, name: string) {
       writeFileSync(path, shot)
     } else {
       expect(existsSync(path), 'Missing reviewed screenshot: ' + path).toBe(true)
-      // Hosted macOS runners may rasterize system fonts slightly differently from
-      // the machine that recorded the reference. Keep local checks strict, while
-      // allowing a small anti-aliasing budget in CI; computed styles stay exact.
+      // References are recorded on the hosted macOS runner (workflow_dispatch
+      // input update_visual). CI enforces a strict budget on that image; other
+      // macOS versions get extra headroom for system-font rasterization, while
+      // computed styles stay exact.
       expect(shot).toMatchSnapshot(name + '.png', {
-        maxDiffPixels: 5000,
+        maxDiffPixels: process.env.CI ? 25 : 5000,
         threshold: 0.1,
       })
     }
