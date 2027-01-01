@@ -302,6 +302,18 @@ function InputDemo({ variant }: { variant: string }) {
   const [email, setEmail] = useState('wii@')
   const [confirmed, setConfirmed] = useState(0)
 
+  if (variant === 'shape') {
+    return (
+      <div style={fieldStyle}>
+        <label htmlFor={`${uid}-rounded`} style={labelStyle}>面板输入</label>
+        <Input id={`${uid}-rounded`} shape="rounded" placeholder="输入名称" />
+        <label htmlFor={`${uid}-affixed`} style={labelStyle}>带操作输入</label>
+        <Input id={`${uid}-affixed`} shape="rounded" type="password" showPasswordToggle defaultValue="sample" />
+        <label htmlFor={`${uid}-pill`} style={labelStyle}>圆角输入</label>
+        <Input id={`${uid}-pill`} shape="pill" placeholder="输入搜索词" />
+      </div>
+    )
+  }
   if (variant === 'invalid') {
     const invalid = email.length > 0 && !/.+@.+\..+/.test(email)
     const errorId = `${uid}-error`
@@ -357,6 +369,9 @@ function InputDemo({ variant }: { variant: string }) {
 }
 
 function inputCode(variant: string): string {
+  if (variant === 'shape') {
+    return `<div>\n  <Input shape="rounded" aria-label="面板输入" placeholder="输入名称" />\n  <Input shape="rounded" aria-label="带操作输入" type="password" showPasswordToggle />\n  <Input shape="pill" aria-label="圆角输入" placeholder="输入搜索词" />\n</div>`
+  }
   if (variant === 'invalid') {
     return `function Example() {
   const [email, setEmail] = useState('wii@')
@@ -2239,6 +2254,7 @@ export const uiControlsDemos: DemoRegistry = {
       { id: 'default', label: '基础输入' },
       { id: 'invalid', label: '校验错误' },
       { id: 'disabled', label: '禁用' },
+      { id: 'shape', label: '控件形状' },
     ],
     render: variant => <InputDemo key={variant} variant={variant} />,
     code: variant => inputCode(variant),

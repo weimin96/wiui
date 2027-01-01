@@ -155,6 +155,14 @@
   box-shadow: none !important;
   background: transparent;
 }
+[data-wii] .wii-input:not(.wii-input-bare)[data-shape="rounded"],
+[data-wii] .wii-input-shell[data-shape="rounded"] {
+  border-radius: var(--wii-radius-control, 8px);
+}
+[data-wii] .wii-input:not(.wii-input-bare)[data-shape="pill"],
+[data-wii] .wii-input-shell[data-shape="pill"] {
+  border-radius: var(--wii-radius-pill, 9999px);
+}
 .wii-input {
   --wii-input-h: var(--wii-control, 2.25rem);
   box-sizing: border-box;

@@ -12,9 +12,12 @@ import { assignRef, cn } from './cn.js'
 import { useText } from './locale.js'
 
 export type InputSize = 'sm' | 'md' | 'lg'
+export type InputShape = 'rounded' | 'pill'
 
 export type InputProps = Omit<ComponentPropsWithRef<'input'>, 'size' | 'prefix'> & {
   size?: InputSize
+  /** Override the preset radius for a plain input or its prefix/suffix shell. */
+  shape?: InputShape
   invalid?: boolean
   onValueChange?: (value: string) => void
   onEnter?: (event: KeyboardEvent<HTMLInputElement>) => void
@@ -46,6 +49,7 @@ function EyeIcon({ open }: { open: boolean }) {
 
 export function Input({
   size = 'md',
+  shape,
   invalid = false,
   disabled = false,
   type = 'text',
@@ -130,6 +134,7 @@ export function Input({
       aria-required={props.required ? true : props['aria-required']}
       data-wii-input=""
       data-size={size}
+      data-shape={shape}
       data-invalid={markedInvalid ? '' : undefined}
       data-disabled={disabled ? '' : undefined}
       className={hasExtras ? 'wii-input wii-input-bare' : cn('wii-input', className)}
@@ -146,6 +151,7 @@ export function Input({
     <div
       data-wii-input-shell=""
       data-size={size}
+      data-shape={shape}
       data-invalid={markedInvalid ? '' : undefined}
       data-disabled={disabled ? '' : undefined}
       className={cn('wii-input-shell', className)}

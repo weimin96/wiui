@@ -66,3 +66,22 @@ test('force-mounted panels preserve uncontrolled drafts and hide inactive focus;
   await expect(table.getByRole('checkbox')).toHaveCount(0)
   await expect(page.locator('[data-preview-stage] [data-testid="datatable-page-info"]')).toHaveCount(0)
 })
+
+test('explicit control shape applies to plain inputs and affixed shells without adding a bare input border', async ({ page }) => {
+  await page.goto('/?c=Input&v=shape')
+  const plain = page.getByRole('textbox', { name: '面板输入' })
+  const affixed = page.getByLabel('带操作输入')
+  const shell = page.locator('[data-wii-input-shell]').filter({ has: affixed })
+  const pill = page.getByRole('textbox', { name: '圆角输入' })
+  await expect(plain).toBeVisible()
+  for (const field of [plain, shell]) {
+    const actual = await field.evaluate(element => ({
+      radius: getComputedStyle(element).borderTopLeftRadius,
+      expected: getComputedStyle(element).getPropertyValue('--wii-radius-control').trim(),
+    }))
+    expect(actual.radius).toBe(actual.expected)
+  }
+  expect(await pill.evaluate(element => getComputedStyle(element).borderTopLeftRadius)).toBe('9999px')
+  expect(await affixed.evaluate(element => getComputedStyle(element).borderTopLeftRadius)).toBe('0px')
+  await expect(shell).toHaveAttribute('data-shape', 'rounded')
+})

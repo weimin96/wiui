@@ -60,6 +60,7 @@ export {
   Input,
   type InputProps,
   type InputSize,
+  type InputShape,
 } from './components/input.js'
 
 export { NativeSelect, type NativeSelectProps } from './components/native-select.js'

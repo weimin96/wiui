@@ -679,6 +679,14 @@
   box-shadow: none !important;
   background: transparent;
 }
+[data-wii] .wii-input:not(.wii-input-bare)[data-shape="rounded"],
+[data-wii] .wii-input-shell[data-shape="rounded"] {
+  border-radius: var(--wii-radius-control, 8px);
+}
+[data-wii] .wii-input:not(.wii-input-bare)[data-shape="pill"],
+[data-wii] .wii-input-shell[data-shape="pill"] {
+  border-radius: var(--wii-radius-pill, 9999px);
+}
 [data-wii] .wii-button[data-variant="soft"] {
   border-color: transparent;
   background: var(--wii-primary-soft);

@@ -123,7 +123,7 @@ const DataTable = lazy(() =>
 
 应用负责领域状态、授权和任务生命周期，WiUI 负责视觉、交互与无障碍语义。以下组件可复用到桌面工作台、管理后台等场景：
 
-- 原生表单用 `NativeSelect`：直接接受原生 `<option>`、`<optgroup>`、`value`、`onChange`、`name`、`ref` 与表单重置。需要多行列表时传数字 `size` 或 `multiple`；视觉尺寸用 `sm / md / lg`。
+- 原生表单用 `NativeSelect`：直接接受原生 `<option>`、`<optgroup>`、`value`、`onChange`、`name`、`ref` 与表单重置。需要多行列表时传数字 `size` 或 `multiple`；视觉尺寸用 `sm / md / lg`。普通 `Input` 可显式设置 `shape="rounded"`（面板圆角）或 `shape="pill"`（胶囊圆角），前后缀外壳保持一致。
 - 审批类普通弹窗用 `Dialog.Root closeOnOutsideClick={false}`，`Dialog.Content initialFocus="[data-default-deny]:not(:disabled)"`。`onOpenChange` 携带关闭原因，繁忙时由受控状态拒绝关闭；安全授权逻辑仍属于应用。模态背景及新增非所属 portal 被隔离。
 - 持久业务通知用 `Toast.Viewport placement="bottom-end"` + `Toast.Notification`：业务通过条件渲染控制存在，`onDismiss` 手动关闭，`actions` 和 `children` 承载详情、重试等内容，不启动计时器；可选 `tooltip` 是根元素原生 title 提示，不替代无障碍文本。普通短暂反馈仍用 `Toast.Provider/useToast`。
 - 纯列表或业务自管选择用 `DataTable selectable={false} pagination={false}`，完整保留列、排序、筛选、展开、虚拟化与按需增量加载；不生成隐藏的选择列和页脚导航。拥有自己的展开按钮时用 `showExpandControl={false}` + 受控 `expandedRowKeys` 保留详情行。

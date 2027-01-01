@@ -22,6 +22,19 @@ describe('application-controlled primitives', () => {
     expect(screen.getByLabelText('Draft invalid')).toHaveAttribute('aria-invalid', 'true')
   })
 
+  it('sets explicit shape for plain and affixed inputs without changing default presets', () => {
+    render(<UIProvider preset="studio">
+      <Input aria-label="Plain rounded" shape="rounded" />
+      <Input aria-label="Pill with action" shape="pill" suffix={<Button>Action</Button>} />
+      <Input aria-label="Preset default" />
+    </UIProvider>)
+    expect(screen.getByLabelText('Plain rounded')).toHaveAttribute('data-shape', 'rounded')
+    const affixed = screen.getByLabelText('Pill with action')
+    expect(affixed.closest('[data-wii-input-shell]')).toHaveAttribute('data-shape', 'pill')
+    expect(affixed).toHaveClass('wii-input-bare')
+    expect(screen.getByLabelText('Preset default')).not.toHaveAttribute('data-shape')
+  })
+
   it('focuses the explicit dialog target synchronously, isolates dynamic background and ignores outside/busy escape', async () => {
     function Harness() {
       const [open, setOpen] = useState(false)
