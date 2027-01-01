@@ -3,6 +3,7 @@ export * from './history.js'
 export * from './command-registry.js'
 export * from './filter-engine.js'
 export * from './transaction-bus.js'
+export * from './grid-datasource.js'
 
 export type Rect = {
   x: number

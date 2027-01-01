@@ -681,6 +681,20 @@
 .wii-data-grid-status:empty {
   line-height: 0;
 }
+.wii-data-grid-header-cell[data-pinned] {
+  background: var(--wii-surface-hover, #f2f6f4);
+}
+.wii-data-grid-cell[data-pinned] {
+  background: var(--wii-surface, #fff);
+}
+.wii-data-grid-cell[data-pinned="left"],
+.wii-data-grid-header-cell[data-pinned="left"] {
+  box-shadow: 2px 0 6px -2px light-dark(rgb(16 24 20 / 0.08), rgb(0 0 0 / 0.35));
+}
+.wii-data-grid-cell[data-pinned="right"],
+.wii-data-grid-header-cell[data-pinned="right"] {
+  box-shadow: -2px 0 6px -2px light-dark(rgb(16 24 20 / 0.08), rgb(0 0 0 / 0.35));
+}
 @media (forced-colors: active) {
 
   [data-wii] .wii-button[data-variant],

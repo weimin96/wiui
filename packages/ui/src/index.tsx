@@ -957,6 +957,7 @@ export {
 
 export {
   DataGrid,
+  createGridDataSource,
   type DataGridCellValue,
   type DataGridRow,
   type DataGridColumn,
@@ -964,6 +965,11 @@ export {
   type DataGridChangeMeta,
   type DataGridEditConflict,
   type DataGridProps,
+  type GridDataSource,
+  type GridDataSourceOptions,
+  type GridDataSourcePage,
+  type GridDataSourceRequest,
+  type GridDataSourceStats,
 } from './components/data-grid.js'
 export type { GridPos, GridRect } from '@weimin96/wiui-interaction'
 

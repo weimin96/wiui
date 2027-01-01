@@ -20,6 +20,14 @@ import {
   type GridPos,
   type GridRect,
 } from '@weimin96/wiui-interaction'
+export {
+  createGridDataSource,
+  type GridDataSource,
+  type GridDataSourceOptions,
+  type GridDataSourcePage,
+  type GridDataSourceRequest,
+  type GridDataSourceStats,
+} from '@weimin96/wiui-interaction'
 import { Button } from './button.js'
 import { cn } from './cn.js'
 import { isImeComposing, isPrimaryPointerDown } from './interaction-helpers.js'
@@ -40,6 +48,8 @@ export type DataGridColumn = {
   width?: number
   /** 列最小宽度像素值，防止宽度小于该下限。 */
   minWidth?: number
+  /** 固定列到横向滚动容器左侧或右侧。 */
+  pinned?: 'left' | 'right'
   /** 是否允许编辑该列单元格，默认 false（只读）。 */
   editable?: boolean
   /** 编辑器与值类型：文本、数字、布尔或下拉选择，默认 text。 */
@@ -293,6 +303,8 @@ type DataGridRowViewProps = {
   visibleColIndices: number[] | null
   colOffsets: number[]
   colWidths: number[]
+  pinnedLeftOffsets: Map<number, number>
+  pinnedRightOffsets: Map<number, number>
   rowHeight: number
   gridTemplateColumns: string
   totalColWidth: number
@@ -314,6 +326,8 @@ function DataGridRowView({
   visibleColIndices,
   colOffsets,
   colWidths,
+  pinnedLeftOffsets,
+  pinnedRightOffsets,
   rowHeight,
   gridTemplateColumns,
   totalColWidth,
@@ -333,6 +347,33 @@ function DataGridRowView({
     const inSelection = containsGridRect(rect, r, c)
     const isEditingCell = editRow === r && editCol === c
     const hasError = isEditingCell && editHasError
+    const pinSide = col.pinned
+    const pinLeft = pinSide === 'left' ? pinnedLeftOffsets.get(c) : undefined
+    const pinRight = pinSide === 'right' ? pinnedRightOffsets.get(c) : undefined
+    const cellStyle =
+      pinSide === 'left' && pinLeft !== undefined
+        ? {
+            position: 'sticky' as const,
+            insetInlineStart: pinLeft,
+            width: colWidths[c] ?? DEFAULT_COL_WIDTH,
+            zIndex: isActive ? 3 : 2,
+          }
+        : pinSide === 'right' && pinRight !== undefined
+          ? {
+              position: 'sticky' as const,
+              insetInlineEnd: pinRight,
+              width: colWidths[c] ?? DEFAULT_COL_WIDTH,
+              zIndex: isActive ? 3 : 2,
+            }
+          : virtualCols
+            ? {
+                position: 'absolute' as const,
+                top: 0,
+                bottom: 0,
+                left: colOffsets[c] ?? 0,
+                width: colWidths[c] ?? DEFAULT_COL_WIDTH,
+              }
+            : undefined
     return (
       <div
         key={col.id}
@@ -342,21 +383,12 @@ function DataGridRowView({
         aria-selected={inSelection ? true : undefined}
         data-row-index={r}
         data-col-index={c}
+        data-pinned={pinSide}
         data-active={isActive ? '' : undefined}
         data-invalid={hasError ? '' : undefined}
         tabIndex={-1}
         className="wii-data-grid-cell"
-        style={
-          virtualCols
-            ? {
-                position: 'absolute',
-                top: 0,
-                bottom: 0,
-                left: colOffsets[c] ?? 0,
-                width: colWidths[c] ?? DEFAULT_COL_WIDTH,
-              }
-            : undefined
-        }
+        style={cellStyle}
         onPointerDown={event => onCellPointerDown(r, c, event)}
         onPointerEnter={() => onCellPointerEnter(r, c)}
       >
@@ -498,12 +530,31 @@ export function DataGrid({
 
   const colWidths: number[] = []
   const colOffsets: number[] = []
+  const pinnedLeftOffsets = new Map<number, number>()
+  const pinnedRightOffsets = new Map<number, number>()
+  const alwaysVisibleCols: number[] = []
   let totalColWidth = 0
+  let leftAcc = 0
   for (let i = 0; i < columns.length; i += 1) {
     colOffsets.push(totalColWidth)
-    const w = colWidthPx(columns[i]!)
+    const col = columns[i]!
+    const w = colWidthPx(col)
     colWidths.push(w)
     totalColWidth += w
+    if (col.pinned === 'left') {
+      pinnedLeftOffsets.set(i, leftAcc)
+      leftAcc += w
+      alwaysVisibleCols.push(i)
+    }
+  }
+  let rightAcc = 0
+  for (let i = columns.length - 1; i >= 0; i -= 1) {
+    const col = columns[i]!
+    if (col.pinned === 'right') {
+      pinnedRightOffsets.set(i, rightAcc)
+      rightAcc += colWidths[i] ?? DEFAULT_COL_WIDTH
+      alwaysVisibleCols.push(i)
+    }
   }
   const virtualizeCols = colCount > COL_VIRTUALIZE_THRESHOLD
   const gridTemplateColumns = virtualizeCols ? '' : colWidths.map(w => `${w}px`).join(' ')
@@ -528,7 +579,7 @@ export function DataGrid({
         scrollLeft,
         viewportWidth,
         safeColOverscan,
-        isEditTargetValid ? [active.col, editColIndex] : [active.col],
+        isEditTargetValid ? [...alwaysVisibleCols, active.col, editColIndex] : [...alwaysVisibleCols, active.col],
       )
     : null
 
@@ -1190,34 +1241,65 @@ export function DataGrid({
             ? visibleColIndices.map(index => {
                 const col = columns[index]
                 if (!col) return null
+                const pinLeft = col.pinned === 'left' ? pinnedLeftOffsets.get(index) : undefined
+                const pinRight = col.pinned === 'right' ? pinnedRightOffsets.get(index) : undefined
+                const hdrStyle =
+                  col.pinned === 'left' && pinLeft !== undefined
+                    ? {
+                        position: 'sticky' as const,
+                        insetInlineStart: pinLeft,
+                        width: colWidths[index] ?? DEFAULT_COL_WIDTH,
+                        zIndex: 3,
+                      }
+                    : col.pinned === 'right' && pinRight !== undefined
+                      ? {
+                          position: 'sticky' as const,
+                          insetInlineEnd: pinRight,
+                          width: colWidths[index] ?? DEFAULT_COL_WIDTH,
+                          zIndex: 3,
+                        }
+                      : {
+                          position: 'absolute' as const,
+                          top: 0,
+                          bottom: 0,
+                          left: colOffsets[index] ?? 0,
+                          width: colWidths[index] ?? DEFAULT_COL_WIDTH,
+                        }
                 return (
                   <div
                     key={col.id}
                     role="columnheader"
                     aria-colindex={index + 1}
+                    data-pinned={col.pinned}
                     className="wii-data-grid-header-cell"
-                    style={{
-                      position: 'absolute',
-                      top: 0,
-                      bottom: 0,
-                      left: colOffsets[index] ?? 0,
-                      width: colWidths[index] ?? DEFAULT_COL_WIDTH,
-                    }}
+                    style={hdrStyle}
                   >
                     {col.header}
                   </div>
                 )
               })
-            : columns.map((col, index) => (
-                <div
-                  key={col.id}
-                  role="columnheader"
-                  aria-colindex={index + 1}
-                  className="wii-data-grid-header-cell"
-                >
-                  {col.header}
-                </div>
-              ))}
+            : columns.map((col, index) => {
+                const pinLeft = col.pinned === 'left' ? pinnedLeftOffsets.get(index) : undefined
+                const pinRight = col.pinned === 'right' ? pinnedRightOffsets.get(index) : undefined
+                const hdrStyle =
+                  col.pinned === 'left' && pinLeft !== undefined
+                    ? { position: 'sticky' as const, insetInlineStart: pinLeft, zIndex: 3 }
+                    : col.pinned === 'right' && pinRight !== undefined
+                      ? { position: 'sticky' as const, insetInlineEnd: pinRight, zIndex: 3 }
+                      : undefined
+                return (
+                  <div
+                    key={col.id}
+                    role="columnheader"
+                    aria-colindex={index + 1}
+                    data-pinned={col.pinned}
+                    className="wii-data-grid-header-cell"
+                    style={hdrStyle}
+                  >
+                    {col.header}
+                  </div>
+                )
+              })}
         </div>
 
         <div
@@ -1239,6 +1321,8 @@ export function DataGrid({
                 visibleColIndices={visibleColIndices}
                 colOffsets={colOffsets}
                 colWidths={colWidths}
+                pinnedLeftOffsets={pinnedLeftOffsets}
+                pinnedRightOffsets={pinnedRightOffsets}
                 rowHeight={safeRowH}
                 gridTemplateColumns={gridTemplateColumns}
                 totalColWidth={totalColWidth}

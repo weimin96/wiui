@@ -107,6 +107,7 @@ const ALLOWED_EXTRA_RUNTIME_EXPORTS = new Set([
   'filterRowsByGroup',
   'isFilterGroup',
   'createTransactionBus',
+  'createGridDataSource',
 ])
 
 let verifiedUi = 0
