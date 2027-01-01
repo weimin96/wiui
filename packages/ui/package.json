@@ -227,6 +227,8 @@
     "./styles/layer-panel.css": "./styles/components/layer-panel.css",
     "./styles/trend.css": "./styles/components/trend.css",
     "./styles/heatmap.css": "./styles/components/heatmap.css",
+    "./styles/cascader.css": "./styles/components/cascader.css",
+    "./styles/json-editor.css": "./styles/components/json-editor.css",
     "./button": {
       "types": "./dist/entries/button.d.ts",
       "import": "./dist/entries/button.js"
@@ -898,6 +900,14 @@
     "./heatmap": {
       "types": "./dist/entries/heatmap.d.ts",
       "import": "./dist/entries/heatmap.js"
+    },
+    "./cascader": {
+      "types": "./dist/entries/cascader.d.ts",
+      "import": "./dist/entries/cascader.js"
+    },
+    "./json-editor": {
+      "types": "./dist/entries/json-editor.d.ts",
+      "import": "./dist/entries/json-editor.js"
     }
   },
   "scripts": {

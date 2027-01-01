@@ -3,6 +3,7 @@ import {
   Badge,
   BulkActions,
   Button,
+  Cascader,
   createFilterGroup,
   DataGrid,
   DataTable,
@@ -11,6 +12,7 @@ import {
   FileTree,
   Heatmap,
   Input,
+  JSONEditor,
   LogViewer,
   QueryBuilder,
   Sparkline,
@@ -2000,6 +2002,25 @@ export const dataDemos: DemoRegistry = {
       />
     ),
     code: () => `<Heatmap title="构建耗时分布" rows={['UI', 'Tokens']} columns={['Mon', 'Tue', 'Wed']} values={[[12, 28, 19], [6, 11, 8]]} />`,
+  },
+  Cascader: {
+    summary: '多级级联路径选择器，支持分栏展开、搜索过滤与清空。',
+    variants: [{ id: 'default', label: '地区级联' }],
+    render: () => (
+      <Cascader
+        defaultValue={['cn', 'sh']}
+        options={[
+          { value: 'cn', label: '中国', children: [{ value: 'sh', label: '上海' }, { value: 'bj', label: '北京' }] },
+        ]}
+      />
+    ),
+    code: () => `<Cascader options={regionOptions} value={path} onValueChange={setPath} />`,
+  },
+  JSONEditor: {
+    summary: '结构化 JSON 编辑器，提供实时语法校验与格式化/压缩。',
+    variants: [{ id: 'default', label: '配置编辑' }],
+    render: () => <JSONEditor title="wiui.config.json" defaultValue={'{\n  "preset": "studio",\n  "density": "compact"\n}'} />,
+    code: () => `<JSONEditor title="wiui.config.json" value={jsonText} onChange={setJsonText} />`,
   },
   BulkActions: {
     summary: '为选中项提供批量操作，展示成功、跳过、失败与仅重试失败项。',

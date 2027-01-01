@@ -102,6 +102,8 @@ const GROUP_MEMBERS: Array<[DemoGroup, string[]]> = [
       'Sparkline',
       'Trend',
       'Heatmap',
+      'Cascader',
+      'JSONEditor',
       'Tree',
       'VirtualList',
       'Timeline',

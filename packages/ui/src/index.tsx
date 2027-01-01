@@ -1045,6 +1045,15 @@ export {
   type HeatmapCellSelection,
   type HeatmapProps,
 } from './components/heatmap.js'
+export {
+  Cascader,
+  type CascaderOption,
+  type CascaderProps,
+} from './components/cascader.js'
+export {
+  JSONEditor,
+  type JSONEditorProps,
+} from './components/json-editor.js'
 export type {
   DockNode,
   DockTree,

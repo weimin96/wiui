@@ -1408,6 +1408,22 @@
       "family": "data",
       "status": "preview",
       "use": "无障碍矩阵热力图，基于语义色阶呈现二维密度分布并支持单元格选中与空态"
+    },
+    {
+      "name": "Cascader",
+      "zhName": "级联选择器",
+      "phase": "P5",
+      "family": "form",
+      "status": "preview",
+      "use": "多级联选路径选择器，支持分栏逐级展开、叶节点搜索、面包屑展示与清空"
+    },
+    {
+      "name": "JSONEditor",
+      "zhName": "JSON 编辑器",
+      "phase": "P5",
+      "family": "data",
+      "status": "preview",
+      "use": "结构化 JSON 编辑器，提供实时语法校验、一键格式化/压缩及有效对象回调"
     }
   ]
 }
