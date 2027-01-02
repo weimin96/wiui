@@ -61,6 +61,11 @@ test.describe('Review remediation regressions', () => {
     AlertDialog: /保留项目|取消|关闭/,
     Drawer: /取消|关闭/,
   }
+async function chooseInspectorOption(page: import('@playwright/test').Page, label: string, optionLabel: string) {
+  await page.getByLabel(label).click()
+  await page.getByRole('option', { name: optionLabel, exact: true }).click()
+}
+
   for (const name of ['Dialog', 'AlertDialog', 'Drawer']) {
     test(`${name} live open=true can be closed by Escape and close action and syncs panel`, async ({ page }) => {
       await page.goto(`/?c=${name}`)
@@ -68,26 +73,26 @@ test.describe('Review remediation regressions', () => {
 
       const openSelect = page.getByLabel('调试 open')
       await expect(openSelect).toBeVisible()
-      await openSelect.selectOption('true')
+      await chooseInspectorOption(page, '调试 open', 'true')
       const modal = page.locator('[role="dialog"]:visible, [role="alertdialog"]:visible').first()
       await expect(modal).toBeVisible()
 
       await page.keyboard.press('Escape')
       await expect(modal).toBeHidden()
-      await expect(openSelect).toHaveValue('false')
+      await expect(openSelect).toContainText('false')
 
       // Re-open through live prop override and close via in-modal button
-      await openSelect.selectOption('true')
+      await chooseInspectorOption(page, '调试 open', 'true')
       const modalAgain = page.locator('[role="dialog"]:visible, [role="alertdialog"]:visible').first()
       await expect(modalAgain).toBeVisible()
       const closeBtn = modalAgain.getByRole('button', { name: modalClosePattern[name] }).first()
       await closeBtn.click()
       await expect(modalAgain).toBeHidden()
-      await expect(openSelect).toHaveValue('false')
+      await expect(openSelect).toContainText('false')
 
       // Panel itself remains interactive and can reset the override
       await page.getByRole('button', { name: '重置参数' }).click()
-      await expect(openSelect).toHaveValue('__default__')
+      await expect(openSelect).toContainText('默认')
     })
   }
 
@@ -100,9 +105,9 @@ test.describe('Review remediation regressions', () => {
     const openSelect = page.getByLabel('调试 open')
     await openSelect.waitFor()
     // Select open=true before the lazy demo module resolves (race window).
-    await openSelect.selectOption('true')
+    await chooseInspectorOption(page, '调试 open', 'true')
     await expect(page.locator('[role="dialog"]:visible').first()).toBeVisible({ timeout: 15000 })
-    await expect(openSelect).toHaveValue('true')
+    await expect(openSelect).toContainText('true')
   })
 
   test('browser back and forward isolate live prop overrides by component and variant', async ({ page }) => {
@@ -113,8 +118,7 @@ test.describe('Review remediation regressions', () => {
     await page.locator('.browser-nav-item').filter({ hasText: 'FlipCard' }).first().click()
     await expect(page).toHaveURL(/c=FlipCard/)
     await waitStageReady(page)
-    const flipDisabled = page.getByLabel('调试 disabled')
-    await flipDisabled.selectOption('true')
+    await chooseInspectorOption(page, '调试 disabled', 'true')
     await expect(page.locator('[data-wii-flip-card]').first()).toBeDisabled()
 
     await page.goBack()
@@ -122,7 +126,7 @@ test.describe('Review remediation regressions', () => {
     await waitStageReady(page)
     await expect(page.locator('.browser-preview-panel').getByText(/已改 \d+ 项/)).toHaveCount(0)
     await expect(page.locator('[data-preview-stage] button.wii-button').first()).toBeEnabled()
-    await expect(page.getByLabel('调试 variant')).toHaveValue('__default__')
+    await expect(page.getByLabel('调试 variant')).toContainText('默认')
 
     await page.goForward()
     await expect(page).toHaveURL(/c=FlipCard/)
@@ -132,7 +136,7 @@ test.describe('Review remediation regressions', () => {
   test('Radio and SplitPanel compound Group overrides and Button enum overrides take effect', async ({ page }) => {
     await page.goto('/?c=Radio')
     await waitStageReady(page)
-    await page.getByLabel('调试 disabled').selectOption('true')
+    await chooseInspectorOption(page, '调试 disabled', 'true')
     const radioInputs = page.locator('[data-preview-stage] input[type="radio"]')
     const count = await radioInputs.count()
     expect(count).toBeGreaterThan(0)
@@ -142,13 +146,13 @@ test.describe('Review remediation regressions', () => {
 
     await page.goto('/?c=SplitPanel')
     await waitStageReady(page)
-    await page.getByLabel('调试 orientation').selectOption('vertical')
+    await chooseInspectorOption(page, '调试 orientation', 'vertical')
     await expect(page.locator('[data-preview-stage] [data-orientation="vertical"]').first()).toBeVisible()
     await expect(page.locator('.browser-code-panel code')).toContainText('orientation="vertical"')
 
     await page.goto('/?c=Button')
     await waitStageReady(page)
-    await page.getByLabel('调试 variant').selectOption('soft')
+    await chooseInspectorOption(page, '调试 variant', 'soft')
     await expect(page.locator('[data-preview-stage] .wii-button[data-variant="soft"]').first()).toBeVisible()
     await expect(page.locator('.browser-code-panel code')).toContainText('variant="soft"')
     await page.locator('.browser-props-inspector-head').getByRole('button', { name: '撤销' }).click()
@@ -158,7 +162,7 @@ test.describe('Review remediation regressions', () => {
   test('FlipCard live override updates code panel and parameter search/share deep link work', async ({ page, context }, testInfo) => {
     await page.goto('/?c=FlipCard')
     await waitStageReady(page)
-    await page.getByLabel('调试 flipped').selectOption('true')
+    await chooseInspectorOption(page, '调试 flipped', 'true')
     await expect(page.locator('[data-wii-flip-card]').first()).toHaveAttribute('aria-pressed', 'true')
     await expect(page.locator('.browser-code-panel code')).toContainText('flipped={true}')
 
@@ -178,7 +182,7 @@ test.describe('Review remediation regressions', () => {
 
       await page.goto(url)
       await waitStageReady(page)
-      await expect(page.getByLabel('调试 flipped')).toHaveValue('true')
+      await expect(page.getByLabel('调试 flipped')).toContainText('true')
       await expect(page.locator('[data-wii-flip-card]').first()).toHaveAttribute('aria-pressed', 'true')
     }
   })
@@ -186,8 +190,8 @@ test.describe('Review remediation regressions', () => {
   test('ChatMessage never shows streaming and stopped indicators together', async ({ page }) => {
     await page.goto('/?c=ChatMessage')
     await waitStageReady(page)
-    await page.getByLabel('调试 streaming').selectOption('true')
-    await page.getByLabel('调试 stopped').selectOption('true')
+    await chooseInspectorOption(page, '调试 streaming', 'true')
+    await chooseInspectorOption(page, '调试 stopped', 'true')
     await expect(page.locator('[data-preview-stage] .wii-streaming-stopped').first()).toBeVisible()
     await expect(page.locator('[data-preview-stage] .wii-chat-streaming-badge')).toHaveCount(0)
     await expect(page.locator('[data-preview-stage] .wii-streaming-cursor')).toHaveCount(0)

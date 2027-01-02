@@ -7,6 +7,7 @@ import {
   Cascader,
   ChartLegend,
   ChartTooltip,
+  Checkbox,
   createFilterGroup,
   DataGrid,
   DataTable,
@@ -1660,11 +1661,10 @@ function BulkActionsMixedDemo() {
         <legend style={{ padding: '0 4px' }}>选择要发布的内容</legend>
         <div style={{ display: 'grid', gap: 6 }}>
           {PUBLISH_ROWS.map(row => (
-            <label key={row.id} style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-              <input type="checkbox" checked={selectedIds.includes(row.id)} onChange={() => toggle(row.id)} />
-              <span>{row.name}</span>
+            <div key={row.id} style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+              <Checkbox size="sm" label={row.name} checked={selectedIds.includes(row.id)} onCheckedChange={() => toggle(row.id)} />
               <span style={{ color: 'var(--wii-muted)', fontSize: 12 }}>{row.state}</span>
-            </label>
+            </div>
           ))}
         </div>
       </fieldset>
@@ -1779,18 +1779,17 @@ export default function Example() {
         <legend style={{ padding: '0 4px' }}>选择要发布的内容</legend>
         <div style={{ display: 'grid', gap: 6 }}>
           {rows.map(row => (
-            <label key={row.id} style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-              <input
-                type="checkbox"
-                checked={selectedIds.includes(row.id)}
-                onChange={() =>
-                  setSelectedIds(prev =>
-                    prev.includes(row.id) ? prev.filter(id => id !== row.id) : [...prev, row.id],
-                  )
-                }
-              />
-              <span>{row.name}</span>
-            </label>
+            <Checkbox
+              key={row.id}
+              size="sm"
+              label={row.name}
+              checked={selectedIds.includes(row.id)}
+              onCheckedChange={() =>
+                setSelectedIds(prev =>
+                  prev.includes(row.id) ? prev.filter(id => id !== row.id) : [...prev, row.id],
+                )
+              }
+            />
           ))}
         </div>
       </fieldset>

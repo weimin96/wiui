@@ -9,6 +9,7 @@ import {
   type ComponentType,
   type ReactNode,
 } from 'react'
+import { Button } from '@weimin96/wiui'
 
 /**
  * Tracks mounted instances of a wrapped component export with stable identity (React useId)
@@ -436,16 +437,16 @@ export class PreviewErrorBoundary extends Component<ErrorBoundaryProps, ErrorBou
       return (
         <div className="browser-demo-fallback" role="alert">
           <p>当前参数组合导致预览渲染异常：{this.state.error.message}</p>
-          <button
-            type="button"
-            className="wii-btn"
+          <Button
+            size="sm"
+            variant="outline"
             onClick={() => {
               this.setState({ error: null })
               this.props.onReset()
             }}
           >
             重置参数
-          </button>
+          </Button>
         </div>
       )
     }

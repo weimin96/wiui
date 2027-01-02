@@ -19,7 +19,8 @@ test.describe('Phase 2 developer tooling enhancements', () => {
 
     const targetSelect = page.getByLabel('目标实例')
     await expect(targetSelect).toBeVisible()
-    await targetSelect.selectOption('1') // 实例 2
+    await targetSelect.click()
+    await page.getByRole('option', { name: '实例 2', exact: true }).click()
 
     await page.getByLabel('调试 value').fill('88')
     await expect(rings.nth(0)).toHaveAttribute('aria-valuenow', '25')
@@ -31,7 +32,8 @@ test.describe('Phase 2 developer tooling enhancements', () => {
     expect((await code.innerText()).match(/value=\{88\}/g)).toHaveLength(1)
 
     // Switching to 全部实例 applies both preview-wide and code-wide
-    await targetSelect.selectOption('all')
+    await targetSelect.click()
+    await page.getByRole('option', { name: /全部实例/ }).click()
     await expect(rings.nth(0)).toHaveAttribute('aria-valuenow', '88')
     await expect(rings.nth(2)).toHaveAttribute('aria-valuenow', '88')
     expect((await code.innerText()).match(/value=\{88\}/g)).toHaveLength(3)

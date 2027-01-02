@@ -113,7 +113,8 @@ describe('json prop editor and controlled pair constraints', () => {
     onSetProp.mockClear()
 
     // Attempt to set defaultOpen while open override is present -> blocked with message
-    await user.selectOptions(screen.getByLabelText('调试 defaultOpen'), 'true')
+    await user.click(screen.getByLabelText('调试 defaultOpen'))
+    await user.click(screen.getByRole('option', { name: 'true' }))
     expect(screen.getByText(/open 与 defaultOpen 不能同时覆盖/)).toBeInTheDocument()
     expect(onSetProp).not.toHaveBeenCalled()
 
@@ -160,7 +161,8 @@ describe('json prop editor and controlled pair constraints', () => {
         onTargetInstanceChange={onTarget}
       />,
     )
-    await user.selectOptions(screen.getByLabelText('目标实例'), '2')
+    await user.click(screen.getByLabelText('目标实例'))
+    await user.click(screen.getByRole('option', { name: '实例 3' }))
     expect(onTarget).toHaveBeenCalledWith('2')
   })
 })

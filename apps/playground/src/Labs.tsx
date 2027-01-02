@@ -92,13 +92,13 @@ function TooltipCardLab() {
               </Card.PrimaryAction>
             </Card.Title>
             <Card.Actions>
-              <input
-                type="checkbox"
+              <Checkbox
+                size="sm"
                 aria-label="选择配置卡片"
                 checked={selected}
-                onChange={e => {
-                  setSelected(e.target.checked)
-                  setLastAction(e.target.checked ? '已勾选' : '取消勾选')
+                onCheckedChange={checked => {
+                  setSelected(checked)
+                  setLastAction(checked ? '已勾选' : '取消勾选')
                 }}
               />
               <Tooltip.Root>

@@ -759,20 +759,26 @@
 
 .browser-props-inspector-control {
   width: 100%;
-  box-sizing: border-box;
-  height: 30px;
-  padding: 0 8px;
-  border: 1px solid var(--wii-control-border);
-  border-radius: 8px;
-  background: var(--wii-surface);
-  color: var(--wii-text);
-  font: inherit;
+  min-width: 0;
   font-size: 0.75rem;
 }
 
-.browser-props-inspector-control:focus-visible {
-  outline: 2px solid var(--wii-focus-outline);
-  outline-offset: 1px;
+.browser-props-inspector-control.wii-select-trigger,
+.browser-props-inspector-control.wii-input {
+  min-height: 30px;
+  height: 30px;
+}
+
+.browser-props-inspector-control.wii-textarea {
+  min-height: 54px;
+}
+
+.browser-props-search {
+  flex: 1 1 120px;
+  min-width: 0;
+  min-height: 30px;
+  height: 30px;
+  font-size: 0.75rem;
 }
 
 .browser-preview-stage {

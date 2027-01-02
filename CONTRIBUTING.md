@@ -25,6 +25,7 @@ pnpm test
 
 - 组件保持客户端 UI 职责，不引入业务、路由、网络请求或模型 SDK；这些由宿主应用负责。
 - 复用统一的控件、语义样式变量与公共入口，避免全局 CSS 重置或覆盖宿主样式。
+- **Playground Dogfooding 规范**：`apps/playground/src/` 内的壳层、参数调试面板与示例必须优先使用 `@weimin96/wiui` 自有组件（`Select`、`Input`、`Textarea`、`Checkbox`、`Slider`、`ColorPicker`、`Button`、`IconButton` 等），禁止手写原生 `<select>`、`<input>`、`<textarea>` 拼装表单控件（已由 `eslint.config.mjs` 的 `no-restricted-syntax` 强制拦截）。
 - 组件需提供可访问名称、键盘路径与焦点恢复，并适配 RTL 与减少动效设置。
 - 只读 MCP Server 与 CLI 从 `COMPONENTS.json`、公共导出和生成的 API 清单读取信息，保持它们与实际实现一致。
 

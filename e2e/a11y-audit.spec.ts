@@ -143,7 +143,8 @@ test.describe('Automated Accessibility & ARIA Contract Audit', () => {
     await expect(flipCard).toHaveAttribute('aria-pressed', 'false')
 
     // Flip the card live via the API table's boolean control
-    await page.getByLabel('调试 flipped').selectOption('true')
+    await page.getByLabel('调试 flipped').click()
+    await page.getByRole('option', { name: 'true', exact: true }).click()
     await expect(flipCard).toHaveAttribute('aria-pressed', 'true')
 
     // Reset props restores original state

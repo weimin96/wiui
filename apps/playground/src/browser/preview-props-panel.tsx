@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Button } from '@weimin96/wiui'
+import { Button, Checkbox, Input, Select, Textarea } from '@weimin96/wiui'
 import { findPropConflict, type EditablePropKind } from './preview-props-context.js'
 
 export type InspectorProp = {
@@ -66,12 +66,12 @@ function JsonPropControl({
 
   return (
     <div>
-      <textarea
+      <Textarea
         id={id}
         rows={2}
         spellCheck={false}
         aria-label={label}
-        aria-invalid={error ? true : undefined}
+        invalid={Boolean(error)}
         placeholder={expected === 'array' ? '["a","b"]' : '{"key":"value"}'}
         className="browser-props-inspector-control browser-props-json-input"
         value={displayValue}
@@ -143,11 +143,12 @@ function NumberPropControl({
   return (
     <div className="browser-props-number-wrap">
       <div className="browser-props-number-line">
-        <input
+        <Input
           id={id}
           type="number"
+          size="sm"
           aria-label={label}
-          aria-invalid={invalid || undefined}
+          invalid={invalid}
           aria-describedby={invalid && boundsText ? errorId : undefined}
           min={min}
           max={max}
@@ -218,41 +219,46 @@ function InspectorRow({
             <span className="browser-props-default">默认 {prop.defaultValue}</span>
           )}
           {hasOverride && (
-            <button
-              type="button"
+            <Button
+              size="xs"
+              variant="ghost"
               className="browser-props-reset-one"
               aria-label={`重置 ${prop.name}`}
               onClick={() => onClearProp(prop.name)}
             >
               重置
-            </button>
+            </Button>
           )}
         </div>
       </div>
       {prop.description && <p className="browser-props-inspector-desc">{prop.description}</p>}
       {editable.kind === 'boolean' ? (
-        <select
+        <Select
           id={controlId}
           aria-label={`调试 ${prop.name}`}
-          className="browser-props-inspector-control"
+          className="browser-props-inspector-control browser-props-select"
           value={hasOverride ? String(currentVal) : '__default__'}
-          onChange={event => {
-            if (event.target.value === '__default__') onClearProp(prop.name)
-            else onSetProp(prop.name, event.target.value === 'true')
+          options={[
+            { value: '__default__', label: '默认' },
+            { value: 'true', label: 'true' },
+            { value: 'false', label: 'false' },
+          ]}
+          onValueChange={next => {
+            if (next === '__default__') onClearProp(prop.name)
+            else onSetProp(prop.name, next === 'true')
           }}
-        >
-          <option value="__default__">默认</option>
-          <option value="true">true</option>
-          <option value="false">false</option>
-        </select>
+        />
       ) : editable.kind === 'enum' ? (
-        <select
+        <Select
           id={controlId}
           aria-label={`调试 ${prop.name}`}
-          className="browser-props-inspector-control"
+          className="browser-props-inspector-control browser-props-select"
           value={hasOverride ? String(currentVal) : '__default__'}
-          onChange={event => {
-            const selected = event.target.value
+          options={[
+            { value: '__default__', label: '默认' },
+            ...editable.options.map(opt => ({ value: String(opt), label: String(opt) })),
+          ]}
+          onValueChange={selected => {
             if (selected === '__default__') {
               onClearProp(prop.name)
               return
@@ -260,12 +266,7 @@ function InspectorRow({
             const match = editable.options.find(opt => String(opt) === selected)
             onSetProp(prop.name, match !== undefined ? match : isNumericEnum ? Number(selected) : selected)
           }}
-        >
-          <option value="__default__">默认</option>
-          {editable.options.map(opt => (
-            <option key={String(opt)} value={String(opt)}>{String(opt)}</option>
-          ))}
-        </select>
+        />
       ) : editable.kind === 'json' ? (
         <JsonPropControl
           id={controlId}
@@ -290,9 +291,10 @@ function InspectorRow({
           onClear={() => onClearProp(prop.name)}
         />
       ) : (
-        <input
+        <Input
           id={controlId}
           type="text"
+          size="sm"
           aria-label={`调试 ${prop.name}`}
           placeholder="默认"
           className="browser-props-inspector-control"
@@ -376,37 +378,39 @@ export function PreviewPropsPanel({
       {instanceCount > 1 && (
         <div className="browser-props-instance-bar">
           <label htmlFor="wii-target-instance">目标实例</label>
-          <select
+          <Select
             id="wii-target-instance"
             aria-label="目标实例"
-            className="browser-props-inspector-control"
+            className="browser-props-inspector-control browser-props-select"
             value={targetInstance}
-            onChange={event => onTargetInstanceChange(event.target.value)}
-          >
-            <option value="all">全部实例（{instanceCount}）</option>
-            {Array.from({ length: instanceCount }, (_, i) => (
-              <option key={i} value={String(i)}>实例 {i + 1}</option>
-            ))}
-          </select>
+            options={[
+              { value: 'all', label: `全部实例（${instanceCount}）` },
+              ...Array.from({ length: instanceCount }, (_, i) => ({
+                value: String(i),
+                label: `实例 ${i + 1}`,
+              })),
+            ]}
+            onValueChange={onTargetInstanceChange}
+          />
         </div>
       )}
       <div className="browser-props-toolbar">
-        <input
+        <Input
           type="search"
+          size="sm"
           aria-label="搜索参数"
           placeholder="搜索参数"
           className="browser-props-search"
           value={query}
           onChange={event => setQuery(event.target.value)}
         />
-        <label className="browser-props-filter">
-          <input
-            type="checkbox"
-            checked={onlyModified}
-            onChange={event => setOnlyModified(event.target.checked)}
-          />
-          <span>仅已改</span>
-        </label>
+        <Checkbox
+          size="sm"
+          className="browser-props-filter"
+          label="仅已改"
+          checked={onlyModified}
+          onCheckedChange={setOnlyModified}
+        />
         <Button
           size="xs"
           variant={logOpen ? 'primary' : 'ghost'}
@@ -420,9 +424,9 @@ export function PreviewPropsPanel({
         <div className="browser-props-events">
           <div className="browser-props-events-head">
             <span>最近事件</span>
-            <button type="button" onClick={onClearEvents} disabled={events.length === 0}>
+            <Button size="xs" variant="ghost" onClick={onClearEvents} disabled={events.length === 0}>
               清空
-            </button>
+            </Button>
           </div>
           <div role="log" aria-label="事件日志" className="browser-props-events-list">
             {events.length === 0 ? (

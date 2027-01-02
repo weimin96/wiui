@@ -2,6 +2,7 @@ import { useRef, useState, type CSSProperties } from 'react'
 import { LayoutDashboard, Files, Users, Settings, Layers, UserRound, Clock, Link2 } from 'lucide-react'
 import {
   Button,
+  Checkbox,
   Dock,
   DockLayout,
   FloatingWindow,
@@ -72,7 +73,7 @@ function FloatingDemo({ dockable = false }: { dockable?: boolean }) {
   const propertyFields = (
     <div className="browser-demo-form">
       <label className="browser-demo-field"><span>对象名称</span><Input value={layer} onChange={event => setLayer(event.target.value)} /></label>
-      <label className="browser-demo-row"><input type="checkbox" checked={grid} onChange={event => setGrid(event.target.checked)} /><span>显示网格</span></label>
+      <Checkbox size="sm" label="显示网格" checked={grid} onCheckedChange={setGrid} />
     </div>
   )
 

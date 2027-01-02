@@ -11,12 +11,14 @@ import {
 import {
   arSAMessages,
   Button,
+  ColorPicker,
   CopyButton,
   DropdownMenu,
   enUSMessages,
   IconButton,
   Input,
   jaJPMessages,
+  Slider,
   Toast,
   UIProvider,
   useToast,
@@ -564,14 +566,15 @@ function BrowserShell({
               onChange={event => setQuery(event.target.value)}
             />
             {query && (
-              <button
-                type="button"
+              <IconButton
+                size="xs"
+                variant="ghost"
                 className="browser-search-clear"
                 aria-label="清除搜索"
                 onClick={() => setQuery('')}
               >
                 <X size={14} aria-hidden="true" />
-              </button>
+              </IconButton>
             )}
           </label>
 
@@ -807,15 +810,15 @@ function BrowserShell({
                   </div>
                 </div>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, alignItems: 'center', fontSize: 12 }}>
-                  <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                     <span>主色 --wii-primary</span>
-                    <input
-                      type="color"
+                    <ColorPicker
+                      triggerMode="popover"
                       aria-label="主色"
                       value={customPrimary || '#0b7f63'}
-                      onChange={e => setCustomPrimary(e.target.value)}
+                      onValueChange={setCustomPrimary}
                     />
-                  </label>
+                  </div>
                   <div style={{ display: 'inline-flex', gap: 6 }}>
                     {[
                       { label: '薄荷', hex: '#0b7f63' },
@@ -833,18 +836,18 @@ function BrowserShell({
                       </Button>
                     ))}
                   </div>
-                  <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, minWidth: 210 }}>
                     <span>控件圆角 {customRadius !== null ? `${customRadius}px` : '预设默认'}</span>
-                    <input
-                      type="range"
+                    <Slider
                       min={0}
                       max={20}
                       step={2}
+                      showValue={false}
                       aria-label="控件圆角"
                       value={customRadius ?? 12}
-                      onChange={e => setCustomRadius(Number(e.target.value))}
+                      onValueChange={setCustomRadius}
                     />
-                  </label>
+                  </div>
                 </div>
               </section>
             )}
