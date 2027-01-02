@@ -24,4 +24,5 @@
 @import "./styles/transitions.css";
 @import "./styles/rtl.css";
 @import "./styles/status-indicator.css";
+@import "./styles/file-list.css";
 @import "./styles/a11y.css";

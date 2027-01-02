@@ -241,6 +241,7 @@
     "./styles/run-replay.css": "./styles/components/run-replay.css",
     "./styles/editable-table.css": "./styles/components/editable-table.css",
     "./styles/calendar.css": "./styles/components/calendar.css",
+    "./styles/file-list.css": "./styles/components/file-list.css",
     "./styles/file-explorer.css": "./styles/components/file-explorer.css",
     "./styles/selection-manager.css": "./styles/components/selection-manager.css",
     "./styles/terminal.css": "./styles/terminal.css",
@@ -984,6 +985,10 @@
     "./calendar": {
       "types": "./dist/entries/calendar.d.ts",
       "import": "./dist/entries/calendar.js"
+    },
+    "./file-list": {
+      "types": "./dist/entries/file-list.d.ts",
+      "import": "./dist/entries/file-list.js"
     },
     "./file-explorer": {
       "types": "./dist/entries/file-explorer.d.ts",

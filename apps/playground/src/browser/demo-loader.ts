@@ -22,9 +22,11 @@ type DemoGroup =
   | 'terminal'
   | 'listSettings'
   | 'statusIndicator'
+  | 'fileList'
 
 // Each catalog component has exactly one assignment to its lazy demo group.
 const GROUP_MEMBERS: Array<[DemoGroup, string[]]> = [
+  ['fileList', ['FileList']],
   ['statusIndicator', ['StatusIndicator']],
   ['listSettings', ['List', 'SettingsGroup', 'SettingsRow']],
   [
@@ -189,6 +191,7 @@ export const demoGroupAssignments: ReadonlyArray<readonly [string, DemoGroup]> =
 export const demoGroupByComponent: Record<string, DemoGroup> = Object.fromEntries(demoGroupAssignments)
 
 const loaders: Record<DemoGroup, () => Promise<DemoRegistry>> = {
+  fileList: () => import('./demos-file-list.js').then(module => module.fileListDemos),
   statusIndicator: () => import('./demos-status-indicator.js').then(module => module.statusIndicatorDemos),
   listSettings: () => import('./demos-list-settings.js').then(module => module.listSettingsDemos),
   collect: () => import('./demos-collect.js').then(module => module.collectDemos),

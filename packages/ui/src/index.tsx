@@ -1183,6 +1183,7 @@ export {
   type FileExplorerEntry,
   type FileExplorerProps,
 } from './components/file-explorer.js'
+export { FileList, type FileListProps, type FileListRow, type FileListColumn } from './components/file-list.js'
 export {
   SelectionManager,
   useSelectionManager,

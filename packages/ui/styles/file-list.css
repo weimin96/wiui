@@ -1,0 +1,115 @@
+/* A flat, controlled file list. The checkbox/action supply native semantics;
+   a real table keeps the metadata columns aligned as names grow. */
+.wii-file-list {
+  --_wii-file-row: 2.5rem;
+  --_wii-file-check: max(2rem, var(--wii-touch-target, 0px));
+  --_wii-file-inset: 0.625rem;
+  min-inline-size: 0;
+  overflow-x: auto;
+  color: var(--wii-text);
+}
+.wii-file-list[data-density="compact"] {
+  --_wii-file-row: 2rem;
+  --_wii-file-inset: 0.375rem;
+}
+.wii-file-list-table {
+  inline-size: 100%;
+  min-inline-size: 11rem;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: var(--wii-type-body, 0.875rem);
+  line-height: var(--wii-leading-label, 1.4);
+}
+.wii-file-list-selection-column { inline-size: var(--_wii-file-check); }
+.wii-file-list-table th {
+  font-size: var(--wii-type-caption, 0.75rem);
+  position: relative;
+  color: var(--wii-muted);
+  font-weight: var(--wii-weight-label, 550);
+  text-align: start;
+  background: var(--wii-surface-sunken);
+  padding: 0.5rem var(--_wii-file-inset);
+  overflow-wrap: anywhere;
+}
+.wii-file-list-table thead[data-visually-hidden] th {
+  padding: 0;
+  border: 0;
+  height: 0;
+}
+.wii-file-list-table thead[data-visually-hidden] th > span {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.wii-file-list-table tbody tr + tr { border-block-start: 1px solid var(--wii-border-subtle); }
+.wii-file-list-table tbody tr[data-selected] { background: var(--wii-surface-selected, var(--wii-primary-soft)); }
+.wii-file-list-table .wii-file-list-selection {
+  text-align: center;
+  padding: 0;
+}
+.wii-file-list-selection > [data-wii-checkbox],
+.wii-file-list-selection-reason > [data-wii-checkbox] {
+  vertical-align: middle;
+  min-block-size: max(var(--_wii-file-row), var(--wii-touch-target, 0px));
+}
+.wii-file-list-selection-reason { display: inline-grid; place-items: center; }
+.wii-file-list-selection-reason:focus-visible { outline: 2px solid var(--wii-focus-outline, var(--wii-primary)); }
+.wii-file-list-name-cell { padding: 0; min-inline-size: 0; }
+.wii-file-list-name,
+[data-wii] .wii-file-list-name[data-wii-button] {
+  --wii-button-height-xs: var(--_wii-file-row);
+  --wii-button-padding-inline: var(--_wii-file-inset);
+  box-sizing: border-box;
+  min-inline-size: 0;
+  inline-size: 100%;
+  min-block-size: max(var(--_wii-file-row), var(--wii-touch-target, 0px));
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding-inline: var(--_wii-file-inset);
+  text-align: start;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+}
+label.wii-file-list-name { border: 1px solid transparent; }
+.wii-file-list-name[for] { cursor: pointer; }
+.wii-file-list-name-text {
+  display: block;
+  min-inline-size: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wii-file-list-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: 1rem;
+  block-size: 1rem;
+  color: var(--wii-muted);
+}
+.wii-file-list-icon[data-kind="folder"] { color: var(--wii-warning); }
+.wii-file-list-icon > svg { inline-size: 100%; block-size: 100%; }
+.wii-file-list-meta {
+  padding: 0 var(--_wii-file-inset);
+  color: var(--wii-muted);
+  font-size: var(--wii-type-caption, 0.75rem);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.wii-file-list-table [data-align="end"] { text-align: end; }
+.wii-file-list-table [data-align="center"] { text-align: center; }
+.wii-file-list-empty { text-align: center; color: var(--wii-muted); padding: 1rem; }
+@media (pointer: coarse) {
+  .wii-file-list { --_wii-file-check: max(44px, var(--wii-touch-target, 0px)); }
+  .wii-file-list[data-density] { --_wii-file-row: 2.75rem; }
+  .wii-file-list-selection [data-wii-checkbox] { min-inline-size: 44px; }
+}
+@media (forced-colors: active) {
+  .wii-file-list-table tbody tr[data-selected] { outline: 1px solid Highlight; outline-offset: -1px; }
+}

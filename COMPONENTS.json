@@ -1522,6 +1522,14 @@
       "use": "月视图日程日历，支持周起始日配置、月份切换、日程徽章与日期/事件选中"
     },
     {
+      "name": "FileList",
+      "zhName": "文件列表",
+      "phase": "P5",
+      "family": "data",
+      "status": "beta",
+      "use": "受控平面文件列表，文件夹打开和多选相互独立，支持元信息列、禁用原因及外部分页"
+    },
+    {
       "name": "FileExplorer",
       "zhName": "文件资源管理器",
       "phase": "P5",

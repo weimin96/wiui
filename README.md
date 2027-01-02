@@ -21,7 +21,7 @@ wiui 提供一套共享的界面组件、交互算法与设计变量，围绕四
 
 组件自带样式，不依赖 Tailwind，可直接接入任意 React 19 项目。
 
-当前为 `0.1.0-beta.0` 版本（npm `beta` 标签）：`COMPONENTS.json` 登记的 206 项组件与 Registry Blocks（198 个组件 + 8 个旗舰页面模板）均已实现，其中 **36 项**核心基础、表单、数据、工作台与 AI 原语已进入 `stable` 成熟度，**17 项**高频组件处于 `beta` 成熟度，其余专业场景组件处于 `preview` 成熟度。
+当前为 `0.1.0-beta.0` 版本（npm `beta` 标签）：`COMPONENTS.json` 登记的 207 项组件与 Registry Blocks（199 个组件 + 8 个旗舰页面模板）均已实现，其中 **36 项**核心基础、表单、数据、工作台与 AI 原语已进入 `stable` 成熟度，**18 项**高频组件处于 `beta` 成熟度，其余专业场景组件处于 `preview` 成熟度。
 
 在线体验：[weimin96.github.io/wiui](https://weimin96.github.io/wiui/)
 
@@ -111,6 +111,28 @@ export function StatusLine() {
 状态与文案由应用决定。默认不播报；重要状态变化可加 `announce`。未提供 `icon` 时显示圆点，`loading` 优先显示单个 Spinner。自定义 SVG 使用 `motion="stagger"` 时，只给可动部分添加 `data-wii-motion-segment`，通过 `--wii-motion-segment-index` 指定顺序。减少动态效果时仍保留图形与含义。
 
 `iconOnly` 自动保留可访问名称和键盘提示。响应式布局也可通过稳定的 `[data-wii-status-label]` 选择器仅视觉隐藏文字；不要用 `display: none` 把名称一同隐藏。
+
+### 文件列表
+
+```tsx
+import { useState } from 'react'
+import { FileList, type FileListRow } from '@weimin96/wiui/file-list'
+import '@weimin96/wiui/styles/file-list.css'
+
+export function Files({ rows, openFolder }: {
+  rows: FileListRow[]
+  openFolder: (row: FileListRow) => void
+}) {
+  const [selectedKeys, setSelectedKeys] = useState<string[]>([])
+  return <FileList rows={rows} selectedKeys={selectedKeys}
+    onSelectionChange={setSelectedKeys} onOpen={openFolder}
+    density="compact" />
+}
+```
+
+与管理完整目录视图的 FileExplorer 不同，FileList 只渲染传入的平面列表，不查询文件系统、不递归、不排序或内部分页。键必须唯一且稳定，跨页选择由宿主保留或重置。文件夹名称独立打开，复选框仅变更选择；`selectionDisabled` 与 `openDisabled` 可分别禁用，`disabled` 同时禁用，原因通过对应的 `...Reason` 提供。
+
+默认大小与修改时间是宿主预格式化的字符串，用 `showSize` / `showModified` 选择显示，或传入自定义 `columns`（包含 key、label、width、align、render）。`showHeader` 控制表头外观，隐藏时保留原生表格列语义；`getSelectionLabel` 可覆盖默认本地化名称。长文件名只在实际溢出时显示 Tooltip，不增加非必要提示。文件的名称可随对应复选框选择；默认只有文件夹可打开，文件显式设置 `openable: true` 可启用打开。批量限制、授权和实际操作必须由宿主校验。
 
 在工作区中引用本地包：
 
