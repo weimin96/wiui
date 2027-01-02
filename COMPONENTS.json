@@ -131,6 +131,7 @@
     },
     {
       "name": "Toolbar",
+      "propTargetMember": "Button",
       "zhName": "工具栏",
       "phase": "P2",
       "family": "navigation",

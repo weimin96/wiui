@@ -148,16 +148,26 @@ describe('r53 example host-context strict type inference', () => {
     expect(inputResult.metadata.inferredVariables.some(v => v.name === 'setValue')).toBe(true)
   })
 
-  it('passes all 427 variants through verify-demo-examples.mjs --no-render and cleans temporary directories', () => {
+  it('passes every catalog variant through verify-demo-examples.mjs --no-render and cleans temporary directories', () => {
     const output = execFileSync(process.execPath, [resolve(root, 'scripts/verify-demo-examples.mjs'), '--no-render'], {
       cwd: root,
       encoding: 'utf8',
       timeout: 60000,
       stdio: ['ignore', 'pipe', 'pipe'],
     })
-    expect(output).toContain('Standalone module examples (可运行示例 / Registry 模板) typechecked with tsc: 117 (errors: 0)')
-    expect(output).toMatch(/API snippets context-inferred strict tsc: 310\/310 passed \(context-inferred bindings \d+, external function placeholders \d+, external component placeholders \d+\)/)
-    expect(output).toContain('Total variants passing strict tsc semantic check: 427/427')
+    const loaded = output.match(/Loaded (\d+) variants across (\d+) catalog items\./)
+    const standalone = output.match(/Standalone module examples \(可运行示例 \/ Registry 模板\) typechecked with tsc: (\d+) \(errors: 0\)/)
+    const snippets = output.match(/API snippets context-inferred strict tsc: (\d+)\/(\d+) passed \(context-inferred bindings \d+, external function placeholders \d+, external component placeholders \d+\)/)
+    const totals = output.match(/Total variants passing strict tsc semantic check: (\d+)\/(\d+)/)
+    expect(loaded && standalone && snippets && totals).not.toBeNull()
+    const variantCount = Number(loaded![1])
+    expect(variantCount).toBeGreaterThan(0)
+    expect(Number(standalone![1])).toBeGreaterThan(0)
+    expect(Number(snippets![1])).toBeGreaterThan(0)
+    expect(Number(snippets![1])).toBe(Number(snippets![2]))
+    expect(Number(standalone![1])+Number(snippets![1])).toBe(variantCount)
+    expect(Number(totals![1])).toBe(variantCount)
+    expect(Number(totals![2])).toBe(variantCount)
     expect(existsSync(resolve(root, 'apps/playground/node_modules/.cache/wii-example-check'))).toBe(false)
     expect(existsSync(resolve(root, 'node_modules/.cache/wii-consumer-check'))).toBe(false)
   }, 60000)

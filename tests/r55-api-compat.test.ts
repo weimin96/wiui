@@ -39,6 +39,21 @@ describe('API compatibility report', () => {
     for (const dir of tmpDirs.splice(0)) rmSync(dir, { recursive: true, force: true })
   })
 
+  it('retains documented compound member and precise required-native-attribute forwarding', () => {
+    type Prop = {name:string; type:string; nativePropsType?:string}
+    type Entry = {name:string;propTargetMember:string;parts:{name:string;props:Prop[]}[]}
+    const manifest = JSON.parse(readFileSync(join(root,'apps/playground/src/api-manifest.json'),'utf8')) as {components:Entry[]}
+    const toolbar = manifest.components.find(component => component.name === 'Toolbar')!
+    expect(toolbar.propTargetMember).toBe('Button')
+    const rootProps = toolbar.parts.find(part => part.name === 'Root')!.props
+    expect(rootProps.map(prop => prop.name)).toEqual(expect.arrayContaining(['size','variant','...props']))
+    const forwarded = rootProps.find(prop => prop.name === '...props')!
+    expect(forwarded.type).toBe('ToolbarRootProps')
+    expect(forwarded.nativePropsType).toBeUndefined()
+    const buttonProps = toolbar.parts.find(part => part.name === 'Button')!.props.map(prop => prop.name)
+    expect(buttonProps).toEqual(expect.arrayContaining(['loading','asChild']))
+  })
+
   it('compares verified native forwarding rather than a renamed synthetic spread alias', () => {
     const native = 'DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>'
     const base = buildBaselineSnapshot(manifestWith([{ name: '...props', type: native, required: false }]))

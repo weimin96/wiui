@@ -1172,7 +1172,22 @@ function forwardedHtmlAttributes(type, location) {
       checker.getTypeOfSymbolAtLocation(actual, location),
     )
   })
-  if (!acceptsAll(html)) return null
+  if (!acceptsAll(html)) {
+    // A declared wrapper may require an otherwise optional native attribute.
+    // Keep its precise alias summary, without claiming unrestricted HTML/ref
+    // forwarding. Do not accept removed attributes or narrowed defined values.
+    if (!type.aliasSymbol || !checker.getPropertiesOfType(html).every(original => {
+      const actual = type.getProperty(original.name)
+      if (!actual) return false
+      if (original === actual) return true
+      const oldType = checker.getTypeOfSymbolAtLocation(original, location)
+      const newType = checker.getTypeOfSymbolAtLocation(actual, location)
+      if (checker.isTypeAssignableTo(oldType, newType)) return true
+      return !!(original.flags & ts.SymbolFlags.Optional) && !(actual.flags & ts.SymbolFlags.Optional) && oldType.isUnion() &&
+        oldType.types.filter(member => !(member.flags & ts.TypeFlags.Undefined)).every(member => checker.isTypeAssignableTo(member, newType))
+    })) return null
+    return {}
+  }
   const classAttrs = candidates.find(part => part.symbol?.getName() === 'ClassAttributes' &&
     part.symbol.declarations?.some(d => /\/@types\/react\//.test(d.getSourceFile().fileName)))
   // When the old declaration was a direct React.ComponentPropsWithRef
@@ -1260,7 +1275,7 @@ function choosePropTarget(members) {
 
 // 字段约定（向后兼容新增可选字段）：
 // - propTargetMember: 直接函数组件为 null，parts 为 []；复合组件为承载顶层 props 的成员名
-//   （优先选有自定义业务 props 的 Root / Group / Provider，否则选自定义 props 最多的可调用大写成员）。
+//   （目录显式指定时使用指定成员；否则优先 Root / Group / Provider，再选自定义 props 最多的可调用大写成员）。
 // - parts: 复合组件全部可调用大写成员数组；parts[].name 为成员短名（如 "Content"），
 //   parts[].exportName 为限定访问名（如 "Dialog.Content"）；直接函数组件 parts 为 []。
 // - ApiProp 新增可选字段：
@@ -1269,8 +1284,11 @@ function choosePropTarget(members) {
 //   defaultValue?: string —— 源码解构或显式回退逻辑核实出的默认值字符串表示（不确定则不写）；
 //   unit?: string —— 明确单位（'ms' | 'px' | 's' | '字节'），仅用于单位明确的数值属性；
 //   min?: number; max?: number —— 源码/JSDoc 核实或纯数字字面量联合极值得到的数值上下限。
-function extractPropsFor(componentName) {
+function extractPropsFor(componentName, explicitMember) {
   const { selfType, members } = getCallableMemberTypes(componentName)
+  if (explicitMember !== undefined && !members.some(member => member.name === explicitMember)) {
+    throw new Error(`Invalid propTargetMember ${componentName}.${explicitMember}`)
+  }
 
   if (!members.length) {
     // 直接函数组件（或命名类型签名兜底）
@@ -1300,7 +1318,7 @@ function extractPropsFor(componentName) {
     }
   })
 
-  const targetMemberName = choosePropTarget(members)
+  const targetMemberName = explicitMember ?? choosePropTarget(members)
   const target = parts.find(p => p.name === targetMemberName)
   const targetMemberInfo = members.find(m => m.name === targetMemberName)
   return {
@@ -1346,7 +1364,7 @@ const entries = catalog.components.map(c => {
       parts: [],
     }
   }
-  const { propTargetMember, propsType, props, parts, targetType } = extractPropsFor(c.name)
+  const { propTargetMember, propsType, props, parts, targetType } = extractPropsFor(c.name, c.propTargetMember)
   const { selfType, members } = getCallableMemberTypes(c.name)
   const callableTypes = [
     ...(propTargetMember === null ? [selfType] : [targetType]),

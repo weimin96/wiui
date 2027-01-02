@@ -167,6 +167,7 @@ export {
   Toolbar,
   AdaptiveActionBar,
   type ToolbarRootProps,
+  type ToolbarGroupProps,
   type AdaptiveToolbarProps,
   type AdaptiveToolbarAction,
 } from './components/toolbar.js'
@@ -897,6 +898,7 @@ export {
   DiffViewer,
   type DiffLine,
   type DiffViewerProps,
+  type DiffViewerPosition,
 } from './components/diff-viewer.js'
 
 export {
