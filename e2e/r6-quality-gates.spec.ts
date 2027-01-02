@@ -15,6 +15,8 @@ test.describe('R6 quality gates: overlay leak, global theme/density, and accessi
       await expect(page.getByRole('dialog', { name: '重命名配置' })).toHaveCount(0)
     }
 
+    await expect(page.locator('[data-wii-dialog-backdrop]')).toHaveCount(0)
+
     const residual = await page.evaluate(() => ({
       backdrops: document.querySelectorAll('[data-wii-dialog-backdrop]').length,
       bodyOverflow: document.body.style.overflow,

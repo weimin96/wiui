@@ -861,7 +861,8 @@ function CatalogExplorerP5Lab() {
   const [replayKey, setReplayKey] = useState(0)
 
   const matches = catalogData.components.filter(c => {
-    if (statusFilter !== 'all' && c.status !== statusFilter) return false
+    if (statusFilter === 'preview' && c.status === 'planned') return false
+    if (statusFilter === 'planned' && c.status !== 'planned') return false
     const q = query.trim().toLowerCase()
     if (!q) return true
     return `${c.name} ${c.zhName ?? ''} ${c.family} ${c.phase}`.toLowerCase().includes(q)

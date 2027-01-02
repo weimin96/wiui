@@ -1,4 +1,11 @@
+import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
+
+const CATALOG_COUNT = (
+  JSON.parse(readFileSync(new URL('../COMPONENTS.json', import.meta.url), 'utf8')) as {
+    components: unknown[]
+  }
+).components.length
 
 test.describe('P5.3 Read-only Catalog Explorer', () => {
   test('filters preview vs planned components and only shows import snippets for implemented exports', async ({
@@ -19,7 +26,7 @@ test.describe('P5.3 Read-only Catalog Explorer', () => {
     // Filter by preview -> all catalog items are implemented
     await search.fill('')
     await section.getByRole('button', { name: '已可用' }).click()
-    await expect(section.getByTestId('p5-catalog-count')).toContainText('共匹配 162 项')
+    await expect(section.getByTestId('p5-catalog-count')).toContainText(`共匹配 ${CATALOG_COUNT} 项`)
     await expect(section.getByText('规划中（暂无公开导出）')).toHaveCount(0)
 
     // Filter by planned -> 0 items remaining

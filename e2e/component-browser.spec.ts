@@ -1,4 +1,11 @@
+import { readFileSync } from 'node:fs'
 import { expect, test, type BrowserContext } from '@playwright/test'
+
+const CATALOG_COUNT = (
+  JSON.parse(readFileSync(new URL('../COMPONENTS.json', import.meta.url), 'utf8')) as {
+    components: unknown[]
+  }
+).components.length
 
 async function enableClipboard(context: BrowserContext) {
   if (context.browser()?.browserType().name() === 'chromium') {
@@ -68,8 +75,8 @@ test.describe('Component browser', () => {
     await expect(nav).not.toContainText('React Bits')
     await expect(nav).not.toContainText('特色组件')
 
-    await expect(nav.locator('.browser-nav-item')).toHaveCount(162)
-    await expect(nav.locator('.browser-nav-zh')).toHaveCount(162)
+    await expect(nav.locator('.browser-nav-item')).toHaveCount(CATALOG_COUNT)
+    await expect(nav.locator('.browser-nav-zh')).toHaveCount(CATALOG_COUNT)
     await expect(nav.getByRole('region', { name: '基础组件' }).getByRole('button', { name: '按钮 Button', exact: true })).toBeVisible()
     await expect(nav.getByRole('region', { name: '表单组件' }).getByRole('button', { name: '输入框 Input', exact: true })).toBeVisible()
     await expect(nav.getByRole('region', { name: '表单组件' }).getByRole('button', { name: '验证码输入 OTPInput', exact: true })).toBeVisible()
@@ -533,7 +540,7 @@ test.describe('Component browser', () => {
     await expect(page.locator('.wii-bento-item[data-featured]')).toContainText('一个入口，处理文字、图片与声音')
 
     await page.goto('/?c=BorderBeam')
-    await page.getByRole('button', { name: '运行检查' }).click()
+    await page.getByRole('button', { name: '运行检查', exact: true }).click()
     await expect(page.getByText('已完成 1 次检查')).toBeVisible()
     await page.getByRole('button', { name: '暂停流光' }).click()
     await expect(page.locator('.wii-border-beam')).toHaveAttribute('data-paused', '')
