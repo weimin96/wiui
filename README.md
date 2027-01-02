@@ -21,7 +21,7 @@ wiui 提供一套共享的界面组件、交互算法与设计变量，围绕四
 
 组件自带样式，不依赖 Tailwind，可直接接入任意 React 19 项目。
 
-当前为 `0.1.0-beta.0` 版本（npm `beta` 标签）：`COMPONENTS.json` 登记的 205 项组件与 Registry Blocks（197 个组件 + 8 个旗舰页面模板）均已实现，其中 **36 项**核心基础、表单、数据、工作台与 AI 原语已进入 `stable` 成熟度，**16 项**高频复杂组件处于 `beta` 成熟度，其余专业场景组件处于 `preview` 成熟度。
+当前为 `0.1.0-beta.0` 版本（npm `beta` 标签）：`COMPONENTS.json` 登记的 206 项组件与 Registry Blocks（198 个组件 + 8 个旗舰页面模板）均已实现，其中 **36 项**核心基础、表单、数据、工作台与 AI 原语已进入 `stable` 成熟度，**17 项**高频组件处于 `beta` 成熟度，其余专业场景组件处于 `preview` 成熟度。
 
 在线体验：[weimin96.github.io/wiui](https://weimin96.github.io/wiui/)
 
@@ -92,6 +92,25 @@ export function App() {
   )
 }
 ```
+
+### 行内状态
+
+```tsx
+import { StatusIndicator } from '@weimin96/wiui/status-indicator'
+import '@weimin96/wiui/styles/status-indicator.css'
+
+export function StatusLine() {
+  return <>
+    <StatusIndicator tone="success" label="可连接" />
+    <StatusIndicator loading label="连接中" />
+    <StatusIndicator tone="danger" label="失败" description="目标文件已存在" iconOnly />
+  </>
+}
+```
+
+状态与文案由应用决定。默认不播报；重要状态变化可加 `announce`。未提供 `icon` 时显示圆点，`loading` 优先显示单个 Spinner。自定义 SVG 使用 `motion="stagger"` 时，只给可动部分添加 `data-wii-motion-segment`，通过 `--wii-motion-segment-index` 指定顺序。减少动态效果时仍保留图形与含义。
+
+`iconOnly` 自动保留可访问名称和键盘提示。响应式布局也可通过稳定的 `[data-wii-status-label]` 选择器仅视觉隐藏文字；不要用 `display: none` 把名称一同隐藏。
 
 在工作区中引用本地包：
 

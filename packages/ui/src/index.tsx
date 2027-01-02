@@ -665,6 +665,8 @@ export {
   type SemanticTone,
 } from './components/display.js'
 
+export { StatusIndicator, type StatusIndicatorProps } from './components/status-indicator.js'
+
 export {
   Alert,
   Progress,

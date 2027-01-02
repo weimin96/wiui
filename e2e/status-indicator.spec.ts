@@ -1,0 +1,53 @@
+import { expect, test } from '@playwright/test'
+
+test('a named icon keeps its reason before focus, while its tooltip is open and after Escape', async ({ page }) => {
+  await page.goto('/?c=StatusIndicator')
+  const preview = page.locator('[data-preview-stage]').first()
+  const failure = preview.getByRole('img', { name: '传输失败' })
+  await expect(failure).toHaveAccessibleDescription('目标文件已存在')
+  await preview.locator('[data-wii-status-indicator]').first().evaluate(el => {
+    (el as HTMLElement).tabIndex = 0
+    ;(el as HTMLElement).focus()
+  })
+  await page.keyboard.press('Tab')
+  await expect(failure).toBeFocused()
+  await expect(page.getByRole('tooltip')).toContainText('目标文件已存在')
+  await expect(failure).toHaveAccessibleDescription('目标文件已存在')
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('tooltip')).toHaveCount(0)
+  await expect(failure).toBeFocused()
+  await expect(failure).toHaveAccessibleDescription('目标文件已存在')
+  await expect(preview.getByRole('status')).toHaveCount(0)
+})
+
+test('only marked segments animate; loading and signal motion stop for reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/?c=StatusIndicator')
+  const preview = page.locator('[data-preview-stage]').first()
+  const signal = preview.locator('[data-wii-status-indicator][data-pulse-pattern="stagger"]')
+  const parts = signal.locator('[data-wii-motion-segment]')
+  await expect(parts).toHaveCount(3)
+  await expect(parts.first()).toHaveCSS('animation-name', 'wii-badge-segment-stagger')
+  await expect(parts.nth(1)).toHaveCSS('animation-delay', '0.18s')
+  await expect(signal.locator('svg')).toHaveCSS('width', '14px')
+  const spinner = preview.locator('[data-wii-spinner-standalone]')
+  await expect(spinner).toHaveCSS('animation-name', 'wii-spin')
+  await expect(spinner).toHaveCSS('width', '16px')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(parts.first()).toHaveCSS('animation-name', 'none')
+  await expect(spinner).toHaveCSS('animation-name', 'none')
+})
+
+test('forced colors suppress both animations and preserve a visible focus outline', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Verified with Chromium forced-colors emulation')
+  await page.emulateMedia({ forcedColors: 'active' })
+  await page.goto('/?c=StatusIndicator')
+  const preview = page.locator('[data-preview-stage]').first()
+  await expect(preview.locator('[data-wii-motion-segment]').first()).toHaveCSS('animation-name', 'none')
+  const spinner = preview.locator('[data-wii-spinner-standalone]')
+  await expect(spinner).toHaveCSS('animation-name', 'none')
+  const failure = preview.getByRole('img', { name: '传输失败' })
+  await failure.focus()
+  await expect(failure).toHaveCSS('outline-style', 'solid')
+  await expect(failure).toHaveAccessibleDescription('目标文件已存在')
+})

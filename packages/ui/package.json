@@ -90,6 +90,7 @@
     "./styles/link.css": "./styles/components/link.css",
     "./styles/copy-button.css": "./styles/components/copy-button.css",
     "./styles/badge.css": "./styles/components/badge.css",
+    "./styles/status-indicator.css": "./styles/components/status-indicator.css",
     "./styles/tag.css": "./styles/components/tag.css",
     "./styles/avatar.css": "./styles/components/avatar.css",
     "./styles/statistic.css": "./styles/components/statistic.css",
@@ -379,6 +380,10 @@
     "./badge": {
       "types": "./dist/entries/badge.d.ts",
       "import": "./dist/entries/badge.js"
+    },
+    "./status-indicator": {
+      "types": "./dist/entries/status-indicator.d.ts",
+      "import": "./dist/entries/status-indicator.js"
     },
     "./tag": {
       "types": "./dist/entries/tag.d.ts",

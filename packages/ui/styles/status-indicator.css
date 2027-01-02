@@ -1,0 +1,46 @@
+/* Badge owns dot, gap and segmented/pulse motion. This contract just sizes the
+   slotted status artwork; other badges and standalone spinners are unaffected. */
+[data-wii] .wii-status-indicator {
+  --_wii-status-glyph: 0.875rem;
+  max-inline-size: 100%;
+}
+[data-wii] .wii-status-indicator[data-size="md"] {
+  --_wii-status-glyph: 1rem;
+  font-size: var(--wii-type-label, 0.8125rem);
+}
+[data-wii] .wii-status-indicator:not([data-icon-only]) > [data-wii-status-label] {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+[data-wii] .wii-status-indicator[data-custom-indicator] > [aria-hidden="true"] > :is(svg, [data-wii-spinner-standalone]) {
+  box-sizing: border-box;
+  inline-size: var(--_wii-status-glyph);
+  block-size: var(--_wii-status-glyph);
+}
+[data-wii] .wii-status-indicator [data-wii-spinner-standalone] {
+  border-top-color: currentColor;
+}
+[data-wii] .wii-status-indicator[data-icon-only] {
+  min-inline-size: 1.5rem;
+  min-block-size: 1.5rem;
+  justify-content: center;
+}
+[data-wii] .wii-status-indicator:focus-visible {
+  outline: 2px solid var(--wii-focus-outline, var(--wii-primary));
+  outline-offset: 2px;
+}
+@media (pointer: coarse) {
+  [data-wii] .wii-status-indicator[data-icon-only] {
+    min-inline-size: 2rem;
+    min-block-size: 2rem;
+  }
+}
+@media (forced-colors: active) {
+  [data-wii] .wii-status-indicator [data-wii-spinner-standalone] {
+    animation: none;
+    forced-color-adjust: none;
+    border-color: GrayText;
+    border-top-color: CanvasText;
+  }
+  [data-wii] .wii-status-indicator:focus-visible { outline-color: Highlight; }
+}

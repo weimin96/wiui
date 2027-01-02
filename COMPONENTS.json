@@ -250,6 +250,14 @@
       "use": "轻量计数或状态徽标，支持上限截断与圆点模式"
     },
     {
+      "name": "StatusIndicator",
+      "zhName": "状态指示器",
+      "phase": "P3",
+      "family": "feedback",
+      "status": "beta",
+      "use": "统一静态与运行状态的图标、动效、说明和可选读屏播报"
+    },
+    {
       "name": "Tag",
       "zhName": "标签",
       "phase": "P3",

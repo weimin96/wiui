@@ -102,8 +102,9 @@ describe('R48: API manifest quality, enumOptions, compound parts and MCP validat
   })
 
   it('generates non-empty Chinese descriptions without placeholders on top-level and part props', () => {
-    expect(manifest.count).toBe(205)
-    expect(manifest.components).toHaveLength(205)
+    const catalogCount = JSON.parse(readFileSync(resolve(root, 'COMPONENTS.json'), 'utf8')).components.length
+    expect(manifest.count).toBe(catalogCount)
+    expect(manifest.components).toHaveLength(catalogCount)
 
     let topPropCount = 0
     for (const entry of manifest.components) {
