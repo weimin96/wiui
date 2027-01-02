@@ -255,6 +255,17 @@ export type FormController<Values extends FormValues = FormValues> = {
   validateForm: () => Promise<FormErrors>
   validateFields: (names: string[], options?: { focusOnError?: boolean }) => Promise<FormErrors>
   submitForm: (event?: FormEvent<HTMLFormElement>) => Promise<void>
+  /** Validate and submit only a specified subset of field paths (e.g. a wizard step or section). */
+  submitFields: (
+    names: string[],
+    handler: (partialValues: Partial<Values>) => void | Promise<void>,
+    options?: { focusOnError?: boolean },
+  ) => Promise<{ ok: boolean; errors: FormErrors }>
+  /** Recover from an optimistic save conflict (e.g. HTTP 409) by merging untouched server fields while preserving dirty edits. */
+  resolveSaveConflict: (
+    serverValues: Partial<Values>,
+    strategy: 'keep-local' | 'accept-server' | 'merge-dirty',
+  ) => { mergedValues: Values; preservedDirtyFields: string[] }
   cancelSubmit: () => void
   reset: (nextValues?: Partial<Values>, options?: { clearDraft?: boolean; keepDirtyValues?: boolean }) => void
   discardDraft: () => void
@@ -701,6 +712,8 @@ class FormStore {
         validateForm: this.validateForm,
         validateFields: this.validateFields,
         submitForm: this.submitForm,
+        submitFields: this.submitFields,
+        resolveSaveConflict: this.resolveSaveConflict,
         cancelSubmit: this.cancelSubmit,
         reset: this.reset,
         discardDraft: this.discardDraft,
@@ -968,6 +981,80 @@ class FormStore {
       if (first) requestAnimationFrame(() => this.focusField(first))
     }
     return scopedErrors
+  }
+
+  submitFields = async (
+    names: string[],
+    handler: (partialValues: Partial<FormValues>) => void | Promise<void>,
+    options?: { focusOnError?: boolean },
+  ): Promise<{ ok: boolean; errors: FormErrors }> => {
+    const errors = await this.validateFields(names, options)
+    if (Object.keys(errors).length > 0) {
+      return { ok: false, errors }
+    }
+    let partial: FormValues = {}
+    for (const name of names) {
+      partial = setPathValue(partial, name, getPathValue(this.values, name))
+    }
+    this.internalSubmitting = true
+    this.notifyMeta()
+    this.notifyAll()
+    try {
+      await handler(partial)
+      for (const name of names) {
+        this.dirtyFields.delete(name)
+      }
+      this.dirty = this.dirtyFields.size > 0
+      this.submitError = null
+      this.notifyFields(names)
+      this.notifyMeta()
+      this.notifyAll()
+      return { ok: true, errors: {} }
+    } catch (error) {
+      this.submitError = error instanceof Error && error.message ? error.message : this.text('submitFailed')
+      this.notifyMeta()
+      this.notifyAll()
+      return { ok: false, errors: { _form: this.submitError } }
+    } finally {
+      this.internalSubmitting = false
+      this.notifyMeta()
+      this.notifyAll()
+    }
+  }
+
+  resolveSaveConflict = (
+    serverValues: Partial<FormValues>,
+    strategy: 'keep-local' | 'accept-server' | 'merge-dirty',
+  ): { mergedValues: FormValues; preservedDirtyFields: string[] } => {
+    const preservedDirtyFields: string[] = []
+    if (strategy === 'accept-server') {
+      this.values = { ...this.values, ...serverValues }
+      this.dirty = false
+      this.dirtyFields.clear()
+      this.submitError = null
+      this.notifyFields(Array.from(this.fields.keys()))
+      this.notifyMeta()
+      this.notifyAll()
+      return { mergedValues: this.values, preservedDirtyFields }
+    }
+    if (strategy === 'keep-local') {
+      this.submitError = null
+      this.notifyMeta()
+      this.notifyAll()
+      return { mergedValues: this.values, preservedDirtyFields: Array.from(this.dirtyFields) }
+    }
+    let merged: FormValues = { ...this.values, ...serverValues }
+    for (const dirtyPath of this.dirtyFields) {
+      merged = setPathValue(merged, dirtyPath, getPathValue(this.values, dirtyPath))
+      preservedDirtyFields.push(dirtyPath)
+    }
+    this.values = merged
+    this.dirty = preservedDirtyFields.length > 0
+    this.submitError = null
+    this.notifyFields(Array.from(this.fields.keys()))
+    this.notifyMeta()
+    this.notifyAll()
+    return { mergedValues: this.values, preservedDirtyFields }
   }
 
   focusField = (name: string): boolean => {
