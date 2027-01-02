@@ -1,5 +1,5 @@
 import { useId, useState, type CSSProperties, type ReactNode } from 'react'
-import { Wifi } from 'lucide-react'
+import { GitBranch, Wifi } from 'lucide-react'
 import {
   Alert,
   AlertDialog,
@@ -297,17 +297,20 @@ function CardMenuPreview() {
 
   return (
     <div style={frameStyle}>
-      <Card.Root>
-        <Card.Header>
-          <Card.Title>每日构建摘要</Card.Title>
+      <Card.Root padding="none" gap="none">
+        <Card.Header appearance="subtle" density="compact" divider>
+          <Card.Heading leading={<GitBranch />}>
+            <Card.Title as="h3">每日构建摘要</Card.Title>
+            <Card.Description truncate>main 分支 · 今天 09:42</Card.Description>
+          </Card.Heading>
           <Card.Actions>
+            <Button size="sm" variant="ghost" onClick={() => setLastAction('查看变更')}>查看变更</Button>
             <DropdownMenu.Root>
               <DropdownMenu.Trigger>
                 <IconButton aria-label="更多卡片操作">⋯</IconButton>
               </DropdownMenu.Trigger>
               <DropdownMenu.Content>
                 <DropdownMenu.Item onSelect={() => setLastAction('复制标识')}>复制标识</DropdownMenu.Item>
-                <DropdownMenu.Item onSelect={() => setLastAction('查看变更')}>查看变更</DropdownMenu.Item>
                 <DropdownMenu.Separator />
                 <DropdownMenu.Item danger onSelect={() => setLastAction('归档卡片')}>
                   归档
@@ -316,10 +319,9 @@ function CardMenuPreview() {
             </DropdownMenu.Root>
           </Card.Actions>
         </Card.Header>
-        <Card.Content>main 分支 · 12 个任务通过，耗时 4 分 18 秒。</Card.Content>
-        <Card.Footer>
+        <Card.Content style={{ padding: '0.75rem 1rem' }}>12 个任务通过，耗时 4 分 18 秒。</Card.Content>
+        <Card.Footer padding="sm">
           <Badge tone="success">构建成功</Badge>
-          <span style={subtleTextStyle}>今天 09:42</span>
         </Card.Footer>
       </Card.Root>
       <Status>最近操作：{lastAction}</Status>
@@ -367,33 +369,36 @@ function RuleCard() {
 
 const cardMenuCode = `
 import { useState } from 'react'
-import { Badge, Card, DropdownMenu, IconButton } from '@weimin96/wiui'
+import { GitBranch } from 'lucide-react'
+import { Badge, Button, Card, DropdownMenu, IconButton } from '@weimin96/wiui'
 
 function BuildCard() {
   const [lastAction, setLastAction] = useState('未操作')
   return (
     <div style={{ display: 'grid', gap: 12 }}>
-      <Card.Root>
-        <Card.Header>
-          <Card.Title>每日构建摘要</Card.Title>
+      <Card.Root padding="none" gap="none">
+        <Card.Header appearance="subtle" density="compact" divider>
+          <Card.Heading leading={<GitBranch />}>
+            <Card.Title as="h3">每日构建摘要</Card.Title>
+            <Card.Description truncate>main 分支 · 今天 09:42</Card.Description>
+          </Card.Heading>
           <Card.Actions>
+            <Button size="sm" variant="ghost" onClick={() => setLastAction('查看变更')}>查看变更</Button>
             <DropdownMenu.Root>
               <DropdownMenu.Trigger>
                 <IconButton aria-label="更多卡片操作">⋯</IconButton>
               </DropdownMenu.Trigger>
               <DropdownMenu.Content>
                 <DropdownMenu.Item onSelect={() => setLastAction('复制标识')}>复制标识</DropdownMenu.Item>
-                <DropdownMenu.Item onSelect={() => setLastAction('查看变更')}>查看变更</DropdownMenu.Item>
                 <DropdownMenu.Separator />
                 <DropdownMenu.Item danger onSelect={() => setLastAction('归档卡片')}>归档</DropdownMenu.Item>
               </DropdownMenu.Content>
             </DropdownMenu.Root>
           </Card.Actions>
         </Card.Header>
-        <Card.Content>main 分支 · 12 个任务通过，耗时 4 分 18 秒。</Card.Content>
-        <Card.Footer>
+        <Card.Content style={{ padding: '0.75rem 1rem' }}>12 个任务通过，耗时 4 分 18 秒。</Card.Content>
+        <Card.Footer padding="sm">
           <Badge tone="success">构建成功</Badge>
-          <span>今天 09:42</span>
         </Card.Footer>
       </Card.Root>
       <p>最近操作：{lastAction}</p>

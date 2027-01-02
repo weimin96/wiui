@@ -33,4 +33,27 @@ describe('Card panel surface contracts', () => {
       expect(section).not.toHaveAttribute('data-divider')
     }
   })
+
+  it('keeps the title, description and header action independently accessible', () => {
+    const open = vi.fn()
+    render(<Card.Root aria-labelledby="folder" aria-describedby="location">
+      <Card.Header density="compact" align="start" appearance="subtle">
+        <Card.Heading leading={<svg role="img" aria-label="folder icon" />}>
+          <Card.Title id="folder" as="h2">Source files</Card.Title>
+          <Card.Description id="location" truncate>/workspace/src</Card.Description>
+        </Card.Heading>
+        <Card.Actions><Button onClick={open}>Browse</Button></Card.Actions>
+      </Card.Header>
+    </Card.Root>)
+    const panel = screen.getByRole('article', { name: 'Source files' })
+    expect(panel).toHaveAccessibleDescription('/workspace/src')
+    expect(screen.getByRole('heading', { level: 2, name: 'Source files' })).toBeVisible()
+    expect(screen.queryByRole('img', { name: 'folder icon' })).toBeNull()
+    expect(panel.querySelector('[data-wii-card-header]')).toHaveAttribute('data-padding','sm')
+    const browse = screen.getByRole('button', { name: 'Browse' })
+    browse.focus()
+    expect(browse).toHaveFocus()
+    fireEvent.click(browse)
+    expect(open).toHaveBeenCalledOnce()
+  })
 })
