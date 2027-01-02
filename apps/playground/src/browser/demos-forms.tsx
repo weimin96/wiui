@@ -526,6 +526,17 @@ function DropzoneDemo({ variant }: { variant: string }) {
 
 /* ---------- Registry ---------- */
 
+const reviewDiffLines = [
+  { type: 'remove', oldLine: 10, text: '  "timeout": 1000,\r\n' },
+  { type: 'add', newLine: 10, text: '  "timeout": 2000,\n' },
+  { type: 'context', oldLine: 11, newLine: 11, text: '  "retries": 2,\n' },
+  { type: 'context', oldLine: 12, newLine: 12, text: '  "region": "local",\n' },
+  { type: 'context', oldLine: 13, newLine: 13, text: '  "encoding": "utf-8",\n' },
+  { type: 'context', oldLine: 14, newLine: 14, text: '  "enabled": true,\n' },
+  { type: 'remove', oldLine: 15, text: '  "mode": "legacy"\n' },
+  { type: 'add', newLine: 15, text: '  "mode": "direct"' },
+] as const
+
 export const formV2Demos: DemoRegistry = {
   Form: {
     summary: '表单内核：标准 Schema 校验、异步字段校验、错误摘要与首错聚焦、动态字段数组、草稿恢复、幂等提交与服务端错误落位。',
@@ -843,12 +854,18 @@ export const formV2Demos: DemoRegistry = {
 />`,
   },
   DiffViewer: {
-    summary: '代码与配置差异对比视图：内置零依赖行级 LCS Diff、双列行号与增删行数统计。',
+    summary: '代码与配置差异对比视图：支持原文本或预计算差异、行号、上下文筛选与变更定位。',
     variants: [
       { id: 'code', label: '代码变更' },
       { id: 'json', label: '配置对比' },
+      { id: 'precomputed', label: '预计算差异' },
+      { id: 'precomputed-split', label: '预计算并排' },
     ],
-    render: variant => (
+    render: variant => variant.startsWith('precomputed') ? (
+      <div style={{ width: '100%', minWidth: 0, maxWidth: 680 }}>
+        <DiffViewer fileName="config.json" navigation pageSize={3} lines={reviewDiffLines} view={variant === 'precomputed-split' ? 'split' : 'unified'} />
+      </div>
+    ) : (
       <div style={{ maxWidth: 520 }}>
         <DiffViewer
           fileName={variant === 'json' ? 'theme.tokens.json' : 'overlay-stack.ts'}
@@ -865,7 +882,16 @@ export const formV2Demos: DemoRegistry = {
         />
       </div>
     ),
-    code: () => `<DiffViewer fileName="config.json" before={oldText} after={newText} />`,
+    code: variant => variant.startsWith('precomputed') ? `<DiffViewer
+  fileName="config.json"
+  lines={[
+    { type: 'remove', oldLine: 10, text: 'const value = 1\\r\\n' },
+    { type: 'add', newLine: 10, text: 'const value = 2\\n' },
+  ]}
+  navigation
+  pageSize={3}
+  view="${variant === 'precomputed-split' ? 'split' : 'unified'}"
+/>` : `<DiffViewer fileName="config.json" before={oldText} after={newText} />`,
   },
   StreamingMarkdown: {
     summary: 'AI 流式安全 Markdown 渲染器：纯 React 节点渲染，支持未闭合代码块、列表、引用与安全链接过滤。',

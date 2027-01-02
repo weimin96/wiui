@@ -330,6 +330,7 @@
   }
 }
 .wii-diff-viewer {
+  min-width: 0;
   border: 1px solid var(--wii-border);
   border-radius: var(--wii-radius-container, 16px);
   background: var(--wii-surface);
@@ -339,6 +340,7 @@
 }
 .wii-diff-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -351,9 +353,12 @@
 .wii-diff-filename {
   font-weight: 600;
   color: var(--wii-text);
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .wii-diff-stats {
   display: inline-flex;
+  flex-shrink: 0;
   gap: 8px;
   font-variant-numeric: tabular-nums;
   font-weight: 600;
@@ -363,6 +368,43 @@
 .wii-diff-body {
   overflow-x: auto;
   padding: 4px 0;
+}
+.wii-diff-body[data-navigable] {
+  max-block-size: var(--wii-diff-max-body-height, 32rem);
+  overflow: auto;
+}
+.wii-diff-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-block-end: 1px solid var(--wii-border-subtle);
+  font-family: var(--wii-font-sans);
+}
+.wii-diff-pagination {
+  justify-content: center;
+  border-block-end: 0;
+  border-block-start: 1px solid var(--wii-border-subtle);
+}
+.wii-diff-position {
+  color: var(--wii-muted);
+  font-variant-numeric: tabular-nums;
+}
+.wii-diff-eol {
+  color: var(--wii-muted);
+  font-size: var(--wii-type-caption, 0.75rem);
+  user-select: none;
+}
+.wii-diff-empty {
+  padding: 12px;
+  color: var(--wii-muted);
+  font-family: var(--wii-font-sans);
+}
+:is(.wii-diff-line, .wii-diff-split-row)[data-diff-highlight] {
+  position: relative;
+  outline: 2px solid var(--wii-focus-outline, var(--wii-primary));
+  outline-offset: -2px;
 }
 .wii-diff-line {
   display: flex;
@@ -379,8 +421,8 @@
   background: color-mix(in srgb, var(--wii-danger) 13%, transparent);
 }
 .wii-diff-ln {
-  width: 28px;
-  flex: 0 0 28px;
+  width: max(28px, var(--wii-diff-gutter, 3ch));
+  flex: 0 0 max(28px, var(--wii-diff-gutter, 3ch));
   text-align: end;
   color: var(--wii-subtle);
   user-select: none;
@@ -401,6 +443,22 @@
   gap: 1px;
   background: var(--wii-border-subtle);
 }
+.wii-diff-columns {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-width: 560px;
+  gap: 1px;
+  background: var(--wii-border-subtle);
+  font-family: var(--wii-font-sans);
+  color: var(--wii-muted);
+}
+.wii-diff-columns > span {
+  background: var(--wii-surface-sunken);
+  padding: 4px 10px;
+}
 [data-wii] .wii-diff-split-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -410,6 +468,7 @@
 }
 [data-wii] .wii-diff-split-cell {
   display: flex;
+  min-width: 0;
   align-items: baseline;
   gap: 8px;
   min-height: 1.55em;
@@ -417,6 +476,11 @@
   white-space: pre;
   line-height: 1.55;
   background: var(--wii-surface);
+}
+[data-wii] .wii-diff-split-cell .wii-diff-code {
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 [data-wii] .wii-diff-split-cell[data-diff="add"] {
   background: color-mix(in srgb, var(--wii-success) 13%, var(--wii-surface));
