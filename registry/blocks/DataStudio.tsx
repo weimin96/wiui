@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react'
-import { formatGridTSV, parseGridTSV } from '@weimin96/wiui-interaction'
 import {
   applyGridBatchTransaction,
   Button,
@@ -7,7 +6,9 @@ import {
   createFilterGroup,
   DataGrid,
   filterRowsByGroup,
+  formatGridTSV,
   Input,
+  parseGridTSV,
   revertGridBatchTransaction,
   Select,
   StatusBar,
