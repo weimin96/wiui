@@ -73,6 +73,7 @@ export function ContextInspector({
         <div
           className="wii-context-inspector-bar"
           role="progressbar"
+          aria-label="Context token usage"
           aria-valuenow={includedTokens}
           aria-valuemin={0}
           aria-valuemax={tokenLimit}

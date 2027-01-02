@@ -631,7 +631,7 @@
       "zhName": "流式文本",
       "phase": "P4",
       "family": "ai",
-      "status": "preview",
+      "status": "stable",
       "use": "AI 流式增量文本渲染器，兼顾平滑输出与阅读性能"
     },
     {
@@ -639,7 +639,7 @@
       "zhName": "推理面板",
       "phase": "P4",
       "family": "ai",
-      "status": "preview",
+      "status": "stable",
       "use": "可折叠的公开推理过程摘要面板，不暴露私密思维链"
     },
     {
@@ -647,7 +647,7 @@
       "zhName": "工具调用",
       "phase": "P4",
       "family": "ai",
-      "status": "preview",
+      "status": "stable",
       "use": "AI 工具调用卡片，展示入参、执行状态、耗时与取消/重试"
     },
     {
@@ -655,7 +655,7 @@
       "zhName": "工具结果",
       "phase": "P4",
       "family": "ai",
-      "status": "preview",
+      "status": "stable",
       "use": "AI 工具返回结果展示区，支持结构化折叠与大结果截断"
     },
     {
@@ -663,7 +663,7 @@
       "zhName": "智能体时间线",
       "phase": "P4",
       "family": "ai",
-      "status": "preview",
+      "status": "stable",
       "use": "多步骤 Agent 执行时间线，追踪阶段状态与依赖进展"
     },
     {
@@ -671,7 +671,7 @@
       "zhName": "任务进度",
       "phase": "P4",
       "family": "ai",
-      "status": "preview",
+      "status": "stable",
       "use": "长耗时 AI/后台任务多阶段进度条与连接状态提示"
     },
     {
@@ -679,7 +679,7 @@
       "zhName": "引用标注",
       "phase": "P4",
       "family": "ai",
-      "status": "preview",
+      "status": "stable",
       "use": "正文内联引用角标，点击或悬停关联原始出处"
     },
     {
@@ -687,7 +687,7 @@
       "zhName": "来源预览",
       "phase": "P4",
       "family": "ai",
-      "status": "preview",
+      "status": "stable",
       "use": "引用来源详情预览卡片，展示摘要片段与定位链接"
     },
     {
@@ -695,7 +695,7 @@
       "zhName": "文件附件",
       "phase": "P4",
       "family": "ai",
-      "status": "preview",
+      "status": "stable",
       "use": "对话或表单中的文件附件卡片，展示大小、状态与移除"
     },
     {
@@ -703,7 +703,7 @@
       "zhName": "Token 用量",
       "phase": "P4",
       "family": "ai",
-      "status": "preview",
+      "status": "stable",
       "use": "模型上下文窗口与 Token 用量计量指示器"
     },
     {
@@ -719,7 +719,7 @@
       "zhName": "代码块",
       "phase": "P4",
       "family": "ai",
-      "status": "preview",
+      "status": "stable",
       "use": "带语言标识、行号高亮与一键复制的代码展示块"
     },
     {
@@ -727,7 +727,7 @@
       "zhName": "产物面板",
       "phase": "P4",
       "family": "ai",
-      "status": "preview",
+      "status": "stable",
       "use": "AI 生成产物的独立侧边预览、版本切换与导出面板"
     },
     {
@@ -735,7 +735,7 @@
       "zhName": "会话列表",
       "phase": "P4",
       "family": "ai",
-      "status": "preview",
+      "status": "stable",
       "use": "多会话侧边列表，支持搜索、分组、重命名与归档"
     },
     {
@@ -743,7 +743,7 @@
       "zhName": "文件管理模板",
       "phase": "P5",
       "family": "blocks",
-      "status": "preview",
+      "status": "stable",
       "use": "组合 FileTree、DataTable、BulkActions 与 FilePreview 的文件管理模板"
     },
     {
@@ -751,7 +751,7 @@
       "zhName": "聊天工作区模板",
       "phase": "P5",
       "family": "blocks",
-      "status": "preview",
+      "status": "stable",
       "use": "组合 ConversationList、ChatTurn、PromptComposer 与 ArtifactPanel 的 AI 工作台模板"
     },
     {
@@ -759,7 +759,7 @@
       "zhName": "设置页模板",
       "phase": "P5",
       "family": "blocks",
-      "status": "preview",
+      "status": "stable",
       "use": "组合 SidebarNav、Form、Switch 与 Alert 的系统设置页模板"
     },
     {
@@ -767,7 +767,7 @@
       "zhName": "仪表盘模板",
       "phase": "P5",
       "family": "blocks",
-      "status": "preview",
+      "status": "stable",
       "use": "组合 BentoGrid、Statistic、DataTable 与 Progress 的业务仪表盘模板"
     },
     {
@@ -999,7 +999,7 @@
       "zhName": "AI 输入框",
       "phase": "P5",
       "family": "ai",
-      "status": "preview",
+      "status": "stable",
       "use": "增强型 AI 提示词编排器，支持模型切换、工具选择与多附件"
     },
     {
@@ -1007,7 +1007,7 @@
       "zhName": "AI 对话轮次",
       "phase": "P5",
       "family": "ai",
-      "status": "preview",
+      "status": "stable",
       "use": "完整一轮 AI 对话单元，整合消息、推理、工具、引用与反馈动作"
     },
     {
@@ -1271,7 +1271,7 @@
       "zhName": "消息分支",
       "phase": "P5",
       "family": "ai",
-      "status": "preview",
+      "status": "stable",
       "use": "AI 多版本回复分支切换器，展示候选总数与当前版本导航"
     },
     {
@@ -1287,7 +1287,7 @@
       "zhName": "审批中心",
       "phase": "P5",
       "family": "blocks",
-      "status": "preview",
+      "status": "stable",
       "use": "组合 Banner、SegmentedControl、SearchInput、KeyValue 与 DiffViewer 的审批队列模板"
     },
     {
@@ -1319,7 +1319,7 @@
       "zhName": "数据工作台",
       "phase": "P5",
       "family": "blocks",
-      "status": "preview",
+      "status": "stable",
       "use": "数据密集型应用模板：结合搜索筛选、双向虚拟化可编辑 DataGrid、变更计数状态栏与 TSV 导出"
     },
     {
@@ -1335,7 +1335,7 @@
       "zhName": "运行检查器",
       "phase": "P5",
       "family": "ai",
-      "status": "preview",
+      "status": "stable",
       "use": "查看一次 Agent 执行全过程的步骤耗时、Token 消耗、状态筛选及输入输出与错误详情"
     },
     {
@@ -1343,7 +1343,7 @@
       "zhName": "变更审阅器",
       "phase": "P5",
       "family": "ai",
-      "status": "preview",
+      "status": "stable",
       "use": "多文件 AI 代码修改审阅面板，支持文件列表切换、DiffViewer 对比以及单文件或批量接受/拒绝"
     },
     {
@@ -1351,7 +1351,7 @@
       "zhName": "专业工作台旗舰版",
       "phase": "P5",
       "family": "blocks",
-      "status": "preview",
+      "status": "stable",
       "use": "旗舰专业工作台模板：集成可撤销停靠布局 DockLayout、属性面板、命令中心与人机统一事务撤销总线"
     },
     {
@@ -1359,7 +1359,7 @@
       "zhName": "工具调用树",
       "phase": "P5",
       "family": "ai",
-      "status": "preview",
+      "status": "stable",
       "use": "展示嵌套与并行 AI 工具调用层级，支持一键展开收起、取消运行中节点及查看输出与错误"
     },
     {
@@ -1375,7 +1375,7 @@
       "zhName": "批量审批队列",
       "phase": "P5",
       "family": "ai",
-      "status": "preview",
+      "status": "stable",
       "use": "高风险 AI 操作批量审批队列，支持风险等级筛选、多选批量批准/拒绝与单条决策"
     },
     {
@@ -1383,7 +1383,7 @@
       "zhName": "会话分支树",
       "phase": "P5",
       "family": "ai",
-      "status": "preview",
+      "status": "stable",
       "use": "可视化多版本 AI 对话分支树，高亮当前活跃祖先路径并支持切换分支节点"
     },
     {
@@ -1455,7 +1455,7 @@
       "zhName": "上下文检查器",
       "phase": "P5",
       "family": "ai",
-      "status": "preview",
+      "status": "stable",
       "use": "AI 会话上下文与引用来源检查面板，支持按类型筛选、Token 配额统计与增删勾选"
     },
     {
@@ -1463,7 +1463,7 @@
       "zhName": "成本分解",
       "phase": "P5",
       "family": "ai",
-      "status": "preview",
+      "status": "stable",
       "use": "AI 任务 Token、缓存命中率、耗时与费用按步骤/模型分解视图"
     },
     {
@@ -1479,7 +1479,7 @@
       "zhName": "产物查看器",
       "phase": "P5",
       "family": "ai",
-      "status": "preview",
+      "status": "stable",
       "use": "支持代码、JSON、表格与文本产物的多版本切换、原始/预览模式切换及复制下载"
     },
     {
@@ -1487,7 +1487,7 @@
       "zhName": "提示词编辑器",
       "phase": "P5",
       "family": "ai",
-      "status": "preview",
+      "status": "stable",
       "use": "支持变量、文件引用与斜杠指令快捷插入和结构化提取的 AI 提示词编辑器"
     },
     {
@@ -1495,7 +1495,7 @@
       "zhName": "多代理任务图",
       "phase": "P5",
       "family": "ai",
-      "status": "preview",
+      "status": "stable",
       "use": "可视化多 Agent 任务依赖有向图，展示节点状态、连线关系并支持交互选中"
     },
     {
@@ -1503,7 +1503,7 @@
       "zhName": "执行回放器",
       "phase": "P5",
       "family": "ai",
-      "status": "preview",
+      "status": "stable",
       "use": "按帧回放 Agent 执行过程，支持播放暂停、时间轴拖动与逐帧状态检查"
     },
     {

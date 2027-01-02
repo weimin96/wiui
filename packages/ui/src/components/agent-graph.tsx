@@ -61,7 +61,7 @@ export function AgentGraph({
         <svg
           className="wii-agent-graph-svg"
           viewBox={`0 0 ${viewWidth} ${viewHeight}`}
-          role="img"
+          role="group"
           aria-label={title}
         >
           {edges.map(edge => {
@@ -95,7 +95,6 @@ export function AgentGraph({
                 transform={`translate(${node.px}, ${node.py})`}
                 role="button"
                 tabIndex={0}
-                aria-label={`${node.label} (${node.status})`}
                 onClick={() => onSelectNode?.(node)}
                 onKeyDown={e => {
                   if (e.key === 'Enter' || e.key === ' ') {

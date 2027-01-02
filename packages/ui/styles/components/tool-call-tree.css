@@ -696,7 +696,7 @@
   padding: 1px 5px;
   border-radius: 4px;
   background: var(--wii-primary-soft);
-  color: var(--wii-primary);
+  color: light-dark(#065440, #8cf2cf);
   font-size: 0.6875rem;
 }
 .wii-tool-tree-summary {

@@ -974,7 +974,7 @@
   padding: 1px 5px;
   border-radius: 4px;
   background: var(--wii-primary-soft);
-  color: var(--wii-primary);
+  color: light-dark(#065440, #8cf2cf);
   font-size: 0.6875rem;
 }
 
@@ -1204,7 +1204,7 @@
   padding: 0 4px;
   border-radius: 4px;
   background: var(--wii-primary-soft);
-  color: var(--wii-primary);
+  color: light-dark(#065440, #8cf2cf);
   font-size: 0.6875rem;
 }
 
@@ -1293,7 +1293,7 @@
 .wii-context-inspector-filter[data-active] {
   border-color: var(--wii-primary);
   background: var(--wii-primary-soft);
-  color: var(--wii-primary);
+  color: light-dark(#065440, #8cf2cf);
 }
 
 .wii-context-inspector-list {
@@ -1627,7 +1627,7 @@
   border: 0;
   border-radius: var(--wii-radius-xs, 6px);
   background: var(--wii-primary);
-  color: var(--wii-primary-fg, #fff);
+  color: var(--wii-on-primary, #fff);
   font: inherit;
   font-size: 0.8125rem;
   font-weight: 500;
@@ -1782,7 +1782,7 @@
   padding: 1px 6px;
   border-radius: 4px;
   background: var(--wii-primary-soft);
-  color: var(--wii-primary);
+  color: light-dark(#065440, #8cf2cf);
   font-size: 0.6875rem;
   text-transform: uppercase;
 }

@@ -69,7 +69,7 @@ describe('Stage 24: AI Core Components & SDK Stream Adapters', () => {
         onSelectNode={onSelectNode}
       />,
     )
-    fireEvent.click(screen.getByRole('button', { name: 'Coder (running)' }))
+    fireEvent.click(screen.getByRole('button', { name: /Coder/ }))
     expect(onSelectNode).toHaveBeenCalledWith(expect.objectContaining({ id: 'coder' }))
   })
 
