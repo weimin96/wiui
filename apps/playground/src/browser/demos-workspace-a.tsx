@@ -1,5 +1,5 @@
 import { useRef, useState, type CSSProperties } from 'react'
-import { LayoutDashboard, Files, Users, Settings, Layers, UserRound, Clock } from 'lucide-react'
+import { LayoutDashboard, Files, Users, Settings, Layers, UserRound, Clock, Link2 } from 'lucide-react'
 import {
   Button,
   Dock,
@@ -206,18 +206,28 @@ function ToolbarDemo({ adaptive = false }: { adaptive?: boolean }) {
 
   return (
     <div className="browser-demo-stack browser-demo-wide">
-      <Toolbar.Root aria-label="文本格式" style={{ width: '100%' }}>
-        <Toolbar.Button variant={bold ? 'primary' : 'outline'} aria-pressed={bold}
-          onClick={() => { setBold(value => !value); setMessage(bold ? '已关闭粗体' : '已开启粗体') }}>
-          粗体
-        </Toolbar.Button>
-        <Toolbar.Button variant={italic ? 'primary' : 'outline'} aria-pressed={italic}
-          onClick={() => { setItalic(value => !value); setMessage(italic ? '已关闭斜体' : '已开启斜体') }}>
-          斜体
-        </Toolbar.Button>
-        <Toolbar.Separator />
-        <Toolbar.Button variant="ghost" onClick={() => setMessage('已插入链接')}>插入链接</Toolbar.Button>
-        <Toolbar.Button variant="outline" onClick={() => setMessage('已打开预览')}>预览</Toolbar.Button>
+      <Toolbar.Root aria-label="文本格式" size="md" variant="plain" style={{ width: '100%' }}>
+        <Toolbar.Group aria-label="文本样式">
+          <Toolbar.Button variant={bold ? 'primary' : 'outline'} aria-pressed={bold}
+            onClick={() => { setBold(value => !value); setMessage(bold ? '已关闭粗体' : '已开启粗体') }}>
+            粗体
+          </Toolbar.Button>
+          <Toolbar.Button variant={italic ? 'primary' : 'outline'} aria-pressed={italic}
+            onClick={() => { setItalic(value => !value); setMessage(italic ? '已关闭斜体' : '已开启斜体') }}>
+            斜体
+          </Toolbar.Button>
+          <Toolbar.Separator />
+          <Toolbar.IconButton aria-label="插入链接" tooltip="插入链接" onClick={() => setMessage('已插入链接')}>
+            <Link2 />
+          </Toolbar.IconButton>
+        </Toolbar.Group>
+        <Toolbar.Spacer />
+        <Toolbar.Group navigation="native" align="end" aria-label="筛选">
+          <Input size="md" aria-label="查找文本" placeholder="查找文本" style={{ width: 120 }} />
+        </Toolbar.Group>
+        <Toolbar.Group align="end">
+          <Toolbar.Button variant="outline" onClick={() => setMessage('已打开预览')}>预览</Toolbar.Button>
+        </Toolbar.Group>
       </Toolbar.Root>
       <div style={{ width: '100%', minHeight: 72, padding: '12px 14px', border: '1px solid var(--wii-border)', borderRadius: 10 }}>
         <span style={{ fontWeight: bold ? 700 : 400, fontStyle: italic ? 'italic' : 'normal' }}>季度复盘草稿</span>
@@ -363,7 +373,7 @@ export const workspaceADemos: DemoRegistry = {
     render: variant => <ToolbarDemo key={variant} adaptive={variant === 'adaptive'} />,
     code: variant => variant === 'adaptive'
       ? `const actions: AdaptiveToolbarAction[] = [\n  { id: 'save', label: '保存', priority: 'primary', onSelect: save },\n  { id: 'export', label: '导出', onSelect: exportDoc },\n  { id: 'share', label: '分享', onSelect: share },\n  { id: 'delete', label: '删除', danger: true, onSelect: remove },\n]\n\n<div style={{ width: narrow ? 230 : '100%' }}>\n  <Toolbar.Adaptive aria-label="文档操作" actions={actions} />\n</div>`
-      : `<Toolbar.Root aria-label="文本格式">\n  <Toolbar.Button\n    variant={bold ? 'primary' : 'outline'}\n    aria-pressed={bold}\n    onClick={() => setBold(value => !value)}\n  >\n    粗体\n  </Toolbar.Button>\n  <Toolbar.Button variant="outline" onClick={openPreview}>预览</Toolbar.Button>\n  <Toolbar.Separator />\n  <Toolbar.Button onClick={insertLink}>插入链接</Toolbar.Button>\n</Toolbar.Root>`,
+      : `<Toolbar.Root aria-label="文本格式" size="md" variant="plain">\n  <Toolbar.Group aria-label="编辑操作">\n    <Toolbar.Button variant={bold ? 'primary' : 'outline'} aria-pressed={bold} onClick={() => setBold(value => !value)}>粗体</Toolbar.Button>\n    <Toolbar.Separator />\n    <Toolbar.IconButton aria-label="插入链接" tooltip="插入链接" onClick={insertLink}><Link2 /></Toolbar.IconButton>\n  </Toolbar.Group>\n  <Toolbar.Spacer />\n  <Toolbar.Group align="end" navigation="native">\n    <Input size="md" aria-label="查找文本" />\n  </Toolbar.Group>\n</Toolbar.Root>`,
   },
   Sidebar: {
     summary: '项目侧栏提供带选中态的页面入口，可切换折叠状态，也可选择固定窄栏图标导航。',

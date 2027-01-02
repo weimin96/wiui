@@ -182,3 +182,24 @@ import { enUS } from '@weimin96/wiui/locale/en-US'
 在线体验：[weimin96.github.io/wiui](https://weimin96.github.io/wiui/)
 
 基于 [Apache License 2.0](./LICENSE) 开源。
+
+### 组合工具栏
+
+`Toolbar.Root` 内的操作默认使用同一组 roving 焦点：Tab 进入当前操作，方向键移到其他可用操作（RTL 自动反转），Home / End 跳首尾。包含文本输入、筛选器或开关的区域使用 `Toolbar.Group navigation="native"`，不接管这些控件的原生焦点和输入按键。
+
+```tsx
+<Toolbar.Root aria-label="文件操作" size="md" variant="plain">
+  <Toolbar.Group aria-label="操作">
+    <Toolbar.Button>上传</Toolbar.Button>
+    <Toolbar.IconButton aria-label="刷新" tooltip="刷新"><RefreshIcon /></Toolbar.IconButton>
+    <Toolbar.Separator />
+    <Toolbar.Button disabled>删除</Toolbar.Button>
+  </Toolbar.Group>
+  <Toolbar.Spacer />
+  <Toolbar.Group align="end" navigation="native">
+    <Input size="md" aria-label="筛选文件" />
+  </Toolbar.Group>
+</Toolbar.Root>
+```
+
+按钮和图标按钮继承 Root 的 size（默认 sm），可按需覆盖。字段使用相同 size 对齐；`variant="plain"` 适合已带背景或边框的面板，默认保留原有框式外观。Group 默认允许换行，align="end" 按逻辑方向对齐，Spacer 弹性填充余量。纯动作列表需要窄宽度收纳时使用已有 `Toolbar.Adaptive`：优先保留能容纳的主操作，空间不足时更多菜单仍可访问所有操作；同样支持 size 和 variant。

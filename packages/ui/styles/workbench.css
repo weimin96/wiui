@@ -274,8 +274,23 @@
 
 .wii-adaptive-toolbar {
   flex-wrap: nowrap;
-  overflow: hidden;
 }
+
+.wii-adaptive-toolbar > .wii-toolbar-btn { flex: none; }
+.wii-adaptive-toolbar > .wii-adaptive-more {
+  flex: 0 1 auto;
+  min-inline-size: var(--wii-touch-target, 0px);
+  max-inline-size: 100%;
+}
+.wii-adaptive-more > span { min-inline-size: 0; max-inline-size: 100%; }
+.wii-adaptive-more-label {
+  min-inline-size: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.wii-adaptive-more .wii-adaptive-count { flex: none; }
+
 
 /* ---------- R5.3 AsyncButton, Toast Stacking & FloatingWindow Dock Preview ---------- */
 .wii-async-button .wii-button-content {

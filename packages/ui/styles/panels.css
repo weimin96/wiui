@@ -226,6 +226,8 @@
 }
 
 .wii-toolbar {
+  box-sizing: border-box;
+  min-inline-size: 0;
   display: flex;
   align-items: center;
   gap: 0.375rem;
@@ -237,7 +239,27 @@
   box-shadow: var(--wii-shadow-xs);
 }
 
+[data-wii] .wii-toolbar[data-variant="plain"] {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.wii-toolbar-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: inherit;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.wii-toolbar-group[data-align="end"] { margin-inline-start: auto; }
+.wii-toolbar-spacer { flex: 1 1 0; min-inline-size: 0; }
+
 .wii-toolbar-sep {
+  flex: none;
   width: 1px;
   height: 18px;
   background: var(--wii-border, #e4e4e7);
