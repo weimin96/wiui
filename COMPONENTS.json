@@ -775,7 +775,7 @@
       "zhName": "形变卡片",
       "phase": "P5",
       "family": "motion",
-      "status": "preview",
+      "status": "stable",
       "use": "支持共享布局平滑形变展开的卡片容器"
     },
     {
@@ -783,7 +783,7 @@
       "zhName": "数字滚动",
       "phase": "P5",
       "family": "motion",
-      "status": "preview",
+      "status": "stable",
       "use": "数字变化时的平滑插值滚动显示，支持 Intl 本地化格式"
     },
     {
@@ -791,7 +791,7 @@
       "zhName": "聚光效果",
       "phase": "P5",
       "family": "motion",
-      "status": "preview",
+      "status": "stable",
       "use": "跟随指针照亮卡片区域的聚光灯背景效果"
     },
     {
@@ -799,7 +799,7 @@
       "zhName": "文字动效",
       "phase": "P5",
       "family": "motion",
-      "status": "preview",
+      "status": "stable",
       "use": "文字逐词/渐入等展示动效包装器，尊重系统减少动效设置"
     },
     {
@@ -847,7 +847,7 @@
       "zhName": "玻璃表面",
       "phase": "P5",
       "family": "motion",
-      "status": "preview",
+      "status": "stable",
       "use": "柔和毛玻璃半透明表面容器，自动降级至纯色高对比背景"
     },
     {
@@ -855,7 +855,7 @@
       "zhName": "磁吸效果",
       "phase": "P5",
       "family": "motion",
-      "status": "preview",
+      "status": "stable",
       "use": "指针靠近时产生轻微磁吸位移的交互包装器"
     },
     {
@@ -919,7 +919,7 @@
       "zhName": "快捷键提示",
       "phase": "P5",
       "family": "motion",
-      "status": "preview",
+      "status": "stable",
       "use": "快捷键提示胶囊与全局键位速查浮层"
     },
     {
@@ -935,7 +935,7 @@
       "zhName": "点击火花",
       "phase": "P5",
       "family": "motion",
-      "status": "preview",
+      "status": "stable",
       "use": "点击时触发的轻量粒子火花反馈包装器"
     },
     {
@@ -943,7 +943,7 @@
       "zhName": "指针高光",
       "phase": "P5",
       "family": "motion",
-      "status": "preview",
+      "status": "stable",
       "use": "跟随指针移动的玻璃反光悬停效果容器"
     },
     {
@@ -951,7 +951,7 @@
       "zhName": "倾斜卡片",
       "phase": "P5",
       "family": "motion",
-      "status": "preview",
+      "status": "stable",
       "use": "随指针微倾斜的 3D 透视卡片，低动效模式下自动静止"
     },
     {
@@ -959,7 +959,7 @@
       "zhName": "滚动揭示",
       "phase": "P5",
       "family": "motion",
-      "status": "preview",
+      "status": "stable",
       "use": "元素进入视口时的渐入揭示包装器，自动回收观察器"
     },
     {
@@ -967,7 +967,7 @@
       "zhName": "标识轮播",
       "phase": "P5",
       "family": "motion",
-      "status": "preview",
+      "status": "stable",
       "use": "无缝循环滚动的品牌标识或徽标条，悬停可暂停"
     },
     {
@@ -1047,7 +1047,7 @@
       "zhName": "流光边框",
       "phase": "P5",
       "family": "motion",
-      "status": "preview",
+      "status": "stable",
       "use": "沿容器边缘循环流动的高亮光束装饰层，遵循减少动效"
     },
     {
@@ -1055,7 +1055,7 @@
       "zhName": "轨道环绕",
       "phase": "P5",
       "family": "motion",
-      "status": "preview",
+      "status": "stable",
       "use": "围绕中心节点旋转的环形轨道展示组件"
     },
     {
@@ -1063,7 +1063,7 @@
       "zhName": "动态连线",
       "phase": "P5",
       "family": "motion",
-      "status": "preview",
+      "status": "stable",
       "use": "连接两个界面节点的动态数据流光束连线"
     },
     {
@@ -1071,7 +1071,7 @@
       "zhName": "极光背景",
       "phase": "P5",
       "family": "motion",
-      "status": "preview",
+      "status": "stable",
       "use": "柔和极光渐变背景层，用于品牌首屏与展示区"
     },
     {
@@ -1079,7 +1079,7 @@
       "zhName": "灯光标题",
       "phase": "P5",
       "family": "motion",
-      "status": "preview",
+      "status": "stable",
       "use": "顶部聚光灯漫射光效容器，突出核心标题与视觉焦点"
     },
     {
@@ -1095,7 +1095,7 @@
       "zhName": "翻转卡片",
       "phase": "P5",
       "family": "motion",
-      "status": "preview",
+      "status": "stable",
       "use": "支持点击与键盘触发的双面翻转展示卡片"
     },
     {

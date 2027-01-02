@@ -50,6 +50,7 @@ export function LogoLoop({
   )
   return (
     <div
+      tabIndex={0}
       {...props}
       data-wii-logo-loop=""
       data-pause-on-hover={pauseOnHover ? '' : undefined}
