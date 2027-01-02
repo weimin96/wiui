@@ -118,7 +118,7 @@
       "zhName": "浮动窗口",
       "phase": "P2",
       "family": "overlay",
-      "status": "beta",
+      "status": "stable",
       "use": "可拖拽、缩放与停靠的浮动工作区窗口，适合持续参照"
     },
     {
@@ -126,7 +126,7 @@
       "zhName": "停靠栏",
       "phase": "P2",
       "family": "layout",
-      "status": "preview",
+      "status": "stable",
       "use": "工作区边缘停靠栏，承载常驻工具与折叠面板入口"
     },
     {
@@ -135,7 +135,7 @@
       "zhName": "工具栏",
       "phase": "P2",
       "family": "navigation",
-      "status": "preview",
+      "status": "stable",
       "use": "紧凑型动作工具栏，支持分组、溢出折叠与键盘导航"
     },
     {
@@ -143,7 +143,7 @@
       "zhName": "侧边栏",
       "phase": "P2",
       "family": "navigation",
-      "status": "preview",
+      "status": "stable",
       "use": "应用或工作区主侧边导航栏，支持展开收起与窄屏抽屉化"
     },
     {
@@ -159,7 +159,7 @@
       "zhName": "上下文菜单",
       "phase": "P2",
       "family": "overlay",
-      "status": "beta",
+      "status": "stable",
       "use": "右键或键盘触发的上下文命令菜单，就地操作选中对象"
     },
     {
@@ -183,7 +183,7 @@
       "zhName": "尺寸调节",
       "phase": "P2",
       "family": "layout",
-      "status": "preview",
+      "status": "beta",
       "use": "可调节尺寸的容器原语，支持最小/最大约束与键盘微调"
     },
     {
@@ -191,7 +191,7 @@
       "zhName": "属性检查器",
       "phase": "P2",
       "family": "workspace",
-      "status": "beta",
+      "status": "stable",
       "use": "常驻右侧或浮动的对象属性检查器，展示与编辑当前选中项"
     },
     {
@@ -199,7 +199,7 @@
       "zhName": "工作区",
       "phase": "P2",
       "family": "layout",
-      "status": "beta",
+      "status": "stable",
       "use": "多区域协同工作区容器，统一协调主画布、面板与状态栏"
     },
     {
@@ -207,7 +207,7 @@
       "zhName": "状态栏",
       "phase": "P2",
       "family": "layout",
-      "status": "preview",
+      "status": "stable",
       "use": "工作区底部信息条，展示连接状态、光标位置与后台进度"
     },
     {
@@ -215,7 +215,7 @@
       "zhName": "按钮组",
       "phase": "P3",
       "family": "general",
-      "status": "preview",
+      "status": "stable",
       "use": "视觉合并的相关按钮组，统一边框圆角与焦点层级"
     },
     {
@@ -223,7 +223,7 @@
       "zhName": "分裂按钮",
       "phase": "P3",
       "family": "general",
-      "status": "preview",
+      "status": "stable",
       "use": "主动作按钮与次级下拉菜单组合，减少高频动作点击成本"
     },
     {
@@ -231,7 +231,7 @@
       "zhName": "链接",
       "phase": "P3",
       "family": "general",
-      "status": "preview",
+      "status": "stable",
       "use": "页面路由或外部资源跳转，区分导航语义与按钮动作"
     },
     {
@@ -239,7 +239,7 @@
       "zhName": "复制按钮",
       "phase": "P3",
       "family": "general",
-      "status": "preview",
+      "status": "stable",
       "use": "复制文本并提供已复制、失败与自动复位反馈"
     },
     {
@@ -255,7 +255,7 @@
       "zhName": "状态指示器",
       "phase": "P3",
       "family": "feedback",
-      "status": "beta",
+      "status": "stable",
       "use": "统一静态与运行状态的图标、动效、说明和可选读屏播报"
     },
     {
@@ -359,7 +359,7 @@
       "zhName": "时间选择器",
       "phase": "P3",
       "family": "form",
-      "status": "preview",
+      "status": "stable",
       "use": "多列时间选择器，支持 12/24 小时制、秒级精度与预设"
     },
     {
@@ -367,7 +367,7 @@
       "zhName": "颜色选择器",
       "phase": "P3",
       "family": "form",
-      "status": "preview",
+      "status": "stable",
       "use": "HSV 色板与透明度选择器，支持 HEX/RGB/HSL 格式切换"
     },
     {
@@ -383,7 +383,7 @@
       "zhName": "树形选择",
       "phase": "P3",
       "family": "form",
-      "status": "preview",
+      "status": "stable",
       "use": "层级树形选择器，适合目录、组织或分类路径选择"
     },
     {
@@ -391,7 +391,7 @@
       "zhName": "悬停卡片",
       "phase": "P3",
       "family": "overlay",
-      "status": "preview",
+      "status": "stable",
       "use": "悬停或聚焦触发的富内容预览卡片，不阻断主操作流"
     },
     {
@@ -415,7 +415,7 @@
       "zhName": "骨架屏",
       "phase": "P3",
       "family": "feedback",
-      "status": "preview",
+      "status": "stable",
       "use": "内容加载占位骨架，保持布局稳定并遵循减少动效偏好"
     },
     {
@@ -431,7 +431,7 @@
       "zhName": "空状态",
       "phase": "P3",
       "family": "feedback",
-      "status": "preview",
+      "status": "stable",
       "use": "无数据、无搜索结果或无权限的空状态引导"
     },
     {
@@ -439,7 +439,7 @@
       "zhName": "结果页",
       "phase": "P3",
       "family": "feedback",
-      "status": "preview",
+      "status": "stable",
       "use": "完整流程结束后的成功、警告或失败结果反馈页"
     },
     {
@@ -447,7 +447,7 @@
       "zhName": "面包屑",
       "phase": "P3",
       "family": "navigation",
-      "status": "preview",
+      "status": "stable",
       "use": "页面层级路径导航，支持过长折叠与当前项语义"
     },
     {
@@ -455,7 +455,7 @@
       "zhName": "分页",
       "phase": "P3",
       "family": "navigation",
-      "status": "preview",
+      "status": "stable",
       "use": "分页导航条，支持页码跳转、每页条数切换与总数展示"
     },
     {
@@ -463,7 +463,7 @@
       "zhName": "菜单",
       "phase": "P3",
       "family": "navigation",
-      "status": "preview",
+      "status": "stable",
       "use": "内联或弹出式导航/命令菜单，支持分组、图标与快捷键提示"
     },
     {
@@ -471,7 +471,7 @@
       "zhName": "堆叠布局",
       "phase": "P3",
       "family": "layout",
-      "status": "preview",
+      "status": "stable",
       "use": "一维弹性堆叠布局容器，统一间距与对齐方向"
     },
     {
@@ -479,7 +479,7 @@
       "zhName": "网格布局",
       "phase": "P3",
       "family": "layout",
-      "status": "preview",
+      "status": "stable",
       "use": "响应式二维网格布局容器，支持自适应列宽与间距"
     },
     {
@@ -487,7 +487,7 @@
       "zhName": "滚动区域",
       "phase": "P3",
       "family": "layout",
-      "status": "preview",
+      "status": "stable",
       "use": "自定义细滚动条容器，统一跨平台滚动视觉与内边距"
     },
     {
@@ -495,7 +495,7 @@
       "zhName": "分隔线",
       "phase": "P3",
       "family": "layout",
-      "status": "preview",
+      "status": "stable",
       "use": "水平或垂直语义分隔线，区分装饰分隔与内容分区"
     },
     {
@@ -559,7 +559,7 @@
       "zhName": "文件选择器",
       "phase": "P3",
       "family": "form",
-      "status": "preview",
+      "status": "beta",
       "use": "轻量本地文件选择触发器，支持类型与多选约束"
     },
     {
@@ -567,7 +567,7 @@
       "zhName": "文件上传",
       "phase": "P3",
       "family": "form",
-      "status": "preview",
+      "status": "beta",
       "use": "文件上传队列组件，展示状态、进度与失败重试"
     },
     {
@@ -583,7 +583,7 @@
       "zhName": "穿梭框",
       "phase": "P3",
       "family": "form",
-      "status": "preview",
+      "status": "beta",
       "use": "双栏穿梭框，支持搜索筛选与批量左右移动"
     },
     {
@@ -599,7 +599,7 @@
       "zhName": "筛选栏",
       "phase": "P3",
       "family": "form",
-      "status": "preview",
+      "status": "stable",
       "use": "多条件筛选条，支持筛选标签展示、移除与一键重置"
     },
     {
@@ -623,7 +623,7 @@
       "zhName": "聊天消息",
       "phase": "P4",
       "family": "ai",
-      "status": "beta",
+      "status": "stable",
       "use": "单条对话消息容器，区分用户/助手角色与操作区"
     },
     {
@@ -711,7 +711,7 @@
       "zhName": "审批卡片",
       "phase": "P4",
       "family": "ai",
-      "status": "beta",
+      "status": "stable",
       "use": "高风险 AI 工具执行前的人工审批卡片，支持 Diff 预览与批准/拒绝"
     },
     {
@@ -807,7 +807,7 @@
       "zhName": "浮动检查器",
       "phase": "P5",
       "family": "overlay",
-      "status": "preview",
+      "status": "beta",
       "use": "可拖拽并自动吸附视口边缘的浮动属性面板"
     },
     {
@@ -831,7 +831,7 @@
       "zhName": "任务通知",
       "phase": "P5",
       "family": "feedback",
-      "status": "preview",
+      "status": "beta",
       "use": "长耗时后台任务通知中心，支持进度追踪、取消与失败重试"
     },
     {
@@ -863,7 +863,7 @@
       "zhName": "工作区标签页",
       "phase": "P5",
       "family": "navigation",
-      "status": "beta",
+      "status": "stable",
       "use": "工作区多文档标签栏，支持脏状态标记、固定与关闭恢复"
     },
     {
@@ -871,7 +871,7 @@
       "zhName": "灵动岛",
       "phase": "P5",
       "family": "feedback",
-      "status": "preview",
+      "status": "beta",
       "use": "顶部紧凑态动态状态岛，汇总后台任务与即时通知"
     },
     {
@@ -879,7 +879,7 @@
       "zhName": "验证码输入",
       "phase": "P5",
       "family": "form",
-      "status": "preview",
+      "status": "stable",
       "use": "分段验证码输入框，支持自动跳格、粘贴填充与退格回退"
     },
     {
@@ -887,7 +887,7 @@
       "zhName": "行内编辑",
       "phase": "P5",
       "family": "form",
-      "status": "preview",
+      "status": "stable",
       "use": "就地点击编辑文本，支持回车提交、Escape 取消与失败保留"
     },
     {
@@ -895,7 +895,7 @@
       "zhName": "设置清单",
       "phase": "P5",
       "family": "feedback",
-      "status": "preview",
+      "status": "stable",
       "use": "分步引导与配置完成度检查清单，追踪任务进度"
     },
     {
@@ -903,7 +903,7 @@
       "zhName": "环形进度",
       "phase": "P5",
       "family": "feedback",
-      "status": "preview",
+      "status": "stable",
       "use": "环形进度指示器，适合紧凑空间的完成度可视化"
     },
     {
@@ -927,7 +927,7 @@
       "zhName": "滚动小地图",
       "phase": "P5",
       "family": "navigation",
-      "status": "preview",
+      "status": "beta",
       "use": "长文档或长列表右侧缩略导航条，支持快速定位章节"
     },
     {
@@ -975,7 +975,7 @@
       "zhName": "步骤条",
       "phase": "P5",
       "family": "navigation",
-      "status": "preview",
+      "status": "stable",
       "use": "多步骤流程指示器，清晰区分已完成、当前、待办与错误步骤"
     },
     {
@@ -983,7 +983,7 @@
       "zhName": "放大底座",
       "phase": "P5",
       "family": "navigation",
-      "status": "preview",
+      "status": "beta",
       "use": "仿桌面 Dock 的指针邻近放大图标栏，支持键盘访问"
     },
     {
@@ -991,7 +991,7 @@
       "zhName": "长按确认按钮",
       "phase": "P5",
       "family": "form",
-      "status": "preview",
+      "status": "beta",
       "use": "长按蓄力确认的高危操作按钮，提供键盘等价确认路径"
     },
     {
@@ -1015,7 +1015,7 @@
       "zhName": "应用侧边栏",
       "phase": "P5",
       "family": "navigation",
-      "status": "preview",
+      "status": "beta",
       "use": "多层级侧边导航菜单，支持分组折叠、徽标与快捷操作"
     },
     {
@@ -1039,7 +1039,7 @@
       "zhName": "便当盒网格",
       "phase": "P5",
       "family": "layout",
-      "status": "preview",
+      "status": "beta",
       "use": "不对称卡片网格布局，用于仪表盘与特性展示"
     },
     {
@@ -1087,7 +1087,7 @@
       "zhName": "质感纹理卡片",
       "phase": "P5",
       "family": "layout",
-      "status": "preview",
+      "status": "beta",
       "use": "带细腻材质纹理的展示卡片，兼容暗色与强制颜色模式"
     },
     {
@@ -1103,7 +1103,7 @@
       "zhName": "数字输入框",
       "phase": "P5",
       "family": "form",
-      "status": "preview",
+      "status": "stable",
       "use": "高精度本地化数值输入框，支持步进、边界约束与滚轮保护"
     },
     {
@@ -1111,7 +1111,7 @@
       "zhName": "范围滑块",
       "phase": "P5",
       "family": "form",
-      "status": "preview",
+      "status": "stable",
       "use": "双滑块数值区间选择器，支持最小间距与键盘独立调节"
     },
     {
@@ -1119,7 +1119,7 @@
       "zhName": "复选框组",
       "phase": "P5",
       "family": "form",
-      "status": "preview",
+      "status": "stable",
       "use": "多选复选框组，支持全选/半选状态与组级表单校验"
     },
     {
@@ -1127,7 +1127,7 @@
       "zhName": "多选选择器",
       "phase": "P5",
       "family": "form",
-      "status": "preview",
+      "status": "stable",
       "use": "支持搜索、异步加载、标签折叠与虚拟列表的多选下拉框"
     },
     {
@@ -1135,7 +1135,7 @@
       "zhName": "日期范围选择",
       "phase": "P5",
       "family": "form",
-      "status": "preview",
+      "status": "stable",
       "use": "双日历或单日历日期区间选择器，支持范围限制与快捷清空"
     },
     {
@@ -1143,7 +1143,7 @@
       "zhName": "拖拽上传区",
       "phase": "P5",
       "family": "form",
-      "status": "preview",
+      "status": "stable",
       "use": "支持拖拽、粘贴、并发上传、单文件进度与失败重试的上传区"
     },
     {
@@ -1151,7 +1151,7 @@
       "zhName": "掩码输入框",
       "phase": "P5",
       "family": "form",
-      "status": "preview",
+      "status": "stable",
       "use": "按固定掩码模板实时格式化的文本输入框，返回掩码值与原始值"
     },
     {
@@ -1159,7 +1159,7 @@
       "zhName": "分段切换",
       "phase": "P5",
       "family": "form",
-      "status": "preview",
+      "status": "stable",
       "use": "单选视图或模式切换，支持键盘方向键漫游焦点"
     },
     {
@@ -1167,7 +1167,7 @@
       "zhName": "标签输入",
       "phase": "P5",
       "family": "form",
-      "status": "preview",
+      "status": "stable",
       "use": "多标签自由输入、逗号/回车提交与批量粘贴"
     },
     {
@@ -1175,7 +1175,7 @@
       "zhName": "手风琴",
       "phase": "P5",
       "family": "layout",
-      "status": "preview",
+      "status": "stable",
       "use": "单选或多选折叠面板组，支持 WAI-ARIA 键盘导航"
     },
     {
@@ -1183,7 +1183,7 @@
       "zhName": "折叠容器",
       "phase": "P5",
       "family": "layout",
-      "status": "preview",
+      "status": "stable",
       "use": "受控或非受控单区块展开收起，支持 asChild 触发器"
     },
     {
@@ -1191,7 +1191,7 @@
       "zhName": "搜索输入框",
       "phase": "P5",
       "family": "form",
-      "status": "preview",
+      "status": "stable",
       "use": "带搜索图标、加载态、一键清空与中文输入法保护的搜索框"
     },
     {
@@ -1199,7 +1199,7 @@
       "zhName": "密码输入框",
       "phase": "P5",
       "family": "form",
-      "status": "preview",
+      "status": "stable",
       "use": "带国际化显隐切换按钮与表单错误关联的密码输入框"
     },
     {
@@ -1207,7 +1207,7 @@
       "zhName": "组合输入框",
       "phase": "P5",
       "family": "form",
-      "status": "preview",
+      "status": "stable",
       "use": "无缝组合前缀、后缀与主输入控件并共享焦点环与边框"
     },
     {
@@ -1215,7 +1215,7 @@
       "zhName": "底部面板",
       "phase": "P5",
       "family": "overlay",
-      "status": "preview",
+      "status": "stable",
       "use": "移动端底部抽屉面板，支持多档高度停靠、安全区适配与焦点陷阱"
     },
     {
@@ -1223,7 +1223,7 @@
       "zhName": "通知横幅",
       "phase": "P5",
       "family": "feedback",
-      "status": "preview",
+      "status": "stable",
       "use": "页面或区域顶部持久通知横幅，支持多色调、操作区与国际化关闭"
     },
     {
@@ -1239,7 +1239,7 @@
       "zhName": "差异对比",
       "phase": "P5",
       "family": "data",
-      "status": "beta",
+      "status": "stable",
       "use": "零依赖行级代码与配置差异对比视图，支持双列行号与增删统计"
     },
     {
@@ -1247,7 +1247,7 @@
       "zhName": "流式文档",
       "phase": "P5",
       "family": "ai",
-      "status": "beta",
+      "status": "stable",
       "use": "面向 AI 流式回复的纯 React 安全 Markdown 渲染器，零 dangerouslySetInnerHTML"
     },
     {
@@ -1255,7 +1255,7 @@
       "zhName": "属性网格",
       "phase": "P5",
       "family": "workspace",
-      "status": "beta",
+      "status": "stable",
       "use": "专业工作台分组属性编辑器，支持多类型控件、多选混合值、筛选与单行重置"
     },
     {
@@ -1279,7 +1279,7 @@
       "zhName": "执行计划",
       "phase": "P5",
       "family": "ai",
-      "status": "beta",
+      "status": "stable",
       "use": "AI Agent 多步骤执行计划与断点视图，支持耗时展示与失败单步重试"
     },
     {
@@ -1295,7 +1295,7 @@
       "zhName": "工作台模板",
       "phase": "P5",
       "family": "blocks",
-      "status": "beta",
+      "status": "stable",
       "use": "组合 WorkspaceTabs、DiffViewer、ExecutionPlan、PropertyGrid 与 ShortcutRecorder 的专业工作台模板"
     },
     {
@@ -1327,7 +1327,7 @@
       "zhName": "条件构建器",
       "phase": "P5",
       "family": "data",
-      "status": "beta",
+      "status": "stable",
       "use": "递归 AND/OR 结构化条件筛选器，配合 FilterEngine 为数据表格与工作台提供复杂查询构建能力"
     },
     {
@@ -1423,7 +1423,7 @@
       "zhName": "级联选择器",
       "phase": "P5",
       "family": "form",
-      "status": "preview",
+      "status": "beta",
       "use": "多级联选路径选择器，支持分栏逐级展开、叶节点搜索、面包屑展示与清空"
     },
     {
@@ -1439,7 +1439,7 @@
       "zhName": "配置式表单",
       "phase": "P5",
       "family": "form",
-      "status": "beta",
+      "status": "stable",
       "use": "基于字段配置自动生成表单，支持条件显隐、必填校验与结构化提交"
     },
     {
@@ -1447,7 +1447,7 @@
       "zhName": "树形表格",
       "phase": "P5",
       "family": "data",
-      "status": "beta",
+      "status": "stable",
       "use": "层级可展开树形数据表格，支持节点展开收起、全部展开与懒加载子节点"
     },
     {
@@ -1511,7 +1511,7 @@
       "zhName": "可编辑业务表格",
       "phase": "P5",
       "family": "data",
-      "status": "beta",
+      "status": "stable",
       "use": "支持行内编辑、增删行、脏状态标记与必填校验的企业级可编辑业务表格"
     },
     {
@@ -1527,7 +1527,7 @@
       "zhName": "文件列表",
       "phase": "P5",
       "family": "data",
-      "status": "beta",
+      "status": "stable",
       "use": "受控平面文件列表，文件夹打开和多选相互独立，支持元信息列、禁用原因及外部分页"
     },
     {
@@ -1600,7 +1600,7 @@
       "zhName": "富文本编辑器",
       "phase": "P5",
       "family": "form",
-      "status": "preview",
+      "status": "beta",
       "use": "带格式化工具栏、字数统计与安全 Markdown 预览切换的结构化内容编辑器"
     },
     {
@@ -1648,7 +1648,7 @@
       "zhName": "设置分组",
       "phase": "P2",
       "family": "form",
-      "status": "preview",
+      "status": "stable",
       "use": "设置项容器，可选标题与分隔线，按容器尺寸调整布局"
     },
     {
@@ -1656,7 +1656,7 @@
       "zhName": "设置行",
       "phase": "P2",
       "family": "form",
-      "status": "preview",
+      "status": "stable",
       "use": "响应式标签与控件列，支持独立帮助、原生禁用及可访问说明"
     }
   ]

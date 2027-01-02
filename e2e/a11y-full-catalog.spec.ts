@@ -79,7 +79,26 @@ async function scanCatalog(page: Page, theme: 'light' | 'dark') {
 
 test.describe('Cross-browser core accessibility matrix (Chromium, Firefox, WebKit)', () => {
   test('core primitives and flagship surfaces have zero axe violations across all browsers', async ({ page }) => {
-    const core = ['Button', 'Input', 'Dialog', 'DataGrid', 'ChatComposer', 'WorkbenchIDE']
+    const core = [
+      'Button',
+      'Input',
+      'Dialog',
+      'DataGrid',
+      'ChatComposer',
+      'WorkbenchIDE',
+      'ApprovalCard',
+      'PropertyGrid',
+      'ExecutionPlan',
+      'QueryBuilder',
+      'SchemaForm',
+      'TreeGrid',
+      'EditableTable',
+      'ButtonGroup',
+      'StatusIndicator',
+      'FileList',
+      'DiffViewer',
+      'WorkspaceTabs',
+    ]
     for (const name of core) {
       await page.goto(`/?c=${name}`)
       await waitForPreview(page)
