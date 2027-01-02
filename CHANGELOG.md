@@ -1,7 +1,20 @@
 # Changelog
 
 All notable changes to wiui are documented in this file.
-Current packages are published as pre-release `0.2.0-beta.0` (npm `beta` tag).
+Current packages are published as pre-release `0.2.0-beta.1` (npm `beta` tag).
+
+## 0.2.0-beta.1
+
+### Stability & Accessibility
+
+- 全部 **207/207** 目录组件通过真实 Chromium 明暗双主题 WCAG 2.2 AA、零报错、零横向溢出与 67 组件纯 Node SSR 验证，统一推进至 `stable` 成熟度。
+- 修复 17 项真实浏览器无障碍问题（`Badge` 浅色 `success`/`primary` 对比度、`PromptEditor`/`Heatmap` 前景色、`Calendar`/`Heatmap` ARIA 网格、`Cascader`/`List`/`NodeEditor`/`AgentGraph` 可访问名称、`ContextInspector` 进度条标签与 `LogoLoop` 滚动区域焦点）。
+
+### Component Composition & Dogfooding
+
+- 高阶组件全面复用现有 WiUI 基础与功能组件（`Checkbox`、`Input`、`NativeSelect`、`Textarea`、`Slider`、`ColorPicker`、`Button`、`SearchInput`、`CopyButton`、`Progress`、`CodeBlock`、`Badge` 及面板级 `Empty`），消除重复原生实现。
+- `CodeBlock` 新增 `showHeader` 属性支持无头部嵌入复用；`@weimin96/wiui` 导出 `formatGridTSV` / `parseGridTSV` 供 Registry Blocks 直接使用。
+- Playground 全面自举 WiUI 表单控件，新增 ESLint `no-restricted-syntax` 规则防止回退；全局实时主题覆盖支持独立调节控件圆角与容器圆角，顶栏外观控制收敛为统一 `Popover`。
 
 ## 0.2.0-beta.0
 

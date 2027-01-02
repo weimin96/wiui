@@ -1,5 +1,11 @@
 # @weimin96/wiui-interaction
 
+## 0.2.0-beta.1
+
+### Patch Changes
+
+- Synchronize fixed workspace release version `0.2.0-beta.1`.
+
 ## 0.2.0-beta.0
 
 ### Minor Changes

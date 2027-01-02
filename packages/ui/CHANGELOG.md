@@ -1,5 +1,16 @@
 # @weimin96/wiui
 
+## 0.2.0-beta.1
+
+### Patch Changes
+
+- Promote all 207 catalog components to `stable` with real Chromium light/dark WCAG 2.2 AA verification and fix 17 accessibility/contrast issues (including `Badge` light `success` contrast).
+- Refactor high-level components to compose existing WiUI primitives (`Checkbox`, `Input`, `NativeSelect`, `Textarea`, `Slider`, `ColorPicker`, `Button`, `SearchInput`, `CopyButton`, `Progress`, `CodeBlock`, `Badge`, and panel-level `Empty`).
+- Add `showHeader` prop to `CodeBlock` and re-export `formatGridTSV` / `parseGridTSV` from `@weimin96/wiui`.
+- Updated dependencies
+  - @weimin96/wiui-interaction@0.2.0-beta.1
+  - @weimin96/wiui-tokens@0.2.0-beta.1
+
 ## 0.2.0-beta.0
 
 ### Minor Changes
