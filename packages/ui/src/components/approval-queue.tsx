@@ -2,6 +2,8 @@ import { useMemo, useState, type ComponentPropsWithRef } from 'react'
 import { Button } from './button.js'
 import { Checkbox } from './checkbox.js'
 import { cn } from './cn.js'
+import { Badge } from './display.js'
+import { Empty } from './feedback.js'
 
 export type ApprovalQueueRisk = 'low' | 'medium' | 'high'
 export type ApprovalQueueStatus = 'pending' | 'approved' | 'denied'
@@ -128,12 +130,22 @@ export function ApprovalQueue({
             <div className="wii-approval-queue-info">
               <div className="wii-approval-queue-item-head">
                 <strong>{item.title}</strong>
-                <span className="wii-approval-queue-risk" data-risk={item.risk}>
+                <Badge
+                  size="sm"
+                  tone={item.risk === 'high' ? 'danger' : item.risk === 'medium' ? 'warning' : 'neutral'}
+                  className="wii-approval-queue-risk"
+                  data-risk={item.risk}
+                >
                   {item.risk}
-                </span>
-                <span className="wii-status-pill" data-status={item.status}>
+                </Badge>
+                <Badge
+                  size="sm"
+                  tone={item.status === 'approved' ? 'success' : item.status === 'denied' ? 'danger' : 'warning'}
+                  className="wii-status-pill"
+                  data-status={item.status}
+                >
                   {item.status}
-                </span>
+                </Badge>
               </div>
               <div className="wii-approval-queue-target">
                 {item.actor ? `${item.actor} · ` : ''}
@@ -164,7 +176,7 @@ export function ApprovalQueue({
           </article>
         ))}
         {filtered.length === 0 && (
-          <div className="wii-approval-queue-empty">No matching approvals</div>
+          <Empty title="No matching approvals" variant="filtered" className="wii-approval-queue-empty" />
         )}
       </div>
     </section>

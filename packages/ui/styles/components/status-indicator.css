@@ -103,7 +103,7 @@
 .wii-badge[data-tone="success"],
 .wii-tag[data-tone="success"] {
   background: color-mix(in srgb, var(--wii-success, #157a4c) 13%, transparent);
-  color: var(--wii-success, #157a4c);
+  color: color-mix(in srgb, var(--wii-success, #157a4c) 82%, var(--wii-text, #161816));
 }
 .wii-badge[data-tone="warning"],
 .wii-tag[data-tone="warning"] {

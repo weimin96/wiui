@@ -10,6 +10,8 @@ import {
 import { Button } from './button.js'
 import { Checkbox } from './checkbox.js'
 import { assignRef, cn } from './cn.js'
+import { Badge } from './display.js'
+import { Empty } from './feedback.js'
 import { useText } from './locale.js'
 import { SearchInput } from './search-input.js'
 import { useVirtualWindow } from './use-virtual-window.js'
@@ -249,7 +251,13 @@ export function LogViewer({
       }
     >
       <span className="wii-log-ts">{entry.timestamp}</span>
-      <span className="wii-log-badge">{entry.level.toUpperCase()}</span>
+      <Badge
+        size="sm"
+        tone={entry.level === 'error' ? 'danger' : entry.level === 'warn' ? 'warning' : 'neutral'}
+        className="wii-log-badge"
+      >
+        {entry.level.toUpperCase()}
+      </Badge>
       {entry.source && <span className="wii-log-source">[{entry.source}]</span>}
       <span className="wii-log-msg">{entry.message}</span>
     </div>
@@ -313,7 +321,9 @@ export function LogViewer({
         ) : (
           visible.map(entry => renderLine(entry))
         )}
-        {visible.length === 0 && <div className="wii-log-empty">{text('noMatchingLogs')}</div>}
+        {visible.length === 0 && (
+          <Empty title={text('noMatchingLogs')} variant="filtered" className="wii-log-empty" />
+        )}
       </div>
     </div>
   )

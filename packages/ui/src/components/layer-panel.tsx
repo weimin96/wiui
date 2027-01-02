@@ -1,5 +1,6 @@
 import { useMemo, useState, type ComponentPropsWithRef } from 'react'
 import { cn } from './cn.js'
+import { Empty } from './feedback.js'
 import { SearchInput } from './search-input.js'
 
 export type LayerPanelItem = {
@@ -159,7 +160,7 @@ export function LayerPanel({
         )}
       </header>
       <div className="wii-layer-panel-body">
-        {filtered.length > 0 ? renderTree(filtered, 0) : <div className="wii-layer-panel-empty">No layers</div>}
+        {filtered.length > 0 ? renderTree(filtered, 0) : <Empty title="No layers" className="wii-layer-panel-empty" />}
       </div>
     </section>
   )

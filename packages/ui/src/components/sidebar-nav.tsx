@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { Button } from './button.js'
 import { IconButton } from './icon-button.js'
 import { cn } from './cn.js'
+import { Badge } from './display.js'
 import { useText } from './locale.js'
 
 export type SidebarNavItem = {
@@ -140,7 +141,9 @@ export function SidebarNav({
                       )}
                       <span className="wii-sidebar-item-label">{item.label}</span>
                       {item.badge !== undefined && item.badge !== null && (
-                        <span className="wii-sidebar-item-badge">{item.badge}</span>
+                        <Badge size="sm" tone="neutral" className="wii-sidebar-item-badge">
+                          {item.badge}
+                        </Badge>
                       )}
                     </>
                   )

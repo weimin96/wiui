@@ -1,6 +1,8 @@
 import { useEffect, useState, type HTMLAttributes } from 'react'
 import { Button } from './button.js'
 import { cn } from './cn.js'
+import { Badge } from './display.js'
+import { Empty } from './feedback.js'
 import { Slider } from './slider.js'
 
 export interface RunReplayFrame {
@@ -107,7 +109,9 @@ export function RunReplay({
       {currentFrame ? (
         <div className="wii-run-replay-detail">
           <div className="wii-run-replay-detail-head">
-            <span className="wii-run-replay-kind">{currentFrame.kind}</span>
+            <Badge size="sm" tone="neutral" className="wii-run-replay-kind">
+              {currentFrame.kind}
+            </Badge>
             <strong>{currentFrame.label}</strong>
             <span className="wii-run-replay-time">{currentFrame.timestamp}</span>
           </div>
@@ -119,7 +123,7 @@ export function RunReplay({
           )}
         </div>
       ) : (
-        <div className="wii-run-replay-empty">No replay frames</div>
+        <Empty title="No replay frames" className="wii-run-replay-empty" />
       )}
     </section>
   )

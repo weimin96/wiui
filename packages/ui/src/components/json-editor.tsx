@@ -1,6 +1,7 @@
 import { useMemo, useState, type ComponentPropsWithRef } from 'react'
 import { Button } from './button.js'
 import { cn } from './cn.js'
+import { Badge } from './display.js'
 import { Textarea } from './textarea.js'
 
 export type JSONEditorProps = Omit<ComponentPropsWithRef<'section'>, 'onChange'> & {
@@ -66,9 +67,14 @@ export function JSONEditor({
       <header className="wii-json-editor-head">
         <div className="wii-json-editor-title-row">
           <strong>{title}</strong>
-          <span className="wii-json-editor-badge" data-valid={parsed.ok ? 'true' : 'false'}>
+          <Badge
+            size="sm"
+            tone={parsed.ok ? 'success' : 'danger'}
+            className="wii-json-editor-badge"
+            data-valid={parsed.ok ? 'true' : 'false'}
+          >
             {parsed.ok ? 'Valid JSON' : 'Syntax Error'}
-          </span>
+          </Badge>
         </div>
         {!readOnly && (
           <div className="wii-json-editor-actions">

@@ -15,6 +15,7 @@ import {
 } from 'react'
 import { Button } from './button.js'
 import { cn } from './cn.js'
+import { Badge } from './display.js'
 import { useText } from './locale.js'
 import { NativeSelect } from './native-select.js'
 import { useVirtualWindow } from './use-virtual-window.js'
@@ -115,12 +116,15 @@ export function ChatMessage({
       <div className="wii-chat-role">
         <span>{roleLabel}</span>
         {state.isStreaming && (
-          <span className="wii-chat-streaming-badge">
-            <span className="wii-chat-streaming-dot" aria-hidden="true" />
+          <Badge size="sm" tone="primary" dot pulse className="wii-chat-streaming-badge">
             {text('generatingEllipsis')}
-          </span>
+          </Badge>
         )}
-        {state.isFailed && <span className="wii-chat-failed-badge">{text('generationFailed')}</span>}
+        {state.isFailed && (
+          <Badge size="sm" tone="danger" className="wii-chat-failed-badge">
+            {text('generationFailed')}
+          </Badge>
+        )}
       </div>
       <StreamingText
         text={content}

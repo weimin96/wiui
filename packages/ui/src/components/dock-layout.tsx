@@ -45,6 +45,7 @@ export {
   type TransactionSource,
 } from '@weimin96/wiui-interaction'
 import { cn } from './cn.js'
+import { Empty } from './feedback.js'
 import { FloatingWindow, type FloatingDockSide } from './floating-window.js'
 import { isPrimaryPointerDown } from './interaction-helpers.js'
 import { useLocale, useText } from './locale.js'
@@ -962,7 +963,7 @@ export function DockLayout({
           </NativeSelect>
         </div>
         {panelNodes.length === 0 ? (
-          <div className="wii-dock-empty">{text('noDockPanels')}</div>
+          <Empty title={text('noDockPanels')} className="wii-dock-empty" />
         ) : (
           <div className="wii-dock-panels">
             {panelNodes.map(panel => {

@@ -2,6 +2,7 @@ import { useState, type HTMLAttributes } from 'react'
 import { CodeBlock } from './ai-workbench.js'
 import { Button } from './button.js'
 import { cn } from './cn.js'
+import { Badge } from './display.js'
 import { NativeSelect } from './native-select.js'
 
 export type ArtifactViewerKind = 'code' | 'markdown' | 'json' | 'table' | 'text'
@@ -96,7 +97,7 @@ export function ArtifactViewer({
       <header className="wii-artifact-viewer-head">
         <div className="wii-artifact-viewer-meta">
           <strong className="wii-artifact-viewer-title">{title}</strong>
-          <span className="wii-artifact-viewer-badge">{language ?? kind}</span>
+          <Badge size="sm" tone="neutral" className="wii-artifact-viewer-badge">{language ?? kind}</Badge>
         </div>
         <div className="wii-artifact-viewer-actions">
           {versions && versions.length > 0 && (

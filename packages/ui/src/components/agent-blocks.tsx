@@ -1,5 +1,6 @@
 import { Button } from './button.js'
 import { cn } from './cn.js'
+import { Badge, type SemanticTone } from './display.js'
 import { useText } from './locale.js'
 import type {
   AIApprovalRecord,
@@ -15,6 +16,13 @@ const STATUS_LABEL: Record<AIToolStatus, 'statusPending' | 'statusRunning' | 'st
   completed: 'statusCompleted',
   denied: 'statusDenied',
   failed: 'statusFailed',
+}
+
+function toolStatusTone(status: AIToolStatus): SemanticTone {
+  if (status === 'completed') return 'success'
+  if (status === 'failed' || status === 'denied') return 'danger'
+  if (status === 'running' || status === 'partial') return 'primary'
+  return 'neutral'
 }
 
 export type ToolCallProps = {
@@ -33,9 +41,9 @@ export function ToolCall({ tool, className }: ToolCallProps) {
     >
       <div className="wii-tool-call-head">
         <code className="wii-tool-name">{tool.name}</code>
-        <span className="wii-status-pill" data-status={tool.status}>
+        <Badge size="sm" tone={toolStatusTone(tool.status)} className="wii-status-pill" data-status={tool.status}>
           {text(STATUS_LABEL[tool.status])}
-        </span>
+        </Badge>
       </div>
       {safeEntries.length > 0 && (
         <dl className="wii-tool-args">
@@ -116,13 +124,18 @@ export function ApprovalCard({
     >
       <div className="wii-tool-call-head">
         <strong>{text('approvalPendingTitle')}</strong>
-        <span className="wii-status-pill" data-status={approval.status === 'approved' ? 'completed' : approval.status}>
+        <Badge
+          size="sm"
+          tone={approval.status === 'approved' ? 'success' : approval.status === 'denied' ? 'danger' : 'warning'}
+          className="wii-status-pill"
+          data-status={approval.status === 'approved' ? 'completed' : approval.status}
+        >
           {approval.status === 'pending'
             ? text('statusWaitingApproval')
             : approval.status === 'approved'
               ? text('statusApproved')
               : text('statusDenied')}
-        </span>
+        </Badge>
       </div>
       <p className="wii-approval-line">
         <strong>{text('approvalTarget')}</strong>
@@ -178,9 +191,9 @@ export function AgentTimeline({ steps, className }: AgentTimelineProps) {
         <li key={step.id} className="wii-timeline-step" data-status={step.status}>
           <div className="wii-tool-call-head">
             <span>{step.title}</span>
-            <span className="wii-status-pill" data-status={step.status}>
+            <Badge size="sm" tone={toolStatusTone(step.status)} className="wii-status-pill" data-status={step.status}>
               {text(STATUS_LABEL[step.status])}
-            </span>
+            </Badge>
           </div>
           {step.detail && <p className="wii-tool-summary">{step.detail}</p>}
         </li>

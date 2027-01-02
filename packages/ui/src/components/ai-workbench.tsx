@@ -2,7 +2,8 @@ import { useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } fro
 import { Button } from './button.js'
 import { cn } from './cn.js'
 import { CopyButton } from './copy-button.js'
-import { Progress } from './feedback.js'
+import { Badge } from './display.js'
+import { Empty, Progress } from './feedback.js'
 import { useLocale, useText } from './locale.js'
 import { SearchInput } from './search-input.js'
 import { useVirtualWindow } from './use-virtual-window.js'
@@ -79,10 +80,15 @@ export function ToolResult({
     >
       <div className="wii-tool-result-head">
         <strong>{name}</strong>
-        <span className="wii-status-pill" data-status={status}>
+        <Badge
+          size="sm"
+          tone={status === 'completed' ? 'success' : status === 'failed' || status === 'denied' ? 'danger' : status === 'running' || status === 'partial' ? 'primary' : 'neutral'}
+          className="wii-status-pill"
+          data-status={status}
+        >
           {status}
           {durationMs !== undefined ? ` · ${durationMs}ms` : ''}
-        </span>
+        </Badge>
       </div>
       {error && (
         <p role="alert" className="wii-form-error">
@@ -539,9 +545,9 @@ export function ConversationList({
           {item.updatedAt && <span className="wii-conversation-time">{item.updatedAt}</span>}
         </button>
         {item.unreadCount !== undefined && item.unreadCount > 0 && (
-          <span className="wii-badge" data-tone="primary">
+          <Badge size="sm" tone="primary">
             {item.unreadCount}
-          </span>
+          </Badge>
         )}
         {onDelete && (
           <Button
@@ -601,9 +607,11 @@ export function ConversationList({
           filtered.map((item, index) => renderRow(item, index))
         )}
         {filtered.length === 0 && (
-          <div className="wii-log-empty">
-            {items.length === 0 ? text('noConversations') : (emptyText ?? text('noMatchingConversations'))}
-          </div>
+          <Empty
+            title={items.length === 0 ? text('noConversations') : (emptyText ?? text('noMatchingConversations'))}
+            variant={items.length === 0 ? 'initial' : 'filtered'}
+            className="wii-log-empty"
+          />
         )}
       </div>
     </nav>

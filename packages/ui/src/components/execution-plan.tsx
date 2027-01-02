@@ -1,4 +1,5 @@
 import { type ComponentPropsWithRef, type ReactNode } from 'react'
+import { Button } from './button.js'
 import { cn } from './cn.js'
 import { useText } from './locale.js'
 
@@ -78,13 +79,15 @@ export function ExecutionPlan({
               {step.detail && <div className="wii-execution-plan-detail">{step.detail}</div>}
             </div>
             {step.status === 'failed' && onRetryStep && (
-              <button
+              <Button
                 type="button"
+                size="xs"
+                variant="outline"
                 className="wii-execution-plan-retry"
                 onClick={() => onRetryStep(step.id)}
               >
                 {text('retry')}
-              </button>
+              </Button>
             )}
           </li>
         ))}

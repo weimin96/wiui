@@ -1,6 +1,8 @@
 import { useMemo, useState, type ComponentPropsWithRef } from 'react'
 import { Button } from './button.js'
 import { cn } from './cn.js'
+import { Badge } from './display.js'
+import { Empty } from './feedback.js'
 
 export type RunInspectorStepStatus = 'pending' | 'running' | 'completed' | 'failed'
 
@@ -81,7 +83,11 @@ export function RunInspector({
             <span>{steps.length} steps</span>
             <span>{computedDuration}ms</span>
             {computedTokens > 0 && <span>{computedTokens} tok</span>}
-            {failedCount > 0 && <span className="wii-run-inspector-fail-badge">{failedCount} failed</span>}
+            {failedCount > 0 && (
+              <Badge size="sm" tone="danger" className="wii-run-inspector-fail-badge">
+                {failedCount} failed
+              </Badge>
+            )}
           </div>
         </div>
         <div className="wii-run-inspector-filters" role="group" aria-label="Filter steps by status">
@@ -124,7 +130,7 @@ export function RunInspector({
             )
           })}
           {filteredSteps.length === 0 && (
-            <div className="wii-run-inspector-empty">No matching steps</div>
+            <Empty title="No matching steps" variant="filtered" className="wii-run-inspector-empty" />
           )}
         </div>
 
@@ -132,9 +138,14 @@ export function RunInspector({
           <div className="wii-run-inspector-detail" data-step-detail={selectedStep.id}>
             <div className="wii-run-inspector-detail-head">
               <strong>{selectedStep.title}</strong>
-              <span data-status={selectedStep.status} className="wii-status-pill">
+              <Badge
+                size="sm"
+                tone={selectedStep.status === 'completed' ? 'success' : selectedStep.status === 'failed' ? 'danger' : selectedStep.status === 'running' ? 'primary' : 'neutral'}
+                data-status={selectedStep.status}
+                className="wii-status-pill"
+              >
                 {selectedStep.status}
-              </span>
+              </Badge>
             </div>
             {selectedStep.error && (
               <p role="alert" className="wii-run-inspector-error">

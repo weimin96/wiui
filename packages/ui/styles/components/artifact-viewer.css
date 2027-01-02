@@ -96,6 +96,9 @@
   line-height: var(--wii-leading-label, 1.4);
   white-space: nowrap;
 }
+.wii-tag {
+  border-radius: 6px;
+}
 .wii-badge[data-tone="primary"],
 .wii-tag[data-tone="primary"] {
   background: color-mix(in srgb, var(--wii-primary, #09765d) 12%, transparent);
@@ -104,7 +107,7 @@
 .wii-badge[data-tone="success"],
 .wii-tag[data-tone="success"] {
   background: color-mix(in srgb, var(--wii-success, #157a4c) 13%, transparent);
-  color: var(--wii-success, #157a4c);
+  color: color-mix(in srgb, var(--wii-success, #157a4c) 82%, var(--wii-text, #161816));
 }
 .wii-badge[data-tone="warning"],
 .wii-tag[data-tone="warning"] {
@@ -150,6 +153,41 @@
     forced-color-adjust: none;
     background: CanvasText;
   }
+}
+.wii-tag-remove {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  padding: 0 2px;
+  line-height: 1;
+  border-radius: 4px;
+}
+.wii-avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9999px;
+  overflow: hidden;
+  border: 1px solid var(--wii-border, #e4e4e7);
+  background: var(--wii-canvas, #f7f8fa);
+  color: var(--wii-text, #18181b);
+  font-size: 0.75rem;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+.wii-avatar[data-size="sm"] { width: 24px; height: 24px; font-size: 0.6875rem; }
+.wii-avatar[data-size="lg"] { width: 40px; height: 40px; font-size: 0.875rem; }
+.wii-avatar-fallback {
+  display: inline-grid;
+  place-items: center;
+  line-height: 1;
+}
+.wii-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 .wii-alert {
   display: flex;
@@ -767,6 +805,9 @@
   border-color: color-mix(in srgb, var(--wii-warning) 26%, transparent);
   background: color-mix(in srgb, var(--wii-warning) 8%, var(--wii-surface-raised));
 }
+[data-wii] .wii-tag {
+  border-radius: var(--wii-radius-pill, 9999px);
+}
 [data-wii] .wii-progress-track {
   height: 6px;
   background: var(--wii-progress-track-color, color-mix(in srgb, var(--wii-text) 8%, transparent));
@@ -1264,6 +1305,19 @@
     outline-offset: 2px;
   }
 }
+.wii-badge-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: currentColor;
+}
+.wii-badge-indicator {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  line-height: 1;
+}
 [data-wii] .wii-badge[data-variant="plain"] .wii-badge-indicator {
   color: var(--_wii-badge-dot-color);
 }
@@ -1294,6 +1348,49 @@
 [data-wii] .wii-badge[data-variant="solid"][data-tone="success"] { background: var(--wii-success); color: #fff; }
 [data-wii] .wii-badge[data-variant="solid"][data-tone="warning"] { background: var(--wii-warning); color: #fff; }
 [data-wii] .wii-badge[data-variant="solid"][data-tone="danger"] { background: var(--wii-danger); color: #fff; }
+[data-wii] .wii-tag-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: default;
+}
+[data-wii] .wii-tag[data-selected] {
+  border-color: var(--wii-primary);
+  background: var(--wii-primary-soft);
+  color: var(--wii-primary);
+}
+[data-wii] .wii-avatar {
+  position: relative;
+}
+[data-wii] .wii-avatar[data-shape="rounded"] {
+  border-radius: 10px;
+}
+.wii-avatar-status {
+  position: absolute;
+  inset-inline-end: -1px;
+  bottom: -1px;
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--wii-surface);
+  border-radius: 9999px;
+  background: var(--wii-muted);
+}
+.wii-avatar-status[data-status="online"] { background: var(--wii-success); }
+.wii-avatar-status[data-status="busy"] { background: var(--wii-danger); }
+.wii-avatar-status[data-status="away"] { background: var(--wii-warning); }
+.wii-avatar-group {
+  display: inline-flex;
+  align-items: center;
+}
+.wii-avatar-group > .wii-avatar:not(:first-child) {
+  margin-inline-start: -8px;
+  box-shadow: 0 0 0 2px var(--wii-surface);
+}
 .wii-alert-icon {
   display: inline-grid;
   place-items: center;
@@ -1703,7 +1800,7 @@
   font-size: 0.75rem;
 }
 .wii-status-pill[data-status="completed"] {
-  color: var(--wii-success, #166534);
+  color: color-mix(in srgb, var(--wii-success, #157a4c) 82%, var(--wii-text, #161816));
   border-color: var(--wii-success, #166534);
 }
 .wii-status-pill[data-status="failed"],

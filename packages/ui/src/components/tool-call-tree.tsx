@@ -1,6 +1,7 @@
 import { useState, type ComponentPropsWithRef } from 'react'
 import { Button } from './button.js'
 import { cn } from './cn.js'
+import { Badge } from './display.js'
 
 export type ToolCallTreeStatus = 'pending' | 'running' | 'completed' | 'failed' | 'cancelled'
 
@@ -122,9 +123,14 @@ export function ToolCallTree({
               </button>
 
               <span className="wii-tool-tree-meta">
-                <span className="wii-status-pill" data-status={node.status}>
+                <Badge
+                  size="sm"
+                  tone={node.status === 'completed' ? 'success' : node.status === 'failed' ? 'danger' : node.status === 'running' ? 'primary' : 'neutral'}
+                  className="wii-status-pill"
+                  data-status={node.status}
+                >
                   {node.status}
-                </span>
+                </Badge>
                 {node.durationMs !== undefined && <span>{node.durationMs}ms</span>}
                 {node.status === 'running' && onCancelNode && (
                   <Button

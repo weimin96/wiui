@@ -466,7 +466,7 @@
 }
 
 .wii-status-pill[data-status="completed"] {
-  color: var(--wii-success, #166534);
+  color: color-mix(in srgb, var(--wii-success, #157a4c) 82%, var(--wii-text, #161816));
   border-color: var(--wii-success, #166534);
 }
 
