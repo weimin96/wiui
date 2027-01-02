@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react'
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import {
   Layers,
   Menu,
   Monitor,
   Moon,
+  Palette,
   Search,
   Sun,
   X,
@@ -13,11 +14,12 @@ import {
   Button,
   ColorPicker,
   CopyButton,
-  DropdownMenu,
   enUSMessages,
   IconButton,
   Input,
   jaJPMessages,
+  Popover,
+  Select,
   Slider,
   Toast,
   UIProvider,
@@ -256,7 +258,139 @@ function BrowserShell({
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const [tokenEditorOpen, setTokenEditorOpen] = useState(false)
   const [customPrimary, setCustomPrimary] = useState('')
+  const [customDanger, setCustomDanger] = useState('')
+  const [customCanvas, setCustomCanvas] = useState('')
+  const [customSurface, setCustomSurface] = useState('')
+  const [customBorder, setCustomBorder] = useState('')
   const [customRadius, setCustomRadius] = useState<number | null>(null)
+  const [customContainerRadius, setCustomContainerRadius] = useState<number | null>(null)
+  const [customFontSize, setCustomFontSize] = useState<number | null>(null)
+  const [customFontFamily, setCustomFontFamily] = useState<'default' | 'sans' | 'serif' | 'mono'>('default')
+  const [customShadow, setCustomShadow] = useState<'default' | 'flat' | 'elevated'>('default')
+  const [customMotionScale, setCustomMotionScale] = useState<number | null>(null)
+
+  const customTokenCount = [
+    customPrimary !== '',
+    customDanger !== '',
+    customCanvas !== '',
+    customSurface !== '',
+    customBorder !== '',
+    customRadius !== null,
+    customContainerRadius !== null,
+    customFontSize !== null,
+    customFontFamily !== 'default',
+    customShadow !== 'default',
+    customMotionScale !== null,
+  ].filter(Boolean).length
+
+  const resetCustomTokens = () => {
+    setCustomPrimary('')
+    setCustomDanger('')
+    setCustomCanvas('')
+    setCustomSurface('')
+    setCustomBorder('')
+    setCustomRadius(null)
+    setCustomContainerRadius(null)
+    setCustomFontSize(null)
+    setCustomFontFamily('default')
+    setCustomShadow('default')
+    setCustomMotionScale(null)
+  }
+
+  const customCssDeclarations = useMemo(() => {
+    const declarations: string[] = []
+    if (customPrimary) {
+      declarations.push(
+        `  --wii-primary: ${customPrimary};`,
+        `  --wii-primary-hover: color-mix(in srgb, ${customPrimary} 86%, black);`,
+        `  --wii-primary-active: color-mix(in srgb, ${customPrimary} 76%, black);`,
+        `  --wii-primary-soft: color-mix(in srgb, ${customPrimary} 9%, transparent);`,
+        `  --wii-primary-soft-strong: color-mix(in srgb, ${customPrimary} 16%, transparent);`,
+        `  --wii-surface-selected: color-mix(in srgb, ${customPrimary} 9%, var(--wii-surface));`,
+        `  --wii-focus-ring: color-mix(in srgb, ${customPrimary} 24%, transparent);`,
+        `  --wii-focus-outline: ${customPrimary};`,
+      )
+    }
+    if (customDanger) {
+      declarations.push(
+        `  --wii-danger: ${customDanger};`,
+        `  --wii-danger-hover: color-mix(in srgb, ${customDanger} 86%, black);`,
+      )
+    }
+    if (customCanvas) {
+      declarations.push(`  --wii-canvas: ${customCanvas};`)
+    }
+    if (customSurface) {
+      declarations.push(
+        `  --wii-surface: ${customSurface};`,
+        `  --wii-surface-raised: ${customSurface};`,
+      )
+    }
+    if (customBorder) {
+      declarations.push(
+        `  --wii-border: ${customBorder};`,
+        `  --wii-border-subtle: color-mix(in srgb, ${customBorder} 65%, transparent);`,
+        `  --wii-control-border: ${customBorder};`,
+      )
+    }
+    if (customRadius !== null) {
+      declarations.push(
+        `  --wii-radius: ${customRadius}px;`,
+        `  --wii-radius-xs: ${Math.max(0, Math.round(customRadius / 2))}px;`,
+        `  --wii-radius-control: ${customRadius}px;`,
+        `  --wii-radius-pill: ${customRadius}px;`,
+      )
+    }
+    if (customContainerRadius !== null) {
+      declarations.push(
+        `  --wii-radius-container: ${customContainerRadius}px;`,
+        `  --wii-radius-overlay: ${Math.min(32, customContainerRadius + 4)}px;`,
+      )
+    }
+    if (customFontSize !== null) {
+      declarations.push(
+        `  --wii-font: ${customFontSize}px;`,
+        `  --wii-type-body: ${customFontSize}px;`,
+      )
+    }
+    if (customFontFamily === 'sans') {
+      declarations.push(`  --wii-font-sans: "Inter", "PingFang SC", system-ui, sans-serif;`)
+    } else if (customFontFamily === 'serif') {
+      declarations.push(`  --wii-font-sans: "Georgia", "Noto Serif SC", "Songti SC", serif;`)
+    } else if (customFontFamily === 'mono') {
+      declarations.push(`  --wii-font-sans: var(--wii-font-mono);`)
+    }
+    if (customShadow === 'flat') {
+      declarations.push(
+        `  --wii-shadow-xs: none;`,
+        `  --wii-shadow-control: none;`,
+        `  --wii-shadow-primary: none;`,
+        `  --wii-shadow-menu: 0 2px 8px rgb(0 0 0 / 0.08);`,
+      )
+    } else if (customShadow === 'elevated') {
+      declarations.push(
+        `  --wii-shadow-control: 0 2px 6px rgb(16 24 20 / 0.12), 0 1px 2px rgb(16 24 20 / 0.06);`,
+        `  --wii-shadow-primary: 0 4px 12px color-mix(in srgb, var(--wii-primary) 32%, transparent);`,
+        `  --wii-shadow-menu: 0 18px 44px -10px rgb(16 24 20 / 0.24), 0 4px 12px rgb(16 24 20 / 0.1);`,
+      )
+    }
+    if (customMotionScale !== null) {
+      declarations.push(`  --wii-motion-scale: ${customMotionScale};`)
+    }
+    return declarations
+  }, [
+    customBorder,
+    customCanvas,
+    customContainerRadius,
+    customDanger,
+    customFontFamily,
+    customFontSize,
+    customMotionScale,
+    customPrimary,
+    customRadius,
+    customShadow,
+    customSurface,
+  ])
   const [overridesByScope, setOverridesByScope] = useState<Record<string, Record<string, unknown>>>({})
   const [urlPropsVersion, setUrlPropsVersion] = useState(0)
   const [undoByScope, setUndoByScope] = useState<Record<string, Array<Record<string, unknown>>>>({})
@@ -281,6 +415,22 @@ function BrowserShell({
   const eventBufferRef = useRef<PreviewEventLogItem[]>([])
   const eventTimerRef = useRef<number | null>(null)
   const eventIdRef = useRef(0)
+
+  useEffect(() => {
+    const styleId = 'wii-playground-theme-overrides'
+    const existing = document.getElementById(styleId) as HTMLStyleElement | null
+    if (customCssDeclarations.length === 0) {
+      existing?.remove()
+      return
+    }
+    const styleEl = existing ?? document.createElement('style')
+    styleEl.id = styleId
+    styleEl.textContent = `:root,\n[data-wii],\n[data-wii][data-wii-preset],\n[data-wii][data-wii-contrast] {\n${customCssDeclarations.join('\n')}\n}\n`
+    if (!existing) document.head.appendChild(styleEl)
+    return () => {
+      styleEl.remove()
+    }
+  }, [customCssDeclarations])
 
   useEffect(() => {
     const onPopState = () => {
@@ -594,82 +744,277 @@ function BrowserShell({
               ))}
             </div>
 
-            <DropdownMenu.Root>
-              <DropdownMenu.Trigger>
-                <Button className="browser-density-trigger" size="sm" variant="ghost" aria-label={`信息密度：${DENSITIES.find(item => item.id === density)?.label}`}>
-                  {DENSITIES.find(item => item.id === density)?.label}
+            <Popover.Root open={tokenEditorOpen} onOpenChange={setTokenEditorOpen}>
+              <Popover.Trigger>
+                <Button
+                  className="browser-density-trigger"
+                  size="sm"
+                  variant={tokenEditorOpen || customTokenCount > 0 ? 'primary' : 'ghost'}
+                  aria-expanded={tokenEditorOpen}
+                  aria-label="外观与主题设置"
+                >
+                  <Palette size={14} aria-hidden="true" />
+                  <span>外观{customTokenCount > 0 ? ` (${customTokenCount})` : ''}</span>
                 </Button>
-              </DropdownMenu.Trigger>
-              <DropdownMenu.Content>
-                {DENSITIES.map(item => (
-                  <DropdownMenu.Item key={item.id} onSelect={() => onDensityChange(item.id)}>
-                    {item.label}
-                  </DropdownMenu.Item>
-                ))}
-              </DropdownMenu.Content>
-            </DropdownMenu.Root>
+              </Popover.Trigger>
+              <Popover.Content
+                side="bottom"
+                align="end"
+                className="browser-token-popover"
+                aria-label="外观与主题设置"
+              >
+                <div className="browser-token-popover-head">
+                  <strong>外观与主题</strong>
+                  <div className="browser-token-popover-actions">
+                    <CopyButton
+                      size="xs"
+                      variant="outline"
+                      label="复制 CSS"
+                      copiedLabel="已复制"
+                      value={`[data-wii] {\n${customCssDeclarations.join('\n')}\n}`}
+                      onError={reportCopyError}
+                    />
+                    <Button
+                      size="xs"
+                      variant="ghost"
+                      disabled={customTokenCount === 0}
+                      onClick={resetCustomTokens}
+                    >
+                      重置默认
+                    </Button>
+                  </div>
+                </div>
 
-            <DropdownMenu.Root>
-              <DropdownMenu.Trigger>
-                <Button className="browser-density-trigger" size="sm" variant="ghost" aria-label={`视觉预设：${PRESETS.find(item => item.id === preset)?.label}`}>
-                  {PRESETS.find(item => item.id === preset)?.label}
-                </Button>
-              </DropdownMenu.Trigger>
-              <DropdownMenu.Content>
-                {PRESETS.map(item => (
-                  <DropdownMenu.Item key={item.id} onSelect={() => onPresetChange(item.id)}>
-                    {item.label}
-                  </DropdownMenu.Item>
-                ))}
-              </DropdownMenu.Content>
-            </DropdownMenu.Root>
+                <div className="browser-token-section">
+                  <div className="browser-token-section-title">基础外观</div>
+                  <div className="browser-token-select-grid">
+                    <div className="browser-token-field">
+                      <span className="browser-token-label">视觉预设</span>
+                      <Select
+                        aria-label={`视觉预设：${PRESETS.find(item => item.id === preset)?.label}`}
+                        className="browser-props-inspector-control browser-props-select"
+                        value={preset}
+                        options={PRESETS.map(item => ({ value: item.id, label: item.label }))}
+                        onValueChange={value => onPresetChange(value as UIPreset)}
+                      />
+                    </div>
+                    <div className="browser-token-field">
+                      <span className="browser-token-label">信息密度</span>
+                      <Select
+                        aria-label={`信息密度：${DENSITIES.find(item => item.id === density)?.label}`}
+                        className="browser-props-inspector-control browser-props-select"
+                        value={density}
+                        options={DENSITIES.map(item => ({ value: item.id, label: item.label }))}
+                        onValueChange={value => onDensityChange(value as 'compact' | 'default' | 'comfortable')}
+                      />
+                    </div>
+                  </div>
+                  <div className="browser-token-field">
+                    <span className="browser-token-label">语言与方向</span>
+                    <Select
+                      aria-label={`语言与方向：${LOCALES.find(item => item.id === locale)?.label}`}
+                      className="browser-props-inspector-control browser-props-select"
+                      value={locale}
+                      options={LOCALES.map(item => ({ value: item.id, label: item.label }))}
+                      onValueChange={value => onLocaleChange(value as 'zh-CN' | 'en-US' | 'ja-JP' | 'ar-SA')}
+                    />
+                  </div>
+                  <div className="browser-token-toggles">
+                    <Button
+                      size="xs"
+                      variant={reduced ? 'primary' : 'outline'}
+                      aria-pressed={reduced}
+                      onClick={() => onReducedChange(!reduced)}
+                    >
+                      减少动效
+                    </Button>
+                    <Button
+                      size="xs"
+                      variant={contrast === 'more' ? 'primary' : 'outline'}
+                      aria-pressed={contrast === 'more'}
+                      aria-label="高对比度"
+                      onClick={() => onContrastChange(contrast === 'more' ? 'system' : 'more')}
+                    >
+                      高对比度
+                    </Button>
+                  </div>
+                </div>
 
-            <DropdownMenu.Root>
-              <DropdownMenu.Trigger>
-                <Button className="browser-density-trigger" size="sm" variant="ghost" aria-label={`语言与方向：${LOCALES.find(item => item.id === locale)?.label}`}>
-                  {LOCALES.find(item => item.id === locale)?.label}
-                </Button>
-              </DropdownMenu.Trigger>
-              <DropdownMenu.Content>
-                {LOCALES.map(item => (
-                  <DropdownMenu.Item key={item.id} onSelect={() => onLocaleChange(item.id)}>
-                    {item.label}
-                  </DropdownMenu.Item>
-                ))}
-              </DropdownMenu.Content>
-            </DropdownMenu.Root>
+                <div className="browser-token-section">
+                  <div className="browser-token-section-title">色彩</div>
+                  <div className="browser-token-swatches">
+                    {[
+                      { label: '薄荷', hex: '#0b7f63' },
+                      { label: '海蓝', hex: '#1d5fa7' },
+                      { label: '靛青', hex: '#4f46e5' },
+                      { label: '紫罗兰', hex: '#7c3aed' },
+                      { label: '琥珀', hex: '#b45309' },
+                      { label: '玫红', hex: '#be185d' },
+                    ].map(sw => (
+                      <Button
+                        key={sw.hex}
+                        size="xs"
+                        variant={customPrimary === sw.hex ? 'primary' : 'outline'}
+                        onClick={() => setCustomPrimary(sw.hex)}
+                      >
+                        <span
+                          className="browser-token-dot"
+                          style={{ background: sw.hex }}
+                          aria-hidden="true"
+                        />
+                        {sw.label}
+                      </Button>
+                    ))}
+                  </div>
+                  <div className="browser-token-color-grid">
+                    <div className="browser-token-field">
+                      <span className="browser-token-label">主色 <code>--wii-primary</code></span>
+                      <ColorPicker
+                        triggerMode="popover"
+                        aria-label="主色"
+                        value={customPrimary || '#0b7f63'}
+                        onValueChange={setCustomPrimary}
+                      />
+                    </div>
+                    <div className="browser-token-field">
+                      <span className="browser-token-label">危险色 <code>--wii-danger</code></span>
+                      <ColorPicker
+                        triggerMode="popover"
+                        aria-label="危险色"
+                        value={customDanger || '#b93b2f'}
+                        onValueChange={setCustomDanger}
+                      />
+                    </div>
+                    <div className="browser-token-field">
+                      <span className="browser-token-label">画布底色 <code>--wii-canvas</code></span>
+                      <ColorPicker
+                        triggerMode="popover"
+                        aria-label="画布底色"
+                        value={customCanvas || '#f4f5f2'}
+                        onValueChange={setCustomCanvas}
+                      />
+                    </div>
+                    <div className="browser-token-field">
+                      <span className="browser-token-label">表面底色 <code>--wii-surface</code></span>
+                      <ColorPicker
+                        triggerMode="popover"
+                        aria-label="表面底色"
+                        value={customSurface || '#fffefd'}
+                        onValueChange={setCustomSurface}
+                      />
+                    </div>
+                    <div className="browser-token-field">
+                      <span className="browser-token-label">边框色 <code>--wii-border</code></span>
+                      <ColorPicker
+                        triggerMode="popover"
+                        aria-label="边框色"
+                        value={customBorder || '#e4e7e2'}
+                        onValueChange={setCustomBorder}
+                      />
+                    </div>
+                  </div>
+                </div>
 
-            <Button
-              className="browser-motion-toggle"
-              size="sm"
-              variant={reduced ? 'primary' : 'ghost'}
-              aria-pressed={reduced}
-              onClick={() => onReducedChange(!reduced)}
-            >
-              减少动效
-            </Button>
+                <div className="browser-token-section">
+                  <div className="browser-token-section-title">圆角与几何</div>
+                  <div className="browser-token-slider-row">
+                    <div className="browser-token-slider-head">
+                      <span>控件圆角</span>
+                      <code>{customRadius !== null ? `${customRadius}px` : '默认'}</code>
+                    </div>
+                    <Slider
+                      min={0}
+                      max={20}
+                      step={2}
+                      showValue={false}
+                      aria-label="控件圆角"
+                      value={customRadius ?? 12}
+                      onValueChange={setCustomRadius}
+                    />
+                  </div>
+                  <div className="browser-token-slider-row">
+                    <div className="browser-token-slider-head">
+                      <span>容器圆角</span>
+                      <code>{customContainerRadius !== null ? `${customContainerRadius}px` : '默认'}</code>
+                    </div>
+                    <Slider
+                      min={0}
+                      max={28}
+                      step={2}
+                      showValue={false}
+                      aria-label="容器圆角"
+                      value={customContainerRadius ?? 16}
+                      onValueChange={setCustomContainerRadius}
+                    />
+                  </div>
+                </div>
 
-            <Button
-              className="browser-motion-toggle"
-              size="sm"
-              variant={contrast === 'more' ? 'primary' : 'ghost'}
-              aria-pressed={contrast === 'more'}
-              aria-label="高对比度"
-              onClick={() => onContrastChange(contrast === 'more' ? 'system' : 'more')}
-            >
-              高对比度
-            </Button>
-
-            <Button
-              className="browser-density-trigger"
-              size="sm"
-              variant={tokenEditorOpen ? 'primary' : 'ghost'}
-              aria-expanded={tokenEditorOpen}
-              aria-label="主题 Token 编辑器"
-              onClick={() => setTokenEditorOpen(v => !v)}
-            >
-              主题变量
-            </Button>
+                <div className="browser-token-section">
+                  <div className="browser-token-section-title">排版、阴影与动效</div>
+                  <div className="browser-token-slider-row">
+                    <div className="browser-token-slider-head">
+                      <span>正文字号</span>
+                      <code>{customFontSize !== null ? `${customFontSize}px` : '默认 14px'}</code>
+                    </div>
+                    <Slider
+                      min={12}
+                      max={18}
+                      step={1}
+                      showValue={false}
+                      aria-label="正文字号"
+                      value={customFontSize ?? 14}
+                      onValueChange={setCustomFontSize}
+                    />
+                  </div>
+                  <div className="browser-token-select-grid">
+                    <div className="browser-token-field">
+                      <span className="browser-token-label">字体族</span>
+                      <Select
+                        aria-label="字体族"
+                        className="browser-props-inspector-control browser-props-select"
+                        value={customFontFamily}
+                        options={[
+                          { value: 'default', label: '系统默认' },
+                          { value: 'sans', label: 'Inter 无衬线' },
+                          { value: 'serif', label: '衬线体 Serif' },
+                          { value: 'mono', label: '等宽字体 Mono' },
+                        ]}
+                        onValueChange={value => setCustomFontFamily(value as 'default' | 'sans' | 'serif' | 'mono')}
+                      />
+                    </div>
+                    <div className="browser-token-field">
+                      <span className="browser-token-label">阴影强度</span>
+                      <Select
+                        aria-label="阴影强度"
+                        className="browser-props-inspector-control browser-props-select"
+                        value={customShadow}
+                        options={[
+                          { value: 'default', label: '默认' },
+                          { value: 'flat', label: '扁平无阴影' },
+                          { value: 'elevated', label: '立体阴影' },
+                        ]}
+                        onValueChange={value => setCustomShadow(value as 'default' | 'flat' | 'elevated')}
+                      />
+                    </div>
+                  </div>
+                  <div className="browser-token-slider-row">
+                    <div className="browser-token-slider-head">
+                      <span>动效速率</span>
+                      <code>{customMotionScale !== null ? `${customMotionScale}x` : '默认 1x'}</code>
+                    </div>
+                    <Slider
+                      min={0}
+                      max={2}
+                      step={0.25}
+                      showValue={false}
+                      aria-label="动效速率"
+                      value={customMotionScale ?? 1}
+                      onValueChange={setCustomMotionScale}
+                    />
+                  </div>
+                </div>
+              </Popover.Content>
+            </Popover.Root>
 
             <a className="browser-lab-link" href={`${import.meta.env.BASE_URL}?view=lab`}>
               工程验证
@@ -780,94 +1125,9 @@ function BrowserShell({
               )}
             </header>
 
-            {tokenEditorOpen && (
-              <section
-                className="browser-panel"
-                aria-label="主题 Token 编辑器"
-                style={{ padding: 14, display: 'grid', gap: 12 }}
-              >
-                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-                  <strong style={{ fontSize: 13 }}>实时主题 Token 编辑器</strong>
-                  <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                    <CopyButton
-                      size="xs"
-                      variant="outline"
-                      label="复制 CSS 变量"
-                      copiedLabel="已复制 CSS"
-                      value={`[data-wii] {\n${customPrimary ? `  --wii-primary: ${customPrimary};\n` : ''}${customRadius !== null ? `  --wii-radius-control: ${customRadius}px;\n  --wii-radius-container: ${Math.min(28, customRadius + 4)}px;\n` : ''}}`}
-                      onError={reportCopyError}
-                    />
-                    <Button
-                      size="xs"
-                      variant="ghost"
-                      onClick={() => {
-                        setCustomPrimary('')
-                        setCustomRadius(null)
-                      }}
-                    >
-                      重置默认
-                    </Button>
-                  </div>
-                </div>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, alignItems: 'center', fontSize: 12 }}>
-                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                    <span>主色 --wii-primary</span>
-                    <ColorPicker
-                      triggerMode="popover"
-                      aria-label="主色"
-                      value={customPrimary || '#0b7f63'}
-                      onValueChange={setCustomPrimary}
-                    />
-                  </div>
-                  <div style={{ display: 'inline-flex', gap: 6 }}>
-                    {[
-                      { label: '薄荷', hex: '#0b7f63' },
-                      { label: '海蓝', hex: '#1d5fa7' },
-                      { label: '靛青', hex: '#4f46e5' },
-                      { label: '琥珀', hex: '#9a5b13' },
-                    ].map(sw => (
-                      <Button
-                        key={sw.hex}
-                        size="xs"
-                        variant={customPrimary === sw.hex ? 'primary' : 'outline'}
-                        onClick={() => setCustomPrimary(sw.hex)}
-                      >
-                        {sw.label}
-                      </Button>
-                    ))}
-                  </div>
-                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, minWidth: 210 }}>
-                    <span>控件圆角 {customRadius !== null ? `${customRadius}px` : '预设默认'}</span>
-                    <Slider
-                      min={0}
-                      max={20}
-                      step={2}
-                      showValue={false}
-                      aria-label="控件圆角"
-                      value={customRadius ?? 12}
-                      onValueChange={setCustomRadius}
-                    />
-                  </div>
-                </div>
-              </section>
-            )}
-
             <section
               className="browser-panel browser-preview-panel"
               aria-label={`${selectedEntry.name} 预览`}
-              style={
-                customPrimary || customRadius !== null
-                  ? ({
-                      ...(customPrimary ? { '--wii-primary': customPrimary } : {}),
-                      ...(customRadius !== null
-                        ? {
-                            '--wii-radius-control': `${customRadius}px`,
-                            '--wii-radius-container': `${Math.min(28, customRadius + 4)}px`,
-                          }
-                        : {}),
-                    } as CSSProperties)
-                  : undefined
-              }
             >
               {(demo && variants.length > 1) || editableProps.length > 0 || Object.keys(propOverrides).length > 0 ? (
                 <div className="browser-panel-head">

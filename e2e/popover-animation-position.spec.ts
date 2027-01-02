@@ -6,8 +6,13 @@ for (const direction of ['ltr', 'rtl'] as const) test(`popover stays within the 
   if (direction === 'rtl') await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto('/?c=Popover')
   if (direction === 'rtl') {
-    await page.getByRole('button', { name: /语言与方向/ }).click()
-    await page.getByRole('menuitem', { name: 'العربية (RTL)' }).click()
+    await page.getByRole('button', { name: '外观与主题设置' }).click()
+    const dialog = page.getByRole('dialog', { name: '外观与主题设置' })
+    await expect(dialog).toBeVisible()
+    await dialog.getByRole('combobox', { name: /语言与方向/ }).click()
+    await page.getByRole('option', { name: 'العربية (RTL)', exact: true }).click()
+    await page.keyboard.press('Escape')
+    await expect(dialog).toBeHidden()
     await expect(page.locator('[data-wii][dir=rtl]').first()).toBeVisible()
     await page.setViewportSize({ width: 720, height: 520 })
   }
@@ -26,7 +31,7 @@ for (const direction of ['ltr', 'rtl'] as const) test(`popover stays within the 
   expect(anchor.y + anchor.height).toBeGreaterThan(470)
   await trigger.focus()
   await page.keyboard.press('Enter')
-  const content = page.locator('[data-wii-popover]')
+  const content = page.locator('[data-wii-popover]:not(.browser-token-popover)')
   await expect(content).toBeVisible()
   await expect(content).toHaveAttribute('data-side', 'top')
   const result = await content.evaluate(async el => {

@@ -85,8 +85,14 @@ async function mount(page: Page, name: string) {
 }
 
 async function choose(page: Page, trigger: RegExp, option: string) {
-  await page.getByRole('button', { name: trigger }).click()
-  await page.getByRole('menuitem', { name: option }).click()
+  const dialog = page.getByRole('dialog', { name: '外观与主题设置' })
+  if (!(await dialog.isVisible())) {
+    await page.getByRole('button', { name: '外观与主题设置' }).click()
+    await expect(dialog).toBeVisible()
+  }
+  await dialog.getByRole('combobox', { name: trigger }).click()
+  await page.locator('[data-wii-select-list]').getByRole('option', { name: option, exact: true }).click()
+  await page.keyboard.press('Escape')
 }
 
 async function attachPreview(page: Page, testInfo: TestInfo, name: string) {
@@ -145,7 +151,11 @@ test.describe('Phase 3 visual regression contracts (Chromium baseline)', () => {
 
     results.highContrast = await scenario(page, testInfo, 'high-contrast', async () => {
       await mount(page, 'Button')
-      await page.getByRole('button', { name: '高对比度' }).click()
+      await page.getByRole('button', { name: '外观与主题设置' }).click()
+      const dialog = page.getByRole('dialog', { name: '外观与主题设置' })
+      await expect(dialog).toBeVisible()
+      await dialog.getByRole('button', { name: '高对比度' }).click()
+      await page.keyboard.press('Escape')
       return {
         root: await captureRoot(page),
         primary: await captureStyle(page, 'button.wii-button[data-variant="primary"]'),

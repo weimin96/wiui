@@ -102,18 +102,19 @@ test.describe('Automated Accessibility & ARIA Contract Audit', () => {
 
   test('Playground live switches visual preset to Touch and locale to Arabic RTL', async ({ page }) => {
     await page.goto('/?c=Banner')
-    await page.getByRole('button', { name: /视觉预设/ }).click()
-    await page.getByRole('menuitem', { name: 'Touch' }).click()
+    await page.getByRole('button', { name: '外观与主题设置' }).click()
+    const editor = page.getByRole('dialog', { name: '外观与主题设置' })
+    await expect(editor).toBeVisible()
+
+    await editor.getByRole('combobox', { name: /视觉预设/ }).click()
+    await page.getByRole('option', { name: 'Touch', exact: true }).click()
     await expect(page.locator('[data-wii-preset="touch"]').first()).toBeVisible()
 
-    await page.getByRole('button', { name: /语言与方向/ }).click()
-    await page.getByRole('menuitem', { name: 'العربية (RTL)' }).click()
+    await editor.getByRole('combobox', { name: /语言与方向/ }).click()
+    await page.getByRole('option', { name: 'العربية (RTL)', exact: true }).click()
     await expect(page.locator('[data-wii][dir="rtl"][lang="ar-SA"]').first()).toBeVisible()
 
-    // Verify live Theme Token Editor opens and injects custom --wii-primary onto preview panel
-    await page.getByRole('button', { name: '主题 Token 编辑器' }).click()
-    const editor = page.getByRole('region', { name: '主题 Token 编辑器' })
-    await expect(editor).toBeVisible()
+    // Verify live Theme Token Editor injects custom --wii-primary globally
     await editor.getByRole('button', { name: '海蓝' }).click()
     await expect(page.locator('.browser-preview-panel')).toHaveCSS('--wii-primary', '#1d5fa7')
   })

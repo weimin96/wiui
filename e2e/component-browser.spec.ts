@@ -551,11 +551,15 @@ test.describe('Component browser', () => {
       .toBe('wii-orbit-turn')
     await page.getByRole('button', { name: '双向轨道', exact: true }).click()
     await expect(page.locator('.wii-orbit-item[data-reverse]')).toHaveCount(2)
-    await page.getByRole('button', { name: '减少动效', exact: true }).click()
+    await page.getByRole('button', { name: '外观与主题设置' }).click()
+    const appearanceDialog = page.getByRole('dialog', { name: '外观与主题设置' })
+    await expect(appearanceDialog).toBeVisible()
+    await appearanceDialog.getByRole('button', { name: '减少动效', exact: true }).click()
     await expect
       .poll(() => page.locator('.wii-orbit-item').first().evaluate(el => getComputedStyle(el).animationName))
       .toBe('none')
-    await page.getByRole('button', { name: '减少动效', exact: true }).click()
+    await appearanceDialog.getByRole('button', { name: '减少动效', exact: true }).click()
+    await page.keyboard.press('Escape')
 
     await page.goto('/?c=AnimatedBeam')
     await expect(page.locator('.wii-animated-beam')).toHaveCount(3)

@@ -1,8 +1,19 @@
 import { expect, test } from '@playwright/test'
 
+async function ensureAppearanceOpen(page: import('@playwright/test').Page) {
+  const dialog = page.getByRole('dialog', { name: '外观与主题设置' })
+  if (!(await dialog.isVisible())) {
+    await page.getByRole('button', { name: '外观与主题设置' }).click()
+    await expect(dialog).toBeVisible()
+  }
+  return dialog
+}
+
 async function selectMenuOption(page: import('@playwright/test').Page, trigger: RegExp, option: string) {
-  await page.getByRole('button', { name: trigger }).click()
-  await page.getByRole('menuitem', { name: option }).click()
+  const dialog = await ensureAppearanceOpen(page)
+  await dialog.getByRole('combobox', { name: trigger }).click()
+  await page.getByRole('option', { name: option, exact: true }).click()
+  await page.keyboard.press('Escape')
 }
 
 test.describe('Phase 3: internationalization, RTL, presets and high contrast', () => {
@@ -39,7 +50,9 @@ test.describe('Phase 3: internationalization, RTL, presets and high contrast', (
     const primary = page.locator('[data-preview-stage] button.wii-button[data-variant="primary"]').first()
     await expect(primary).toHaveCSS('background-color', 'rgb(11, 127, 99)')
 
-    await page.getByRole('button', { name: '高对比度' }).click()
+    const dialog = await ensureAppearanceOpen(page)
+    await dialog.getByRole('button', { name: '高对比度' }).click()
+    await page.keyboard.press('Escape')
     await expect(page.locator('[data-wii][data-wii-contrast="more"]').first()).toBeVisible()
     await expect(primary).toHaveCSS('background-color', 'rgb(7, 84, 63)')
     const root = page.locator('[data-wii]').first()
@@ -63,8 +76,7 @@ test.describe('Phase 3: internationalization, RTL, presets and high contrast', (
       await page.setViewportSize({ width: 1280, height: 900 })
       await page.goto(`/?c=${name}`)
       await expect(page.locator('[data-preview-stage]')).toBeVisible()
-      await page.getByRole('button', { name: /语言与方向/ }).click()
-      await page.getByRole('menuitem', { name: 'العربية (RTL)' }).click()
+      await selectMenuOption(page, /语言与方向/, 'العربية (RTL)')
       await expect(page.locator('[data-wii][dir="rtl"]').first()).toBeVisible()
       await page.setViewportSize({ width: 390, height: 844 })
       const overflow = await page.evaluate(

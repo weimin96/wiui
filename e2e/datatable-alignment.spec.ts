@@ -6,8 +6,12 @@ test('aligned columns center headers and badges, preserve logical end alignment 
   const stage = page.locator('[data-preview-stage]').first()
   for (const direction of ['ltr', 'rtl'] as const) {
     if (direction === 'rtl') {
-      await page.getByRole('button', { name: /语言与方向/ }).click()
-      await page.getByRole('menuitem', { name: 'العربية (RTL)' }).click()
+      await page.getByRole('button', { name: '外观与主题设置' }).click()
+      const dialog = page.getByRole('dialog', { name: '外观与主题设置' })
+      await expect(dialog).toBeVisible()
+      await dialog.getByRole('combobox', { name: /语言与方向/ }).click()
+      await page.getByRole('option', { name: 'العربية (RTL)', exact: true }).click()
+      await page.keyboard.press('Escape')
     }
     const table = stage.getByRole('table')
     await expect(table).toBeVisible()
