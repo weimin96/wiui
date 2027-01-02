@@ -167,7 +167,7 @@
       "zhName": "排序列表",
       "phase": "P2",
       "family": "workspace",
-      "status": "preview",
+      "status": "stable",
       "use": "可拖拽排序列表，同时提供等价单击与键盘移动路径"
     },
     {
@@ -175,7 +175,7 @@
       "zhName": "拖拽元素",
       "phase": "P2",
       "family": "workspace",
-      "status": "preview",
+      "status": "stable",
       "use": "可自由拖拽元素与吸附约束原语，兼容指针与键盘操作"
     },
     {
@@ -183,7 +183,7 @@
       "zhName": "尺寸调节",
       "phase": "P2",
       "family": "layout",
-      "status": "beta",
+      "status": "stable",
       "use": "可调节尺寸的容器原语，支持最小/最大约束与键盘微调"
     },
     {
@@ -271,7 +271,7 @@
       "zhName": "头像",
       "phase": "P3",
       "family": "data",
-      "status": "preview",
+      "status": "stable",
       "use": "用户或对象头像，支持图片失败首字母回退、在线状态与堆叠组"
     },
     {
@@ -279,7 +279,7 @@
       "zhName": "统计数值",
       "phase": "P3",
       "family": "data",
-      "status": "preview",
+      "status": "stable",
       "use": "关键业务指标数值展示，支持前后缀与等宽数字对齐"
     },
     {
@@ -287,7 +287,7 @@
       "zhName": "描述列表",
       "phase": "P3",
       "family": "data",
-      "status": "preview",
+      "status": "stable",
       "use": "键值对详情列表，用于对象摘要与结构化只读信息"
     },
     {
@@ -503,7 +503,7 @@
       "zhName": "表格",
       "phase": "P3",
       "family": "data",
-      "status": "preview",
+      "status": "stable",
       "use": "轻量静态语义数据表格，适合中小规模只读数据展示"
     },
     {
@@ -535,7 +535,7 @@
       "zhName": "时间线",
       "phase": "P3",
       "family": "data",
-      "status": "preview",
+      "status": "stable",
       "use": "按时间顺序展示事件流、状态变更或操作历史"
     },
     {
@@ -543,7 +543,7 @@
       "zhName": "日志查看器",
       "phase": "P3",
       "family": "data",
-      "status": "preview",
+      "status": "stable",
       "use": "高性能日志查看器，支持级别过滤、搜索高亮与跟随底部"
     },
     {
@@ -551,7 +551,7 @@
       "zhName": "文件树",
       "phase": "P3",
       "family": "data",
-      "status": "preview",
+      "status": "stable",
       "use": "面向文件系统的目录树组件，展示类型图标与展开状态"
     },
     {
@@ -559,7 +559,7 @@
       "zhName": "文件选择器",
       "phase": "P3",
       "family": "form",
-      "status": "beta",
+      "status": "stable",
       "use": "轻量本地文件选择触发器，支持类型与多选约束"
     },
     {
@@ -567,7 +567,7 @@
       "zhName": "文件上传",
       "phase": "P3",
       "family": "form",
-      "status": "beta",
+      "status": "stable",
       "use": "文件上传队列组件，展示状态、进度与失败重试"
     },
     {
@@ -575,7 +575,7 @@
       "zhName": "文件预览",
       "phase": "P3",
       "family": "data",
-      "status": "preview",
+      "status": "stable",
       "use": "常见文档、图片、代码与文本文件的内联预览容器"
     },
     {
@@ -583,7 +583,7 @@
       "zhName": "穿梭框",
       "phase": "P3",
       "family": "form",
-      "status": "beta",
+      "status": "stable",
       "use": "双栏穿梭框，支持搜索筛选与批量左右移动"
     },
     {
@@ -607,7 +607,7 @@
       "zhName": "批量操作栏",
       "phase": "P3",
       "family": "workspace",
-      "status": "preview",
+      "status": "stable",
       "use": "批量选中对象的悬浮操作栏，明确选中范围与执行反馈"
     },
     {
@@ -807,7 +807,7 @@
       "zhName": "浮动检查器",
       "phase": "P5",
       "family": "overlay",
-      "status": "beta",
+      "status": "stable",
       "use": "可拖拽并自动吸附视口边缘的浮动属性面板"
     },
     {
@@ -815,7 +815,7 @@
       "zhName": "磁吸工作区",
       "phase": "P5",
       "family": "workspace",
-      "status": "preview",
+      "status": "stable",
       "use": "支持多面板磁力吸附、避让与布局持久化的空间工作台"
     },
     {
@@ -823,7 +823,7 @@
       "zhName": "自适应操作栏",
       "phase": "P5",
       "family": "workspace",
-      "status": "preview",
+      "status": "stable",
       "use": "随容器宽度自动将溢出动作折叠进更多菜单的自适应操作栏"
     },
     {
@@ -831,7 +831,7 @@
       "zhName": "任务通知",
       "phase": "P5",
       "family": "feedback",
-      "status": "beta",
+      "status": "stable",
       "use": "长耗时后台任务通知中心，支持进度追踪、取消与失败重试"
     },
     {
@@ -839,7 +839,7 @@
       "zhName": "自适应面板",
       "phase": "P5",
       "family": "workspace",
-      "status": "preview",
+      "status": "stable",
       "use": "随容器断点自动在展开、紧凑与折叠态切换的自适应面板"
     },
     {
@@ -871,7 +871,7 @@
       "zhName": "灵动岛",
       "phase": "P5",
       "family": "feedback",
-      "status": "beta",
+      "status": "stable",
       "use": "顶部紧凑态动态状态岛，汇总后台任务与即时通知"
     },
     {
@@ -911,7 +911,7 @@
       "zhName": "原值查看",
       "phase": "P5",
       "family": "data",
-      "status": "preview",
+      "status": "stable",
       "use": "敏感信息遮罩展示控件，按需点击显隐并支持复制"
     },
     {
@@ -927,7 +927,7 @@
       "zhName": "滚动小地图",
       "phase": "P5",
       "family": "navigation",
-      "status": "beta",
+      "status": "stable",
       "use": "长文档或长列表右侧缩略导航条，支持快速定位章节"
     },
     {
@@ -983,7 +983,7 @@
       "zhName": "放大底座",
       "phase": "P5",
       "family": "navigation",
-      "status": "beta",
+      "status": "stable",
       "use": "仿桌面 Dock 的指针邻近放大图标栏，支持键盘访问"
     },
     {
@@ -991,7 +991,7 @@
       "zhName": "长按确认按钮",
       "phase": "P5",
       "family": "form",
-      "status": "beta",
+      "status": "stable",
       "use": "长按蓄力确认的高危操作按钮，提供键盘等价确认路径"
     },
     {
@@ -1015,7 +1015,7 @@
       "zhName": "应用侧边栏",
       "phase": "P5",
       "family": "navigation",
-      "status": "beta",
+      "status": "stable",
       "use": "多层级侧边导航菜单，支持分组折叠、徽标与快捷操作"
     },
     {
@@ -1023,7 +1023,7 @@
       "zhName": "图片画廊",
       "phase": "P5",
       "family": "data",
-      "status": "preview",
+      "status": "stable",
       "use": "多图画廊与灯箱预览，支持键盘切换、缩放与缩略图条"
     },
     {
@@ -1031,7 +1031,7 @@
       "zhName": "音频播放器",
       "phase": "P5",
       "family": "data",
-      "status": "preview",
+      "status": "stable",
       "use": "轻量音频播放器，支持播放/暂停、进度拖动与倍速控制"
     },
     {
@@ -1039,7 +1039,7 @@
       "zhName": "便当盒网格",
       "phase": "P5",
       "family": "layout",
-      "status": "beta",
+      "status": "stable",
       "use": "不对称卡片网格布局，用于仪表盘与特性展示"
     },
     {
@@ -1087,7 +1087,7 @@
       "zhName": "质感纹理卡片",
       "phase": "P5",
       "family": "layout",
-      "status": "beta",
+      "status": "stable",
       "use": "带细腻材质纹理的展示卡片，兼容暗色与强制颜色模式"
     },
     {
@@ -1231,7 +1231,7 @@
       "zhName": "键值对",
       "phase": "P5",
       "family": "data",
-      "status": "preview",
+      "status": "stable",
       "use": "结构化键值对元数据面板，支持多列、等宽数值与一键复制"
     },
     {
@@ -1263,7 +1263,7 @@
       "zhName": "快捷键录入",
       "phase": "P5",
       "family": "workspace",
-      "status": "preview",
+      "status": "stable",
       "use": "组合键捕获控件，支持冲突检测提示、Esc 取消与一键清除"
     },
     {
@@ -1367,7 +1367,7 @@
       "zhName": "趋势微图",
       "phase": "P5",
       "family": "data",
-      "status": "preview",
+      "status": "stable",
       "use": "轻量无依赖 SVG 数据趋势微图，支持折线、面积与柱状三种形态及自动涨跌语义色与百分比变化"
     },
     {
@@ -1391,7 +1391,7 @@
       "zhName": "操作历史面板",
       "phase": "P5",
       "family": "workspace",
-      "status": "preview",
+      "status": "stable",
       "use": "绑定 TransactionBus 或静态事务列表的操作历史面板，区分人工/AI 来源并提供撤销重做"
     },
     {
@@ -1399,7 +1399,7 @@
       "zhName": "图层面板",
       "phase": "P5",
       "family": "workspace",
-      "status": "preview",
+      "status": "stable",
       "use": "面向设计器与 GIS 工作台的层级图层管理面板，支持可见性切换、锁定、搜索筛选与分组折叠"
     },
     {
@@ -1407,7 +1407,7 @@
       "zhName": "指标趋势",
       "phase": "P5",
       "family": "data",
-      "status": "preview",
+      "status": "stable",
       "use": "KPI 指标趋势组件，展示当前值、涨跌方向、反转语义色及可选内联 Sparkline"
     },
     {
@@ -1415,7 +1415,7 @@
       "zhName": "热力图",
       "phase": "P5",
       "family": "data",
-      "status": "preview",
+      "status": "stable",
       "use": "无障碍矩阵热力图，基于语义色阶呈现二维密度分布并支持单元格选中与空态"
     },
     {
@@ -1423,7 +1423,7 @@
       "zhName": "级联选择器",
       "phase": "P5",
       "family": "form",
-      "status": "beta",
+      "status": "stable",
       "use": "多级联选路径选择器，支持分栏逐级展开、叶节点搜索、面包屑展示与清空"
     },
     {
@@ -1431,7 +1431,7 @@
       "zhName": "JSON 编辑器",
       "phase": "P5",
       "family": "data",
-      "status": "preview",
+      "status": "stable",
       "use": "结构化 JSON 编辑器，提供实时语法校验、一键格式化/压缩及有效对象回调"
     },
     {
@@ -1471,7 +1471,7 @@
       "zhName": "工作区缩略图",
       "phase": "P5",
       "family": "workspace",
-      "status": "preview",
+      "status": "stable",
       "use": "画布与多面板工作区交互式缩略图，实时映射节点布局与视口框并支持点击定位"
     },
     {
@@ -1519,7 +1519,7 @@
       "zhName": "日历视图",
       "phase": "P5",
       "family": "data",
-      "status": "preview",
+      "status": "stable",
       "use": "月视图日程日历，支持周起始日配置、月份切换、日程徽章与日期/事件选中"
     },
     {
@@ -1535,7 +1535,7 @@
       "zhName": "文件资源管理器",
       "phase": "P5",
       "family": "data",
-      "status": "preview",
+      "status": "stable",
       "use": "双栏目录树与文件列表资源管理器，支持面包屑导航、搜索过滤与按名称/大小排序"
     },
     {
@@ -1543,7 +1543,7 @@
       "zhName": "统一选择管理",
       "phase": "P5",
       "family": "workspace",
-      "status": "preview",
+      "status": "stable",
       "use": "跨视图统一多选上下文与工具栏，支持单选、追加、Shift 范围连选、全选与清空"
     },
     {
@@ -1551,7 +1551,7 @@
       "zhName": "交互终端",
       "phase": "P5",
       "family": "workspace",
-      "status": "preview",
+      "status": "stable",
       "standaloneEntry": "terminal",
       "use": "独立可选入口：真实 VT 终端显示、原始键盘输入、适配尺寸与受控输出，输入由宿主授权和转发"
     },
@@ -1560,7 +1560,7 @@
       "zhName": "节点编辑器",
       "phase": "P5",
       "family": "workspace",
-      "status": "preview",
+      "status": "stable",
       "use": "可视化节点连线流图编辑器，支持输入输出端口、键盘微调位移与节点选中"
     },
     {
@@ -1568,7 +1568,7 @@
       "zhName": "画布工具栏",
       "phase": "P5",
       "family": "workspace",
-      "status": "preview",
+      "status": "stable",
       "use": "专业画布浮动工具栏，集成工具切换、缩放比例、适配视口与网格吸附开关"
     },
     {
@@ -1576,7 +1576,7 @@
       "zhName": "画布标尺",
       "phase": "P5",
       "family": "workspace",
-      "status": "preview",
+      "status": "stable",
       "use": "水平/垂直高精度画布标尺，支持缩放比例、主次刻度与实时光标位置指示"
     },
     {
@@ -1584,7 +1584,7 @@
       "zhName": "迷你图表",
       "phase": "P5",
       "family": "data",
-      "status": "preview",
+      "status": "stable",
       "use": "轻量级柱状/折线数据图表，带坐标轴标签与悬停数值提示"
     },
     {
@@ -1592,7 +1592,7 @@
       "zhName": "日程排班器",
       "phase": "P5",
       "family": "data",
-      "status": "preview",
+      "status": "stable",
       "use": "多资源按时段排班视图，支持冲突高亮、点击事件编辑与空闲时段创建"
     },
     {
@@ -1600,7 +1600,7 @@
       "zhName": "富文本编辑器",
       "phase": "P5",
       "family": "form",
-      "status": "beta",
+      "status": "stable",
       "use": "带格式化工具栏、字数统计与安全 Markdown 预览切换的结构化内容编辑器"
     },
     {
@@ -1608,7 +1608,7 @@
       "zhName": "代码编辑器",
       "phase": "P5",
       "family": "workspace",
-      "status": "preview",
+      "status": "stable",
       "use": "带行号、Tab 缩进、语言标识与行级诊断标记的轻量级代码编辑器"
     },
     {
@@ -1616,7 +1616,7 @@
       "zhName": "多窗口工作台",
       "phase": "P5",
       "family": "workspace",
-      "status": "preview",
+      "status": "stable",
       "use": "支持平铺/层叠切换、窗口最小化、焦点管理与跨窗口弹出回调的多窗口管理器"
     },
     {
@@ -1624,7 +1624,7 @@
       "zhName": "图表图例",
       "phase": "P5",
       "family": "data",
-      "status": "preview",
+      "status": "stable",
       "use": "可交互图表系列图例，支持水平/垂直排布、语义色块展示与点击显隐切换"
     },
     {
@@ -1632,7 +1632,7 @@
       "zhName": "图表提示浮层",
       "phase": "P5",
       "family": "data",
-      "status": "preview",
+      "status": "stable",
       "use": "结构化数据图表提示卡片，支持多系列等宽数值对齐与底部汇总说明"
     },
     {
@@ -1640,7 +1640,7 @@
       "zhName": "交互列表",
       "phase": "P2",
       "family": "data",
-      "status": "preview",
+      "status": "stable",
       "use": "轻量单行或多行列表项，原生主操作与独立尾部操作分离，支持标题、副信息、选中和禁用"
     },
     {

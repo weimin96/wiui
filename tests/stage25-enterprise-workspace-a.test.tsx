@@ -76,7 +76,7 @@ describe('Stage 25: EditableTable, Calendar, FileExplorer & SelectionManager', (
       />,
     )
     expect(screen.getByText('2026-06')).toBeTruthy()
-    fireEvent.click(screen.getByLabelText('2026-06-15'))
+    fireEvent.click(screen.getByLabelText(/2026-06-15/))
     expect(onSelectDate).toHaveBeenCalledWith('2026-06-15')
     fireEvent.click(screen.getByRole('button', { name: 'v1.0 Release' }))
     expect(onSelectEvent).toHaveBeenCalledWith(expect.objectContaining({ id: 'e1' }))

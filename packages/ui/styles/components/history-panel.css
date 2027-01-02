@@ -155,7 +155,7 @@
 }
 .wii-history-panel-source[data-source="ai"] {
   background: var(--wii-primary-soft);
-  color: var(--wii-primary);
+  color: light-dark(#065440, #8cf2cf);
 }
 .wii-history-panel-label {
   flex: 1 1 auto;

@@ -98,7 +98,7 @@
   border: 1px solid var(--wii-primary);
   border-radius: 6px;
   background: var(--wii-primary-soft);
-  color: var(--wii-primary);
+  color: light-dark(#065440, #8cf2cf);
   font: inherit;
   text-align: start;
   cursor: pointer;

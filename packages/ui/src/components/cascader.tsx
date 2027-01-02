@@ -114,7 +114,7 @@ export function Cascader({
         <button
           type="button"
           className="wii-cascader-trigger"
-          aria-label={ariaLabel}
+          aria-label={ariaLabel ? `${ariaLabel} ${displayLabel || placeholder}` : undefined}
           aria-expanded={open}
           disabled={disabled}
           onClick={() => {

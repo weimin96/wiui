@@ -68,12 +68,12 @@ function ListItem(props: ListItemProps) {
   const extra = actions != null ? <div className="wii-list-independent">{actions}</div> : null
 
   if (props.onClick) {
-    const { body, labels, descriptions } = labelChildren(children, generatedId)
+    const { body, descriptions } = labelChildren(children, generatedId)
     const primary = rest as Omit<ListInteractiveItemProps, keyof ListItemShared>
     return (
       <div role="listitem" ref={itemRef} className={itemClass} data-wii-list-item="" data-selected={selected ? '' : undefined}>
         <button {...primary} type="button" disabled={disabled} data-wii-list-action=""
-          aria-labelledby={primary['aria-labelledby'] ?? (!primary['aria-label'] ? labels.join(' ') || undefined : undefined)}
+          aria-labelledby={primary['aria-labelledby']}
           aria-describedby={[...(primary['aria-describedby']?.split(/\s+/) ?? []), ...descriptions]
             .filter(Boolean).filter((value, index, all) => all.indexOf(value) === index).join(' ') || undefined}
           aria-pressed={primary['aria-pressed'] ?? (primary['aria-current'] == null && props.selected !== undefined ? selected : undefined)}

@@ -66,12 +66,14 @@ export function Heatmap({
           aria-label={title}
           style={{ gridTemplateColumns: `minmax(64px, auto) repeat(${columns.length}, minmax(28px, 1fr))` }}
         >
-          <div className="wii-heatmap-corner" aria-hidden="true" />
-          {columns.map(col => (
-            <div key={col} role="columnheader" className="wii-heatmap-col-label">
-              {col}
-            </div>
-          ))}
+          <div role="row" className="wii-heatmap-row-group" style={{ display: 'contents' }}>
+            <div className="wii-heatmap-corner" role="columnheader" aria-label="Row" />
+            {columns.map(col => (
+              <div key={col} role="columnheader" className="wii-heatmap-col-label">
+                {col}
+              </div>
+            ))}
+          </div>
           {rows.map((rowLabel, rIdx) => (
             <div key={rowLabel} role="row" className="wii-heatmap-row-group" style={{ display: 'contents' }}>
               <div role="rowheader" className="wii-heatmap-row-label">
@@ -80,7 +82,10 @@ export function Heatmap({
               {columns.map((colLabel, cIdx) => {
                 const raw = values[rIdx]?.[cIdx] ?? 0
                 const ratio = Math.max(0, Math.min(1, (raw - min) / span))
-                const pct = Math.round(10 + ratio * 78)
+                const highIntensity = ratio >= 0.5
+                const pct = highIntensity
+                  ? Math.round(92 + (ratio - 0.5) * 16)
+                  : Math.round(8 + ratio * 36)
                 const isSelected = selected?.rowIndex === rIdx && selected?.colIndex === cIdx
                 return (
                   <button
@@ -92,7 +97,10 @@ export function Heatmap({
                     className="wii-heatmap-cell"
                     data-selected={isSelected ? '' : undefined}
                     style={{
-                      background: `color-mix(in srgb, var(--wii-chart-1, #0b7f63) ${pct}%, var(--wii-surface-sunken, #f1f2ef))`,
+                      background: highIntensity
+                        ? `color-mix(in srgb, var(--wii-primary-active, #085c47) ${pct}%, var(--wii-surface-sunken, #f1f2ef))`
+                        : `color-mix(in srgb, var(--wii-chart-1, #0b7f63) ${pct}%, var(--wii-surface-sunken, #f1f2ef))`,
+                      color: highIntensity ? 'var(--wii-on-primary, #ffffff)' : 'var(--wii-text)',
                     }}
                     onClick={() => {
                       const info: HeatmapCellSelection = {

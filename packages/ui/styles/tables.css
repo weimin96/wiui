@@ -902,7 +902,7 @@
   border-radius: 4px;
   font-size: 0.75rem;
   background: var(--wii-primary-soft);
-  color: var(--wii-primary);
+  color: light-dark(#065440, #8cf2cf);
 }
 
 .wii-json-editor-badge[data-valid="false"] {
@@ -1232,7 +1232,7 @@
   border: 0;
   border-radius: 4px;
   background: var(--wii-primary-soft);
-  color: var(--wii-primary);
+  color: light-dark(#065440, #8cf2cf);
   font-size: 0.6875rem;
   text-align: start;
   overflow: hidden;
@@ -1318,7 +1318,7 @@
 
 .wii-file-explorer-folder-btn[data-active] {
   background: var(--wii-surface-selected);
-  color: var(--wii-primary);
+  color: light-dark(#065440, #8cf2cf);
 }
 
 .wii-file-explorer-list {
@@ -1490,7 +1490,7 @@
   border: 1px solid var(--wii-primary);
   border-radius: 6px;
   background: var(--wii-primary-soft);
-  color: var(--wii-primary);
+  color: light-dark(#065440, #8cf2cf);
   font: inherit;
   text-align: start;
   cursor: pointer;

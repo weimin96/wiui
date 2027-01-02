@@ -24,7 +24,7 @@ describe('Stage 19: Cascader & JSONEditor', () => {
       </UIProvider>,
     )
 
-    fireEvent.click(screen.getByRole('button', { name: 'Region' }))
+    fireEvent.click(screen.getByRole('button', { name: /Region/ }))
     fireEvent.click(screen.getByRole('option', { name: /China/ }))
     fireEvent.click(screen.getByRole('option', { name: 'Shanghai' }))
 

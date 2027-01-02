@@ -603,7 +603,7 @@
   border-radius: 4px;
   font-size: 0.75rem;
   background: var(--wii-primary-soft);
-  color: var(--wii-primary);
+  color: light-dark(#065440, #8cf2cf);
 }
 .wii-json-editor-badge[data-valid="false"] {
   background: color-mix(in srgb, var(--wii-danger) 12%, var(--wii-surface));

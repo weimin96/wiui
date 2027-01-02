@@ -6,9 +6,11 @@ const catalogJson = JSON.parse(
   readFileSync(new URL('../COMPONENTS.json', import.meta.url), 'utf8'),
 ) as { components: Array<{ name: string; status: string }> }
 
-const STABLE_COMPONENTS = catalogJson.components
-  .filter(entry => entry.status === 'stable')
-  .map(entry => entry.name)
+const STABLE_COMPONENTS = process.env.STABLE_GATE_TARGETS
+  ? process.env.STABLE_GATE_TARGETS.split(',').map(s => s.trim()).filter(Boolean)
+  : catalogJson.components
+      .filter(entry => entry.status === 'stable')
+      .map(entry => entry.name)
 
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 

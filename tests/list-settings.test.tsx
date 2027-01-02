@@ -20,7 +20,7 @@ it('renders native independent row actions with correct accessible name, refs, d
   </List.Root></UIProvider>)
   const list = screen.getByRole('list', { name: 'Tasks' })
   const [first, second, third] = within(list).getAllByRole('listitem')
-  const primary = within(first!).getByRole('button', { name: 'Build' })
+  const primary = within(first!).getByRole('button', { name: /Build/ })
   expect(primary).toBe(buttonRef.current)
   expect(first).toBe(itemRef.current)
   expect(primary).toHaveAttribute('aria-pressed', 'true')

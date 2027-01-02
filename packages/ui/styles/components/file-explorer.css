@@ -120,7 +120,7 @@
 }
 .wii-file-explorer-folder-btn[data-active] {
   background: var(--wii-surface-selected);
-  color: var(--wii-primary);
+  color: light-dark(#065440, #8cf2cf);
 }
 .wii-file-explorer-list {
   list-style: none;

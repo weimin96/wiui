@@ -105,52 +105,56 @@ export function Calendar({
           </button>
         </div>
       </header>
-      <div className="wii-calendar-weekdays" role="row">
-        {weekdays.map(day => (
-          <div key={day} className="wii-calendar-weekday" role="columnheader">
-            {day}
+      <div className="wii-calendar-grid" role="grid" aria-label={`${view.year}-${pad2(view.month + 1)}`}>
+        <div className="wii-calendar-weekdays" role="row" style={{ display: 'contents' }}>
+          {weekdays.map(day => (
+            <div key={day} className="wii-calendar-weekday" role="columnheader">
+              {day}
+            </div>
+          ))}
+        </div>
+        {Array.from({ length: Math.ceil(cells.length / 7) }, (_, weekIdx) => (
+          <div key={weekIdx} role="row" style={{ display: 'contents' }}>
+            {cells.slice(weekIdx * 7, weekIdx * 7 + 7).map(cell => {
+              const cellEvents = eventsByDate.get(cell.key) ?? []
+              const isSelected = activeDate === cell.key
+              return (
+                <div
+                  key={cell.key}
+                  className="wii-calendar-cell"
+                  data-outside={!cell.inMonth ? '' : undefined}
+                  data-selected={isSelected ? '' : undefined}
+                  role="gridcell"
+                >
+                  <button
+                    type="button"
+                    className="wii-calendar-day-btn"
+                    aria-label={`${cell.day} (${cell.key})`}
+                    aria-pressed={isSelected}
+                    onClick={() => selectDate(cell.key)}
+                  >
+                    {cell.day}
+                  </button>
+                  {cellEvents.length > 0 && (
+                    <div className="wii-calendar-events">
+                      {cellEvents.map(ev => (
+                        <button
+                          key={ev.id}
+                          type="button"
+                          className="wii-calendar-event"
+                          data-tone={ev.tone ?? 'primary'}
+                          onClick={() => onSelectEvent?.(ev)}
+                        >
+                          {ev.title}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )
+            })}
           </div>
         ))}
-      </div>
-      <div className="wii-calendar-grid" role="grid">
-        {cells.map(cell => {
-          const cellEvents = eventsByDate.get(cell.key) ?? []
-          const isSelected = activeDate === cell.key
-          return (
-            <div
-              key={cell.key}
-              className="wii-calendar-cell"
-              data-outside={!cell.inMonth ? '' : undefined}
-              data-selected={isSelected ? '' : undefined}
-              role="gridcell"
-            >
-              <button
-                type="button"
-                className="wii-calendar-day-btn"
-                aria-label={cell.key}
-                aria-pressed={isSelected}
-                onClick={() => selectDate(cell.key)}
-              >
-                {cell.day}
-              </button>
-              {cellEvents.length > 0 && (
-                <div className="wii-calendar-events">
-                  {cellEvents.map(ev => (
-                    <button
-                      key={ev.id}
-                      type="button"
-                      className="wii-calendar-event"
-                      data-tone={ev.tone ?? 'primary'}
-                      onClick={() => onSelectEvent?.(ev)}
-                    >
-                      {ev.title}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          )
-        })}
       </div>
     </section>
   )

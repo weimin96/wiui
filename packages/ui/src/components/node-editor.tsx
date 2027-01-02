@@ -44,7 +44,7 @@ export function NodeEditor({
 
   return (
     <section className={cn('wii-node-editor', className)} aria-label="Node Editor" {...rest}>
-      <svg className="wii-node-editor-svg" viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Node graph canvas">
+      <svg className="wii-node-editor-svg" viewBox={`0 0 ${width} ${height}`} role="group" aria-label="Node graph canvas">
         {edges.map(edge => {
           const from = nodeMap.get(edge.fromNode)
           const to = nodeMap.get(edge.toNode)
@@ -73,7 +73,6 @@ export function NodeEditor({
               transform={`translate(${node.x}, ${node.y})`}
               role="button"
               tabIndex={0}
-              aria-label={node.title}
               onClick={() => onSelectNode?.(node.id)}
               onKeyDown={e => {
                 if (e.key === 'Enter' || e.key === ' ') {

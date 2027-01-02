@@ -974,7 +974,7 @@
 
 .wii-history-panel-source[data-source="ai"] {
   background: var(--wii-primary-soft);
-  color: var(--wii-primary);
+  color: light-dark(#065440, #8cf2cf);
 }
 
 .wii-history-panel-label {
@@ -1304,7 +1304,7 @@
 .wii-canvas-toolbar-btn[data-active] {
   border-color: var(--wii-primary);
   background: var(--wii-primary-soft);
-  color: var(--wii-primary);
+  color: light-dark(#065440, #8cf2cf);
 }
 
 .wii-canvas-toolbar-zoom {
