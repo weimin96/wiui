@@ -1,5 +1,11 @@
 # @weimin96/wiui-tokens
 
+## 0.2.0-beta.0
+
+### Minor Changes
+
+- Align compact action/field size scale tokens, neutral primary palette tokens, logical inline padding token, and W3C DTCG / Figma Variables exports for `0.2.0-beta.0`.
+
 ## 0.1.0-beta.0
 
 ### Minor Changes

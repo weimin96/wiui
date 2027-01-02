@@ -1,5 +1,11 @@
 # @weimin96/wiui-interaction
 
+## 0.2.0-beta.0
+
+### Minor Changes
+
+- Add shared undo/redo transaction stack, DockLayout popout/migration helpers, CommandRegistry scope stack, and unified virtualizer window/offset utilities.
+
 ## 0.1.0-beta.0
 
 ### Minor Changes

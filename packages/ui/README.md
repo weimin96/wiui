@@ -9,7 +9,7 @@
 ```sh
 npm install @weimin96/wiui@beta
 # 或指定预览版本
-npm install @weimin96/wiui@0.1.0-beta.0
+npm install @weimin96/wiui@0.2.0-beta.0
 ```
 
 稳定版发布后可直接使用 `npm install @weimin96/wiui`。React 与 React DOM 19 作为 peer dependencies 由宿主提供。

@@ -1,7 +1,22 @@
 # Changelog
 
 All notable changes to wiui are documented in this file.
-Current packages are published as pre-release `0.1.0-beta.0` (component maturity `preview`).
+Current packages are published as pre-release `0.2.0-beta.0` (npm `beta` tag).
+
+## 0.2.0-beta.0
+
+### Packaging & Ecosystem
+
+- 四个可发布包（`@weimin96/wiui`、`@weimin96/wiui-interaction`、`@weimin96/wiui-tokens`、`@weimin96/wiui-cli`）统一发布 `0.2.0-beta.0`（`beta` 标签），并将 `@weimin96/wiui-cli` 纳入 Changesets 固定版本组
+- 新增独立 CLI 与零依赖只读 MCP Server 包 `@weimin96/wiui-cli`，内置模板资产与 `init` / `doctor` / `add` 工作流
+- 新增 WiUI Codemod 自动迁移工具、DocsHub 文档中心与 `check:docs-sync` / `check:rc` 端到端打包校验
+
+### Added
+
+- **Workspace & Layout Composition**: `DockLayout` 独立浏览器弹出窗口、面板生命周期与 `keepAlive`、版本迁移与多工作区存储；`CommandRegistry` 作用域栈；`Card` 响应式标题组与紧凑操作栏；`WorkspaceTabs` 导航与常驻操作位；`Sidebar` 紧凑图标栏与弹性居中导航；`MultiWindow` 多窗口管理。
+- **Data & Enterprise Controls**: `DataGrid` 分组/透视/公式引擎、动态行高虚拟化、固定列分区、多列排序、树形行展开（`getSubRows`）、服务端数据源 Hook（`useDataGridServerDataSource`）、批量事务/审批撤销重做与零依赖 OOXML Excel（`.xlsx`）导入导出；新增 `FileList`（独立文件选中与目录打开）、`StatusIndicator`（静态/运行态统一状态指示）、`DiffViewer` 预计算 diff 分页与变更导航、`EditableTable`、`TreeGrid`、`SchemaForm`、`Scheduler`、`RichTextEditor`、`CodeEditor`、`NodeEditor`、`CanvasToolbar`、`Ruler`、`MiniChart`、`Calendar`、`FileExplorer`、`Cascader`、`JSONEditor`、`ChartLegend`、`ChartTooltip` 及 ECharts 主题适配器。
+- **Form & AI Runtime**: `Form` 多步向导、版本化草稿迁移、`setServerErrors` 及与 Grid/PropertyGrid 共享的校验 Schema；`AIStreamRuntime` 历史恢复与 OpenAI Responses 有状态工具调用适配器；新增 `ArtifactViewer`、`PromptEditor`、`AgentGraph`、`RunReplay`、`ContextInspector`、`CostBreakdown`、`MiniMap`；`ChatComposer` 全面升级（斜杠指令、模型/能力切换、引用栏、拖拽粘贴缩略图、语音与字数统计）。
+- **Registry Blocks & Quality Gates**: 升级 `DataStudio`、`ProfessionalWorkspace`、`ChatWorkspace` 旗舰模板；新增 100k×200 DataGrid / 58KB StreamingMarkdown / 200-field Form 真实浏览器性能基准与 Firefox/WebKit 跨浏览器无障碍 E2E 门禁。
 
 ## 0.1.0-beta.0
 

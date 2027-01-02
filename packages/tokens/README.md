@@ -8,7 +8,7 @@ wiui 的设计变量与主题资源：语义颜色、密度、动效变量，以
 npm install @weimin96/wiui-tokens@beta
 ```
 
-当前预览版本为 `0.1.0-beta.0`，稳定版发布后可省略 `@beta`。
+当前预览版本为 `0.2.0-beta.0`，稳定版发布后可省略 `@beta`。
 
 ## 使用
 

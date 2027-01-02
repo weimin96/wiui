@@ -5,6 +5,7 @@ import { join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const cliPkgDir = resolve(process.cwd(), 'packages/cli')
+const cliPkgVersion = (JSON.parse(readFileSync(join(cliPkgDir, 'package.json'), 'utf8')) as { version: string }).version
 
 describe('Stage 27/30: Standalone @weimin96/wiui-cli tarball (npx-ready)', () => {
   it('packs into a standalone tarball with bundled templates and runs init/doctor/add outside the repo', () => {
@@ -21,7 +22,7 @@ describe('Stage 27/30: Standalone @weimin96/wiui-cli tarball (npx-ready)', () =>
         cwd: cliPkgDir,
         encoding: 'utf8',
       })
-      const tgz = join(packDir, 'weimin96-wiui-cli-0.1.0-beta.0.tgz')
+      const tgz = join(packDir, `weimin96-wiui-cli-${cliPkgVersion}.tgz`)
       expect(existsSync(tgz)).toBe(true)
 
       execFileSync('tar', ['-xzf', tgz, '-C', unpackedDir], { encoding: 'utf8' })
@@ -31,7 +32,7 @@ describe('Stage 27/30: Standalone @weimin96/wiui-cli tarball (npx-ready)', () =>
 
       writeFileSync(
         join(consumerDir, 'package.json'),
-        JSON.stringify({ name: 'consumer-app', dependencies: { react: '^19.0.0', '@weimin96/wiui': '^0.1.0-beta.0' } }),
+        JSON.stringify({ name: 'consumer-app', dependencies: { react: '^19.0.0', '@weimin96/wiui': `^${cliPkgVersion}` } }),
       )
 
       const initOut = JSON.parse(

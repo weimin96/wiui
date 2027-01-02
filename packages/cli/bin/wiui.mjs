@@ -4,7 +4,7 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
-const CLI_VERSION = '0.1.0-beta.0'
+const CLI_VERSION = '0.2.0-beta.0'
 const VALID_PRESETS = new Set(['clean', 'studio', 'expressive', 'touch'])
 const BLOCKS = [
   'WorkbenchIDE',

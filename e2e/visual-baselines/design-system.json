@@ -150,8 +150,8 @@
         "lineHeight": "16.25px",
         "paddingInlineStart": "14px",
         "paddingInlineEnd": "14px",
-        "minHeight": "28px",
-        "height": "28px"
+        "minHeight": "32px",
+        "height": "32px"
       }
     }
   },

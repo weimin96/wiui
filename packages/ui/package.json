@@ -1,6 +1,6 @@
 {
   "name": "@weimin96/wiui",
-  "version": "0.1.0-beta.0",
+  "version": "0.2.0-beta.0",
   "description": "React 19 component library and interaction system for dense workbenches, data-heavy apps and AI-native products.",
   "license": "Apache-2.0",
   "homepage": "https://weimin96.github.io/wiui/",

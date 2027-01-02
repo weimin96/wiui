@@ -6,7 +6,8 @@
     [
       "@weimin96/wiui",
       "@weimin96/wiui-interaction",
-      "@weimin96/wiui-tokens"
+      "@weimin96/wiui-tokens",
+      "@weimin96/wiui-cli"
     ]
   ],
   "linked": [],

@@ -1,5 +1,21 @@
 # @weimin96/wiui
 
+## 0.2.0-beta.0
+
+### Minor Changes
+
+- Add optional heading groups, descriptions and compact spacing to card headers. Grouped headers keep actions reachable when panel space is limited.
+- `DiffViewer` supports precomputed line diffs, optional paging, context filtering and change navigation without reconstructing the input files.
+- Add a controlled `FileList` with separate file selection and directory opening, aligned metadata columns, and accessible overflow and disabled reason tooltips.
+- Add `StatusIndicator` for quiet inline status, opt-in live announcements, segmented icons and keyboard-discoverable details.
+- Expand DataGrid (grouping, pivot, formula engine, dynamic row heights, pinned zones, multi-column sort, tree rows, `.xlsx` import/export, batch transaction/approval), DockLayout (popout windows, lifecycle/keepAlive, versioned persistence), Form (multi-step flow, draft migration, `setServerErrors`), AI runtime/components, and enterprise controls.
+
+### Patch Changes
+
+- Updated dependencies
+  - @weimin96/wiui-interaction@0.2.0-beta.0
+  - @weimin96/wiui-tokens@0.2.0-beta.0
+
 ## 0.1.0-beta.0
 
 ### Minor Changes
