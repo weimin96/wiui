@@ -104,6 +104,10 @@ export type DockLayoutProps = {
   onPanelLifecycle?: (event: DockPanelLifecycleEvent) => void
   /** 非激活标签页是否保留挂载状态，默认 true；设为 false 时隐藏标签页将卸载并在重新激活时恢复 */
   keepAlive?: boolean
+  /** 允许将标签页拖出主浏览器视口边界时自动弹出为独立浏览器窗口，默认 false */
+  popoutOnDragOut?: boolean
+  /** 面板弹出为独立窗口或收回主窗口时的回调 */
+  onPanelPopout?: (panelId: string, poppedOut: boolean) => void
   /** 本地持久化键名，按 `{ schemaVersion: 1, data: { tree, windows } }` 保存与恢复 */
   storageKey?: string
   /** 布局容器高度（单位像素），默认 480 */
@@ -246,6 +250,33 @@ function pairLeftShare(node: DockSplitNode, index: number): number {
   return sum > 0 ? left / sum : 0.5
 }
 
+const CROSS_WINDOW_DOCK_MIME = 'application/x-wiui-dock-panel'
+
+function syncStylesToPopoutWindow(popWin: Window, dir: 'ltr' | 'rtl') {
+  try {
+    const srcRoot = document.documentElement
+    const dstRoot = popWin.document.documentElement
+    dstRoot.setAttribute('dir', dir)
+    for (const attr of ['data-theme', 'data-preset', 'data-contrast', 'data-density', 'class']) {
+      const val = srcRoot.getAttribute(attr)
+      if (val !== null) dstRoot.setAttribute(attr, val)
+    }
+    const head = popWin.document.head
+    if (head) {
+      const nodes = document.head.querySelectorAll('style, link[rel="stylesheet"]')
+      nodes.forEach(node => {
+        try {
+          head.appendChild(popWin.document.importNode(node, true))
+        } catch {
+          // ignore cross-origin stylesheet copy errors
+        }
+      })
+    }
+  } catch {
+    // ignore in restricted environments
+  }
+}
+
 export function DockLayout({
   panels,
   defaultLayout,
@@ -254,6 +285,8 @@ export function DockLayout({
   onPanelClose,
   onPanelLifecycle,
   keepAlive = true,
+  popoutOnDragOut = false,
+  onPanelPopout,
   storageKey,
   height = 480,
   className,
@@ -510,26 +543,37 @@ export function DockLayout({
   )
 
   const reclaimPopout = useCallback(
-    (panelId: string) => {
-      const target = popoutsRef.current.find(p => p.panelId === panelId)
-      if (!target) return
+    (panelId: string, target?: { groupId: string; side: DockDropSide }) => {
+      const existing = popoutsRef.current.find(p => p.panelId === panelId)
+      if (!existing) return
       setPopouts(prev => prev.filter(p => p.panelId !== panelId))
       try {
-        if (!target.win.closed) target.win.close()
+        if (!existing.win.closed) existing.win.close()
       } catch {
         // ignore cross-origin or already-closed errors
       }
       const nextWindows = rawWindowsRef.current.filter(w => w.panelId !== panelId)
-      let nextTree = reconcileDockTree(
-        effectiveTreeRef.current,
-        computeDockValidIds(panelIdsRef.current, nextWindows),
-      )
-      const groups = collectDockGroups(nextTree)
-      const lastGroup = groups[groups.length - 1]
-      if (lastGroup) nextTree = setActiveDockPanel(nextTree, lastGroup.id, panelId)
+      let nextTree: DockTree
+      if (target) {
+        nextTree = dockPanelInTree(
+          effectiveTreeRef.current,
+          panelId,
+          { type: 'group', groupId: target.groupId, side: target.side },
+          0.3,
+        )
+      } else {
+        nextTree = reconcileDockTree(
+          effectiveTreeRef.current,
+          computeDockValidIds(panelIdsRef.current, nextWindows),
+        )
+        const groups = collectDockGroups(nextTree)
+        const lastGroup = groups[groups.length - 1]
+        if (lastGroup) nextTree = setActiveDockPanel(nextTree, lastGroup.id, panelId)
+      }
       commit(nextTree, nextWindows, true)
+      onPanelPopout?.(panelId, false)
     },
-    [commit],
+    [commit, onPanelPopout],
   )
 
   const popoutPanelInternal = useCallback(
@@ -541,6 +585,7 @@ export function DockLayout({
       const popWin = window.open('', `wiui-popout-${panelId}`, 'width=720,height=520')
       if (!popWin) return false
       popWin.document.title = panel.title
+      syncStylesToPopoutWindow(popWin, dir)
       const container = popWin.document.createElement('div')
       container.setAttribute('data-wii-popout-root', panelId)
       popWin.document.body.appendChild(container)
@@ -557,9 +602,10 @@ export function DockLayout({
       }
       const nextTree = removePanelFromTree(effectiveTreeRef.current, panelId)
       commit(nextTree, [...rest, hiddenEntry], true)
+      onPanelPopout?.(panelId, true)
       return true
     },
-    [panelList, commit, reclaimPopout],
+    [panelList, dir, commit, reclaimPopout, onPanelPopout],
   )
 
   useEffect(() => {
@@ -740,7 +786,19 @@ export function DockLayout({
 
   const handleGroupDrop = (event: DragEvent<HTMLDivElement>, group: DockGroupNode) => {
     event.preventDefault()
-    const panelId = event.dataTransfer?.getData('text/plain') || dragPanelIdRef.current
+    let panelId: string | null = null
+    const crossRaw = event.dataTransfer?.getData(CROSS_WINDOW_DOCK_MIME)
+    if (crossRaw) {
+      try {
+        const parsed = JSON.parse(crossRaw) as { panelId?: string }
+        if (typeof parsed.panelId === 'string') panelId = parsed.panelId
+      } catch {
+        // fallback to text/plain
+      }
+    }
+    if (!panelId) {
+      panelId = event.dataTransfer?.getData('text/plain') || dragPanelIdRef.current
+    }
     const rect = event.currentTarget.getBoundingClientRect()
     const fallbackSide: DockDropSide =
       dropTarget?.groupId === group.id ? dropTarget.side : 'center'
@@ -750,7 +808,11 @@ export function DockLayout({
     setDropTarget(null)
     dragPanelIdRef.current = null
     if (panelId && panelIdsRef.current.includes(panelId)) {
-      dockPanelToGroup(panelId, group.id, side)
+      if (popoutsRef.current.some(p => p.panelId === panelId)) {
+        reclaimPopout(panelId, { groupId: group.id, side })
+      } else {
+        dockPanelToGroup(panelId, group.id, side)
+      }
     }
   }
 
@@ -771,6 +833,8 @@ export function DockLayout({
       commit(nextTree, rawWindowsRef.current, true)
     } else if (action === 'float') {
       floatPanelInternal(activeId)
+    } else if (action === 'popout') {
+      popoutPanelInternal(activeId)
     } else if (action === 'close') {
       closePanelInternal(activeId)
     }
@@ -843,9 +907,21 @@ export function DockLayout({
                         e.dataTransfer.effectAllowed = 'move'
                       }
                     }}
-                    onDragEnd={() => {
+                    onDragEnd={e => {
+                      const dragged = dragPanelIdRef.current
                       dragPanelIdRef.current = null
                       setDropTarget(null)
+                      if (
+                        popoutOnDragOut &&
+                        dragged &&
+                        typeof window !== 'undefined' &&
+                        (e.clientX < 0 ||
+                          e.clientY < 0 ||
+                          e.clientX > window.innerWidth ||
+                          e.clientY > window.innerHeight)
+                      ) {
+                        popoutPanelInternal(dragged)
+                      }
                     }}
                   >
                     {panel.title}
@@ -879,6 +955,7 @@ export function DockLayout({
             <option value="top">{text('dockMoveTop')}</option>
             <option value="bottom">{text('dockMoveBottom')}</option>
             <option value="float">{text('floatPanel')}</option>
+            <option value="popout">{text('popoutPanel')}</option>
             {activePanel?.closable ? <option value="close">{text('close')}</option> : null}
           </select>
         </div>
@@ -986,7 +1063,67 @@ export function DockLayout({
       {popouts.map(p => {
         const panel = panelMap.get(p.panelId)
         if (!panel) return null
-        return <Fragment key={`popout-${p.panelId}`}>{createPortal(panel.content, p.container)}</Fragment>
+        return (
+          <Fragment key={`popout-${p.panelId}`}>
+            {createPortal(
+              <div
+                className="wii-dock-popout-shell"
+                data-wii-popout-panel={p.panelId}
+                style={{ display: 'grid', gridTemplateRows: 'auto 1fr', height: '100vh' }}
+              >
+                <div
+                  data-wii-popout-header=""
+                  draggable
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 8,
+                    padding: '6px 10px',
+                    borderBottom: '1px solid var(--wii-border)',
+                    background: 'var(--wii-surface-subtle, var(--wii-surface))',
+                    cursor: 'grab',
+                  }}
+                  onDragStart={e => {
+                    dragPanelIdRef.current = p.panelId
+                    if (e.dataTransfer) {
+                      e.dataTransfer.setData(
+                        CROSS_WINDOW_DOCK_MIME,
+                        JSON.stringify({ panelId: p.panelId, source: 'popout' }),
+                      )
+                      e.dataTransfer.setData('text/plain', p.panelId)
+                      e.dataTransfer.effectAllowed = 'move'
+                    }
+                  }}
+                  onDragEnd={() => {
+                    dragPanelIdRef.current = null
+                    setDropTarget(null)
+                  }}
+                >
+                  <strong style={{ fontSize: 12 }}>{panel.title}</strong>
+                  <button
+                    type="button"
+                    data-popout-reclaim=""
+                    onClick={() => reclaimPopout(p.panelId)}
+                    style={{
+                      fontSize: 12,
+                      padding: '2px 8px',
+                      borderRadius: 6,
+                      border: '1px solid var(--wii-border)',
+                      background: 'var(--wii-surface)',
+                      color: 'inherit',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {text('reclaimPopoutPanel')}
+                  </button>
+                </div>
+                <div style={{ minHeight: 0, overflow: 'auto' }}>{panel.content}</div>
+              </div>,
+              p.container,
+            )}
+          </Fragment>
+        )
       })}
     </div>
   )

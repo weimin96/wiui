@@ -520,6 +520,8 @@ export const arSA = {
   "minimizeNamed": "تصغير {0}",
   "maximizeNamed": "تكبير {0}",
   "restoreDownNamed": "استعادة {0}",
+  "popoutPanel": "فتح في نافذة مستقلة",
+  "reclaimPopoutPanel": "إعادة إلى النافذة الرئيسية",
 } as const
 
 export const arSAMessages = arSA

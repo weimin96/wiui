@@ -520,6 +520,8 @@ export const jaJP = {
   "minimizeNamed": "{0} を最小化",
   "maximizeNamed": "{0} を最大化",
   "restoreDownNamed": "{0} を元に戻す",
+  "popoutPanel": "別ウィンドウで開く",
+  "reclaimPopoutPanel": "メインに戻す",
 } as const
 
 export const jaJPMessages = jaJP

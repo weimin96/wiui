@@ -520,6 +520,8 @@ export const zhCN = {
   "minimizeNamed": "最小化 {0}",
   "maximizeNamed": "最大化 {0}",
   "restoreDownNamed": "还原 {0}",
+  "popoutPanel": "弹出独立窗口",
+  "reclaimPopoutPanel": "收回主窗口",
 } as const
 
 export const zhCNMessages = zhCN

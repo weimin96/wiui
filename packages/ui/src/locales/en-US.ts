@@ -520,6 +520,8 @@ export const enUS = {
   "minimizeNamed": "Minimize {0}",
   "maximizeNamed": "Maximize {0}",
   "restoreDownNamed": "Restore {0}",
+  "popoutPanel": "Pop out window",
+  "reclaimPopoutPanel": "Dock back",
 } as const
 
 export const enUSMessages = enUS
