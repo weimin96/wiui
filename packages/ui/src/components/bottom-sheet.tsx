@@ -2,6 +2,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type ReactNode,
@@ -10,6 +11,7 @@ import { cn } from './cn.js'
 import { useLocale } from './locale.js'
 import {
   trapFocusKeyDown,
+  returnOverlayFocus,
   type OpenChangeHandler,
   type OpenChangeReason,
 } from './overlay-stack.js'
@@ -57,12 +59,17 @@ export function BottomSheet({
   const panelRef = useRef<HTMLDivElement | null>(null)
   const returnFocusRef = useRef<HTMLElement | null>(null)
 
+  // Re-rendering a controlled form must not tear down modal ownership or
+  // move the caret merely because its callback (or dismiss policy) changed.
+  const policy = useRef({ onOpenChange, dismissable })
+  useLayoutEffect(() => { policy.current = { onOpenChange, dismissable } }, [onOpenChange, dismissable])
+
   const setOpen = useCallback(
     (next: boolean, reason: OpenChangeReason) => {
       if (!isControlled) setUncontrolled(next)
-      onOpenChange?.(next, { reason })
+      policy.current.onOpenChange?.(next, { reason })
     },
-    [isControlled, onOpenChange],
+    [isControlled],
   )
 
   useEffect(() => {
@@ -86,7 +93,7 @@ export function BottomSheet({
     })
     const onKeyDown = (event: KeyboardEvent) => {
       if (!overlayManager.isTopOverlay(id)) return
-      if (event.key === 'Escape' && dismissable && !event.isComposing && !event.defaultPrevented) {
+      if (event.key === 'Escape' && policy.current.dismissable && !event.isComposing && !event.defaultPrevented) {
         event.preventDefault()
         setOpen(false, 'escape')
         return
@@ -98,14 +105,15 @@ export function BottomSheet({
 
     view.addEventListener('keydown', onKeyDown)
     return () => {
+      const wasTop = overlayManager.isTopOverlay(id)
       view.cancelAnimationFrame(frame)
       view.removeEventListener('keydown', onKeyDown)
       overlayManager.unregisterModalIsolation(id)
       overlayManager.unlockBodyScroll(id)
       overlayManager.popOverlay(id)
-      returnFocusRef.current?.focus?.()
+      if (wasTop) returnOverlayFocus(returnFocusRef.current)
     }
-  }, [open, id, dismissable, overlayManager, setOpen])
+  }, [open, id, overlayManager, setOpen])
 
   if (!open) return null
 

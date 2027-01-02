@@ -17,7 +17,7 @@ import {
 import { computeFloatingPosition, type FloatingPositionResult } from '@weimin96/wiui-interaction'
 import { assignRef, cn } from './cn.js'
 import { usePresence } from './presence.js'
-import { getFocusableElements, type OpenChangeHandler, type OpenChangeReason } from './overlay-stack.js'
+import { getFocusableElements, returnOverlayFocus, type OpenChangeHandler, type OpenChangeReason } from './overlay-stack.js'
 import { useLocale } from './locale.js'
 import { useOverlayManager, UIPortal } from './provider.js'
 
@@ -79,7 +79,7 @@ function PopoverRoot({
       if (!isControlled) setUncontrolledOpen(next)
       onOpenChangeRef.current?.(next, { reason })
       if (!next && restoreFocus) {
-        triggerRef.current?.focus()
+        returnOverlayFocus(triggerRef.current)
       }
     },
     [isControlled],

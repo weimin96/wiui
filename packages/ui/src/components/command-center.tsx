@@ -9,6 +9,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
 } from 'react'
+import { returnOverlayFocus } from './overlay-stack.js'
 import { cn } from './cn.js'
 import { Input } from './input.js'
 import { useOverlayManager, UIPortal } from './provider.js'
@@ -256,12 +257,13 @@ export function CommandCenter({
     }
     document.addEventListener('keydown', onKeyDown, true)
     return () => {
+      const wasTop = overlayManager.isTopOverlay(overlayId)
       cancelAnimationFrame(raf)
       document.removeEventListener('keydown', onKeyDown, true)
       overlayManager.popOverlay(overlayId)
       overlayManager.unlockBodyScroll(overlayId)
       const restore = prevFocusRef.current
-      if (restore && restore.isConnected) restore.focus()
+      if (wasTop) returnOverlayFocus(restore)
     }
   }, [overlayManager, open, overlayId, setOpen])
 

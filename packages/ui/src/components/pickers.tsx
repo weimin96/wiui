@@ -12,6 +12,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type Ref,
 } from 'react'
+import { returnOverlayFocus } from './overlay-stack.js'
 import { computeFloatingPosition, type FloatingPositionResult } from '@weimin96/wiui-interaction'
 import { assignRef, cn } from './cn.js'
 import {
@@ -1188,7 +1189,7 @@ export function ColorPicker({
         event.preventDefault()
         event.stopPropagation()
         setOpen(false)
-        triggerRef.current?.focus()
+        returnOverlayFocus(triggerRef.current)
       }
     }
     const onPointerDown = (event: globalThis.PointerEvent) => {
@@ -1518,7 +1519,7 @@ export function TreeSelect({
   const close = (restoreTriggerFocus = false) => {
     setOpen(false)
     setQuery('')
-    if (restoreTriggerFocus) triggerRef.current?.focus()
+    if (restoreTriggerFocus) returnOverlayFocus(triggerRef.current)
   }
 
   const select = (nextId: string) => {
@@ -1563,7 +1564,7 @@ export function TreeSelect({
         event.stopPropagation()
         setOpen(false)
         setQuery('')
-        triggerRef.current?.focus()
+        returnOverlayFocus(triggerRef.current)
       }
     }
     const onPointerDown = (event: globalThis.PointerEvent) => {

@@ -8,6 +8,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type Ref,
 } from 'react'
+import { returnOverlayFocus } from './overlay-stack.js'
 import { computeFloatingPosition, type FloatingPositionResult } from '@weimin96/wiui-interaction'
 import { assignRef, cn } from './cn.js'
 import { useLocale, useText } from './locale.js'
@@ -98,7 +99,7 @@ export function Select({
       if (!isControlled) setUncontrolledValue(nextVal)
       onValueChangeRef.current?.(nextVal)
       setOpen(false)
-      triggerRef.current?.focus()
+      returnOverlayFocus(triggerRef.current)
     },
     [isControlled],
   )
@@ -141,7 +142,7 @@ export function Select({
         event.preventDefault()
         event.stopPropagation()
         setOpen(false)
-        triggerRef.current?.focus()
+        returnOverlayFocus(triggerRef.current)
         return
       }
       const enabledIndices = options

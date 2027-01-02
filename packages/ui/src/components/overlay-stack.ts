@@ -236,6 +236,15 @@ export function isFocusVisible(el: HTMLElement): boolean {
   return true
 }
 
+/** Returning focus is not keyboard traversal: never scroll the host to a
+ * stale trigger. Return false so a dialog may try its original opener. */
+export function returnOverlayFocus(target: HTMLElement | null | undefined): boolean {
+  if (!target || !target.matches(FOCUSABLE_SELECTOR) || !isFocusVisible(target)) return false
+  const root = target.getRootNode() as Document | ShadowRoot
+  if (root.activeElement !== target) target.focus({ preventScroll: true })
+  return root.activeElement === target
+}
+
 export function getFocusableElements(container: HTMLElement): HTMLElement[] {
   return Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR))
     .filter(el => {

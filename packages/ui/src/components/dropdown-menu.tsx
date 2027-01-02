@@ -19,7 +19,7 @@ import {
 } from 'react'
 import { computeFloatingPosition, type FloatingPositionResult } from '@weimin96/wiui-interaction'
 import { assignRef, cn } from './cn.js'
-import { type OpenChangeHandler, type OpenChangeReason } from './overlay-stack.js'
+import { returnOverlayFocus, type OpenChangeHandler, type OpenChangeReason } from './overlay-stack.js'
 import { useLocale } from './locale.js'
 import { useOverlayManager, UIPortal } from './provider.js'
 
@@ -92,7 +92,7 @@ function DropdownMenuRoot({
       if (!isControlled) setUncontrolledOpen(next)
       onOpenChangeRef.current?.(next, { reason })
       if (!next && restoreFocus) {
-        triggerRef.current?.focus()
+        returnOverlayFocus(triggerRef.current)
       }
     },
     [isControlled],
@@ -461,7 +461,7 @@ function DropdownMenuSub({ children }: { children: ReactNode }) {
   )
 
   const focusTrigger = useCallback(() => {
-    triggerRef.current?.focus()
+    returnOverlayFocus(triggerRef.current)
   }, [])
 
   useEffect(

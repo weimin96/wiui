@@ -11,6 +11,7 @@ import {
 import { computeFloatingPosition, type FloatingPositionResult } from '@weimin96/wiui-interaction'
 import { assignRef, cn } from './cn.js'
 import { useLocale, useText } from './locale.js'
+import { returnOverlayFocus } from './overlay-stack.js'
 import { useOverlayManager, UIPortal } from './provider.js'
 
 export type DateRangeValue = { start: string | null; end: string | null }
@@ -164,7 +165,7 @@ export function DateRangePicker({
     setOpen(false)
     setPendingStart(null)
     setHoverDate(null)
-    if (restoreFocus) requestAnimationFrame(() => triggerRef.current?.focus())
+    if (restoreFocus) requestAnimationFrame(() => returnOverlayFocus(triggerRef.current))
   }, [])
 
   const openPanel = () => {

@@ -17,7 +17,7 @@ import {
 } from 'react'
 import { assignRef, cn } from './cn.js'
 import { usePresence } from './presence.js'
-import { getFocusableElements, isFocusVisible, trapFocusKeyDown, type OpenChangeHandler, type OpenChangeReason } from './overlay-stack.js'
+import { getFocusableElements, isFocusVisible, returnOverlayFocus, trapFocusKeyDown, type OpenChangeHandler, type OpenChangeReason } from './overlay-stack.js'
 import { useOverlayManager, ModalPortal, useUIOptions } from './provider.js'
 
 type DialogContextValue = {
@@ -154,6 +154,9 @@ export type DialogContentProps = ComponentPropsWithRef<'div'> & {
   size?: 'sm' | 'md' | 'lg'
   backdropClassName?: string
   initialFocusRef?: React.RefObject<HTMLElement | null>
+  /** Preferred focus destination after close, for controlled dialogs or a
+   * removed opener. If unavailable, try the original opener; never scroll. */
+  returnFocusRef?: React.RefObject<HTMLElement | null>
   /** Selector scoped to the dialog. Used when initialFocusRef is absent or unavailable. */
   initialFocus?: string
   /** Smoothly animate height when body content changes while open. */
@@ -309,6 +312,7 @@ function useAnimatedDialogHeight(
 
 function DialogContent({
   initialFocusRef,
+  returnFocusRef,
   initialFocus,
   animateSize = true,
   size,
@@ -324,7 +328,9 @@ function DialogContent({
   const contentRef = useRef<HTMLDivElement | null>(null)
   const presence = usePresence(open, contentRef)
   const previousFocusRef = useRef<HTMLElement | null>(null)
-  const pendingRestoreRef = useRef<HTMLElement | null>(null)
+  const pendingRestoreRef = useRef<{ opener: HTMLElement | null; panel: HTMLElement } | null>(null)
+  const destination = useRef(returnFocusRef)
+  useLayoutEffect(() => { destination.current = returnFocusRef }, [returnFocusRef])
   const initialFocusOptions = useRef({ initialFocusRef, initialFocus })
   useLayoutEffect(() => { initialFocusOptions.current = { initialFocusRef, initialFocus } }, [initialFocusRef, initialFocus])
   const backdropDownRef = useRef(false)
@@ -413,7 +419,7 @@ function DialogContent({
       overlayManager.popOverlay(overlayId)
       overlayManager.unlockBodyScroll(overlayId, doc)
       const restore = previousFocusRef.current
-      pendingRestoreRef.current = wasTop ? restore : null
+      pendingRestoreRef.current = wasTop ? { opener: restore, panel: container } : null
     }
   }, [overlayManager, open, overlayId, role, triggerRef, cancelRef, requestOpenChange])
 
@@ -424,7 +430,17 @@ function DialogContent({
     return () => {
       const restore = pendingRestoreRef.current
       pendingRestoreRef.current = null
-      if (restore && isFocusVisible(restore)) restore.focus()
+      if (!restore) return
+      const { panel, opener } = restore
+      const doc = panel.ownerDocument
+      const active = doc.activeElement
+      const preferred = destination.current?.current
+      // A new screen or another overlay may already own focus. Do not
+      // take it back as an older dialog's passive cleanup finishes.
+      if (active && active !== doc.body && active !== doc.documentElement &&
+          active !== opener && active !== preferred && !panel.contains(active)) return
+      if (preferred?.ownerDocument === doc && returnOverlayFocus(preferred)) return
+      if (opener?.ownerDocument === doc) returnOverlayFocus(opener)
     }
   }, [open, overlayManager, overlayId, role, triggerRef, cancelRef, requestOpenChange])
 

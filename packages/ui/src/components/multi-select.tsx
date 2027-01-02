@@ -14,6 +14,7 @@ import { computeFloatingPosition, type FloatingPositionResult } from '@weimin96/
 import { assignRef, cn } from './cn.js'
 import { isImeComposing } from './interaction-helpers.js'
 import { useLocale, useText } from './locale.js'
+import { returnOverlayFocus } from './overlay-stack.js'
 import { useOverlayManager, UIPortal } from './provider.js'
 import { scrollOffsetToIndex, virtualRange } from './virtualizer.js'
 
@@ -181,7 +182,7 @@ export function MultiSelect({
     setQuery('')
     setActiveIndex(0)
     setSearchError(null)
-    if (restoreFocus) requestAnimationFrame(() => triggerRef.current?.focus())
+    if (restoreFocus) requestAnimationFrame(() => returnOverlayFocus(triggerRef.current))
   }, [])
 
   const openPanel = () => {

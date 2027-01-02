@@ -17,7 +17,7 @@ import {
 import { assignRef, cn } from './cn.js'
 import { isPrimaryPointerDown } from './interaction-helpers.js'
 import { usePresence } from './presence.js'
-import { getFocusableElements, trapFocusKeyDown, type OpenChangeHandler, type OpenChangeReason } from './overlay-stack.js'
+import { getFocusableElements, returnOverlayFocus, trapFocusKeyDown, type OpenChangeHandler, type OpenChangeReason } from './overlay-stack.js'
 import { useOverlayManager, ModalPortal } from './provider.js'
 
 export type DrawerSide = 'right' | 'left' | 'bottom'
@@ -171,6 +171,7 @@ function DrawerContent({ className, style, children, ...props }: ComponentPropsW
     doc.addEventListener('keydown', onKeyDown, true)
     doc.addEventListener('focusin', onFocusIn, true)
     return () => {
+      const wasTop = overlayManager.isTopOverlay(overlayId)
       cancelAnimationFrame(raf)
       doc.removeEventListener('keydown', onKeyDown, true)
       doc.removeEventListener('focusin', onFocusIn, true)
@@ -178,7 +179,7 @@ function DrawerContent({ className, style, children, ...props }: ComponentPropsW
       overlayManager.popOverlay(overlayId)
       overlayManager.unlockBodyScroll(overlayId)
       const restore = previousFocusRef.current
-      if (restore && restore.isConnected) restore.focus()
+      if (wasTop) returnOverlayFocus(restore)
     }
   }, [overlayManager, open, overlayId, triggerRef, requestOpenChange])
 

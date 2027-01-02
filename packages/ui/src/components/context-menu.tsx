@@ -15,6 +15,7 @@ import {
   type ReactNode,
 } from 'react'
 import { cn } from './cn.js'
+import { returnOverlayFocus } from './overlay-stack.js'
 import { useOverlayManager, UIPortal } from './provider.js'
 
 type ContextMenuState = {
@@ -50,7 +51,7 @@ function ContextMenuRoot({ children }: { children: ReactNode }) {
   const close = useCallback((restoreFocus = false) => {
     setOpen(false)
     if (restoreFocus && triggerElRef.current?.isConnected) {
-      triggerElRef.current.focus()
+      returnOverlayFocus(triggerElRef.current)
     }
   }, [])
 

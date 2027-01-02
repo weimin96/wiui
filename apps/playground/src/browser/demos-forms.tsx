@@ -1112,6 +1112,7 @@ function InputGroupDemo({ variant }: { variant: string }) {
 
 function BottomSheetDemo({ variant }: { variant: string }) {
   const [open, setOpen] = useState(false)
+  const [keyword, setKeyword] = useState('')
   return (
     <div>
       <Button size="sm" onClick={() => setOpen(true)}>
@@ -1129,9 +1130,8 @@ function BottomSheetDemo({ variant }: { variant: string }) {
           </Button>
         }
       >
-        <p style={{ margin: 0, fontSize: 14, color: 'var(--wii-muted)' }}>
-          在窄屏和触屏设备上，可将桌面端 Popover 或侧边筛选切换为 BottomSheet 承载。
-        </p>
+        <Input aria-label="筛选关键词" placeholder="输入关键词" value={keyword}
+          onChange={event => setKeyword(event.target.value)} />
       </BottomSheet>
     </div>
   )
