@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from 'react'
 import { cn } from './cn.js'
+import { Progress } from './feedback.js'
 import { useText } from './locale.js'
 
 export type DynamicIslandStatus = 'idle' | 'running' | 'success' | 'warning' | 'danger'
@@ -176,16 +177,13 @@ export function DynamicIsland({
           <div className="wii-dynamic-island-expand-inner">
             <div className="wii-dynamic-island-content" role="region" aria-labelledby={pillId}>
               {clampedProgress !== undefined && (
-                <div
-                  className="wii-island-progress-track"
-                  role="progressbar"
-                  aria-label={text('taskProgress', typeof label === 'string' ? label : text('task'))}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-valuenow={clampedProgress}
-                >
-                  <span style={{ width: `${clampedProgress}%` }} />
-                </div>
+                <Progress
+                  value={clampedProgress}
+                  max={100}
+                  thickness={5}
+                  tone={status === 'danger' ? 'danger' : status === 'success' ? 'success' : status === 'warning' ? 'warning' : 'primary'}
+                  label={text('taskProgress', typeof label === 'string' ? label : text('task'))}
+                />
               )}
               {children}
               {actions && <div className="wii-dynamic-island-actions">{actions}</div>}

@@ -1,6 +1,7 @@
 import { useMemo, useState, type HTMLAttributes } from 'react'
 import { Checkbox } from './checkbox.js'
 import { cn } from './cn.js'
+import { Progress } from './feedback.js'
 
 export type ContextInspectorKind = 'file' | 'memory' | 'tool' | 'citation' | 'system'
 
@@ -54,7 +55,6 @@ export function ContextInspector({
     [items, kindFilter],
   )
 
-  const ratio = tokenLimit > 0 ? Math.min(100, Math.round((includedTokens / tokenLimit) * 100)) : 0
   const overBudget = tokenLimit > 0 && includedTokens > tokenLimit
 
   return (
@@ -71,16 +71,13 @@ export function ContextInspector({
             {includedCount}/{items.length} active · {includedTokens.toLocaleString()} / {tokenLimit.toLocaleString()} tok
           </span>
         </div>
-        <div
-          className="wii-context-inspector-bar"
-          role="progressbar"
-          aria-label="Context token usage"
-          aria-valuenow={includedTokens}
-          aria-valuemin={0}
-          aria-valuemax={tokenLimit}
-        >
-          <div className="wii-context-inspector-bar-fill" style={{ width: `${ratio}%` }} />
-        </div>
+        <Progress
+          value={includedTokens}
+          max={tokenLimit}
+          tone={overBudget ? 'danger' : 'primary'}
+          thickness={6}
+          label="Context token usage"
+        />
         <div className="wii-context-inspector-filters" role="group" aria-label="Filter context kind">
           {KIND_FILTERS.map(kind => (
             <button

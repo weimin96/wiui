@@ -1,4 +1,5 @@
 import { useState, type HTMLAttributes } from 'react'
+import { CodeBlock } from './ai-workbench.js'
 import { Button } from './button.js'
 import { cn } from './cn.js'
 import { NativeSelect } from './native-select.js'
@@ -136,19 +137,31 @@ export function ArtifactViewer({
       </header>
       <div className="wii-artifact-viewer-body">
         {mode === 'raw' ? (
-          <pre className="wii-artifact-viewer-pre">
-            <code>{displayContent}</code>
-          </pre>
+          <CodeBlock
+            code={displayContent}
+            language={language ?? kind}
+            showHeader={false}
+            showLineNumbers={false}
+            className="wii-artifact-viewer-code"
+          />
         ) : kind === 'table' ? (
           renderTablePreview(displayContent)
         ) : kind === 'json' ? (
-          <pre className="wii-artifact-viewer-pre">
-            <code>{formattedJson}</code>
-          </pre>
+          <CodeBlock
+            code={formattedJson ?? displayContent}
+            language={language ?? 'json'}
+            showHeader={false}
+            showLineNumbers={false}
+            className="wii-artifact-viewer-code"
+          />
         ) : (
-          <pre className="wii-artifact-viewer-pre">
-            <code>{displayContent}</code>
-          </pre>
+          <CodeBlock
+            code={displayContent}
+            language={language ?? kind}
+            showHeader={false}
+            showLineNumbers={false}
+            className="wii-artifact-viewer-code"
+          />
         )}
       </div>
     </section>

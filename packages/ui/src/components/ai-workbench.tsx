@@ -2,6 +2,7 @@ import { useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } fro
 import { Button } from './button.js'
 import { cn } from './cn.js'
 import { CopyButton } from './copy-button.js'
+import { Progress } from './feedback.js'
 import { useLocale, useText } from './locale.js'
 import { SearchInput } from './search-input.js'
 import { useVirtualWindow } from './use-virtual-window.js'
@@ -124,16 +125,12 @@ export function TaskProgress({
           {completed} / {total} ({pct}%)
         </span>
       </div>
-      <div
-        role="progressbar"
-        aria-label={title}
-        aria-valuenow={pct}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        className="wii-progress-track"
-      >
-        <div className="wii-progress-bar" style={{ width: `${pct}%` }} />
-      </div>
+      <Progress
+        value={pct}
+        max={100}
+        tone={status === 'failed' ? 'danger' : status === 'completed' ? 'success' : status === 'paused' ? 'warning' : 'primary'}
+        label={title}
+      />
       {(onCancel || onRetry) && (
         <div className="wii-task-progress-actions">
           {status === 'running' && onCancel && (
@@ -250,16 +247,7 @@ export function TokenUsage({
         {limit !== undefined && <span>/ {formatNumber(limit)} ({pct}%)</span>}
       </div>
       {pct !== undefined && (
-        <div
-          role="progressbar"
-          aria-label={text('tokenQuota')}
-          aria-valuenow={pct}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          className="wii-progress-track"
-        >
-          <div className="wii-progress-bar" style={{ width: `${pct}%` }} />
-        </div>
+        <Progress value={pct} max={100} label={text('tokenQuota')} />
       )}
     </div>
   )
@@ -271,6 +259,8 @@ export type CodeBlockProps = {
   language?: string
   filename?: string
   showLineNumbers?: boolean
+  /** Render the top bar with language/filename, wrap toggle and copy button. Defaults to true. */
+  showHeader?: boolean
   /** 1-indexed line numbers to visually highlight. */
   highlightLines?: number[]
   /** Allow collapsing long code blocks while keeping the header & copy action accessible. */
@@ -286,6 +276,7 @@ export function CodeBlock({
   language = 'text',
   filename,
   showLineNumbers = true,
+  showHeader = true,
   highlightLines,
   collapsible = false,
   defaultCollapsed = false,
@@ -306,31 +297,33 @@ export function CodeBlock({
       data-collapsed={collapsed ? '' : undefined}
       className={cn('wii-code-block', className)}
     >
-      <div className="wii-code-header">
-        <span className="wii-code-meta">{filename ? `${filename} (${language})` : language}</span>
-        <div className="wii-code-actions">
-          {collapsible && (
-            <Button size="xs" variant="ghost" aria-expanded={!collapsed} onClick={() => setCollapsed(v => !v)}>
-              {collapsed ? text('expandLines', lines.length) : text('collapse')}
-            </Button>
-          )}
-          {!collapsed && (
-            <Button size="xs" variant="ghost" onClick={() => setWrap(v => !v)}>
-              {wrap ? text('wrapOff') : text('wrapOn')}
-            </Button>
-          )}
-          <CopyButton
-            size="xs"
-            variant="outline"
-            value={code}
-            label={text('copyCode')}
-            copiedLabel={text('copied')}
-            errorLabel={text('copyFailed')}
-            onCopy={onCopy}
-            onError={onCopyError}
-          />
+      {showHeader && (
+        <div className="wii-code-header">
+          <span className="wii-code-meta">{filename ? `${filename} (${language})` : language}</span>
+          <div className="wii-code-actions">
+            {collapsible && (
+              <Button size="xs" variant="ghost" aria-expanded={!collapsed} onClick={() => setCollapsed(v => !v)}>
+                {collapsed ? text('expandLines', lines.length) : text('collapse')}
+              </Button>
+            )}
+            {!collapsed && (
+              <Button size="xs" variant="ghost" onClick={() => setWrap(v => !v)}>
+                {wrap ? text('wrapOff') : text('wrapOn')}
+              </Button>
+            )}
+            <CopyButton
+              size="xs"
+              variant="outline"
+              value={code}
+              label={text('copyCode')}
+              copiedLabel={text('copied')}
+              errorLabel={text('copyFailed')}
+              onCopy={onCopy}
+              onError={onCopyError}
+            />
+          </div>
         </div>
-      </div>
+      )}
       {!collapsed && (
         <pre className={cn('wii-code-pre', wrap && 'wii-code-wrap')}>
           <code>

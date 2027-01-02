@@ -9967,6 +9967,12 @@
           "defaultValue": "true"
         },
         {
+          "name": "showHeader",
+          "type": "boolean",
+          "required": false,
+          "description": "是否显示头部"
+        },
+        {
           "name": "highlightLines",
           "type": "number[]",
           "required": false,
@@ -18558,7 +18564,7 @@
     "FileAttachment": "className error name onRemove onRetry sizeLabel status",
     "TokenUsage": "className completionTokens limit promptTokens",
     "ApprovalCard": "approval className diff onApprove onDeny",
-    "CodeBlock": "className code collapsible defaultCollapsed filename highlightLines language onCopy onCopyError showLineNumbers",
+    "CodeBlock": "className code collapsible defaultCollapsed filename highlightLines language onCopy onCopyError showHeader showLineNumbers",
     "ArtifactPanel": "actions children className title typeLabel version",
     "ConversationList": "activeId className emptyText items maxHeight onDelete onSearchChange onSelect searchPlaceholder searchable virtualized",
     "MorphCard": "className defaultExpanded detail expanded onExpandedChange summary title",

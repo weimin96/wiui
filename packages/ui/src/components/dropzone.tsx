@@ -11,6 +11,7 @@ import {
 } from 'react'
 import { Button } from './button.js'
 import { assignRef, cn } from './cn.js'
+import { Progress } from './feedback.js'
 import { useText } from './locale.js'
 
 export type DropzoneUploadHelpers = {
@@ -414,9 +415,12 @@ export function Dropzone({
                     </span>
                   </div>
                   {entry.status === 'uploading' && (
-                    <div className="wii-dropzone-progress" role="progressbar" aria-label={text('uploadProgress', entry.file.name)} aria-valuemin={0} aria-valuemax={100} aria-valuenow={entry.progress}>
-                      <span style={{ width: `${entry.progress}%` }} />
-                    </div>
+                    <Progress
+                      value={entry.progress}
+                      max={100}
+                      thickness={4}
+                      label={text('uploadProgress', entry.file.name)}
+                    />
                   )}
                 </div>
                 <div className="wii-dropzone-item-actions">
