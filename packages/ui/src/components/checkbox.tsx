@@ -80,6 +80,7 @@ export function Checkbox({
           onCheckedChange?.(event.target.checked)
         }}
       />
+      <span className="wii-checkbox-glyph" aria-hidden="true" />
       {label !== undefined && <span className="wii-checkbox-text">{label}</span>}
     </label>
   )
