@@ -1,0 +1,1 @@
+import{j as t}from"./index-DCKmM0Iv.js";import{D as o,A as r,B as i}from"./dialog-DLVpoX8n.js";function l(e){return t.jsx(i,{...e,role:"alertdialog",closeOnOutsideClick:!1})}const n={Root:l,Trigger:o.Trigger,Content:o.Content,Header:o.Header,Title:o.Title,Description:o.Description,Body:o.Body,Footer:o.Footer,Cancel:r,Action:o.Close};export{n as A};
