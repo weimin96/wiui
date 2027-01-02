@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useMemo, useState, type HTMLAttributes, type ReactNode } from 'react'
+import { Button } from './button.js'
 import { cn } from './cn.js'
 
 export interface SelectionManagerValue {
@@ -96,18 +97,19 @@ export function SelectionManager({
             <span className="wii-selection-manager-count">{selectedIds.length} selected</span>
             <div className="wii-selection-manager-actions">
               {orderedIds.length > 0 && (
-                <button type="button" className="wii-selection-manager-btn" onClick={() => selectAll(orderedIds)}>
+                <Button size="xs" variant="outline" className="wii-selection-manager-btn" onClick={() => selectAll(orderedIds)}>
                   Select All
-                </button>
+                </Button>
               )}
-              <button
-                type="button"
+              <Button
+                size="xs"
+                variant="outline"
                 className="wii-selection-manager-btn"
                 disabled={selectedIds.length === 0}
                 onClick={clear}
               >
                 Clear
-              </button>
+              </Button>
             </div>
           </div>
         )}

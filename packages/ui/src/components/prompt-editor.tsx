@@ -1,5 +1,7 @@
 import { useState, type HTMLAttributes, type KeyboardEvent } from 'react'
+import { Button } from './button.js'
 import { cn } from './cn.js'
+import { Textarea } from './textarea.js'
 
 export type PromptTokenKind = 'variable' | 'file' | 'command' | 'citation'
 
@@ -86,7 +88,7 @@ export function PromptEditor({
           ))}
         </div>
       )}
-      <textarea
+      <Textarea
         className="wii-prompt-editor-input"
         aria-label="Prompt editor"
         placeholder={placeholder}
@@ -102,14 +104,15 @@ export function PromptEditor({
           {parsed.variables.length > 0 && <span>{parsed.variables.length} var(s)</span>}
           {parsed.commands.length > 0 && <span>{parsed.commands.length} cmd(s)</span>}
         </div>
-        <button
-          type="button"
+        <Button
+          size="sm"
+          variant="primary"
           className="wii-prompt-editor-submit"
           disabled={disabled || !text.trim()}
           onClick={submit}
         >
           {submitLabel}
-        </button>
+        </Button>
       </footer>
     </div>
   )

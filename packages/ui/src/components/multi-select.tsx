@@ -12,6 +12,7 @@ import {
 } from 'react'
 import { computeFloatingPosition, type FloatingPositionResult } from '@weimin96/wiui-interaction'
 import { assignRef, cn } from './cn.js'
+import { Input } from './input.js'
 import { isImeComposing } from './interaction-helpers.js'
 import { useLocale, useText } from './locale.js'
 import { returnOverlayFocus } from './overlay-stack.js'
@@ -512,8 +513,9 @@ export function MultiSelect({
             {searchable && (
               <div className="wii-multi-select-search">
                 <SearchIcon />
-                <input
+                <Input
                   ref={searchRef}
+                  size="sm"
                   type="text"
                   role="combobox"
                   aria-expanded="true"

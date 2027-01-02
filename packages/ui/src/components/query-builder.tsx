@@ -9,6 +9,7 @@ import {
   type FilterRule,
 } from '@weimin96/wiui-interaction'
 import { Button } from './button.js'
+import { Checkbox } from './checkbox.js'
 import { cn } from './cn.js'
 import { Input } from './input.js'
 import { Select } from './select.js'
@@ -182,12 +183,12 @@ export function QueryBuilder({
                 data-disabled={!isEnabled ? '' : undefined}
                 className="wii-query-builder-rule"
               >
-                <input
-                  type="checkbox"
+                <Checkbox
+                  size="sm"
                   aria-label={`Toggle rule ${index + 1}`}
                   checked={isEnabled}
                   className="wii-query-builder-toggle"
-                  onChange={e => updateNode(index, { ...node, enabled: e.target.checked })}
+                  onCheckedChange={checked => updateNode(index, { ...node, enabled: checked })}
                 />
                 <div className="wii-query-builder-field">
                   <Select

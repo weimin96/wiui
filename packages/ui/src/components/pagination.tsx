@@ -2,6 +2,8 @@ import { useLocale, useText } from './locale.js'
 import { useState, type KeyboardEvent } from 'react'
 import { Button } from './button.js'
 import { cn } from './cn.js'
+import { Input } from './input.js'
+import { NativeSelect } from './native-select.js'
 
 export type PaginationProps = {
   page: number
@@ -128,7 +130,8 @@ export function Pagination({
         {messages.nextPage}
       </Button>
       {pageSize !== undefined && pageSizeOptions && pageSizeOptions.length > 0 && onPageSizeChange && (
-        <select
+        <NativeSelect
+          size="sm"
           aria-label={text('pageSize')}
           className="wii-pagination-size"
           value={pageSize}
@@ -139,13 +142,14 @@ export function Pagination({
               {text('perPage', opt)}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       )}
       {showQuickJumper && (
         <span className="wii-pagination-jumper">
           <span>{text('jump')}</span>
-          <input
+          <Input
             type="text"
+            size="sm"
             inputMode="numeric"
             aria-label={text('jumpInput')}
             className="wii-pagination-jump-input"

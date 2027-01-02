@@ -1,6 +1,7 @@
 import { useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Button } from './button.js'
 import { cn } from './cn.js'
+import { Input } from './input.js'
 import { useLocale, useText } from './locale.js'
 import { useVirtualWindow } from './use-virtual-window.js'
 import type { AICitation, AIToolStatus } from './ai-protocol.js'
@@ -587,8 +588,9 @@ export function ConversationList({
     >
       {searchable && (
         <div className="wii-conversation-search">
-          <input
+          <Input
             type="search"
+            size="sm"
             value={query}
             placeholder={searchPlaceholder ?? text('searchConversationsPlaceholder')}
             aria-label={text('searchConversations')}

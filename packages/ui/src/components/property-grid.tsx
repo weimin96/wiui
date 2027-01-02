@@ -1,6 +1,12 @@
 import { useId, useMemo, useState, type ComponentPropsWithRef } from 'react'
+import { Checkbox } from './checkbox.js'
 import { cn } from './cn.js'
+import { Input } from './input.js'
 import { useText } from './locale.js'
+import { NativeSelect } from './native-select.js'
+import { ColorPicker } from './pickers.js'
+import { Slider } from './slider.js'
+import { Textarea } from './textarea.js'
 
 export type PropertyFieldType =
   | 'text'
@@ -106,8 +112,9 @@ export function PropertyGrid({
     <div {...props} data-wii-property-grid="" className={cn('wii-property-grid', className)}>
       {searchable && (
         <div className="wii-property-grid-search">
-          <input
+          <Input
             type="search"
+            size="sm"
             value={query}
             placeholder={text('filterPropertiesPlaceholder')}
             aria-label={text('filterProperties')}
@@ -167,27 +174,26 @@ export function PropertyGrid({
                         </label>
                         <div className="wii-property-grid-editor">
                           {field.type === 'boolean' ? (
-                            <input
+                            <Checkbox
                               id={controlId}
-                              type="checkbox"
+                              size="sm"
                               checked={Boolean(field.value)}
-                              ref={el => {
-                                if (el) el.indeterminate = Boolean(field.mixed)
-                              }}
+                              indeterminate={Boolean(field.mixed)}
                               aria-checked={field.mixed ? 'mixed' : undefined}
                               disabled={disabled}
                               required={field.required}
-                              aria-invalid={field.error ? true : undefined}
+                              invalid={Boolean(field.error)}
                               aria-describedby={describedBy}
-                              onChange={e => onFieldChange?.(field.id, e.target.checked)}
+                              onCheckedChange={checked => onFieldChange?.(field.id, checked)}
                             />
                           ) : field.type === 'select' ? (
-                            <select
+                            <NativeSelect
                               id={controlId}
+                              size="sm"
                               value={field.mixed ? '' : String(field.value)}
                               disabled={disabled}
                               required={field.required}
-                              aria-invalid={field.error ? true : undefined}
+                              invalid={Boolean(field.error)}
                               aria-describedby={describedBy}
                               className="wii-property-grid-input"
                               onChange={e => onFieldChange?.(field.id, e.target.value)}
@@ -196,12 +202,13 @@ export function PropertyGrid({
                               {(field.options ?? []).map(opt => (
                                 <option key={opt.value} value={opt.value}>{opt.label}</option>
                               ))}
-                            </select>
+                            </NativeSelect>
                           ) : field.type === 'number' ? (
                             <div className="wii-property-grid-num">
-                              <input
+                              <Input
                                 id={controlId}
                                 type="number"
+                                size="sm"
                                 value={field.mixed ? '' : Number(field.value)}
                                 placeholder={
                                   field.placeholder ?? (field.mixed ? text('mixedValue') : undefined)
@@ -211,7 +218,7 @@ export function PropertyGrid({
                                 step={field.step}
                                 disabled={disabled}
                                 required={field.required}
-                                aria-invalid={field.error ? true : undefined}
+                                invalid={Boolean(field.error)}
                                 aria-describedby={describedBy}
                                 className="wii-property-grid-input"
                                 onChange={e => {
@@ -229,39 +236,39 @@ export function PropertyGrid({
                             </div>
                           ) : field.type === 'range' ? (
                             <div className="wii-property-grid-range">
-                              <input
+                              <Slider
                                 id={controlId}
-                                type="range"
+                                showValue={false}
                                 value={field.mixed ? (field.min ?? 0) : Number(field.value)}
                                 min={field.min ?? 0}
                                 max={field.max ?? 100}
                                 step={field.step ?? 1}
                                 disabled={disabled}
-                                aria-invalid={field.error ? true : undefined}
+                                invalid={Boolean(field.error)}
                                 aria-describedby={describedBy}
-                                onChange={e => onFieldChange?.(field.id, clampNumber(field, Number(e.target.value)))}
+                                onValueChange={next => onFieldChange?.(field.id, clampNumber(field, next))}
                               />
                               <output className="wii-property-grid-range-value" htmlFor={controlId}>
                                 {field.mixed ? text('mixedValue') : `${field.value}${field.unit ?? ''}`}
                               </output>
                             </div>
                           ) : field.type === 'color' ? (
-                            <input
+                            <ColorPicker
                               id={controlId}
-                              type="color"
+                              triggerMode="popover"
                               value={
                                 typeof field.value === 'string' && field.value.startsWith('#')
                                   ? field.value
                                   : '#0b7f63'
                               }
                               disabled={disabled}
-                              aria-invalid={field.error ? true : undefined}
+                              invalid={Boolean(field.error)}
                               aria-describedby={describedBy}
                               className="wii-property-grid-color"
-                              onChange={e => onFieldChange?.(field.id, e.target.value)}
+                              onValueChange={next => onFieldChange?.(field.id, next)}
                             />
                           ) : field.type === 'textarea' ? (
-                            <textarea
+                            <Textarea
                               id={controlId}
                               rows={3}
                               value={field.mixed ? '' : String(field.value)}
@@ -272,15 +279,16 @@ export function PropertyGrid({
                               disabled={disabled}
                               required={field.required}
                               readOnly={field.readOnly}
-                              aria-invalid={field.error ? true : undefined}
+                              invalid={Boolean(field.error)}
                               aria-describedby={describedBy}
                               className="wii-property-grid-input wii-property-grid-textarea"
                               onChange={e => onFieldChange?.(field.id, e.target.value)}
                             />
                           ) : (
-                            <input
+                            <Input
                               id={controlId}
                               type={field.type === 'date' ? 'date' : 'text'}
+                              size="sm"
                               value={field.mixed ? '' : String(field.value)}
                               placeholder={
                                 field.placeholder ??
@@ -289,7 +297,7 @@ export function PropertyGrid({
                               disabled={disabled}
                               required={field.required}
                               readOnly={field.readOnly}
-                              aria-invalid={field.error ? true : undefined}
+                              invalid={Boolean(field.error)}
                               aria-describedby={describedBy}
                               className="wii-property-grid-input"
                               onChange={e => onFieldChange?.(field.id, e.target.value)}

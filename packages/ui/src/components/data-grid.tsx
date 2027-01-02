@@ -30,9 +30,12 @@ export {
   type GridDataSourceStats,
 } from '@weimin96/wiui-interaction'
 import { Button } from './button.js'
+import { Checkbox } from './checkbox.js'
 import { cn } from './cn.js'
+import { Input } from './input.js'
 import { isImeComposing, isPrimaryPointerDown } from './interaction-helpers.js'
 import { useLocale, useText } from './locale.js'
+import { NativeSelect } from './native-select.js'
 import { scrollOffsetToIndex, virtualRange } from './virtualizer.js'
 
 export type DataGridCellValue = string | number | boolean
@@ -1447,14 +1450,15 @@ export function DataGrid({
       const options = col.options ?? []
       const hasDraftOption = options.some(opt => opt.value === edit.draft)
       return (
-        <select
+        <NativeSelect
+          size="sm"
           ref={node => {
             editorRef.current = node
           }}
           className="wii-data-grid-editor"
           value={edit.draft}
           aria-label={editorLabel}
-          aria-invalid={ariaInvalid}
+          invalid={ariaInvalid}
           onChange={event => {
             const nextDraft = event.currentTarget.value
             setEdit(prev => (prev ? { ...prev, draft: nextDraft, error: null } : prev))
@@ -1468,21 +1472,21 @@ export function DataGrid({
               {opt.label}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       )
     }
 
     if (col.type === 'boolean') {
       return (
-        <input
+        <Checkbox
+          size="sm"
           ref={node => {
             editorRef.current = node
           }}
-          type="checkbox"
           className="wii-data-grid-editor"
           checked={edit.draft === 'true'}
           aria-label={editorLabel}
-          aria-invalid={ariaInvalid}
+          invalid={ariaInvalid}
           onChange={event => {
             const nextDraft = event.currentTarget.checked ? 'true' : 'false'
             setEdit(prev => (prev ? { ...prev, draft: nextDraft, error: null } : prev))
@@ -1494,7 +1498,8 @@ export function DataGrid({
     }
 
     return (
-      <input
+      <Input
+        size="sm"
         ref={node => {
           editorRef.current = node
         }}
@@ -1502,7 +1507,7 @@ export function DataGrid({
         className="wii-data-grid-editor"
         value={edit.draft}
         aria-label={editorLabel}
-        aria-invalid={ariaInvalid}
+        invalid={ariaInvalid}
         onChange={event => {
           const nextDraft = event.currentTarget.value
           setEdit(prev => (prev ? { ...prev, draft: nextDraft, error: null } : prev))

@@ -8,7 +8,9 @@ import {
   type ReactNode,
 } from 'react'
 import { Button } from './button.js'
+import { Checkbox } from './checkbox.js'
 import { assignRef, cn } from './cn.js'
+import { Input } from './input.js'
 import { useText } from './locale.js'
 import { useVirtualWindow } from './use-virtual-window.js'
 
@@ -271,12 +273,11 @@ export function LogViewer({
             </Button>
           ))}
         </div>
-        <input
+        <Input
           type="search"
           aria-label={text('searchLogs')}
           placeholder={text('filterLogsPlaceholder')}
           value={query}
-          className="wii-input"
           onChange={e => {
             setQuery(e.target.value)
             resetFilterPosition()
@@ -492,15 +493,15 @@ export function TransferList({
         <ul className="wii-transfer-items" aria-label={resolvedSourceTitle}>
           {sourceItems.map(item => (
             <li key={item.id}>
-              <label className="wii-transfer-item">
-                <input
-                  type="checkbox"
-                  disabled={item.disabled}
-                  checked={checkedSource.has(item.id)}
-                  onChange={() => toggle(setCheckedSource, item.id)}
-                />
-                <span>{item.label}</span>
-              </label>
+              <Checkbox
+                size="sm"
+                block
+                className="wii-transfer-item"
+                label={item.label}
+                disabled={item.disabled}
+                checked={checkedSource.has(item.id)}
+                onCheckedChange={() => toggle(setCheckedSource, item.id)}
+              />
             </li>
           ))}
         </ul>
@@ -520,15 +521,15 @@ export function TransferList({
         <ul className="wii-transfer-items" aria-label={resolvedTargetTitle}>
           {targetItems.map(item => (
             <li key={item.id}>
-              <label className="wii-transfer-item">
-                <input
-                  type="checkbox"
-                  disabled={item.disabled}
-                  checked={checkedTarget.has(item.id)}
-                  onChange={() => toggle(setCheckedTarget, item.id)}
-                />
-                <span>{item.label}</span>
-              </label>
+              <Checkbox
+                size="sm"
+                block
+                className="wii-transfer-item"
+                label={item.label}
+                disabled={item.disabled}
+                checked={checkedTarget.has(item.id)}
+                onCheckedChange={() => toggle(setCheckedTarget, item.id)}
+              />
             </li>
           ))}
         </ul>
@@ -571,12 +572,12 @@ export function FilterBar({
     <div data-wii-filter-bar="" className={cn('wii-filter-bar', className)}>
       <div className="wii-filter-bar-row">
         {onQueryChange && (
-          <input
+          <Input
             type="search"
             aria-label={text('filterSearch')}
             placeholder={resolvedPlaceholder}
             value={query}
-            className="wii-input wii-filter-search"
+            className="wii-filter-search"
             onChange={e => onQueryChange(e.target.value)}
           />
         )}

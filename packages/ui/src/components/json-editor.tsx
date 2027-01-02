@@ -1,6 +1,7 @@
 import { useMemo, useState, type ComponentPropsWithRef } from 'react'
 import { Button } from './button.js'
 import { cn } from './cn.js'
+import { Textarea } from './textarea.js'
 
 export type JSONEditorProps = Omit<ComponentPropsWithRef<'section'>, 'onChange'> & {
   title?: string
@@ -81,9 +82,9 @@ export function JSONEditor({
         )}
       </header>
 
-      <textarea
+      <Textarea
         aria-label={title}
-        aria-invalid={!parsed.ok ? true : undefined}
+        invalid={!parsed.ok}
         className="wii-json-editor-input"
         rows={rows}
         readOnly={readOnly}

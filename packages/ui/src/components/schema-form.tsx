@@ -1,5 +1,6 @@
 import { useState, type ComponentPropsWithRef, type FormEvent } from 'react'
 import { Button } from './button.js'
+import { Checkbox } from './checkbox.js'
 import { cn } from './cn.js'
 import { Input } from './input.js'
 import { Select } from './select.js'
@@ -107,12 +108,12 @@ export function SchemaForm({
                 options={field.options ?? []}
               />
             ) : field.type === 'boolean' ? (
-              <input
+              <Checkbox
                 id={fieldId}
-                type="checkbox"
+                size="sm"
                 checked={Boolean(val)}
                 className="wii-schema-form-check"
-                onChange={e => setField(field.name, e.target.checked)}
+                onCheckedChange={checked => setField(field.name, checked)}
               />
             ) : (
               <Input

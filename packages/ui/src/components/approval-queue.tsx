@@ -1,5 +1,6 @@
 import { useMemo, useState, type ComponentPropsWithRef } from 'react'
 import { Button } from './button.js'
+import { Checkbox } from './checkbox.js'
 import { cn } from './cn.js'
 
 export type ApprovalQueueRisk = 'low' | 'medium' | 'high'
@@ -116,12 +117,12 @@ export function ApprovalQueue({
             className="wii-approval-queue-item"
           >
             {item.status === 'pending' && onBatchDecision && (
-              <input
-                type="checkbox"
+              <Checkbox
+                size="sm"
                 aria-label={`Select ${item.title}`}
                 checked={selectedIds.has(item.id)}
                 className="wii-approval-queue-check"
-                onChange={() => toggleItem(item.id)}
+                onCheckedChange={() => toggleItem(item.id)}
               />
             )}
             <div className="wii-approval-queue-info">

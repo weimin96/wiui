@@ -61,6 +61,133 @@
     outline-offset: 2px;
   }
 }
+.wii-textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 5.5rem;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--wii-control-border, #86978f);
+  border-radius: var(--wii-radius-control, 8px);
+  background: var(--wii-surface, #fff);
+  color: var(--wii-text, #16211d);
+  font-family: inherit;
+  font-size: var(--wii-font, 0.875rem);
+  font-weight: var(--wii-weight-body, normal);
+  line-height: var(--wii-leading-prose, 1.55);
+  box-shadow: var(--wii-shadow-xs);
+  resize: vertical;
+  transition:
+    border-color var(--wii-duration-fast, 140ms) var(--wii-ease-standard, ease),
+    box-shadow var(--wii-duration-fast, 140ms) var(--wii-ease-standard, ease),
+    background-color var(--wii-duration-fast, 140ms) var(--wii-ease-standard, ease);
+}
+.wii-textarea::placeholder {
+  color: var(--wii-subtle, #7b8b84);
+}
+.wii-textarea:hover:not([data-disabled]):not(:focus-visible) {
+  border-color: var(--wii-control-border-hover, #61746c);
+}
+.wii-textarea:focus-visible {
+  outline: none;
+  border-color: var(--wii-primary, #0c8468);
+  box-shadow: 0 0 0 3px var(--wii-focus-ring, rgb(12 132 104 / 0.26));
+}
+.wii-textarea[data-invalid] {
+  border-color: var(--wii-danger, #bb3a2f);
+}
+.wii-textarea[data-disabled] {
+  background: var(--wii-surface-sunken, #eef2f0);
+  color: var(--wii-muted, #5b6b64);
+  opacity: 1;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+[data-wii] .wii-textarea {
+  border-color: var(--wii-control-border);
+  border-radius: var(--wii-radius-container, 16px);
+  background: var(--wii-surface);
+  box-shadow: none;
+  padding: 0.75rem 0.875rem;
+  line-height: var(--wii-leading-prose, 1.6);
+}
+[data-wii] .wii-textarea:hover:not([data-disabled]):not(:focus-visible) {
+  border-color: var(--wii-control-border-hover);
+  background: var(--wii-surface-raised);
+}
+[data-wii] .wii-textarea:focus-visible {
+  outline: none;
+  border-color: var(--wii-primary);
+  background: var(--wii-surface-raised);
+  box-shadow: 0 0 0 3px var(--wii-focus-ring);
+}
+[data-wii] .wii-textarea[data-invalid] {
+  border-color: var(--wii-danger);
+}
+.wii-input-count {
+  flex: 0 0 auto;
+  color: var(--wii-subtle);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+[data-wii] .wii-textarea-shell {
+  position: relative;
+  min-width: 0;
+}
+[data-wii] .wii-textarea-shell .wii-textarea {
+  display: block;
+  padding-bottom: 1.9rem;
+}
+.wii-textarea-count {
+  position: absolute;
+  inset-inline-end: 12px;
+  bottom: 8px;
+  pointer-events: none;
+}
+[data-wii] .wii-textarea[data-auto-grow] {
+  resize: none;
+  overflow-y: hidden;
+}
+[data-wii][data-wii-preset="studio"] .wii-button,
+[data-wii][data-wii-preset="studio"] .wii-input,
+[data-wii][data-wii-preset="studio"] .wii-select-trigger,
+[data-wii][data-wii-preset="studio"] .wii-input-shell,
+[data-wii][data-wii-preset="studio"] .wii-textarea,
+[data-wii][data-wii-preset="studio"] .wii-number-input,
+[data-wii][data-wii-preset="studio"] .wii-multi-select-control,
+[data-wii][data-wii-preset="studio"] .wii-date-range-trigger,
+[data-wii][data-wii-preset="studio"] .wii-prompt-composer {
+  border-radius: var(--wii-radius-control, 8px);
+}
+@media (max-width: 640px) {
+  [data-wii] .wii-textarea,
+  [data-wii] .wii-select-trigger,
+  [data-wii] .wii-number-input-field,
+  [data-wii] .wii-multi-select-search input,
+  [data-wii] .wii-multi-select-placeholder,
+  [data-wii] .wii-date-range-trigger {
+    font-size: 1rem;
+  }
+}
+[data-wii] :is(
+  .wii-input, .wii-textarea, .wii-number-input-field, .wii-multi-select-search input,
+  .wii-picker-input, .wii-tags-input-field, .wii-search-input-field, .wii-password-input-field, .wii-prompt-textarea
+):not(:disabled)::placeholder {
+  color: var(--wii-placeholder, var(--wii-subtle, #656d7a));
+  opacity: 1;
+}
+@media (forced-colors: active) {
+  [data-wii] :is(
+    .wii-input, .wii-textarea, .wii-number-input-field, .wii-multi-select-search input,
+    .wii-picker-input, .wii-tags-input-field, .wii-search-input-field, .wii-password-input-field, .wii-prompt-textarea
+  ):not(:disabled)::placeholder {
+    color: GrayText;
+  }
+}
+[data-wii] :is(.wii-input, .wii-textarea, .wii-search-input-field, .wii-password-input-field):placeholder-shown:not([readonly]):not(:disabled)::placeholder {
+  text-indent: var(--wii-placeholder-gap, var(--wii-placeholder-focus-gap, 0.3125rem));
+}
 .wii-streaming-markdown {
   display: grid;
   gap: 8px;

@@ -12,6 +12,7 @@ import {
   type ReactNode,
 } from 'react'
 import { Button } from './button.js'
+import { Checkbox } from './checkbox.js'
 import { cn } from './cn.js'
 export {
   countActiveFilterRules,
@@ -627,15 +628,15 @@ export function DataTable<T>({
                 {columns.map(col => {
                   const visible = !hiddenSet.has(col.id)
                   return (
-                    <label key={col.id} className="wii-datatable-col-item">
-                      <input
-                        type="checkbox"
-                        checked={visible}
-                        disabled={visible && visibleColumns.length <= 1}
-                        onChange={() => toggleColumnVisibility(col.id)}
-                      />
-                      <span>{col.header}</span>
-                    </label>
+                    <Checkbox
+                      key={col.id}
+                      size="sm"
+                      className="wii-datatable-col-item"
+                      label={col.header}
+                      checked={visible}
+                      disabled={visible && visibleColumns.length <= 1}
+                      onCheckedChange={() => toggleColumnVisibility(col.id)}
+                    />
                   )
                 })}
               </div>
@@ -710,14 +711,12 @@ export function DataTable<T>({
                 data-pinned={hasLeftPinned ? 'left' : undefined}
                 style={hasLeftPinned ? { insetInlineStart: 0, width: '40px', minWidth: '40px' } : undefined}
               >
-                <input
-                  type="checkbox"
+                <Checkbox
+                  size="sm"
                   aria-label={text('selectPage')}
                   checked={allPageSelected}
-                  ref={el => {
-                    if (el) el.indeterminate = !allPageSelected && somePageSelected
-                  }}
-                  onChange={togglePageSelection}
+                  indeterminate={!allPageSelected && somePageSelected}
+                  onCheckedChange={togglePageSelection}
                 />
               </th>}
               {hasExpandColumn && (
@@ -851,8 +850,8 @@ export function DataTable<T>({
                       data-pinned={hasLeftPinned ? 'left' : undefined}
                       style={hasLeftPinned ? { insetInlineStart: 0 } : undefined}
                     >
-                      <input
-                        type="checkbox"
+                      <Checkbox
+                        size="sm"
                         aria-label={text('selectRow', key)}
                         checked={checked}
                         onClick={event => {

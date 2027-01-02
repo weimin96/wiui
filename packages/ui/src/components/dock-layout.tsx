@@ -48,6 +48,7 @@ import { cn } from './cn.js'
 import { FloatingWindow, type FloatingDockSide } from './floating-window.js'
 import { isPrimaryPointerDown } from './interaction-helpers.js'
 import { useLocale, useText } from './locale.js'
+import { NativeSelect } from './native-select.js'
 
 export type DockPanelDef = {
   /** 面板唯一标识 */
@@ -943,7 +944,8 @@ export function DockLayout({
               )
             })}
           </div>
-          <select
+          <NativeSelect
+            size="sm"
             className="wii-dock-actions"
             aria-label={text('dockPanelActions', activePanel?.title ?? '')}
             value=""
@@ -957,7 +959,7 @@ export function DockLayout({
             <option value="float">{text('floatPanel')}</option>
             <option value="popout">{text('popoutPanel')}</option>
             {activePanel?.closable ? <option value="close">{text('close')}</option> : null}
-          </select>
+          </NativeSelect>
         </div>
         {panelNodes.length === 0 ? (
           <div className="wii-dock-empty">{text('noDockPanels')}</div>

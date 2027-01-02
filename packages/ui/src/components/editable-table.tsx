@@ -1,5 +1,8 @@
 import { useState, type HTMLAttributes } from 'react'
+import { Button } from './button.js'
 import { cn } from './cn.js'
+import { Input } from './input.js'
+import { NativeSelect } from './native-select.js'
 
 export interface EditableTableColumn<T extends Record<string, string | number | boolean>> {
   key: keyof T & string
@@ -93,14 +96,14 @@ export function EditableTable<T extends EditableTableRow = EditableTableRow>({
         </span>
         <div className="wii-editable-table-actions">
           {allowAdd && (
-            <button type="button" className="wii-editable-table-btn" onClick={handleAdd}>
+            <Button size="xs" variant="outline" className="wii-editable-table-btn" onClick={handleAdd}>
               + Add Row
-            </button>
+            </Button>
           )}
           {onSave && (
-            <button type="button" className="wii-editable-table-btn wii-editable-table-btn-primary" onClick={handleSave}>
+            <Button size="xs" variant="primary" className="wii-editable-table-btn wii-editable-table-btn-primary" onClick={handleSave}>
               Save
-            </button>
+            </Button>
           )}
         </div>
       </div>
@@ -128,7 +131,8 @@ export function EditableTable<T extends EditableTableRow = EditableTableRow>({
                       {col.readOnly ? (
                         <span className="wii-editable-table-readonly">{String(val)}</span>
                       ) : col.type === 'select' ? (
-                        <select
+                        <NativeSelect
+                          size="sm"
                           aria-label={`${col.header} ${row.id}`}
                           className="wii-editable-table-input"
                           value={String(val)}
@@ -139,12 +143,13 @@ export function EditableTable<T extends EditableTableRow = EditableTableRow>({
                               {opt.label}
                             </option>
                           ))}
-                        </select>
+                        </NativeSelect>
                       ) : (
-                        <input
+                        <Input
                           type={col.type === 'number' ? 'number' : 'text'}
+                          size="sm"
                           aria-label={`${col.header} ${row.id}`}
-                          aria-invalid={err ? true : undefined}
+                          invalid={Boolean(err)}
                           className="wii-editable-table-input"
                           value={String(val)}
                           onChange={e => updateCell(row.id, col.key, e.target.value, col.type)}
@@ -156,14 +161,15 @@ export function EditableTable<T extends EditableTableRow = EditableTableRow>({
                 })}
                 {allowDelete && (
                   <td className="wii-editable-table-action-col">
-                    <button
-                      type="button"
+                    <Button
+                      size="xs"
+                      variant="ghost"
                       className="wii-editable-table-del"
                       aria-label={`Delete row ${row.id}`}
                       onClick={() => handleDelete(row.id)}
                     >
                       Delete
-                    </button>
+                    </Button>
                   </td>
                 )}
               </tr>

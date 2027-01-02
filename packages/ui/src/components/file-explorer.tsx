@@ -1,5 +1,6 @@
 import { useMemo, useState, type HTMLAttributes } from 'react'
 import { cn } from './cn.js'
+import { Input } from './input.js'
 
 export interface FileExplorerEntry {
   id: string
@@ -92,8 +93,9 @@ export function FileExplorer({
           ))}
         </nav>
         <div className="wii-file-explorer-tools">
-          <input
+          <Input
             type="search"
+            size="sm"
             className="wii-file-explorer-search"
             aria-label="Filter files"
             placeholder="Filter..."

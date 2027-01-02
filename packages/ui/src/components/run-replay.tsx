@@ -1,5 +1,7 @@
 import { useEffect, useState, type HTMLAttributes } from 'react'
+import { Button } from './button.js'
 import { cn } from './cn.js'
+import { Slider } from './slider.js'
 
 export interface RunReplayFrame {
   id: string
@@ -61,16 +63,18 @@ export function RunReplay({
         </span>
       </header>
       <div className="wii-run-replay-controls">
-        <button
-          type="button"
+        <Button
+          size="xs"
+          variant="outline"
           className="wii-run-replay-btn"
           disabled={currentIndex <= 0}
           onClick={() => setIndex(currentIndex - 1)}
         >
           Prev
-        </button>
-        <button
-          type="button"
+        </Button>
+        <Button
+          size="xs"
+          variant="outline"
           className="wii-run-replay-btn"
           disabled={frames.length <= 1}
           onClick={() => {
@@ -79,24 +83,25 @@ export function RunReplay({
           }}
         >
           {playing ? 'Pause' : 'Play'}
-        </button>
-        <button
-          type="button"
+        </Button>
+        <Button
+          size="xs"
+          variant="outline"
           className="wii-run-replay-btn"
           disabled={currentIndex >= maxIndex}
           onClick={() => setIndex(currentIndex + 1)}
         >
           Next
-        </button>
-        <input
-          type="range"
+        </Button>
+        <Slider
           className="wii-run-replay-scrubber"
           aria-label="Replay frame"
+          showValue={false}
           min={0}
           max={maxIndex}
           value={currentIndex}
           disabled={frames.length === 0}
-          onChange={e => setIndex(Number(e.target.value))}
+          onValueChange={setIndex}
         />
       </div>
       {currentFrame ? (

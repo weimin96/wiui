@@ -1,11 +1,11 @@
 {
   "sizes": {
-    "./styles.css": 56206,
+    "./styles.css": 56267,
     "./styles/base.css": 16677,
-    "./styles/forms.css": 24000,
-    "./styles/data.css": 24826,
-    "./styles/workspace.css": 27172,
-    "./styles/ai.css": 26725,
+    "./styles/forms.css": 24017,
+    "./styles/data.css": 24842,
+    "./styles/workspace.css": 27195,
+    "./styles/ai.css": 26751,
     "./styles/motion.css": 21994,
     "./styles/rtl.css": 127,
     "./styles/a11y.css": 371,
@@ -13,15 +13,15 @@
     "./styles/async-button.css": 6153,
     "./styles/input.css": 4771,
     "./styles/dialog.css": 4218,
-    "./styles/data-table.css": 7441,
-    "./styles/chat-composer.css": 7041,
+    "./styles/data-table.css": 8196,
+    "./styles/chat-composer.css": 8564,
     "Button": 2178,
-    "UIProvider": 9482,
-    "Button+UIProvider": 11461,
-    "Dialog": 12985,
-    "DataTable": 15250,
+    "UIProvider": 9520,
+    "Button+UIProvider": 11498,
+    "Dialog": 13176,
+    "DataTable": 15622,
     "Workspace": 288,
-    "ChatComposer": 13970,
+    "ChatComposer": 14137,
     "Button/entry": 2178
   },
   "edges": {
@@ -61,6 +61,7 @@
       "packages/ui/dist/components/slot.js",
       "packages/ui/dist/components/button.js",
       "packages/ui/dist/components/virtualizer.js",
+      "packages/ui/dist/components/checkbox.js",
       "packages/ui/dist/components/data-table.js"
     ],
     "Workspace": [
@@ -73,6 +74,7 @@
       "packages/ui/dist/components/cn.js",
       "packages/ui/dist/components/slot.js",
       "packages/ui/dist/components/button.js",
+      "packages/ui/dist/components/native-select.js",
       "packages/ui/dist/components/chat.js"
     ],
     "Button/entry": [

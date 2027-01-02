@@ -1,4 +1,5 @@
 import { useMemo, useState, type HTMLAttributes } from 'react'
+import { Checkbox } from './checkbox.js'
 import { cn } from './cn.js'
 
 export type ContextInspectorKind = 'file' | 'memory' | 'tool' | 'citation' | 'system'
@@ -107,12 +108,12 @@ export function ContextInspector({
                 data-excluded={!included ? '' : undefined}
               >
                 {onToggleInclude && (
-                  <input
-                    type="checkbox"
+                  <Checkbox
+                    size="sm"
                     className="wii-context-inspector-check"
                     checked={included}
                     aria-label={`Include ${item.label}`}
-                    onChange={event => onToggleInclude(item.id, event.target.checked)}
+                    onCheckedChange={checked => onToggleInclude(item.id, checked)}
                   />
                 )}
                 <button

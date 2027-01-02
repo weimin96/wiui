@@ -1,6 +1,7 @@
 import { useRef, useState, type HTMLAttributes } from 'react'
 import { cn } from './cn.js'
 import { StreamingMarkdown } from './streaming-markdown.js'
+import { Textarea } from './textarea.js'
 
 export interface RichTextEditorProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onChange'> {
   value?: string
@@ -87,7 +88,7 @@ export function RichTextEditor({
           <StreamingMarkdown content={text || '_Empty document_'} />
         </div>
       ) : (
-        <textarea
+        <Textarea
           ref={textareaRef}
           className="wii-rich-text-input"
           aria-label="Rich text content"

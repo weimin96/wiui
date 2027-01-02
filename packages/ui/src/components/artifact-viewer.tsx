@@ -1,5 +1,7 @@
 import { useState, type HTMLAttributes } from 'react'
+import { Button } from './button.js'
 import { cn } from './cn.js'
+import { NativeSelect } from './native-select.js'
 
 export type ArtifactViewerKind = 'code' | 'markdown' | 'json' | 'table' | 'text'
 
@@ -97,7 +99,8 @@ export function ArtifactViewer({
         </div>
         <div className="wii-artifact-viewer-actions">
           {versions && versions.length > 0 && (
-            <select
+            <NativeSelect
+              size="sm"
               aria-label="Artifact version"
               className="wii-artifact-viewer-select"
               value={currentVersionId}
@@ -108,25 +111,26 @@ export function ArtifactViewer({
                   {v.label}
                 </option>
               ))}
-            </select>
+            </NativeSelect>
           )}
-          <button
-            type="button"
+          <Button
+            size="xs"
+            variant="outline"
             className="wii-artifact-viewer-btn"
             aria-pressed={mode === 'preview'}
             onClick={() => setMode(mode === 'preview' ? 'raw' : 'preview')}
           >
             {mode === 'preview' ? 'Raw' : 'Preview'}
-          </button>
+          </Button>
           {onCopy && (
-            <button type="button" className="wii-artifact-viewer-btn" onClick={() => onCopy(displayContent)}>
+            <Button size="xs" variant="outline" className="wii-artifact-viewer-btn" onClick={() => onCopy(displayContent)}>
               Copy
-            </button>
+            </Button>
           )}
           {onDownload && (
-            <button type="button" className="wii-artifact-viewer-btn" onClick={() => onDownload(displayContent, title)}>
+            <Button size="xs" variant="outline" className="wii-artifact-viewer-btn" onClick={() => onDownload(displayContent, title)}>
               Download
-            </button>
+            </Button>
           )}
         </div>
       </header>

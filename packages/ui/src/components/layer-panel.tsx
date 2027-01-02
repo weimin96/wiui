@@ -1,5 +1,6 @@
 import { useMemo, useState, type ComponentPropsWithRef } from 'react'
 import { cn } from './cn.js'
+import { Input } from './input.js'
 
 export type LayerPanelItem = {
   id: string
@@ -147,8 +148,9 @@ export function LayerPanel({
       <header className="wii-layer-panel-head">
         <strong>{title}</strong>
         {searchable && (
-          <input
+          <Input
             type="search"
+            size="sm"
             value={query}
             placeholder="Filter layers..."
             aria-label="Filter layers"

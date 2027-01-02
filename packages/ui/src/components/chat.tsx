@@ -16,6 +16,7 @@ import {
 import { Button } from './button.js'
 import { cn } from './cn.js'
 import { useText } from './locale.js'
+import { NativeSelect } from './native-select.js'
 import { useVirtualWindow } from './use-virtual-window.js'
 import { clampScrollOffset, findIndexAtOffset } from './virtualizer.js'
 import type { AIRole } from './ai-protocol.js'
@@ -993,7 +994,8 @@ export function ChatComposer({
             </Button>
 
             {models && models.length > 0 && (
-              <select
+              <NativeSelect
+                size="sm"
                 aria-label={text('chooseModel')}
                 disabled={disabled}
                 className="wii-chat-model-select"
@@ -1009,7 +1011,7 @@ export function ChatComposer({
                     {m.label}{m.badge ? ` · ${m.badge}` : ''}
                   </option>
                 ))}
-              </select>
+              </NativeSelect>
             )}
 
             {modes && modes.length > 0 && (
