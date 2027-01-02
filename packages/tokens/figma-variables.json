@@ -602,6 +602,50 @@
       "cssVar": "--wii-card-pad"
     },
     {
+      "name": "density/compact/dimension/control-height-xs",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 24,
+        "Dark": 24,
+        "High Contrast Light": 24,
+        "High Contrast Dark": 24
+      },
+      "cssVar": "--wii-control-height-xs"
+    },
+    {
+      "name": "density/compact/dimension/control-height-sm",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 28,
+        "Dark": 28,
+        "High Contrast Light": 28,
+        "High Contrast Dark": 28
+      },
+      "cssVar": "--wii-control-height-sm"
+    },
+    {
+      "name": "density/compact/dimension/control-height-md",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 32,
+        "Dark": 32,
+        "High Contrast Light": 32,
+        "High Contrast Dark": 32
+      },
+      "cssVar": "--wii-control-height-md"
+    },
+    {
+      "name": "density/compact/dimension/control-height-lg",
+      "type": "FLOAT",
+      "valuesByMode": {
+        "Light": 42,
+        "Dark": 42,
+        "High Contrast Light": 42,
+        "High Contrast Dark": 42
+      },
+      "cssVar": "--wii-control-height-lg"
+    },
+    {
       "name": "density/compact/dimension/control",
       "type": "FLOAT",
       "valuesByMode": {

@@ -42,11 +42,6 @@
   flex: 0 0 auto;
 }
 
-.wii-button-icon svg {
-  width: 15px;
-  height: 15px;
-}
-
 .wii-button-loading-layer {
   position: absolute;
   inset: 0;

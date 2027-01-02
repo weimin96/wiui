@@ -2380,6 +2380,34 @@
       },
       "compact": {
         "dimension": {
+          "control-height-xs": {
+            "$type": "dimension",
+            "$value": {
+              "value": 1.5,
+              "unit": "rem"
+            }
+          },
+          "control-height-sm": {
+            "$type": "dimension",
+            "$value": {
+              "value": 1.75,
+              "unit": "rem"
+            }
+          },
+          "control-height-md": {
+            "$type": "dimension",
+            "$value": {
+              "value": 2,
+              "unit": "rem"
+            }
+          },
+          "control-height-lg": {
+            "$type": "dimension",
+            "$value": {
+              "value": 2.625,
+              "unit": "rem"
+            }
+          },
           "control": {
             "$type": "dimension",
             "$value": {

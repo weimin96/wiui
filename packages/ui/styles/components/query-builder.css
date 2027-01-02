@@ -414,7 +414,7 @@
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  --wii-input-h: var(--wii-field-height-md, var(--wii-control, 2.25rem));
+  --wii-input-h: var(--wii-field-height-md, var(--wii-control-height-md, var(--wii-control, 2.25rem)));
   block-size: max(var(--wii-field-height, var(--wii-input-h)), var(--wii-touch-target, 0px));
   padding-block: 0;
   padding-inline: 0.875rem 0.5rem;
@@ -463,8 +463,8 @@
   background: transparent;
   box-shadow: none;
 }
-[data-wii] .wii-input-shell[data-size="sm"] { --wii-input-h: var(--wii-field-height-sm, 1.75rem); padding-inline-start: 0.75rem; }
-[data-wii] .wii-input-shell[data-size="lg"] { --wii-input-h: var(--wii-field-height-lg, 2.75rem); padding-inline-start: 1rem; }
+[data-wii] .wii-input-shell[data-size="sm"] { --wii-input-h: var(--wii-field-height-sm, var(--wii-control-height-sm, 1.75rem)); padding-inline-start: 0.75rem; }
+[data-wii] .wii-input-shell[data-size="lg"] { --wii-input-h: var(--wii-field-height-lg, var(--wii-control-height-lg, 2.75rem)); padding-inline-start: 1rem; }
 .wii-input-prefix,
 .wii-input-suffix {
   display: inline-flex;
@@ -675,10 +675,6 @@
   place-items: center;
   flex: 0 0 auto;
 }
-.wii-button-icon svg {
-  width: 15px;
-  height: 15px;
-}
 .wii-button-loading-layer {
   position: absolute;
   inset: 0;
@@ -738,7 +734,7 @@
      Undefined tokens preserve each variant's original hover/press styling. */
   --_wii-neutral-button-hover: var(--wii-button-neutral-hover);
   --_wii-neutral-button-active: var(--wii-button-neutral-active);
-  --wii-btn-h: var(--wii-control, 2.25rem);
+  --wii-btn-h: var(--wii-control-height-md, var(--wii-control, 2.25rem));
   --_wii-button-padding-inline: initial;
   position: relative;
   display: inline-flex;
@@ -757,6 +753,7 @@
   cursor: pointer;
   user-select: none;
   min-height: max(var(--wii-btn-h), var(--wii-touch-target, 0px));
+  min-inline-size: var(--wii-touch-target, auto);
   padding: 0 var(--_wii-button-padding-inline, 0.875rem);
   color: var(--wii-text, #16211d);
   background: transparent;
@@ -777,25 +774,24 @@
   --_wii-neutral-button-active: var(--wii-button-pressed-active);
 }
 .wii-button[data-size="xs"] {
-  --wii-btn-h: 1.5rem;
+  --wii-btn-h: var(--wii-control-height-xs, 1.5rem);
   padding: 0 var(--_wii-button-padding-inline, 0.5rem);
   border-radius: 6px;
   font-size: 0.75rem;
 }
 .wii-button[data-size="sm"] {
-  --wii-btn-h: 1.75rem;
+  --wii-btn-h: var(--wii-control-height-sm, 1.75rem);
   padding: 0 var(--_wii-button-padding-inline, 0.625rem);
   font-size: 0.8125rem;
 }
 .wii-button[data-size="md"] {
-  --wii-btn-h: var(--wii-control, 2.25rem);
   padding: 0 var(--_wii-button-padding-inline, 0.875rem);
 }
 .wii-button[data-size="md"]:not(.wii-icon-button) {
-  --wii-btn-h: var(--wii-button-height-md, var(--wii-control, 2.25rem));
+  --wii-btn-h: var(--wii-button-height-md, var(--wii-control-height-md, var(--wii-control, 2.25rem)));
 }
 .wii-button[data-size="lg"] {
-  --wii-btn-h: 2.625rem;
+  --wii-btn-h: var(--wii-control-height-lg, 2.625rem);
   padding: 0 var(--_wii-button-padding-inline, 1.125rem);
   border-radius: 10px;
   font-size: 0.9375rem;
@@ -971,7 +967,7 @@
   }
 }
 .wii-input {
-  --wii-input-h: var(--wii-field-height-md, var(--wii-control, 2.25rem));
+  --wii-input-h: var(--wii-field-height-md, var(--wii-control-height-md, var(--wii-control, 2.25rem)));
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
@@ -992,12 +988,12 @@
     background-color var(--wii-duration-fast, 140ms) var(--wii-ease-standard, cubic-bezier(0.2, 0, 0, 1));
 }
 .wii-input[data-size="sm"] {
-  --wii-input-h: var(--wii-field-height-sm, 1.75rem);
+  --wii-input-h: var(--wii-field-height-sm, var(--wii-control-height-sm, 1.75rem));
   padding: 0 0.625rem;
   font-size: 0.8125rem;
 }
 .wii-input[data-size="lg"] {
-  --wii-input-h: var(--wii-field-height-lg, 2.75rem);
+  --wii-input-h: var(--wii-field-height-lg, var(--wii-control-height-lg, 2.75rem));
   padding: 0 0.875rem;
   font-size: 0.9375rem;
 }
@@ -1029,6 +1025,8 @@
   .wii-button,
   .wii-icon-button,
   .wii-input-shell,
+  .wii-search-input,
+  .wii-password-input,
   .wii-input {
     --wii-touch-target: 44px;
   }

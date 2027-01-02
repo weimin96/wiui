@@ -117,7 +117,7 @@
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  --wii-input-h: var(--wii-field-height-md, var(--wii-control, 2.25rem));
+  --wii-input-h: var(--wii-field-height-md, var(--wii-control-height-md, var(--wii-control, 2.25rem)));
   block-size: max(var(--wii-field-height, var(--wii-input-h)), var(--wii-touch-target, 0px));
   padding-block: 0;
   padding-inline: 0.875rem 0.5rem;
@@ -173,8 +173,8 @@
   box-shadow: none;
 }
 
-[data-wii] .wii-input-shell[data-size="sm"] { --wii-input-h: var(--wii-field-height-sm, 1.75rem); padding-inline-start: 0.75rem; }
-[data-wii] .wii-input-shell[data-size="lg"] { --wii-input-h: var(--wii-field-height-lg, 2.75rem); padding-inline-start: 1rem; }
+[data-wii] .wii-input-shell[data-size="sm"] { --wii-input-h: var(--wii-field-height-sm, var(--wii-control-height-sm, 1.75rem)); padding-inline-start: 0.75rem; }
+[data-wii] .wii-input-shell[data-size="lg"] { --wii-input-h: var(--wii-field-height-lg, var(--wii-control-height-lg, 2.75rem)); padding-inline-start: 1rem; }
 
 .wii-input-prefix,
 .wii-input-suffix {
@@ -1819,7 +1819,9 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: var(--wii-control, 2.25rem);
+  box-sizing: border-box;
+  --wii-input-h: var(--wii-field-height-md, var(--wii-control-height-md, var(--wii-control, 2.25rem)));
+  min-height: max(var(--wii-field-height, var(--wii-input-h)), var(--wii-touch-target, 0px));
   padding: 0 10px;
   border: 1px solid var(--wii-control-border);
   border-radius: var(--wii-radius-pill, 9999px);
@@ -1828,6 +1830,13 @@
   transition:
     border-color var(--wii-duration-fast) var(--wii-ease-standard),
     box-shadow var(--wii-duration-fast) var(--wii-ease-standard);
+}
+
+.wii-search-input[data-size="sm"], .wii-password-input[data-size="sm"] {
+  --wii-input-h: var(--wii-field-height-sm, var(--wii-control-height-sm, var(--wii-control, 2.25rem)));
+}
+.wii-search-input[data-size="lg"], .wii-password-input[data-size="lg"] {
+  --wii-input-h: var(--wii-field-height-lg, var(--wii-control-height-lg, var(--wii-control, 2.25rem)));
 }
 
 [data-wii-preset="studio"] .wii-search-input,

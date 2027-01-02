@@ -96,6 +96,13 @@
   --wii-switch-thumb-on: light-dark(#ffffff, #04231b);
   --wii-switch-thumb-off: light-dark(#ffffff, #eef3ef);
 
+  /* Reset the optional height scale at each provider so a nested default or
+     comfortable surface does not inherit its parent's compact geometry. */
+  --wii-control-height-xs: initial;
+  --wii-control-height-sm: initial;
+  --wii-control-height-md: initial;
+  --wii-control-height-lg: initial;
+
   /* Geometry: pill controls, soft cards, generous overlays */
   --wii-radius: 12px;
   --wii-radius-xs: 6px;
@@ -310,6 +317,10 @@
   --wii-card-pad: 1.25rem;
 }
 [data-wii-density="compact"] {
+  --wii-control-height-xs: 1.5rem;
+  --wii-control-height-sm: 1.75rem;
+  --wii-control-height-md: 2rem;
+  --wii-control-height-lg: 2.625rem;
   --wii-control: 1.75rem;
   --wii-row: 2.25rem;
   --wii-font: 0.8125rem;

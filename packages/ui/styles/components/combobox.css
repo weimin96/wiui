@@ -246,7 +246,7 @@
   border-radius: var(--wii-radius-pill, 9999px);
 }
 .wii-input {
-  --wii-input-h: var(--wii-field-height-md, var(--wii-control, 2.25rem));
+  --wii-input-h: var(--wii-field-height-md, var(--wii-control-height-md, var(--wii-control, 2.25rem)));
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
@@ -267,12 +267,12 @@
     background-color var(--wii-duration-fast, 140ms) var(--wii-ease-standard, cubic-bezier(0.2, 0, 0, 1));
 }
 .wii-input[data-size="sm"] {
-  --wii-input-h: var(--wii-field-height-sm, 1.75rem);
+  --wii-input-h: var(--wii-field-height-sm, var(--wii-control-height-sm, 1.75rem));
   padding: 0 0.625rem;
   font-size: 0.8125rem;
 }
 .wii-input[data-size="lg"] {
-  --wii-input-h: var(--wii-field-height-lg, 2.75rem);
+  --wii-input-h: var(--wii-field-height-lg, var(--wii-control-height-lg, 2.75rem));
   padding: 0 0.875rem;
   font-size: 0.9375rem;
 }
@@ -304,6 +304,8 @@
   .wii-button,
   .wii-icon-button,
   .wii-input-shell,
+  .wii-search-input,
+  .wii-password-input,
   .wii-input {
     --wii-touch-target: 44px;
   }

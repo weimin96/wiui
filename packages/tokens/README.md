@@ -59,3 +59,25 @@ npm install @weimin96/wiui-tokens@beta
 源码与文档：[github.com/weimin96/wiui](https://github.com/weimin96/wiui)
 
 基于 [Apache License 2.0](./LICENSE) 开源。
+
+### 紧凑控件高度
+
+桌面工具栏用同一档 `size` 对齐文本按钮、图标按钮和字段，无需在业务 CSS 中分别设置高度：
+
+```tsx
+<UIProvider density="compact" preset="studio">
+  <Button size="md">应用</Button>
+  <IconButton size="md" aria-label="刷新"><RefreshIcon /></IconButton>
+  <Input size="md" aria-label="名称" />
+  <NativeSelect size="md" aria-label="模式"><option>自动</option></NativeSelect>
+</UIProvider>
+```
+
+| size | compact（根字号 16px） | 共享变量 |
+| --- | ---: | --- |
+| xs | 24px | `--wii-control-height-xs` |
+| sm | 28px | `--wii-control-height-sm` |
+| md | 32px | `--wii-control-height-md` |
+| lg | 42px | `--wii-control-height-lg` |
+
+字段（包括带前后缀的输入框、SearchInput 和 PasswordInput）使用后三档。IconButton 为方形；触控预设及粗指针的主控件最小高度为 44px。非紧凑密度不启用这组默认值，仍可在控件外层覆写某一档。仅需调整单类时，`--wii-button-height-md` 仍只影响普通中号按钮，`--wii-field-height` 及其尺寸变量 仍只影响字段。
