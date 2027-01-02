@@ -5,6 +5,7 @@ import { Input } from './input.js'
 import { useText } from './locale.js'
 import { NativeSelect } from './native-select.js'
 import { ColorPicker } from './pickers.js'
+import { SearchInput } from './search-input.js'
 import { Slider } from './slider.js'
 import { Textarea } from './textarea.js'
 
@@ -112,14 +113,13 @@ export function PropertyGrid({
     <div {...props} data-wii-property-grid="" className={cn('wii-property-grid', className)}>
       {searchable && (
         <div className="wii-property-grid-search">
-          <Input
-            type="search"
+          <SearchInput
             size="sm"
             value={query}
             placeholder={text('filterPropertiesPlaceholder')}
             aria-label={text('filterProperties')}
             className="wii-property-grid-search-input"
-            onChange={e => setQuery(e.target.value)}
+            onValueChange={setQuery}
           />
         </div>
       )}

@@ -1,7 +1,7 @@
 import { useMemo, useState, type ComponentPropsWithRef } from 'react'
 import { Button } from './button.js'
 import { cn } from './cn.js'
-import { Input } from './input.js'
+import { SearchInput } from './search-input.js'
 
 export type CascaderOption = {
   value: string
@@ -146,14 +146,13 @@ export function Cascader({
         <div className="wii-cascader-panel" role="dialog" aria-label={ariaLabel}>
           {searchable && (
             <div className="wii-cascader-search-wrap">
-              <Input
-                type="search"
+              <SearchInput
                 size="sm"
                 value={query}
                 placeholder="Search options..."
                 aria-label="Search cascader"
                 className="wii-cascader-search"
-                onChange={e => setQuery(e.target.value)}
+                onValueChange={setQuery}
               />
             </div>
           )}

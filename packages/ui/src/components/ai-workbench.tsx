@@ -1,8 +1,9 @@
 import { useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Button } from './button.js'
 import { cn } from './cn.js'
-import { Input } from './input.js'
+import { CopyButton } from './copy-button.js'
 import { useLocale, useText } from './locale.js'
+import { SearchInput } from './search-input.js'
 import { useVirtualWindow } from './use-virtual-window.js'
 import type { AICitation, AIToolStatus } from './ai-protocol.js'
 
@@ -293,29 +294,10 @@ export function CodeBlock({
   className,
 }: CodeBlockProps) {
   const text = useText()
-  const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'failed'>('idle')
   const [wrap, setWrap] = useState(false)
   const [collapsed, setCollapsed] = useState(defaultCollapsed)
   const lines = code.split('\n')
   const highlightSet = new Set(highlightLines ?? [])
-
-  const handleCopy = async () => {
-    if (typeof navigator === 'undefined' || !navigator.clipboard?.writeText) {
-      const err = new Error('Clipboard API unavailable')
-      setCopyStatus('failed')
-      onCopyError?.(err)
-      return
-    }
-    try {
-      await navigator.clipboard.writeText(code)
-      onCopy?.(code)
-      setCopyStatus('copied')
-      setTimeout(() => setCopyStatus('idle'), 1200)
-    } catch (err) {
-      setCopyStatus('failed')
-      onCopyError?.(err)
-    }
-  }
 
   return (
     <section
@@ -337,14 +319,16 @@ export function CodeBlock({
               {wrap ? text('wrapOff') : text('wrapOn')}
             </Button>
           )}
-          <Button
+          <CopyButton
             size="xs"
-            variant={copyStatus === 'failed' ? 'danger' : 'outline'}
-            data-copy-status={copyStatus}
-            onClick={handleCopy}
-          >
-            {copyStatus === 'copied' ? text('copied') : copyStatus === 'failed' ? text('copyFailed') : text('copyCode')}
-          </Button>
+            variant="outline"
+            value={code}
+            label={text('copyCode')}
+            copiedLabel={text('copied')}
+            errorLabel={text('copyFailed')}
+            onCopy={onCopy}
+            onError={onCopyError}
+          />
         </div>
       </div>
       {!collapsed && (
@@ -588,16 +572,15 @@ export function ConversationList({
     >
       {searchable && (
         <div className="wii-conversation-search">
-          <Input
-            type="search"
+          <SearchInput
             size="sm"
             value={query}
             placeholder={searchPlaceholder ?? text('searchConversationsPlaceholder')}
             aria-label={text('searchConversations')}
             className="wii-conversation-search-input"
-            onChange={event => {
-              setQuery(event.target.value)
-              onSearchChange?.(event.target.value)
+            onValueChange={next => {
+              setQuery(next)
+              onSearchChange?.(next)
               pendingFocusRef.current = null
               scrollToOffset(0)
             }}

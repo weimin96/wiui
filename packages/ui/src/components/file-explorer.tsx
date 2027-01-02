@@ -1,6 +1,6 @@
 import { useMemo, useState, type HTMLAttributes } from 'react'
 import { cn } from './cn.js'
-import { Input } from './input.js'
+import { SearchInput } from './search-input.js'
 
 export interface FileExplorerEntry {
   id: string
@@ -93,14 +93,13 @@ export function FileExplorer({
           ))}
         </nav>
         <div className="wii-file-explorer-tools">
-          <Input
-            type="search"
+          <SearchInput
             size="sm"
             className="wii-file-explorer-search"
             aria-label="Filter files"
             placeholder="Filter..."
             value={query}
-            onChange={e => setQuery(e.target.value)}
+            onValueChange={setQuery}
           />
           <button
             type="button"

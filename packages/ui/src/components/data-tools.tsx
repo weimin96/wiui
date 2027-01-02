@@ -10,8 +10,8 @@ import {
 import { Button } from './button.js'
 import { Checkbox } from './checkbox.js'
 import { assignRef, cn } from './cn.js'
-import { Input } from './input.js'
 import { useText } from './locale.js'
+import { SearchInput } from './search-input.js'
 import { useVirtualWindow } from './use-virtual-window.js'
 
 /* ---------- Table (lightweight semantic table) ---------- */
@@ -273,13 +273,13 @@ export function LogViewer({
             </Button>
           ))}
         </div>
-        <Input
-          type="search"
+        <SearchInput
+          size="sm"
           aria-label={text('searchLogs')}
           placeholder={text('filterLogsPlaceholder')}
           value={query}
-          onChange={e => {
-            setQuery(e.target.value)
+          onValueChange={next => {
+            setQuery(next)
             resetFilterPosition()
           }}
         />
@@ -572,13 +572,13 @@ export function FilterBar({
     <div data-wii-filter-bar="" className={cn('wii-filter-bar', className)}>
       <div className="wii-filter-bar-row">
         {onQueryChange && (
-          <Input
-            type="search"
+          <SearchInput
+            size="sm"
             aria-label={text('filterSearch')}
             placeholder={resolvedPlaceholder}
             value={query}
             className="wii-filter-search"
-            onChange={e => onQueryChange(e.target.value)}
+            onValueChange={onQueryChange}
           />
         )}
         {actions && <div className="wii-filter-actions">{actions}</div>}

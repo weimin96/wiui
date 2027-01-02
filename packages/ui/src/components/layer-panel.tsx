@@ -1,6 +1,6 @@
 import { useMemo, useState, type ComponentPropsWithRef } from 'react'
 import { cn } from './cn.js'
-import { Input } from './input.js'
+import { SearchInput } from './search-input.js'
 
 export type LayerPanelItem = {
   id: string
@@ -148,14 +148,13 @@ export function LayerPanel({
       <header className="wii-layer-panel-head">
         <strong>{title}</strong>
         {searchable && (
-          <Input
-            type="search"
+          <SearchInput
             size="sm"
             value={query}
             placeholder="Filter layers..."
             aria-label="Filter layers"
             className="wii-layer-panel-search"
-            onChange={e => setQuery(e.target.value)}
+            onValueChange={setQuery}
           />
         )}
       </header>

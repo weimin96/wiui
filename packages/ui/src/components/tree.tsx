@@ -9,7 +9,7 @@ import {
 } from 'react'
 import { cn } from './cn.js'
 import { useLocale, useText } from './locale.js'
-import { Input } from './input.js'
+import { SearchInput } from './search-input.js'
 
 export type TreeNode = {
   id: string
@@ -279,12 +279,12 @@ export function Tree({
   return (
     <div className={cn('wii-tree-wrap', className)}>
       {searchable && (
-        <Input
-          type="search"
+        <SearchInput
+          size="sm"
           aria-label={text('searchDirectory')}
           placeholder={text('searchDirectoryPlaceholder')}
           value={searchQuery}
-          onChange={e => void handleSearchChange(e.target.value)}
+          onValueChange={next => void handleSearchChange(next)}
         />
       )}
       <div
